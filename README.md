@@ -84,4 +84,4 @@ LEARNING.md  study roadmap: physics topic -> MUGS module it unlocks
 
 ## Licence
 
-MIT (choose your own before publishing).
+MIT — see [LICENSE](LICENSE).
