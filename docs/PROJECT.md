@@ -1,0 +1,152 @@
+# MUGS — Mostly Unified Gyrotron Simulator
+
+Status: Approved 2026-11-24
+
+## Summary
+
+MUGS is an open-source, learning-first Python library that chains simplified but
+validated models of gyrotron subsystems (magnet, electron beam, cavity, beam–wave
+interaction) so that each stage feeds the next. It is Nate's vehicle for learning
+gyrotron and fusion physics over several years, and a public, benchmarked body of
+work, checked against the W7-X 140 GHz / 1 MW tube, to support a future
+Masters/PhD application. A small web demo (mugs-web) deployed on the Pi shows how
+the modules fit together. Why now: a 2025 paper (Novarese et al., *Fusion Eng.
+Des.* 218) confirms that no integrated gyrotron simulator exists, and only lays
+out the interfaces for one; Nate has years before applying and wants to learn by
+building.
+
+## Goals
+
+- G1. A coupled chain magnet → beam → cavity → single-mode interaction that runs
+  end to end from one parameter set.
+- G2. Each module is checked against analytic limits and/or published values, by
+  automated tests.
+- G3. A self-consistent single-mode run reproduces the W7-X design output
+  (≈ 1 MW, ≈ 45 % efficiency) within an agreed tolerance, and the remaining gap is
+  explained in writing.
+- G4. mugs-web runs on the Pi (testing and production) and demonstrates the chain
+  interactively, growing with each module.
+- G5. LEARNING.md maps each physics topic to the module it unlocks, so the code
+  doubles as a study record.
+
+## Non-goals
+
+- Time-dependent multimode simulation and mode competition (MUGS-4; post-v1).
+- Spent-beam and collector modelling (MUGS-5; post-v1).
+- Electron-gun physics beyond adiabatic theory; launcher/quasi-optics; window;
+  thermal–mechanical feedback.
+- Machine-learning surrogates; GPU acceleration; R components.
+- Design-grade accuracy or use for designing real tubes.
+- Fixed dates: milestones have done-criteria, not deadlines.
+
+## Users and use cases
+
+- **Nate (learner/developer):** implements a module after studying its physics,
+  checks it against a benchmark, explores "what if" parameter changes.
+- **Visitors (future supervisors, admissions, other learners):** read the README
+  and benchmark tables, open mugs-web, run the chain with their own parameters,
+  see how the modules connect and how close MUGS gets to W7-X.
+- **Nate on the EliteDesk:** runs heavier parameter sweeps in batch and publishes
+  the results for mugs-web to display.
+
+## Requirements
+
+| ID | Requirement | Priority | Source |
+|---|---|---|---|
+| R1 | Python library `mugs` with one module per subsystem and a shared parameter set | must | Chat: "earnest start"; Clarify Q2–Q3 |
+| R2 | Every module has tests against analytic limits and/or published values; CI fails on regressions | must | MUGS-0 practice; intent statement |
+| R3 | MUGS-1 cold cavity: tapered-profile eigenmode → frequency and diffractive Q (target 140 GHz, Q ≈ 1100) | must | Intent statement |
+| R4 | MUGS-2 single-mode interaction in a fixed field → efficiency vs detuning and field amplitude | must | Intent statement |
+| R5 | MUGS-3 self-consistent single mode reproduces W7-X design output within tolerance, gap explained | must | Clarify Q6 |
+| R6 | A chain runner that takes one parameter set, runs all available stages, and writes a result record (parameters, outputs, plots, versions) | must | Deployed-demo decision ("how the modules fit together") |
+| R7 | mugs-web: FastAPI + HTML + matplotlib SVG; pick parameters, run the chain, see plots and W7-X comparison | must | Demo decision; framework approved |
+| R8 | mugs-web shows precomputed results for runs too heavy to compute live on the Pi | should | Demo decision |
+| R9 | Heavy runs can be executed in batch on the HP EliteDesk (32 GB RAM) and their results published to mugs-web | should | "For the heavier demos … HP EliteDesk with 32GB RAM, if possible" |
+| R10 | Nix flake devShells (`default`, `ci`); `pyproject.toml` kept so others can `pip install` | must | Clarify Q5 |
+| R11 | CI on Woodpecker via the GitHub → Gitea mirror | must | Clarify Q4 |
+| R12 | LEARNING.md kept current: physics topics → modules, sources | should | Intent statement |
+| R13 | README benchmark table states plainly which rows are independent checks and which are self-consistency checks | must | MUGS-0 README; "honest scope" |
+| R14 | Every published number used as a benchmark cites its source in code (`reference.py`) | must | MUGS-0 practice |
+
+## Apps
+
+mugs | python | no | needs SciPy special functions and numerical stack; existing codebase
+mugs-web | python | yes | imports the mugs library directly
+
+## Milestones
+
+| # | Milestone | Done when |
+|---|---|---|
+| M0 | MUGS-0: magnet, adiabatic beam, Boris orbit, TE modes | Done 2026-11-24: 13 tests pass; W7-X checks in README |
+| M1 | Foundations | Flake devShells (`default`, `ci`) work; Woodpecker CI runs `pytest` green from the Gitea mirror; docs/ and research/ in repo |
+| M2 | MUGS-1 cold cavity | Eigenmode solver for a tapered profile; tests against an analytic/uniform-waveguide case; W7-X-like profile gives ≈ 140 GHz and Q of the published order (≈ 1100), with differences explained |
+| M3 | mugs-web v0 | Deployed to testing and production on the Pi; runs MUGS-0 + MUGS-1 live from a form; health endpoint probed by Prometheus; inputs validated with bounds |
+| M4 | MUGS-2 fixed-field interaction | Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces a published curve; W7-X field profile from M2 gives a plausible efficiency; added to mugs-web |
+| M5 | Result records + EliteDesk batch | Chain runner writes result records; a sweep runs in batch on the EliteDesk; mugs-web lists and displays precomputed results |
+| M6 | MUGS-3 self-consistent single mode (v1 done) | W7-X run within the agreed tolerance on output power and efficiency (see Open questions), gap explained in docs; added to mugs-web |
+
+Post-v1 candidates (not committed): MUGS-4 multimode/mode competition; MUGS-5
+collector; gun model; launcher; thermal drift loop; ML surrogates.
+
+## Delivery
+
+- Tiers: **mugs** — CI only (tests, lint, benchmark script); **mugs-web** —
+  testing and production on the Pi; production only with human approval.
+- Triggers: push to `main` on GitHub → mirrored to Gitea → Woodpecker. Testing
+  deploys on every green `main`; production on manual approval.
+- Health endpoint per tier: `GET /healthz` (port assigned in ARCHITECTURE.md by
+  pipeline-factory).
+- Secrets (names only): none needed for v1.
+
+## Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Physics learning curve stalls progress at MUGS-2/3 | high | high | Small milestones; LEARNING.md stages; reproduce textbook cases before W7-X |
+| Code "agrees" with W7-X for the wrong reasons (tuned inputs) | medium | high | Label self-consistency vs independent checks (R13); test against analytic cases first |
+| Published parameters inconsistent between papers (80 vs 81 kV, α 1.2 vs 1.3) | high | low | One cited parameter set in `reference.py`; sensitivity shown, not hidden |
+| Live runs overload the Pi | medium | medium | One run at a time, timeouts, cache by parameter hash, heavy runs precomputed |
+| Related groups (e.g. PoliTo) publish an integrated simulator first | medium | medium | MUGS is a learning project first; differentiate by being open, coupled and validated |
+| Magnet geometry is invented, limiting realism | certain | low | Stated in docs; replace if real coil data is found |
+
+## Assumptions
+
+- Runs on CPU in double precision; no GPU needed in v1.
+- Pace is set by learning; milestones carry done-criteria, not dates.
+- Magnet geometry stays illustrative unless real coil data is found.
+- W7-X published design values are the v1 benchmark.
+- mugs-web is reachable on the home network only (no public exposure) in v1.
+- The EliteDesk runs NixOS and can use the same flake (x86_64); it is a batch
+  host, not a deploy target, in v1.
+
+## Open questions
+
+- MUGS-3 tolerance: proposed ±20 % on output power and efficiency vs W7-X design
+  values, to be agreed at M6 once the model's simplifications are known. (Nate)
+- How precomputed results move from the EliteDesk to the Pi: commit small result
+  records to the repo vs rsync/Syncthing to `/opt/cicd/mugs/<tier>/results/`.
+  (Decide at M5.)
+- Should the EliteDesk become a second Woodpecker agent (x86_64) for heavy CI
+  jobs? (Post-M5.)
+- Whether to contact the PoliTo group and/or Tsukuba PRC / QST, and when. (Nate)
+
+## Decisions
+
+| Date | Decision | Reason | Alternatives considered |
+|---|---|---|---|
+| 2026-11-24 | Name MUGS ("Mostly"), id `mugs` | Honest scope for a learning project | TUGS ("Totally") |
+| 2026-11-24 | Python for both apps | SciPy special functions, numerical stack, existing code | Rust/Go (Tier 1): no comparable scientific stack for this work |
+| 2026-11-24 | R allowed only as Tier 3 when a specific R package is needed, with reason recorded | Nate's footnote "consider R, as needed" | Exclude R |
+| 2026-11-24 | GitHub canonical, mirrored to Gitea; CI on Woodpecker | Nate's standard setup | GitHub Actions |
+| 2026-11-24 | Deployed demo mugs-web, built after MUGS-1 | Show how modules fit together; exercise pipeline early | Build at end of v1; no demo |
+| 2026-11-24 | FastAPI + HTML + matplotlib SVG | Light, in nixpkgs, trivial health endpoint | Streamlit, Panel |
+| 2026-11-24 | Heavy runs precomputed (EliteDesk), not live on the Pi | Pi CPU/memory limits | Live runs with queue |
+| 2026-11-24 | MIT licence | Nate's choice | — |
+
+## Sources
+
+- research/BRAINSTORM.md (chat record, 2026-11-24)
+- Novarese et al., *Fusion Eng. Des.* 218 (2025), integrated gyrotron simulator framework
+- Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator W7-X" (KIT)
+- Gantenbein et al., "Experimental Results of the 1-MW, 140-GHz, CW Gyrotron for W7-X" (EPFL)
+- Avramides et al., "EURIDICE", EPJ Web Conf. 32, 04016 (2012)

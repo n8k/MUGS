@@ -1,0 +1,181 @@
+# MUGS — Architecture
+
+Status: Approved 2026-11-24
+
+## Overview
+
+MUGS is a Python library (`mugs`) organised as a chain of subsystem modules that
+pass typed state objects to each other, plus a thin web app (`mugs-web`) that
+runs the chain for a form's parameters and renders the results. Heavy runs are
+executed in batch on the EliteDesk and stored as result records that mugs-web
+can display.
+
+```mermaid
+flowchart LR
+    P[GyrotronParams\nreference.py / form] --> M[magnet\ncoils → B, ψ]
+    M --> B[beam\nadiabatic α, radius]
+    B --> O[orbit\nBoris check]
+    M --> CC[cavity\ncold eigenmode f, Q\nMUGS-1]
+    B --> I[interaction\nfixed field MUGS-2\nself-consistent MUGS-3]
+    CC --> I
+    I --> R[(result record\nparams + outputs\n+ SVG plots)]
+    subgraph lib [mugs library]
+      M; B; O; CC; I; MD[modes]; RUN[chain runner]
+    end
+    MD --> CC
+    RUN -.drives.-> M & B & CC & I
+    U((Visitor / Nate)) -->|HTTPS| N[nginx on Pi]
+    N --> W[mugs-web\nFastAPI]
+    W -->|live: light stages| RUN
+    W -->|reads| RS[(results/ store)]
+    E[EliteDesk 32 GB\nbatch sweeps] -->|writes records| RS
+    R --> RS
+```
+
+## Components
+
+### mugs (library)
+
+- Responsibility: physics models and the chain runner. Pure functions and small
+  dataclasses; no I/O except in the runner and plotting helpers.
+- Language and tier: Python, Tier 2 (reason: SciPy special functions — Bessel
+  zeros, elliptic integrals — ODE/eigen solvers and matplotlib; existing code).
+- Modules:
+
+  | Module | Stage | Input → output |
+  |---|---|---|
+  | `constants` | – | SI constants (scipy.constants) |
+  | `reference` | – | Published benchmark parameter sets, with citations |
+  | `magnet` | MUGS-0 | coil set → B(r, z), ψ(r, z), field-line radius |
+  | `beam` | MUGS-0 | energy, α, B profile → α(z), beam radius, mirror limit |
+  | `orbit` | MUGS-0 | magnet + initial state → tracked electron (validation) |
+  | `modes` | MUGS-0 | TE_{m,p}, radius → cutoff, caustic, coupling |
+  | `cavity` | MUGS-1 | wall profile R(z), mode → axial profile f(z), frequency, Q |
+  | `interaction` | MUGS-2/3 | beam state + cavity field → efficiency, power, (self-consistent) field |
+  | `chain` | MUGS-1+ | `GyrotronParams` → runs available stages → `ChainResult` |
+  | `results` | M5 | `ChainResult` ↔ result record on disk |
+  | `plots` | M3 | `ChainResult` → matplotlib figures / SVG strings |
+
+- Stage interfaces: each stage takes the previous stage's output dataclass
+  (e.g. `MagnetState`, `BeamState`, `CavityMode`, `InteractionResult`) so stages
+  can be swapped for higher-fidelity versions later without changing neighbours.
+  This mirrors the input/output decomposition in Novarese et al. (2025).
+- Key libraries (all in nixpkgs as `python3Packages.*`): numpy, scipy,
+  matplotlib; pytest (dev).
+- Interfaces exposed: Python API; CLI `python -m mugs.chain --params <file.toml>
+  --out <dir>` (M5) for batch runs; `examples/` scripts.
+
+### mugs-web
+
+- Responsibility: form for parameters (preset: W7-X), run light stages live,
+  render plots as inline SVG, show the benchmark comparison table, list and show
+  precomputed result records.
+- Language and tier: Python, Tier 2 (reason: imports the mugs library directly).
+- Key libraries (nixpkgs `python3Packages.*`): fastapi, uvicorn, pydantic
+  (input validation with bounds), jinja2 (HTML templates), matplotlib (SVG).
+  No JavaScript framework; plain HTML forms.
+- Interfaces exposed:
+  - `GET /` form + presets; `POST /run` run chain, return HTML page
+  - `GET /results`, `GET /results/{id}` precomputed records
+  - `GET /healthz` health (returns version and stage list)
+  - `GET /api/run?…` JSON result of a light run (optional, read-only)
+- Run control: one live run at a time (semaphore), per-run timeout (e.g. 30 s),
+  in-memory LRU cache keyed by a hash of the validated parameters.
+
+## Data
+
+- **Parameters:** `GyrotronParams` dataclass; presets in `reference.py`; files as
+  TOML for batch runs.
+- **Result record:** a directory `results/<id>/` with `params.toml`,
+  `outputs.json` (scalar outputs, stage versions, MUGS git commit, timestamp,
+  host), `arrays.npz` (profiles), and `*.svg` plots. `<id>` = short hash of
+  params + MUGS version.
+- **Volume:** a record is typically kilobytes to a few MB; sweeps may produce
+  hundreds of records (tens to hundreds of MB). Retention: keep all curated
+  records; prune scratch runs manually.
+- **On the Pi:** `/opt/cicd/mugs/<tier>/results/` mounted read-only into the
+  mugs-web container. How records get there from the EliteDesk is an open
+  question (PROJECT.md) — repo commit for small curated sets, rsync/Syncthing
+  for large ones.
+- **Backups:** source in git (GitHub + Gitea). Curated result records are
+  reproducible from params + commit; include `/opt/cicd/mugs/production/results`
+  in the existing Borg backup if regeneration is slow.
+
+## Interfaces
+
+- Python API and CLI (above).
+- HTTP: mugs-web endpoints (above). No MCP endpoint in v1.
+- Scheduled jobs: none in v1.
+- External APIs: none at runtime. All benchmark data is in `reference.py` with
+  citations.
+
+## Deployment
+
+- **Built by:** project `flake.nix`
+  - `devShells.default`: python3 with numpy, scipy, matplotlib, pytest, fastapi,
+    uvicorn, pydantic, jinja2 (+ ruff for lint)
+  - `devShells.ci`: same minus interactive tools
+  - `packages.mugs`: `buildPythonPackage` from `pyproject.toml`
+  - `packages.mugs-web` and `packages.mugs-web-image`
+    (`dockerTools.streamLayeredImage`, aarch64 for the Pi)
+  - systems: `aarch64-linux` (Pi), `x86_64-linux` (EliteDesk, NixyBookPro)
+- **CI (Woodpecker on the Pi, from the Gitea mirror):** `nix develop .#ci -c
+  pytest`; lint; run `examples/mugs0_chain.py` as a smoke test; build the
+  mugs-web image; deploy to testing on green `main`; production on manual
+  approval.
+- **Runs as:** mugs-web container per tier (testing, production), uvicorn with a
+  single worker, bound to `127.0.0.1`.
+- **Ports and hostnames:** ports from the project's reserved block, assigned by
+  pipeline-factory; nginx hostnames `mugs.testing` and `mugs.production` with
+  the shared certificate (SAN list and `modules/etc-hosts.nix` updated per the
+  usual workflow). NixOS module at `hosts/nixos/projects/mugs.nix`.
+- **Resource expectations on the Pi:** idle ~150–250 MB RAM per tier
+  (Python + NumPy/SciPy/matplotlib; estimate, to be measured); a live MUGS-0
+  chain takes ~4 s of one core on a laptop, likely 2–4× longer on the Pi
+  (estimate); disk: image ~0.5–1 GB (estimate), results as above.
+- **EliteDesk (batch host, not a deploy target in v1):** `nix run .#mugs --
+  chain …` or `nix develop` + CLI; x86_64; 32 GB RAM for sweeps and later
+  MUGS-3/4 runs.
+
+## Secrets
+
+| Name | Scope (runtime / CI) | Used by |
+|---|---|---|
+| (none in v1) | – | – |
+
+## Observability
+
+- `GET /healthz` per tier → Prometheus blackbox probe; alert if down > 5 min
+  (production only).
+- Logs: uvicorn access + app logs to stdout → journald → Loki. Each run logs
+  param hash, stages run, duration, cache hit/miss.
+- Metrics worth having later: run duration histogram, timeouts, cache hit rate
+  (prometheus-client), if the demo gets real use.
+
+## Security
+
+- Trust boundary: home network → nginx (TLS) → mugs-web on 127.0.0.1. Not
+  publicly exposed in v1.
+- Inputs: only numeric parameters and preset names, validated by pydantic with
+  physical bounds (e.g. 0 < B ≤ 15 T, 1 kV ≤ V ≤ 200 kV, 0 < α < 3, small mode
+  indices). No file paths, code or formulas accepted from users.
+- Abuse: worst case is CPU exhaustion; mitigated by the single-run semaphore,
+  timeout and cache. Results store is mounted read-only.
+- No secrets, no user accounts, no stored personal data.
+
+## Alternatives considered
+
+- **Rust/Go core (Tier 1):** rejected for v1; no scientific stack comparable to
+  SciPy for special functions and solvers, and the bottleneck is learning
+  physics. Revisit for hot loops (multimode, PIC) post-v1, e.g. via PyO3.
+- **Streamlit / Panel:** less code for interactive controls, but heavier,
+  unverified on aarch64 in nixpkgs, and less control over health endpoints;
+  FastAPI chosen.
+- **Wrapping existing codes (EURIDICE, ESRAY…) as in Novarese et al.:** most
+  are closed or unavailable; MUGS implements its own simplified models to learn
+  the physics and stay open.
+- **GPU acceleration:** consumer GPUs are slow at FP64 and v1 problems are
+  small; not needed.
+- **Live heavy runs with a job queue on the Pi:** rejected; precompute on the
+  EliteDesk instead.
+- **GitHub Actions CI:** rejected in favour of Nate's standard Woodpecker setup.
