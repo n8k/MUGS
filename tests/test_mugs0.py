@@ -1,0 +1,117 @@
+"""MUGS-0 validation: analytic limits first, then the W7-X benchmark."""
+
+import numpy as np
+import pytest
+
+from mugs import beam, magnet, modes, orbit
+from mugs.constants import MU_0
+from mugs.reference import W7X_140GHZ as W
+
+
+# --- Magnet: analytic limits ------------------------------------------------ #
+def test_loop_on_axis_matches_textbook():
+    a, i = 0.1, 1000.0
+    z = np.array([0.0, 0.05, 0.2])
+    _, bz = magnet.loop_field(a, 0.0, i, 0.0, z)
+    expected = MU_0 * i * a**2 / (2 * (a**2 + z**2) ** 1.5)
+    assert np.allclose(bz, expected, rtol=1e-12)
+
+
+def test_loop_off_axis_continuous_near_axis():
+    # The elliptic-integral formula must join the on-axis limit smoothly.
+    _, bz_axis = magnet.loop_field(0.1, 0.0, 1000.0, 0.0, 0.03)
+    _, bz_near = magnet.loop_field(0.1, 0.0, 1000.0, 1e-5, 0.03)
+    assert bz_near == pytest.approx(bz_axis, rel=1e-6)
+
+
+def test_long_solenoid_centre_field():
+    n_i = 1e5  # ampere-turns
+    length = 2.0
+    coil = magnet.Coil("long", 0.05, 0.051, 0.0, length, n_i, n_r=1, n_z=400)
+    mag = magnet.Magnet([coil])
+    assert mag.on_axis(0.0) == pytest.approx(MU_0 * n_i / length, rel=2e-3)
+
+
+def test_divergence_free():
+    # div B = (1/r) d(r B_r)/dr + dB_z/dz = 0 away from the windings
+    mag = magnet.illustrative_w7x_magnet()
+    r, z, h = 0.02, -0.12, 1e-5
+    rbr = lambda rr: rr * mag.field(rr, z)[0]
+    bz = lambda zz: mag.field(r, zz)[1]
+    div = (rbr(r + h) - rbr(r - h)) / (2 * h) / r + (bz(z + h) - bz(z - h)) / (2 * h)
+    scale = abs(mag.field(r, z)[1]) / 0.1  # B / (characteristic length)
+    assert abs(div) < 1e-5 * scale
+
+
+def test_flux_derivative_gives_bz():
+    # psi = 2 pi r A_phi  =>  B_z = (1 / (2 pi r)) d psi / dr
+    mag = magnet.illustrative_w7x_magnet()
+    r, z, h = 0.03, -0.1, 1e-6
+    dpsi = (mag.flux(r + h, z) - mag.flux(r - h, z)) / (2 * h)
+    assert dpsi / (2 * np.pi * r) == pytest.approx(mag.field(r, z)[1], rel=1e-6)
+
+
+def test_tuned_magnet_hits_targets():
+    mag = magnet.illustrative_w7x_magnet()
+    assert mag.on_axis(0.0) == pytest.approx(W["b_cavity_t"], rel=1e-9)
+    assert mag.on_axis(-0.35) == pytest.approx(W["b_gun_t"], rel=1e-9)
+
+
+# --- Beam kinematics ------------------------------------------------------- #
+def test_cyclotron_frequency_28ghz_per_tesla():
+    assert beam.cyclotron_frequency(1.0, 0.0) == pytest.approx(27.99e9, rel=1e-3)
+
+
+def test_adiabatic_alpha_roundtrip_and_mirror():
+    a = beam.adiabatic_alpha(1.3, 5.56, 0.237)
+    assert beam.adiabatic_alpha(a, 0.237, 5.56) == pytest.approx(1.3)
+    b_m = beam.mirror_field(1.3, 5.56)
+    assert np.isnan(beam.adiabatic_alpha(1.3, 5.56, b_m * 1.01))
+
+
+# --- Orbit vs adiabatic theory -------------------------------------------- #
+def test_boris_conserves_energy_and_gyroradius_uniform_field():
+    coil = magnet.Coil("long", 0.5, 0.51, 0.0, 20.0, 5e6, n_r=1, n_z=800)
+    mag = magnet.Magnet([coil])
+    b0 = mag.on_axis(0.0)
+    x, u = orbit.electron_on_field_line(mag, 0.01, 0.0, 80e3, 1.0)
+    res = orbit.track(mag, x, u, z_stop=0.05, record_every=1)
+    assert np.ptp(res["gamma"]) / res["gamma"][0] < 1e-12
+    r_l = np.linalg.norm(res["x"][:, :2] - res["gc"][:, :2], axis=1)
+    assert r_l.mean() == pytest.approx(beam.larmor_radius(b0, 80e3, 1.0), rel=1e-3)
+
+
+@pytest.fixture(scope="module")
+def w7x_orbit():
+    mag = magnet.illustrative_w7x_magnet()
+    z_gun, r_cav = -0.35, W["beam_radius_m"]
+    r_gun = mag.field_line_radius(r_cav, 0.0, z_gun)[0]
+    b_cav = np.linalg.norm(mag.field_xyz([r_cav, 0, 0]))
+    b_gun = np.linalg.norm(mag.field_xyz([r_gun, 0, z_gun]))
+    a_gun = float(beam.adiabatic_alpha(W["alpha"], b_cav, b_gun))
+    x, u = orbit.electron_on_field_line(mag, r_gun, z_gun, W["voltage_v"], a_gun)
+    return orbit.track(mag, x, u, z_stop=0.0)
+
+
+def test_orbit_reaches_cavity_with_predicted_alpha(w7x_orbit):
+    assert w7x_orbit["alpha"][-1] == pytest.approx(W["alpha"], rel=0.01)
+
+
+def test_orbit_follows_field_line_to_beam_radius(w7x_orbit):
+    assert w7x_orbit["gc_r"][-1] == pytest.approx(W["beam_radius_m"], rel=0.01)
+
+
+# --- Cavity mode vs W7-X ---------------------------------------------------- #
+def test_te28_8_cutoff_near_140ghz():
+    f = modes.cutoff_frequency(*W["mode"], W["cavity_radius_m"])
+    assert f == pytest.approx(W["frequency_hz"], rel=0.002)
+
+
+def test_beam_radius_at_first_coupling_maximum():
+    from scipy.signal import argrelmax
+
+    m, p = W["mode"]
+    rb = np.linspace(8e-3, 14e-3, 4001)
+    c = modes.coupling_factor(m, p, W["cavity_radius_m"], rb, rotation="co")
+    first_max = rb[argrelmax(c)[0][0]]
+    assert first_max == pytest.approx(W["beam_radius_m"], rel=0.02)
