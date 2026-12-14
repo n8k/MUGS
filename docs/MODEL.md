@@ -230,8 +230,8 @@ cooling loops are not covered in detail [N]. MUGS makes them explicit:
 | 1 | MIG | Eq. 2 | G0 prescribed beam (G1/G2 planned) | — |
 | 2 | Beam tunnel | Eq. 3 | T0 adiabatic transport (done); T1 spreads + space charge planned | M0 |
 | 3 | Cavity | Eq. 4 | cold cavity → fixed-field → self-consistent single mode | M2, M4, M6 |
-| 4 | Q.O. system | Eq. 5 | not in v1 | post-v1 |
-| 5 | C.V.D.W. | Eq. 6 | not in v1 | post-v1 |
+| 4 | Q.O. system | Eq. 5 | Q0 ideal converter (stated loss parameters) | M6 |
+| 5 | C.V.D.W. (window) | Eq. 6 | W1 lossy-slab transmission / reflection / absorption | M6 |
 | 6 | Depressed collector | Eq. 7 | not in v1 (MUGS-5); K0 bookkeeping proposed for v1 | post-v1 |
 | – | Magnet | – | coil fields, flux, field lines | M0 |
 
@@ -983,14 +983,14 @@ Notes:
 | Launcher / mirror temperature | ~s | ODE state (post-v1) |
 | Mirror deformation | quasi-static with temperature | algebraic in T (post-v1) |
 
-In v1 the Q.O. system is not modelled; when it is, it starts as a pure
-input → output map.
+In v1 the Q.O. system is the Q0 ideal converter: a pure input → output map
+with stated (assumed) conversion-efficiency and stray-fraction parameters.
 
 ### 4.5 MUGS model — fidelity ladder
 
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
-| Q0 | Ideal converter | WaveState (mode, f, P) → Gaussian WaveState with fixed conversion efficiency and stray fraction (parameters); spent beam passed through with adiabatic decompression | post-v1 (trivial; needed for the full energy balance) |
+| Q0 | Ideal converter | WaveState (mode, f, P) → Gaussian WaveState with fixed conversion efficiency and stray fraction (parameters); spent beam passed through with adiabatic decompression | **v1** (M6; needed for output power and the energy balance) |
 | Q1 | Geometric-optics launcher | mode, launcher radius → Brillouin angle and length, caustic, cut geometry, beam direction | post-v1 (good learning step; small) |
 | Q2 | Gaussian-beam optics through mirrors | launcher beam estimate, mirror curvatures and distances → waist size and position at the window; ohmic loading estimates | post-v1 |
 | Q3 | Physical-optics launcher + mirrors | wall perturbation and mirror surfaces → full field, Gaussian content, stray fraction | post-v1, heavy (EliteDesk); possibly never |
@@ -1025,6 +1025,9 @@ Open questions:
 ## 5. CVD Diamond Window (C.V.D.W.)
 
 ### 5.1 Role
+
+*Naming:* Novarese uses "window", "CVD diamond window" and "C.V.D.W."
+interchangeably; so does this document.
 
 The output window separates the tube's vacuum from the outside and lets the
 Gaussian beam out [N]. It must:
@@ -1146,12 +1149,15 @@ Notes:
 | Stress / strain | quasi-static | algebraic in T and p |
 | Coolant | ~s | ODE state |
 
+In v1 the window is W1: a pure input → output map (transmission, reflection,
+absorption); its temperature and stresses (W2) come later.
+
 ### 5.5 MUGS model — fidelity ladder
 
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
 | W0 | Ideal window | WaveState → same WaveState (T = 1) | post-v1 placeholder |
-| W1 | Lossy dielectric slab (transfer matrix) | f, P, d, ε_r, tan δ → R, T, A; P_abs; reflected WaveState | small; can be built any time (good learning step) |
+| W1 | Lossy dielectric slab (transfer matrix) | f, P, d, ε_r, tan δ → R, T, A; P_abs; reflected WaveState | **v1** (M6); small, can be built any time (good learning step) |
 | W2 | W1 + radial thermal model + analytic stresses | + coolant, beam radius, κ(T), tan δ(T) → T(r, t), ΔT, σ_thermal, σ_pressure | post-v1 |
 | W3 | Finite-element thermo-mechanics, oblique / non-Gaussian beam | full geometry → detailed stress | post-v1, likely external tools; probably never |
 

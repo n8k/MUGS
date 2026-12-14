@@ -23,12 +23,15 @@ flowchart LR
     M --> CC[cavity\ncold eigenmode f, Q\nMUGS-1]
     B --> I[interaction\nfixed field MUGS-2\nself-consistent MUGS-3]
     CC --> I
-    I --> K[collector\nK0 energy bookkeeping]
+    I --> QO[qo\nQ0 ideal converter]
+    QO --> WN[window\nW1 lossy slab]
+    QO --> K[collector\nK0 energy bookkeeping]
+    WN --> EB
     K --> EB[energy balance check]
     I --> R[(result record\nparams + outputs\n+ SVG plots)]
     EB --> R
     subgraph lib [mugs library]
-      M; B; O; CC; I; K; EB; MD[modes]; ST[state objects]; RUN[chain runner]
+      M; B; O; CC; I; QO; WN; K; EB; MD[modes]; ST[state objects]; RUN[chain runner]
     end
     MD --> CC
     RUN -.drives.-> M & B & CC & I
@@ -61,6 +64,8 @@ flowchart LR
   | `modes` | MUGS-0 | TE_{m,p}, radius → cutoff, caustic, coupling (MODEL.md §3, C0) |
   | `cavity` | MUGS-1 | wall profile R(z), mode → axial profile f(z), frequency, Q_diff, Q_ohm (MODEL.md §3, C1) |
   | `interaction` | MUGS-2/3 | `BeamState` (space-charge corrected) + cavity field → efficiency, `WaveState`, spent `BeamState` with energy distribution, cavity `Losses` (MODEL.md §3, C2–C3) |
+  | `qo` | M6 | `WaveState` (cavity mode) + spent `BeamState` → Gaussian `WaveState`, spent `BeamState` passed on, Q.O. `Losses` (ohmic + stray) from stated parameters (MODEL.md §4, Q0) |
+  | `window` | M6 | Gaussian `WaveState` + disc thickness, ε_r, tan δ → transmitted and reflected `WaveState`, absorbed power `Losses` (MODEL.md §5, W1) |
   | `collector` | M6 | spent `BeamState` + depression voltage → recovered power, heat, reflected fraction, total efficiency (MODEL.md §6, K0) |
   | `balance` | M6 | all stages' `Losses` + beam power → energy-balance residual (MODEL.md §0.7) |
   | `chain` | MUGS-1+ | `GyrotronParams` → runs available stages → `ChainResult` |

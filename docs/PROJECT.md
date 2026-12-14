@@ -18,17 +18,21 @@ building.
 ## Goals
 
 - G1. A coupled chain magnet → beam → cavity → single-mode interaction →
-  collector energy bookkeeping that runs end to end from one parameter set. The
+  ideal Q.O. converter → lossy-slab window, with collector energy bookkeeping,
+  that runs end to end from one parameter set and ends at the transmitted
+  output beam. The
   physics of each stage is described in `docs/MODEL.md`.
 - G2. Each module is checked against analytic limits and/or published values, by
   automated tests.
 - G3. A self-consistent single-mode run reproduces the W7-X operating point
   within an agreed tolerance, and the remaining gap is explained in writing:
   self-consistent Q ≈ 1100; generated RF power slightly above the ≈ 1 MW output,
-  i.e. cavity (electronic) efficiency in the low-to-mid 30 %s; and — with K0
-  collector bookkeeping — total efficiency ≈ 45–50 % at the published
-  depression voltages (26.3–33 kV). Efficiency definitions as in MODEL.md §0.7.
+  i.e. cavity (electronic) efficiency in the low-to-mid 30 %s; output power
+  after the Q.O. converter and window ≈ 1 MW; and — with K0 collector
+  bookkeeping — total efficiency ≈ 45–50 % at the published depression voltages
+  (26.3–33 kV), computed by MUGS from its own output power. Efficiency definitions as in MODEL.md §0.7.
 - G6. The chain closes a whole-tube energy balance (MODEL.md §0.7): every stage
+  — cavity, Q.O. (ohmic + stray), window (absorbed + reflected), collector —
   reports its losses, and the total accounts for the beam power.
 - G4. mugs-web runs on the Pi (testing and production) and demonstrates the chain
   interactively, growing with each module.
@@ -40,8 +44,9 @@ building.
 - Time-dependent multimode simulation and mode competition (MUGS-4; post-v1).
 - Collector trajectories, heat-flux footprint, sweeping and thermal load
   (MUGS-5, K1–K3; post-v1). Only K0 energy bookkeeping is in v1.
-- Electron-gun physics beyond adiabatic theory; launcher/quasi-optics; window;
-  thermal–mechanical feedback.
+- Electron-gun physics beyond adiabatic theory; launcher and mirror optics
+  beyond the ideal converter (Q1–Q4); window heat and stress (W2–W3);
+  reflected-wave feedback into the cavity; thermal–mechanical feedback.
 - Machine-learning surrogates; GPU acceleration; R components.
 - Design-grade accuracy or use for designing real tubes.
 - Fixed dates: milestones have done-criteria, not deadlines.
@@ -67,6 +72,8 @@ building.
 | R5 | MUGS-3 self-consistent single mode reproduces the W7-X operating point (self-consistent Q ≈ 1100, P_rf ≳ 1 MW, η_el low-to-mid 30 %s) within tolerance, gap explained | must | Clarify Q6; corrected per MODEL.md §3.6 |
 | R5a | K0 collector bookkeeping: spent-beam energy distribution + depression voltage → recovered power, collector heat, reflected fraction, total efficiency | must | MODEL.md §6.5; decision 2026-12-14 |
 | R5b | Whole-tube energy-balance test: stage losses sum to the beam power within numerical tolerance | must | MODEL.md §0.7 |
+| R5c | Q0 ideal Q.O. converter: WaveState → Gaussian WaveState with stated conversion-efficiency and stray-fraction parameters (labelled as assumptions); spent beam passed through to the collector | must | MODEL.md §4.5; decision 2026-12-14 |
+| R5d | W1 lossy-slab window: frequency, power, thickness, ε_r, tan δ → transmitted / reflected / absorbed power; tested against the analytic slab resonance | must | MODEL.md §5.5; decision 2026-12-14 |
 | R6 | A chain runner that takes one parameter set, runs all available stages, and writes a result record (parameters, outputs, plots, versions) | must | Deployed-demo decision ("how the modules fit together") |
 | R7 | mugs-web: FastAPI + HTML + matplotlib SVG; pick parameters, run the chain, see plots and W7-X comparison | must | Demo decision; framework approved |
 | R8 | mugs-web shows precomputed results for runs too heavy to compute live on the Pi | should | Demo decision |
@@ -93,12 +100,12 @@ mugs-web | python | yes | imports the mugs library directly
 | M3 | mugs-web v0 | Deployed to testing and production on the Pi; runs MUGS-0 + MUGS-1 live from a form; health endpoint probed by Prometheus; inputs validated with bounds |
 | M4 | MUGS-2 fixed-field interaction | Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces a published curve; W7-X field profile from M2 gives a plausible efficiency; added to mugs-web |
 | M5 | Result records + EliteDesk batch | Chain runner writes result records; a sweep runs in batch on the EliteDesk; mugs-web lists and displays precomputed results |
-| M6 | MUGS-3 self-consistent single mode + K0 collector bookkeeping (v1 done) | W7-X run within the agreed tolerance (see Open questions) on self-consistent Q (1100), RF power and electronic efficiency; K0 gives total efficiency ≈ 45–50 % at 26.3–33 kV depression; energy balance closes; gap explained in docs; added to mugs-web |
+| M6 | MUGS-3 self-consistent single mode + Q0 converter + W1 window + K0 collector bookkeeping (v1 done) | W7-X run within the agreed tolerance (see Open questions) on self-consistent Q (1100), RF power and electronic efficiency; output power after Q0 + W1 ≈ 1 MW; K0 gives total efficiency ≈ 45–50 % at 26.3–33 kV depression from MUGS's own output power; energy balance closes; gap explained in docs; added to mugs-web |
 
 Post-v1 candidates (not committed), with MODEL.md levels: MUGS-4 multimode/mode
 competition (C4); thermal drift loop (C5); gun models (G1–G2); beam-tunnel
 spreads and space charge (T1); collector footprint and thermal (K1–K3);
-Q.O. (Q0–Q2) and window (W1–W2); ML surrogates.
+Q.O. optics (Q1–Q2) and window thermal (W2); ML surrogates.
 
 ## Delivery
 
@@ -163,6 +170,7 @@ Q.O. (Q0–Q2) and window (W1–W2); ML surrogates.
 | 2026-12-14 | Efficiency targets corrected: 45–50 % is total with depressed collector; ≈ 30 % without; cavity-only η_el low-to-mid 30 %s | Sources checked during MODEL.md §3 (Dammertz et al. 2002) | Keep 45 % (wrong definition) |
 | 2026-12-14 | Cold-cavity Q target 855, self-consistent Q 1100 | Dammertz et al. (KIT) gives both | Single Q ≈ 1100 |
 | 2026-12-14 | K0 collector energy bookkeeping added to v1 | Small; needed to compare with W7-X's published total efficiency | Leave all collector work post-v1 |
+| 2026-12-14 | Q0 ideal Q.O. converter and W1 lossy-slab window added to v1 | Total efficiency and the energy balance need the power after the window; MUGS-3 alone stops at the cavity | Assumed loss factors without modules; keep both post-v1 |
 
 ## Sources
 
