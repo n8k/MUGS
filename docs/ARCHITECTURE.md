@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-11-24
+Status: Draft (revised 2026-12-14 after MODEL.md; previously approved 2026-11-24)
 
 ## Overview
 
@@ -10,6 +10,11 @@ runs the chain for a form's parameters and renders the results. Heavy runs are
 executed in batch on the EliteDesk and stored as result records that mugs-web
 can display.
 
+This document describes the **software**. The **physics** each module
+implements — component roles, equations, interfaces, time scales and fidelity
+levels (G0–G3, T0–T3, C0–C5, Q0–Q4, W0–W3, K0–K3) — is in
+[`docs/MODEL.md`](MODEL.md). Module names below map onto MODEL.md sections.
+
 ```mermaid
 flowchart LR
     P[GyrotronParams\nreference.py / form] --> M[magnet\ncoils → B, ψ]
@@ -18,9 +23,12 @@ flowchart LR
     M --> CC[cavity\ncold eigenmode f, Q\nMUGS-1]
     B --> I[interaction\nfixed field MUGS-2\nself-consistent MUGS-3]
     CC --> I
+    I --> K[collector\nK0 energy bookkeeping]
+    K --> EB[energy balance check]
     I --> R[(result record\nparams + outputs\n+ SVG plots)]
+    EB --> R
     subgraph lib [mugs library]
-      M; B; O; CC; I; MD[modes]; RUN[chain runner]
+      M; B; O; CC; I; K; EB; MD[modes]; ST[state objects]; RUN[chain runner]
     end
     MD --> CC
     RUN -.drives.-> M & B & CC & I
@@ -45,21 +53,30 @@ flowchart LR
   | Module | Stage | Input → output |
   |---|---|---|
   | `constants` | – | SI constants (scipy.constants) |
-  | `reference` | – | Published benchmark parameter sets, with citations |
-  | `magnet` | MUGS-0 | coil set → B(r, z), ψ(r, z), field-line radius |
-  | `beam` | MUGS-0 | energy, α, B profile → α(z), beam radius, mirror limit |
+  | `reference` | – | Published benchmark parameter sets, each with its definition and citation |
+  | `state` | M2+ | shared dataclasses passed between stages (MODEL.md §0.6, §2.6, §4.5): `BeamState`, `FieldMap`, `WaveState`, `CoolantState`, `Losses` |
+  | `magnet` | MUGS-0 | coil set → B(r, z), ψ(r, z), field-line radius (MODEL.md §0.8 magnet) |
+  | `beam` | MUGS-0 | energy, α, B profile → α(z), beam radius, mirror limit (MODEL.md §2, level T0) |
   | `orbit` | MUGS-0 | magnet + initial state → tracked electron (validation) |
-  | `modes` | MUGS-0 | TE_{m,p}, radius → cutoff, caustic, coupling |
-  | `cavity` | MUGS-1 | wall profile R(z), mode → axial profile f(z), frequency, Q |
-  | `interaction` | MUGS-2/3 | beam state + cavity field → efficiency, power, (self-consistent) field |
+  | `modes` | MUGS-0 | TE_{m,p}, radius → cutoff, caustic, coupling (MODEL.md §3, C0) |
+  | `cavity` | MUGS-1 | wall profile R(z), mode → axial profile f(z), frequency, Q_diff, Q_ohm (MODEL.md §3, C1) |
+  | `interaction` | MUGS-2/3 | `BeamState` (space-charge corrected) + cavity field → efficiency, `WaveState`, spent `BeamState` with energy distribution, cavity `Losses` (MODEL.md §3, C2–C3) |
+  | `collector` | M6 | spent `BeamState` + depression voltage → recovered power, heat, reflected fraction, total efficiency (MODEL.md §6, K0) |
+  | `balance` | M6 | all stages' `Losses` + beam power → energy-balance residual (MODEL.md §0.7) |
   | `chain` | MUGS-1+ | `GyrotronParams` → runs available stages → `ChainResult` |
   | `results` | M5 | `ChainResult` ↔ result record on disk |
   | `plots` | M3 | `ChainResult` → matplotlib figures / SVG strings |
 
-- Stage interfaces: each stage takes the previous stage's output dataclass
-  (e.g. `MagnetState`, `BeamState`, `CavityMode`, `InteractionResult`) so stages
-  can be swapped for higher-fidelity versions later without changing neighbours.
-  This mirrors the input/output decomposition in Novarese et al. (2025).
+- Stage interfaces: each stage takes and returns the shared state objects of
+  `mugs.state` (`BeamState`, `FieldMap`, `WaveState`, `CoolantState`, `Losses`,
+  as defined in MODEL.md), plus stage-specific results (e.g. `CavityMode`), so
+  stages can be swapped for higher-fidelity levels later without changing
+  neighbours. This mirrors the input/output decomposition in Novarese et al.
+  (2025), with the departures recorded in MODEL.md §0.4–§0.6.
+- Slow (ODE) states exist only from post-v1 levels on (G2 gun thermal, C5
+  thermal drift, W2/K3 thermal); v1 stages are algebraic, steady-state maps
+  (MODEL.md §0.5). The chain runner is therefore a sequential pipeline in v1,
+  and becomes a coupled ODE integrator only when slow states are added.
 - Key libraries (all in nixpkgs as `python3Packages.*`): numpy, scipy,
   matplotlib; pytest (dev).
 - Interfaces exposed: Python API; CLI `python -m mugs.chain --params <file.toml>
@@ -120,7 +137,8 @@ flowchart LR
     (`dockerTools.streamLayeredImage`, aarch64 for the Pi)
   - systems: `aarch64-linux` (Pi), `x86_64-linux` (EliteDesk, NixyBookPro)
 - **CI (Woodpecker on the Pi, from the Gitea mirror):** `nix develop .#ci -c
-  pytest`; lint; run `examples/mugs0_chain.py` as a smoke test; build the
+  pytest` (including the whole-tube energy-balance test once M6 stages exist);
+  lint; run `examples/mugs0_chain.py` as a smoke test; build the
   mugs-web image; deploy to testing on green `main`; production on manual
   approval.
 - **Runs as:** mugs-web container per tier (testing, production), uvicorn with a

@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-11-24
+Status: Draft (revised 2026-12-14 after MODEL.md; previously approved 2026-11-24)
 
 ## Summary
 
@@ -17,13 +17,19 @@ building.
 
 ## Goals
 
-- G1. A coupled chain magnet → beam → cavity → single-mode interaction that runs
-  end to end from one parameter set.
+- G1. A coupled chain magnet → beam → cavity → single-mode interaction →
+  collector energy bookkeeping that runs end to end from one parameter set. The
+  physics of each stage is described in `docs/MODEL.md`.
 - G2. Each module is checked against analytic limits and/or published values, by
   automated tests.
-- G3. A self-consistent single-mode run reproduces the W7-X design output
-  (≈ 1 MW, ≈ 45 % efficiency) within an agreed tolerance, and the remaining gap is
-  explained in writing.
+- G3. A self-consistent single-mode run reproduces the W7-X operating point
+  within an agreed tolerance, and the remaining gap is explained in writing:
+  self-consistent Q ≈ 1100; generated RF power slightly above the ≈ 1 MW output,
+  i.e. cavity (electronic) efficiency in the low-to-mid 30 %s; and — with K0
+  collector bookkeeping — total efficiency ≈ 45–50 % at the published
+  depression voltages (26.3–33 kV). Efficiency definitions as in MODEL.md §0.7.
+- G6. The chain closes a whole-tube energy balance (MODEL.md §0.7): every stage
+  reports its losses, and the total accounts for the beam power.
 - G4. mugs-web runs on the Pi (testing and production) and demonstrates the chain
   interactively, growing with each module.
 - G5. LEARNING.md maps each physics topic to the module it unlocks, so the code
@@ -32,7 +38,8 @@ building.
 ## Non-goals
 
 - Time-dependent multimode simulation and mode competition (MUGS-4; post-v1).
-- Spent-beam and collector modelling (MUGS-5; post-v1).
+- Collector trajectories, heat-flux footprint, sweeping and thermal load
+  (MUGS-5, K1–K3; post-v1). Only K0 energy bookkeeping is in v1.
 - Electron-gun physics beyond adiabatic theory; launcher/quasi-optics; window;
   thermal–mechanical feedback.
 - Machine-learning surrogates; GPU acceleration; R components.
@@ -55,9 +62,11 @@ building.
 |---|---|---|---|
 | R1 | Python library `mugs` with one module per subsystem and a shared parameter set | must | Chat: "earnest start"; Clarify Q2–Q3 |
 | R2 | Every module has tests against analytic limits and/or published values; CI fails on regressions | must | MUGS-0 practice; intent statement |
-| R3 | MUGS-1 cold cavity: tapered-profile eigenmode → frequency and diffractive Q (target 140 GHz, Q ≈ 1100) | must | Intent statement |
+| R3 | MUGS-1 cold cavity: tapered-profile eigenmode → frequency and diffractive Q (target ≈ 140.3 GHz short-pulse frequency, cold Q ≈ 855) | must | Intent statement; corrected per MODEL.md §3.6 |
 | R4 | MUGS-2 single-mode interaction in a fixed field → efficiency vs detuning and field amplitude | must | Intent statement |
-| R5 | MUGS-3 self-consistent single mode reproduces W7-X design output within tolerance, gap explained | must | Clarify Q6 |
+| R5 | MUGS-3 self-consistent single mode reproduces the W7-X operating point (self-consistent Q ≈ 1100, P_rf ≳ 1 MW, η_el low-to-mid 30 %s) within tolerance, gap explained | must | Clarify Q6; corrected per MODEL.md §3.6 |
+| R5a | K0 collector bookkeeping: spent-beam energy distribution + depression voltage → recovered power, collector heat, reflected fraction, total efficiency | must | MODEL.md §6.5; decision 2026-12-14 |
+| R5b | Whole-tube energy-balance test: stage losses sum to the beam power within numerical tolerance | must | MODEL.md §0.7 |
 | R6 | A chain runner that takes one parameter set, runs all available stages, and writes a result record (parameters, outputs, plots, versions) | must | Deployed-demo decision ("how the modules fit together") |
 | R7 | mugs-web: FastAPI + HTML + matplotlib SVG; pick parameters, run the chain, see plots and W7-X comparison | must | Demo decision; framework approved |
 | R8 | mugs-web shows precomputed results for runs too heavy to compute live on the Pi | should | Demo decision |
@@ -67,6 +76,7 @@ building.
 | R12 | LEARNING.md kept current: physics topics → modules, sources | should | Intent statement |
 | R13 | README benchmark table states plainly which rows are independent checks and which are self-consistency checks | must | MUGS-0 README; "honest scope" |
 | R14 | Every published number used as a benchmark cites its source in code (`reference.py`) | must | MUGS-0 practice |
+| R15 | `docs/MODEL.md` describes the physics of every implemented stage (role, physics, interface, time scales, fidelity level, sources) and is updated with each module | must | MODEL.md walk-through 2026-12-14 |
 
 ## Apps
 
@@ -79,14 +89,16 @@ mugs-web | python | yes | imports the mugs library directly
 |---|---|---|
 | M0 | MUGS-0: magnet, adiabatic beam, Boris orbit, TE modes | Done 2026-11-24: 13 tests pass; W7-X checks in README |
 | M1 | Foundations | Flake devShells (`default`, `ci`) work; Woodpecker CI runs `pytest` green from the Gitea mirror; docs/ and research/ in repo |
-| M2 | MUGS-1 cold cavity | Eigenmode solver for a tapered profile; tests against an analytic/uniform-waveguide case; W7-X-like profile gives ≈ 140 GHz and Q of the published order (≈ 1100), with differences explained |
+| M2 | MUGS-1 cold cavity | Eigenmode solver for a tapered profile; tests against an analytic/uniform-waveguide case; W7-X-like profile gives ≈ 140.3 GHz and cold Q near the published 855, with differences explained |
 | M3 | mugs-web v0 | Deployed to testing and production on the Pi; runs MUGS-0 + MUGS-1 live from a form; health endpoint probed by Prometheus; inputs validated with bounds |
 | M4 | MUGS-2 fixed-field interaction | Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces a published curve; W7-X field profile from M2 gives a plausible efficiency; added to mugs-web |
 | M5 | Result records + EliteDesk batch | Chain runner writes result records; a sweep runs in batch on the EliteDesk; mugs-web lists and displays precomputed results |
-| M6 | MUGS-3 self-consistent single mode (v1 done) | W7-X run within the agreed tolerance on output power and efficiency (see Open questions), gap explained in docs; added to mugs-web |
+| M6 | MUGS-3 self-consistent single mode + K0 collector bookkeeping (v1 done) | W7-X run within the agreed tolerance (see Open questions) on self-consistent Q (1100), RF power and electronic efficiency; K0 gives total efficiency ≈ 45–50 % at 26.3–33 kV depression; energy balance closes; gap explained in docs; added to mugs-web |
 
-Post-v1 candidates (not committed): MUGS-4 multimode/mode competition; MUGS-5
-collector; gun model; launcher; thermal drift loop; ML surrogates.
+Post-v1 candidates (not committed), with MODEL.md levels: MUGS-4 multimode/mode
+competition (C4); thermal drift loop (C5); gun models (G1–G2); beam-tunnel
+spreads and space charge (T1); collector footprint and thermal (K1–K3);
+Q.O. (Q0–Q2) and window (W1–W2); ML surrogates.
 
 ## Delivery
 
@@ -105,6 +117,7 @@ collector; gun model; launcher; thermal drift loop; ML surrogates.
 | Physics learning curve stalls progress at MUGS-2/3 | high | high | Small milestones; LEARNING.md stages; reproduce textbook cases before W7-X |
 | Code "agrees" with W7-X for the wrong reasons (tuned inputs) | medium | high | Label self-consistency vs independent checks (R13); test against analytic cases first |
 | Published parameters inconsistent between papers (80 vs 81 kV, α 1.2 vs 1.3) | high | low | One cited parameter set in `reference.py`; sensitivity shown, not hidden |
+| Comparing against a published number with a different definition (e.g. total vs cavity efficiency, cold vs self-consistent Q) | high | high | Definitions fixed in MODEL.md §0.7; `reference.py` stores each quantity with its definition; caught twice already (MODEL.md §3.6) |
 | Live runs overload the Pi | medium | medium | One run at a time, timeouts, cache by parameter hash, heavy runs precomputed |
 | Related groups (e.g. PoliTo) publish an integrated simulator first | medium | medium | MUGS is a learning project first; differentiate by being open, coupled and validated |
 | Magnet geometry is invented, limiting realism | certain | low | Stated in docs; replace if real coil data is found |
@@ -114,15 +127,19 @@ collector; gun model; launcher; thermal drift loop; ML surrogates.
 - Runs on CPU in double precision; no GPU needed in v1.
 - Pace is set by learning; milestones carry done-criteria, not dates.
 - Magnet geometry stays illustrative unless real coil data is found.
-- W7-X published design values are the v1 benchmark.
+- W7-X published design values are the v1 benchmark; geometry not yet in hand
+  (cavity wall profile, beam tunnel, launcher, collector) is tracked in the
+  TH1507 research issue ([#1](https://github.com/n8k/MUGS/issues/1)).
+- Space-charge voltage depression in the cavity (≈ 5.5 kV estimated for W7-X,
+  MODEL.md §2.2c) is applied to the BeamState before the interaction in MUGS-3.
 - mugs-web is reachable on the home network only (no public exposure) in v1.
 - The EliteDesk runs NixOS and can use the same flake (x86_64); it is a batch
   host, not a deploy target, in v1.
 
 ## Open questions
 
-- MUGS-3 tolerance: proposed ±20 % on output power and efficiency vs W7-X design
-  values, to be agreed at M6 once the model's simplifications are known. (Nate)
+- MUGS-3 tolerance: proposed ±20 % on RF power and electronic efficiency vs the
+  W7-X operating point, to be agreed at M6 once the model's simplifications are known. (Nate)
 - How precomputed results move from the EliteDesk to the Pi: commit small result
   records to the repo vs rsync/Syncthing to `/opt/cicd/mugs/<tier>/results/`.
   (Decide at M5.)
@@ -142,6 +159,10 @@ collector; gun model; launcher; thermal drift loop; ML surrogates.
 | 2026-11-24 | FastAPI + HTML + matplotlib SVG | Light, in nixpkgs, trivial health endpoint | Streamlit, Panel |
 | 2026-11-24 | Heavy runs precomputed (EliteDesk), not live on the Pi | Pi CPU/memory limits | Live runs with queue |
 | 2026-11-24 | MIT licence | Nate's choice | — |
+| 2026-12-14 | Physics described in a separate `docs/MODEL.md`, following Novarese et al.'s six-component decomposition plus auxiliary systems | Separate physics (MODEL.md) from software (ARCHITECTURE.md) | Physics inside ARCHITECTURE.md |
+| 2026-12-14 | Efficiency targets corrected: 45–50 % is total with depressed collector; ≈ 30 % without; cavity-only η_el low-to-mid 30 %s | Sources checked during MODEL.md §3 (Dammertz et al. 2002) | Keep 45 % (wrong definition) |
+| 2026-12-14 | Cold-cavity Q target 855, self-consistent Q 1100 | Dammertz et al. (KIT) gives both | Single Q ≈ 1100 |
+| 2026-12-14 | K0 collector energy bookkeeping added to v1 | Small; needed to compare with W7-X's published total efficiency | Leave all collector work post-v1 |
 
 ## Sources
 
@@ -150,3 +171,5 @@ collector; gun model; launcher; thermal drift loop; ML surrogates.
 - Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator W7-X" (KIT)
 - Gantenbein et al., "Experimental Results of the 1-MW, 140-GHz, CW Gyrotron for W7-X" (EPFL)
 - Avramides et al., "EURIDICE", EPJ Web Conf. 32, 04016 (2012)
+- Dammertz et al., IEEE Trans. Plasma Sci. 30 (2002), doi:10.1109/TPS.2002.801509 (efficiency with/without depression)
+- docs/MODEL.md (physics; full source list per component)

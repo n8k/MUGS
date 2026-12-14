@@ -37,7 +37,8 @@ theory; give the electron α above the mirror limit and watch it bounce.
 - Boundary-value problems and eigenvalue solvers (shooting method, finite differences)
 
 **Build:** solve the axial profile f(z) of a tapered cavity for TE28,8 and find the
-complex eigenfrequency → frequency and diffractive Q. Target: 140 GHz, Q ≈ 1100.
+complex eigenfrequency → frequency and diffractive Q. Target: ≈ 140.3 GHz,
+cold Q ≈ 855 (the published 1100 is the self-consistent value, with beam).
 
 ## Stage 3 — Electron cyclotron masers  → MUGS-2/3 (interaction)
 

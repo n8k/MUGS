@@ -55,17 +55,22 @@ mugs/        package (constants, reference, magnet, beam, orbit, modes)
 examples/    runnable scripts
 tests/       pytest validation — run `pytest`
 LEARNING.md  study roadmap: physics topic -> MUGS module it unlocks
+docs/        PROJECT.md (plan), ARCHITECTURE.md (software), MODEL.md (physics)
+research/    BRAINSTORM.md (where the plan came from)
 ```
 
 ## Roadmap
 
 - **MUGS-1 — cold cavity:** solve the axial field profile of a tapered cavity
   (the non-uniform waveguide equation of Vlasov et al.), get frequency and diffractive Q;
-  compare Q ≈ 1100 and the frequency to W7-X.
+  compare with the published cold-cavity Q ≈ 855 and the ≈ 140.3 GHz
+  short-pulse frequency of W7-X.
 - **MUGS-2 — single-mode interaction, fixed field:** slow-variable electron equations
   in a given cavity field → efficiency vs. detuning and field amplitude.
 - **MUGS-3 — self-consistent single mode:** electrons modify the field; steady-state
-  output power and efficiency vs. the published ~1 MW.
+  output power and electronic efficiency vs. W7-X (≈ 1 MW out; ≈ 30 % without,
+  ≈ 45–50 % with depressed collector — see docs/MODEL.md §0.7), with K0
+  collector energy bookkeeping and a whole-tube energy balance.
 - **MUGS-4 — time-dependent multimode:** start-up and mode competition (TE28,8 vs
   neighbours); compare with EURIDICE-style published results.
 - **MUGS-5 — spent beam and collector:** energy spectrum from MUGS-3/4 → depressed-
