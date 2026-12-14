@@ -8,8 +8,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
-- [ ] Approve revised `docs/PROJECT.md` and `docs/ARCHITECTURE.md` (Draft since
-      2026-12-14: positioning vs Marti et al. 2024).
 - [ ] Delete the merged branch `claude/pensive-knuth-b2gu1n` on GitHub.
 
 ## Milestones (next up)
@@ -58,6 +56,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Done
 
+- [x] 2026-12-14 — Revised PROJECT.md and ARCHITECTURE.md approved (positioning vs
+      Marti et al. 2024).
 - [x] 2026-12-14 — MODEL.md walk-through of all six components; corrections
       applied to PROJECT.md, ARCHITECTURE.md and `reference.py`.
 - [x] 2026-12-14 — Master bibliography `docs/references.bib` + citation test.

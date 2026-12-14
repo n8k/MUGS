@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Draft (revised 2026-12-14: positioning vs Marti et al. 2024; previously approved 2026-12-14)
+Status: Approved 2026-12-14
 
 ## Summary
 
