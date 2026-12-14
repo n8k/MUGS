@@ -13,7 +13,8 @@ rotates the momentum exactly, so energy is conserved to round-off in a pure
 magnetic field, even over millions of steps.
 
 Learning links: Birdsall & Langdon "Plasma Physics via Computer Simulation"
-(Boris pusher); Qin et al., Phys. Plasmas 20, 084503 (2013) on why it works.
+(Boris pusher) [@birdsall_langdon]; Qin et al., Phys. Plasmas 20, 084503 (2013)
+on why it works [@qin2013boris].
 """
 
 from __future__ import annotations

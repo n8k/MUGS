@@ -84,6 +84,7 @@ building.
 | R13 | README benchmark table states plainly which rows are independent checks and which are self-consistency checks | must | MUGS-0 README; "honest scope" |
 | R14 | Every published number used as a benchmark cites its source in code (`reference.py`) | must | MUGS-0 practice |
 | R15 | `docs/MODEL.md` describes the physics of every implemented stage (role, physics, interface, time scales, fidelity level, sources) and is updated with each module | must | MODEL.md walk-through 2026-12-14 |
+| R16 | Every cited source is an entry in `docs/references.bib` with a `mugs_status`; documents and code cite by key; a test fails on unknown keys | must | Decision 2026-12-14 |
 
 ## Apps
 
@@ -105,7 +106,8 @@ mugs-web | python | yes | imports the mugs library directly
 Post-v1 candidates (not committed), with MODEL.md levels: MUGS-4 multimode/mode
 competition (C4); thermal drift loop (C5); gun models (G1–G2); beam-tunnel
 spreads and space charge (T1); collector footprint and thermal (K1–K3);
-Q.O. optics (Q1–Q2) and window thermal (W2); ML surrogates.
+Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
+`mig` module (G1–G3, sweeps); ML surrogates.
 
 ## Delivery
 
@@ -170,14 +172,13 @@ Q.O. optics (Q1–Q2) and window thermal (W2); ML surrogates.
 | 2026-12-14 | Efficiency targets corrected: 45–50 % is total with depressed collector; ≈ 30 % without; cavity-only η_el low-to-mid 30 %s | Sources checked during MODEL.md §3 (Dammertz et al. 2002) | Keep 45 % (wrong definition) |
 | 2026-12-14 | Cold-cavity Q target 855, self-consistent Q 1100 | Dammertz et al. (KIT) gives both | Single Q ≈ 1100 |
 | 2026-12-14 | K0 collector energy bookkeeping added to v1 | Small; needed to compare with W7-X's published total efficiency | Leave all collector work post-v1 |
+| 2026-12-14 | Gun geometries testable later: `MagnetronInjectionGeometry` → solver level → `MagnetronInjectionReport`, interface fixed in ARCHITECTURE.md now, `mig` module post-v1 | TH1507 electrode geometry not public; design synthetic geometries and score them against published figures | Hard-code one gun model |
+| 2026-12-14 | Master bibliography `docs/references.bib`, cited by key (`[@key]`) everywhere, with a check-status field and a test that every key exists | Avoid duplicate/inconsistent citations; BibTeX feeds a future proposal/thesis; record how well each source was checked | Cite in full within each document |
 | 2026-12-14 | Q0 ideal Q.O. converter and W1 lossy-slab window added to v1 | Total efficiency and the energy balance need the power after the window; MUGS-3 alone stops at the cavity | Assumed loss factors without modules; keep both post-v1 |
 
 ## Sources
 
-- research/BRAINSTORM.md (chat record, 2026-11-24)
-- Novarese et al., *Fusion Eng. Des.* 218 (2025), integrated gyrotron simulator framework
-- Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator W7-X" (KIT)
-- Gantenbein et al., "Experimental Results of the 1-MW, 140-GHz, CW Gyrotron for W7-X" (EPFL)
-- Avramides et al., "EURIDICE", EPJ Web Conf. 32, 04016 (2012)
-- Dammertz et al., IEEE Trans. Plasma Sci. 30 (2002), doi:10.1109/TPS.2002.801509 (efficiency with/without depression)
-- docs/MODEL.md (physics; full source list per component)
+Master bibliography: [`docs/references.bib`](references.bib). Key sources for
+this plan: [@novarese2025integrated; @dammertz_w7x_kit; @dammertz2002tps;
+@gantenbein_w7x_iaea; @avramides2012euridice]. Planning record:
+`research/BRAINSTORM.md`; physics and per-component sources: `docs/MODEL.md`.

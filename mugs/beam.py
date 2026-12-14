@@ -24,8 +24,8 @@ alpha increases. If p_perp would exceed p the electron is reflected (a
 "magnetic mirror"), which is why alpha cannot be pushed arbitrarily high.
 
 Learning links: Chen "Introduction to Plasma Physics" ch. 2 (single-particle
-motion, adiabatic invariants, magnetic mirrors); any special-relativity text
-for gamma and relativistic momentum.
+motion, adiabatic invariants, magnetic mirrors) [@chen_plasma]; any
+special-relativity text for gamma and relativistic momentum.
 """
 
 from __future__ import annotations

@@ -1,0 +1,64 @@
+"""Every cited key must exist in docs/references.bib, and every entry must
+say how far it has been checked (mugs_status)."""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BIB = ROOT / "docs" / "references.bib"
+STATUSES = {"fulltext", "summary", "abstract", "secondary", "textbook"}
+
+# Files that may cite sources by key, pandoc style: [@key] or [@a; @b]
+CITING = [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("research/*.md"),
+          *ROOT.glob("mugs/*.py")]
+
+ENTRY = re.compile(r"^@(\w+)\{([^,\s]+),", re.M)
+CITE_GROUP = re.compile(r"\[(@[^\]]+)\]")
+CITE_KEY = re.compile(r"@([A-Za-z0-9_:\-]+)")
+INLINE_CODE = re.compile(r"`[^`\n]*`")
+
+
+def bib_entries():
+    text = BIB.read_text(encoding="utf-8")
+    starts = [(m.start(), m.group(2)) for m in ENTRY.finditer(text)]
+    entries = {}
+    for i, (pos, key) in enumerate(starts):
+        end = starts[i + 1][0] if i + 1 < len(starts) else len(text)
+        entries[key] = text[pos:end]
+    return entries
+
+
+def cited_keys():
+    found = {}
+    for path in CITING:
+        text = INLINE_CODE.sub("", path.read_text(encoding="utf-8"))  # `[@key]` examples
+        for group in CITE_GROUP.findall(text):
+            for key in CITE_KEY.findall(group):
+                found.setdefault(key, set()).add(path.relative_to(ROOT).as_posix())
+    return found
+
+
+def test_bib_keys_unique():
+    keys = [m.group(2) for m in ENTRY.finditer(BIB.read_text(encoding="utf-8"))]
+    duplicates = {k for k in keys if keys.count(k) > 1}
+    assert not duplicates, f"duplicate bibliography keys: {sorted(duplicates)}"
+
+
+def test_every_entry_has_a_check_status():
+    bad = {}
+    for key, body in bib_entries().items():
+        m = re.search(r"mugs_status\s*=\s*\{(\w+)\}", body)
+        if not m or m.group(1) not in STATUSES:
+            bad[key] = m.group(1) if m else None
+    assert not bad, f"entries without a valid mugs_status: {bad}"
+
+
+def test_every_cited_key_exists():
+    known = set(bib_entries())
+    missing = {k: sorted(v) for k, v in cited_keys().items() if k not in known}
+    assert not missing, f"cited keys missing from docs/references.bib: {missing}"
+
+
+def test_something_is_cited():
+    # Guards against the regex silently matching nothing.
+    assert "novarese2025integrated" in cited_keys()

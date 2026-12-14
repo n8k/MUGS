@@ -19,9 +19,10 @@ checks this against the real W7-X tube.
 Sign conventions for co-/counter-rotating modes differ between references;
 here "co" uses J_{m-s} and "counter" J_{m+s}.
 
-Learning links: Pozar "Microwave Engineering" ch. 3 (circular waveguides);
-Nusinovich "Introduction to the Physics of Gyrotrons" ch. 2-3; Kartikeyan,
-Borie & Thumm "Gyrotrons" (Springer 2004).
+Learning links: Pozar "Microwave Engineering" ch. 3 (circular waveguides)
+[@pozar_microwave]; Nusinovich "Introduction to the Physics of Gyrotrons"
+ch. 2-3 [@nusinovich2004introduction]; Kartikeyan, Borie & Thumm "Gyrotrons"
+(Springer 2004) [@kartikeyan2004gyrotrons].
 """
 
 from __future__ import annotations

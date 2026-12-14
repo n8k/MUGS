@@ -80,12 +80,11 @@ research/    BRAINSTORM.md (where the plan came from)
 
 ## Sources
 
-- Novarese, Cammi, Difonzo, Introini, Savoldi, "An integrated simulator towards a
-  digital twin for MW-class Gyrotrons for fusion reactors", *Fusion Eng. Des.* 218 (2025)
-- Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator W7-X" (KIT)
-- Gantenbein et al., "Experimental Results of the 1-MW, 140-GHz, CW Gyrotron for W7-X" (EPFL)
-- Avramides et al., "EURIDICE: A code-package for gyrotron interaction simulations
-  and cavity design", EPJ Web Conf. 32, 04016 (2012)
+All sources are in the master bibliography [`docs/references.bib`](docs/references.bib)
+and cited by key (`[@key]`); each entry records how far it has been checked.
+Benchmark values in `mugs/reference.py` cite their keys. Main sources so far:
+[@novarese2025integrated; @dammertz_w7x_kit; @dammertz2002tps;
+@gantenbein_w7x_iaea; @avramides2012euridice].
 
 ## Licence
 

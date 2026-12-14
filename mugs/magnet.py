@@ -16,7 +16,8 @@ are curves of constant psi. That is why a thin electron beam's guiding centre
 follows psi = const as the field compresses from gun to cavity.
 
 Learning links: Griffiths "Introduction to Electrodynamics" ch. 5 (Biot-Savart,
-vector potential); Jackson ch. 5.5 for the elliptic-integral loop solution.
+vector potential) [@griffiths_electrodynamics]; Jackson ch. 5.5 for the
+elliptic-integral loop solution [@jackson_classical].
 """
 
 from __future__ import annotations

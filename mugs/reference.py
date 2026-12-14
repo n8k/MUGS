@@ -1,18 +1,22 @@
 """Reference gyrotron parameters used as benchmarks.
 
 W7X_140GHZ: the European 1 MW, 140 GHz CW gyrotron for the Wendelstein 7-X
-stellarator (Thales TH1507), as published by KIT/EPFL/IPP. Sources, keyed by
-the tags used in the comments below:
+stellarator (Thales TH1507), as published by KIT/EPFL/IPP. Sources are cited
+by their keys in docs/references.bib (full entries and check status there):
 
-  [D-KIT]  G. Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator
+  [@dammertz_w7x_kit]
+           G. Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator
            W7-X", https://fzk.bibliothek.kit.edu/zb/veroeff/57492.pdf
-  [D-TPS]  G. Dammertz et al., "Development of a 140-GHz 1-MW continuous wave
+  [@dammertz2002tps]
+           G. Dammertz et al., "Development of a 140-GHz 1-MW continuous wave
            gyrotron for the W7-X stellarator", IEEE Trans. Plasma Sci. 30 (2002),
            doi:10.1109/TPS.2002.801509
-  [G-EPFL] G. Gantenbein et al., "Experimental Results of the 1-MW, 140-GHz, CW
+  [@gantenbein_w7x_iaea]
+           G. Gantenbein et al., "Experimental Results of the 1-MW, 140-GHz, CW
            Gyrotron for W7-X",
            https://infoscience.epfl.ch/record/124550/files/068022501.pdf
-  [D-PROG] G. Dammertz et al., "Progress in the development of 1 MW CW gyrotrons
+  [@dammertz_progress]
+           G. Dammertz et al., "Progress in the development of 1 MW CW gyrotrons
            for the stellarator W7-X", https://core.ac.uk/download/210818495.pdf
 
 Published design values, not measurements of every tube. Different papers quote
@@ -33,34 +37,34 @@ W7X_140GHZ = dict(
     name="W7-X 140 GHz / 1 MW (TH1507)",
     # --- frequency ------------------------------------------------------------
     frequency_hz=140e9,                  # nominal design frequency
-    frequency_short_pulse_hz=140.3e9,    # cold cavity, short pulses [D-KIT]
-    frequency_long_pulse_hz=139.8e9,     # after thermal expansion [D-KIT]
+    frequency_short_pulse_hz=140.3e9,    # cold cavity, short pulses [@dammertz_w7x_kit]
+    frequency_long_pulse_hz=139.8e9,     # after thermal expansion [@dammertz_w7x_kit]
     mode=(28, 8),                        # TE_{m,p}
     # --- beam -----------------------------------------------------------------
-    voltage_v=81e3,                      # accelerating voltage [D-PROG]
-    current_a=40.0,                      # [D-KIT], [D-PROG]
+    voltage_v=81e3,                      # accelerating voltage [@dammertz_progress]
+    current_a=40.0,                      # [@dammertz_w7x_kit], [@dammertz_progress]
     alpha=1.3,                           # pitch factor v_perp / v_par in the cavity
     beam_radius_m=10.1e-3,               # guiding-centre radius in the cavity
     # --- magnet ---------------------------------------------------------------
-    b_cavity_t=5.56,                     # [D-KIT], [D-PROG]
+    b_cavity_t=5.56,                     # [@dammertz_w7x_kit], [@dammertz_progress]
     b_gun_t=0.237,
     # --- gun ------------------------------------------------------------------
-    gun_type="diode",                    # diode-type MIG, no modulation anode [D-TPS]
-    cathode_half_angle_deg=21.8,         # [D-KIT]
-    cathode_cavity_distance_m=0.350,     # [D-KIT]
+    gun_type="diode",                    # diode-type MIG, no modulation anode [@dammertz2002tps]
+    cathode_half_angle_deg=21.8,         # [@dammertz_w7x_kit]
+    cathode_cavity_distance_m=0.350,     # [@dammertz_w7x_kit]
     # --- cavity ---------------------------------------------------------------
     cavity_radius_m=20.48e-3,
     cavity_length_m=14.5e-3,             # straight (uniform) section
-    q_self_consistent=1100,              # with beam [D-KIT]
-    q_cold=855,                          # cold-cavity calculation [D-KIT]
+    q_self_consistent=1100,              # with beam [@dammertz_w7x_kit]
+    q_cold=855,                          # cold-cavity calculation [@dammertz_w7x_kit]
     # --- output and efficiency ------------------------------------------------
     output_power_w=1.0e6,                # nominal CW output
-    efficiency_output_no_depression=0.30,  # "about 30 % without" [D-TPS]
-    efficiency_total_with_depression=0.45,  # ~45-50 % with depression [D-TPS], [D-PROG]
-    depression_voltage_v=(26.3e3, 33e3),  # 26.3 kV at 1.15 MW [D-KIT]; up to 33 kV
-                                          # without output loss [D-TPS]
+    efficiency_output_no_depression=0.30,  # "about 30 % without" [@dammertz2002tps]
+    efficiency_total_with_depression=0.45,  # ~45-50 % with depression [@dammertz2002tps], [@dammertz_progress]
+    depression_voltage_v=(26.3e3, 33e3),  # 26.3 kV at 1.15 MW [@dammertz_w7x_kit]; up to 33 kV
+                                          # without output loss [@dammertz2002tps]
     # --- window ---------------------------------------------------------------
-    window_disk_diameter_m=106e-3,       # edge-cooled single-disk CVD diamond [D-KIT]
+    window_disk_diameter_m=106e-3,       # edge-cooled single-disk CVD diamond [@dammertz_w7x_kit; @dammertz2001frequenz]
     window_aperture_m=88e-3,
     window_thickness_m=1.80e-3,
 )

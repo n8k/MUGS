@@ -10,7 +10,14 @@ Gyrotrons for fusion reactors", *Fusion Eng. Des.* 218 (2025) 115157
 
 ## Conventions
 
-Provenance labels used throughout: **[N]** = stated in Novarese; **[std]** =
+**Citations.** Sources are cited by key, pandoc style — `[@key]` — and every
+key is an entry in the master bibliography [`docs/references.bib`](references.bib),
+which also records how far each source has been checked (`mugs_status`:
+fulltext / summary / abstract / secondary / textbook). A test checks that every
+cited key exists.
+
+Provenance labels used throughout: **[N]** = stated in Novarese
+[@novarese2025integrated]; **[std]** =
 standard textbook physics supplied by MUGS (Novarese gives no explicit
 equations); **[MUGS]** = a modelling choice made by this project;
 **[unverified]** = plausible but not yet checked against a source.
@@ -304,8 +311,8 @@ or, at low fidelity, a parametrised surface field E_c. [std]
   ```
 
   Fusion-gyrotron MIGs operate in the **temperature-limited** regime, so beam
-  current is set by emitter temperature, not by voltage (confirmed: Lawson,
-  EPAC 2004; Introini et al.; Nusinovich et al., Phys. Plasmas 2001).
+  current is set by emitter temperature, not by voltage (confirmed:
+  [@lawson2004scl; @introini_sensitivity_mig; @azimuthal_emission_2001]).
   Consequence: the exponential makes I_b very sensitive to T_e. Emission
   cooling then lowers T_e, which lowers I_b — the mechanism behind the
   **output power drop at the start of a pulse** studied by Badodi et al.
@@ -364,29 +371,48 @@ Notes:
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
 | G0 | Prescribed beam at the gun exit | V, I_b, α, r_b set directly | **current** (MUGS-0) |
-| G1 | Adiabatic gun theory | V_cathode, V_mod, emitter radius and angle, E_c, B_c → α, r_b, estimated spread | planned |
-| G2 | G1 + lumped thermal network + oil + Richardson–Dushman | I_filament, ΔV_filament, oil IN, voltages → T_i(t), I_b(t), BeamState(t) | planned; first true MUGS dynamic states |
-| G3 | 2-D electrostatic trajectory solver with space charge | electrode geometry → beam distribution and spreads | post-v1, possibly never |
+| G1 | Adiabatic gun theory | `MagnetronInjectionGeometry` (emitter radius, slant angle, cathode surface field E_c; V_mod for triodes) + B_c → `MagnetronInjectionReport` (α, r_b, estimated spread) | post-v1 |
+| G2 | G1 + lumped thermal network + oil + Richardson–Dushman | + I_filament, ΔV_filament, oil IN → T_i(t), I_b(t), report and BeamState over time | post-v1; first true MUGS dynamic states |
+| G3 | 2-D axisymmetric electrostatic trajectory solver with space charge | full `MagnetronInjectionGeometry` (electrode outlines) → beam distribution and spreads | post-v1, large; possibly via an existing open-source beam-optics code (e.g. IBSimu — suitability unverified) |
 
 G1–G2 enable the "gun → cavity sensitivity" study (how emitter temperature and
 velocity spread propagate to efficiency and mode stability).
 
+**Testing gun geometries [MUGS].** Geometry, solver and scoring are kept
+separate so that any geometry can be run through any level and scored the
+same way:
+
+- **`MagnetronInjectionGeometry`** — a saved, version-controlled description
+  of one gun (one file per design, e.g. `geometries/mig/<name>.toml`):
+  emitter radius, length and slant angle; electrode outlines (cathode nose,
+  anode(s), extender) as (r, z) point lists; gun type (diode/triode);
+  voltages; gun-coil settings. G1 uses only the emitter and field
+  parameters; G3 uses the outlines.
+- **`MagnetronInjectionReport`** — the same figures of merit from every level:
+  α and its spread, energy spread, guiding-centre radius and spread at the
+  cavity, peak electric field on the cathode (breakdown risk), and a
+  trapping-risk flag [@pagonakis2016trapping]. It carries a `BeamState`
+  (§2.6), so any result feeds the beam tunnel and cavity directly.
+- **Sweeps** — batch runs over many geometries (EliteDesk), stored as result
+  records and viewable in mugs-web.
+- **Validation** — the TH1507 geometry is not public (§1.6), so synthetic
+  geometries are scored against W7-X's published integral figures. A MIG whose
+  geometry *is* published is the cleaner benchmark: the solver should
+  reproduce that paper's α and spreads from its own outlines (candidate:
+  [@mig140ghz_jfe2010], if its outlines are given).
+
 ### 1.6 Sources and open questions
 
 Sources:
-- Novarese et al., *Fusion Eng. Des.* 218 (2025) 115157 — §3.1, Eq. 2, Fig. 4.
-- Badodi, Cammi, Leggieri, Sanchez, Savoldi, "A New Lumped Approach for the
-  Simulation of the Magnetron Injection Gun for MegaWatt-Class EU Gyrotrons",
-  *Energies* 14 (2021) 2068.
-- Antonione et al., "Development and benchmarking of a thermal lumped model for
-  the magnetron injection gun of the MW-power ITER European gyrotron",
-  *Nucl. Fusion* 65 (2025) 036034.
-- Introini et al., "Sensitivity Analysis of the Lumped Thermal Model of the EU
-  170 GHz Gyrotron Magnetron Injection Gun", IEEE Trans. Plasma Sci.
-- Shinya et al., "Automation of gyrotron electron beam current for fusion
-  devices", *Nucl. Fusion* (2024).
-- Lawson, "Space-charge-limited magnetron injection guns for gyroklystrons",
-  EPAC 2004 (TL vs SCL guns).
+- [@novarese2025integrated] — §3.1, Eq. 2, Fig. 4.
+- [@badodi2021lumped] — lumped thermal + emission model; start-of-pulse power drop.
+- [@antonione2025thermal] — benchmarked lumped MIG thermal model.
+- [@introini_sensitivity_mig] — sensitivity analysis; temperature-limited emission.
+- [@shinya2024automation] — closed-loop beam-current control (QST).
+- [@lawson2004scl] — temperature-limited vs space-charge-limited guns.
+- [@dammertz_w7x_kit; @dammertz2002tps] — W7-X gun type and cathode data.
+- [@pagonakis2018overview; @thumm2018operational] — MIG theory and spread sources.
+- Annotated reading list: `research/MIG_REFERENCES.md`.
 
 Open questions:
 - **Research task** ([issue #1](https://github.com/n8k/MUGS/issues/1), which
@@ -579,21 +605,12 @@ interaction models, which integrate many electrons anyway (MUGS-2/3).
 ### 2.7 Sources and open questions
 
 Sources:
-- Novarese et al. (2025) — §3.2, Eq. 3, Fig. 5.
-- Genoud, Alberti, Tran et al., "Parasitic Oscillations in Smooth-Wall
-  Circular Symmetric Gyrotron Beam Ducts", *J. Infrared Milli Terahz Waves*
-  40, 131–149 (2019).
-- Ioannidis, Chelis, Gantenbein, Rzesnicki, Jelonnek, "Experimental
-  Classification and Enhanced Suppression of Parasitic Oscillations in
-  Gyrotron Beam Tunnels", IEEE Trans. Electron Devices (2020/21).
-- Avramidis, Ioannidis, Tigelis, "Improved Suppression of Parasitic
-  Oscillations in Gyrotron Beam Tunnels by Proper Selection of the Lossy
-  Ceramic Material", IEEE Trans. Electron Devices 65(6), 2301–2307 (2018).
-- Schmid et al., "Recent achievements on tests of series gyrotrons for W7-X
-  and planned extension at the KIT Gyrotron Test Facility" (corrugated beam
-  tunnel).
-- Chen, *Introduction to Plasma Physics*, ch. 2 (adiabatic invariants,
-  magnetic mirrors).
+- [@novarese2025integrated] — §3.2, Eq. 3, Fig. 5.
+- [@genoud2019parasitic; @epfl_gyro_bwi_thesis] — gyro-backward-wave instability, spread dependence.
+- [@ioannidis2020parasitic; @avramidis2018lossy] — stacked / lossy-ceramic beam tunnels.
+- [@schmid_recent_w7x] — W7-X series tubes, corrugated beam tunnel.
+- [@pagonakis2016trapping] — electron trapping.
+- [@chen_plasma] — adiabatic invariants, magnetic mirrors (ch. 2).
 
 Open questions:
 - W7-X beam-tunnel geometry (radius profile, ring layout, ceramic material),
@@ -847,19 +864,14 @@ need updating; that change re-opens PROJECT.md for approval.
 ### 3.7 Sources and open questions
 
 Sources:
-- Novarese et al. (2025) — §3.3, Eq. 4, Fig. 6.
-- Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator W7-X"
-  (KIT) — Q self-consistent 1100, cold 855; 140.3 → 139.8 GHz thermal shift;
-  cathode half angle 21.8°.
-- Dammertz et al., "Development of a 140-GHz 1-MW continuous wave gyrotron for
-  the W7-X stellarator", IEEE Trans. Plasma Sci. 30 (2002), doi
-  10.1109/TPS.2002.801509 — ~30 % without, ~50 % with depression.
-- KIT, "Separation of thermal expansion and beam charge neutralization effects
-  in high power 140 GHz CW gyrotrons" (W7-X tube; frequency drop over the
-  first seconds of long pulses).
-- Nusinovich, *Introduction to the Physics of Gyrotrons*, ch. 2–4; Kartikeyan,
-  Borie & Thumm, *Gyrotrons* (Springer 2004).
-- Avramides et al., EURIDICE, EPJ Web Conf. 32, 04016 (2012).
+- [@novarese2025integrated] — §3.3, Eq. 4, Fig. 6.
+- [@dammertz_w7x_kit] — Q self-consistent 1100, cold 855; 140.3 → 139.8 GHz
+  thermal shift; cathode half angle 21.8°.
+- [@dammertz2002tps] — ~30 % without, ~50 % with depression.
+- [@kit_thermal_neutralization] — frequency drop in the first seconds of long pulses.
+- [@nusinovich2004introduction] ch. 2–4; [@kartikeyan2004gyrotrons];
+  [@danly1986generalized] — interaction theory.
+- [@avramides2012euridice; @wu2025rock] — interaction codes.
 
 Open questions:
 - The W7-X cavity **wall profile** R(z) (taper angles and lengths) — needed for
@@ -1027,13 +1039,10 @@ Gaussian content.
 ### 4.6 Sources and open questions
 
 Sources:
-- Novarese et al. (2025) — §3.4, Eq. 5, Fig. 7.
-- Dammertz et al., "Progress in the development of 1 MW CW gyrotrons for the
-  stellarator W7-X" and "The 140-GHz 1-MW CW Gyrotron for the Stellarator
-  W7-X" (internal Q.O. converter; stainless-steel absorber and relief window
-  for stray radiation).
-- Kartikeyan, Borie & Thumm, *Gyrotrons* (Springer 2004) — quasi-optical
-  mode converters.
+- [@novarese2025integrated] — §3.4, Eq. 5, Fig. 7.
+- [@dammertz_progress; @dammertz_w7x_kit] — internal Q.O. converter;
+  stainless-steel absorber and relief window for stray radiation.
+- [@kartikeyan2004gyrotrons] — quasi-optical mode converters.
 - Codes cited by Novarese: TWLDO, LOT (synthesis); SURF3D, KarLESS (analysis).
 
 Open questions:
@@ -1188,14 +1197,11 @@ absorption); its temperature and stresses (W2) come later.
 ### 5.6 Sources and open questions
 
 Sources:
-- Novarese et al. (2025) — §3.5, Eq. 6, Fig. 8.
-- Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator W7-X"
-  (disk diameter 106 mm, aperture 88 mm, thickness 1.80 mm) and "Development
-  of a 140 GHz, 1 MW, continuous wave gyrotron for the W7-X stellarator"
-  (edge-cooled single-disk CVD-diamond window).
-- Standard slab transmission: Pozar, *Microwave Engineering* (transmission
-  lines / multiple reflections); thin-disc heat conduction and plate bending:
-  any heat-transfer and strength-of-materials text.
+- [@novarese2025integrated] — §3.5, Eq. 6, Fig. 8.
+- [@dammertz_w7x_kit] — disk diameter 106 mm, aperture 88 mm, thickness 1.80 mm.
+- [@dammertz2001frequenz] — edge-cooled single-disk CVD-diamond window.
+- [@pozar_microwave] — slab transmission; thin-disc heat conduction and plate
+  bending: any heat-transfer and strength-of-materials text.
 
 Open questions:
 - Measured ε_r and tan δ of the W7-X window discs (the 2×10⁻⁵ used here is an
@@ -1343,15 +1349,12 @@ Notes:
 ### 6.6 Sources and open questions
 
 Sources:
-- Novarese et al. (2025) — §3.6, Eq. 7, Fig. 9.
-- Dammertz et al., IEEE Trans. Plasma Sci. 30 (2002) — single-stage depressed
-  collector; depression up to 33 kV; ~30 % → ~50 % efficiency.
-- Dammertz et al., "The 140-GHz 1-MW CW Gyrotron for the Stellarator W7-X" —
-  1.15 MW at 26.3 kV depression (pre-prototype "Maquette").
-- KIT, "Simulation of the gyrotron interaction / collector simulation"
-  overview (conventional sweeping and rotating-field sweeping).
-- Schmid et al., "Recent achievements on tests of series gyrotrons for W7-X…"
-  (50 Hz transverse-field sweep system).
+- [@novarese2025integrated] — §3.6, Eq. 7, Fig. 9.
+- [@dammertz2002tps] — single-stage depressed collector; depression up to
+  33 kV; ~30 % → ~50 % efficiency.
+- [@dammertz_w7x_kit] — 1.15 MW at 26.3 kV depression (pre-prototype "Maquette").
+- [@kit_gyrotron_simulation_overview] — conventional and rotating-field sweeping.
+- [@schmid_recent_w7x] — 50 Hz transverse-field sweep system.
 
 Open questions:
 - TH1507 collector geometry (radius, length, wall thickness) and sweep system

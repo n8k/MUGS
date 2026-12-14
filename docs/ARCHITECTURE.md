@@ -66,6 +66,7 @@ flowchart LR
   | `interaction` | MUGS-2/3 | `BeamState` (space-charge corrected) + cavity field → efficiency, `WaveState`, spent `BeamState` with energy distribution, cavity `Losses` (MODEL.md §3, C2–C3) |
   | `qo` | M6 | `WaveState` (cavity mode) + spent `BeamState` → Gaussian `WaveState`, spent `BeamState` passed on, Q.O. `Losses` (ohmic + stray) from stated parameters (MODEL.md §4, Q0) |
   | `window` | M6 | Gaussian `WaveState` + disc thickness, ε_r, tan δ → transmitted and reflected `WaveState`, absorbed power `Losses` (MODEL.md §5, W1) |
+  | `mig` | post-v1 | `MagnetronInjectionGeometry` (+ B from `magnet`) → level G1/G2/G3 solver → `MagnetronInjectionReport` incl. gun-exit `BeamState` (MODEL.md §1.5) |
   | `collector` | M6 | spent `BeamState` + depression voltage → recovered power, heat, reflected fraction, total efficiency (MODEL.md §6, K0) |
   | `balance` | M6 | all stages' `Losses` + beam power → energy-balance residual (MODEL.md §0.7) |
   | `chain` | MUGS-1+ | `GyrotronParams` → runs available stages → `ChainResult` |
@@ -86,6 +87,25 @@ flowchart LR
   matplotlib; pytest (dev).
 - Interfaces exposed: Python API; CLI `python -m mugs.chain --params <file.toml>
   --out <dir>` (M5) for batch runs; `examples/` scripts.
+
+### Magnetron injection gun interface (post-v1, designed now)
+
+So that gun geometries can be tested later without changing the rest of the
+chain (MODEL.md §1.5):
+
+- `MagnetronInjectionGeometry` — dataclass loaded from / saved to
+  `geometries/mig/<name>.toml`; schema-versioned; electrode outlines as (r, z)
+  point lists in metres; units SI.
+- Solver protocol: `solve(geometry, field: FieldMap, level) ->
+  MagnetronInjectionReport`. Levels G1 (analytic) and G3 (2-D electron optics,
+  possibly wrapping an external open-source code) implement the same call.
+- `MagnetronInjectionReport` — figures of merit (α, spreads, r_gc, peak cathode
+  field, trapping flag) plus the gun-exit `BeamState`, so it plugs into the
+  beam-tunnel stage unchanged.
+- Sweeps reuse the chain runner and result records (M5): a sweep file lists
+  geometries or parameter ranges; each run is one result record.
+- Until the `mig` module exists, the chain starts from a prescribed
+  `BeamState` (level G0), which is what v1 does.
 
 ### mugs-web
 

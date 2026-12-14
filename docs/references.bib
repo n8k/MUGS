@@ -1,0 +1,522 @@
+% MUGS master bibliography
+%
+% One entry per source. Cite by key everywhere else:
+%   Markdown (pandoc style):  [@key]  or  [@key1; @key2]
+%   Python comments:          [@key]
+%
+% Custom fields (ignored by BibTeX/biber, kept for MUGS):
+%   mugs_status — how far the source has been checked:
+%       fulltext   read in full by a human
+%       summary    full text processed through a tool summary, not read line by line
+%       abstract   abstract, conference snippet or search excerpt only
+%       secondary  known only from another source or a reading list; not opened
+%       textbook   standard reference text, cited for general background
+%   mugs_note   — what MUGS uses it for, and anything still to verify
+%
+% Fields marked "to verify" are incomplete: fill them from the paper itself.
+% Upgrade mugs_status whenever a source is actually read.
+
+% ---------------------------------------------------------------------------
+% Framework
+% ---------------------------------------------------------------------------
+
+@article{novarese2025integrated,
+  author      = {Novarese, M. and Cammi, A. and Difonzo, R. and Introini, C. and Savoldi, L.},
+  title       = {An integrated simulator towards a digital twin for {MW}-class Gyrotrons for fusion reactors},
+  journal     = {Fusion Engineering and Design},
+  volume      = {218},
+  pages       = {115157},
+  year        = {2025},
+  doi         = {10.1016/j.fusengdes.2025.115157},
+  url         = {https://iris.polito.it/retrieve/handle/11583/3000411/910794},
+  mugs_status = {summary},
+  mugs_note   = {Basis of MODEL.md decomposition (six components, Eqs. 1-7, Figs. 3-9). First-name initials to verify.}
+}
+
+% ---------------------------------------------------------------------------
+% W7-X 140 GHz TH1507 gyrotron (benchmark tube)
+% ---------------------------------------------------------------------------
+
+@misc{dammertz_w7x_kit,
+  author      = {Dammertz, G. and Alberti, S. and Arnold, A. and Borie, E. and Erckmann, V. and Gantenbein, G. and others},
+  title       = {The 140-{GHz} 1-{MW} {CW} Gyrotron for the Stellarator {W7-X}},
+  howpublished= {Forschungszentrum Karlsruhe publication},
+  year        = {n.d.},
+  url         = {https://fzk.bibliothek.kit.edu/zb/veroeff/57492.pdf},
+  mugs_status = {abstract},
+  mugs_note   = {Design table: 80 kV, 40 A, TE28,8, 139.8 GHz stabilised, 5.56 T, Q 1100 self-consistent / 855 cold, cathode half angle 21.8 deg, 350 mm cathode-cavity, 140.3 -> 139.8 GHz thermal shift, window 106/88/1.80 mm, 1.15 MW at 26.3 kV depression. Year and venue to verify.}
+}
+
+@article{dammertz2002tps,
+  author      = {Dammertz, G. and Alberti, S. and Arnold, A. and Borie, E. and Erckmann, V. and Gantenbein, G. and Giguet, E. and Heidinger, R. and Hogge, J. P. and Illy, S. and others},
+  title       = {Development of a 140-{GHz} 1-{MW} continuous wave gyrotron for the {W7-X} stellarator},
+  journal     = {IEEE Transactions on Plasma Science},
+  volume      = {30},
+  number      = {3},
+  year        = {2002},
+  doi         = {10.1109/TPS.2002.801509},
+  mugs_status = {abstract},
+  mugs_note   = {Efficiency ~30 % without, ~50 % with depression; depression up to 33 kV; diode-type MIG; single-stage depressed collector. Pages to verify.}
+}
+
+@article{dammertz2001frequenz,
+  author      = {Dammertz, G. and Alberti, S. and Arnold, A. and others},
+  title       = {Development of a 140 {GHz}, 1 {MW}, continuous wave gyrotron for the {W7-X} stellarator},
+  journal     = {Frequenz},
+  year        = {2001},
+  url         = {https://infoscience.epfl.ch/record/119847},
+  mugs_status = {abstract},
+  mugs_note   = {Edge-cooled single-disk CVD-diamond window; 49 % efficiency with depression. Volume/pages to verify.}
+}
+
+@misc{dammertz_progress,
+  author      = {Dammertz, G. and Alberti, S. and Arnold, A. and Brand, P. and Braune, H. and Borie, E. and Erckmann, V. and Gantenbein, G. and Giguet, E. and Heidinger, R. and others},
+  title       = {Progress in the development of 1 {MW} {CW} gyrotrons for the stellarator {W7-X}},
+  year        = {n.d.},
+  url         = {https://core.ac.uk/download/210818495.pdf},
+  mugs_status = {abstract},
+  mugs_note   = {81 kV, 40 A, depression < 35 kV; stainless-steel absorber and relief window for stray radiation. Year and venue to verify.}
+}
+
+@misc{gantenbein_w7x_iaea,
+  author      = {Gantenbein, G. and Alberti, S. and Arnold, A. and Dammertz, G. and Erckmann, V. and others},
+  title       = {Experimental Results of the 1-{MW}, 140-{GHz}, {CW} Gyrotron for {W7-X}},
+  howpublished= {IAEA Fusion Energy Conference, paper IT/2-4Re},
+  year        = {n.d.},
+  url         = {https://infoscience.epfl.ch/record/124550/files/068022501.pdf},
+  mugs_status = {abstract},
+  mugs_note   = {Used in MUGS-0 reference.py. Conference year to verify.}
+}
+
+@misc{schmid_recent_w7x,
+  author      = {Schmid, M. and others},
+  title       = {Recent achievements on tests of series gyrotrons for {W7-X} and planned extension at the {KIT} Gyrotron Test Facility},
+  year        = {n.d.},
+  url         = {https://pure.mpg.de/pubman/item/item_2145385_1/component/file_2145384/Schmid_Recent.pdf},
+  mugs_status = {abstract},
+  mugs_note   = {Parasitic beam-tunnel oscillations in W7-X series tubes, cured by a corrugated beam tunnel; 50 Hz transverse-field sweep. Year to verify.}
+}
+
+@misc{kit_thermal_neutralization,
+  author      = {{KIT}},
+  title       = {Separation of thermal expansion and beam charge neutralization effects in high power 140 {GHz} {CW} gyrotrons},
+  year        = {n.d.},
+  url         = {https://manuscript.isc.ac/Inventory/49/227346.htm},
+  mugs_status = {abstract},
+  mugs_note   = {Frequency drop of a few hundred MHz in the first seconds of long pulses = cavity expansion + neutralisation by ionised residual gas. Authors and venue to verify.}
+}
+
+@misc{kit_gyrotron_simulation_overview,
+  author      = {{KIT}},
+  title       = {Simulation and optimisation of high power {CW} gyrotrons (slides: interaction, beam instabilities, collector sweeping)},
+  year        = {n.d.},
+  url         = {https://publikationen.bibliothek.kit.edu/230073303/3815334},
+  mugs_status = {abstract},
+  mugs_note   = {2.5D PIC for gun and collector; conventional and rotating-field collector sweeping. Authors and title to verify.}
+}
+
+@article{ponomarenko2024edl,
+  author      = {Ponomarenko, S. and others},
+  title       = {Experimental Results of the Novel 1.5-{MW}-Class 140-{GHz} Continuous-Wave Gyrotron for the {Wendelstein} {7-X} Stellarator},
+  journal     = {IEEE Electron Device Letters},
+  volume      = {45},
+  number      = {12},
+  pages       = {2550},
+  year        = {2024},
+  url         = {https://publikationen.bibliothek.kit.edu/1000176886/155849709},
+  mugs_status = {abstract},
+  mugs_note   = {TH1507U, TE28,10; 1.3 MW for 3 min at 45.9 % total efficiency. First author's initial to verify.}
+}
+
+@misc{avramidis_towards15mw,
+  author      = {Avramidis, K. A. and others},
+  title       = {Towards a 1.5 {MW}, 140 {GHz} gyrotron for the upgraded {ECRH} system at {W7-X}},
+  year        = {n.d.},
+  url         = {https://publikationen.bibliothek.kit.edu/1000130349/133363831},
+  mugs_status = {secondary},
+  mugs_note   = {TH1507U design; see research/MIG_REFERENCES.md. Year and venue to verify.}
+}
+
+% ---------------------------------------------------------------------------
+% Magnetron injection gun
+% ---------------------------------------------------------------------------
+
+@article{badodi2021lumped,
+  author      = {Badodi, N. and Cammi, A. and Leggieri, A. and Sanchez, F. and Savoldi, L.},
+  title       = {A New Lumped Approach for the Simulation of the Magnetron Injection Gun for {MegaWatt}-Class {EU} Gyrotrons},
+  journal     = {Energies},
+  volume      = {14},
+  pages       = {2068},
+  year        = {2021},
+  doi         = {10.3390/en14082068},
+  mugs_status = {abstract},
+  mugs_note   = {Lumped thermal + emission model; start-of-pulse power drop. Open access: read in full before G2.}
+}
+
+@article{antonione2025thermal,
+  author      = {Antonione, A. and Bertazzoni, R. and Carannante, G. and Cindric, K. and Ferrari, M. and Leggieri, A. and others},
+  title       = {Development and benchmarking of a thermal lumped model for the magnetron injection gun of the {MW}-power {ITER} European gyrotron},
+  journal     = {Nuclear Fusion},
+  volume      = {65},
+  pages       = {036034},
+  year        = {2025},
+  url         = {https://publikationen.bibliothek.kit.edu/1000179821/157476350},
+  mugs_status = {abstract},
+  mugs_note   = {Benchmarked lumped MIG thermal model, re-implemented in C++.}
+}
+
+@article{introini_sensitivity_mig,
+  author      = {Introini, C. and Badodi, N. and Bertazzoni, R. and Carannante, G. and Hogge, J.-P. and Illy, S. and others},
+  title       = {Sensitivity Analysis of the Lumped Thermal Model of the {EU} 170 {GHz} Gyrotron Magnetron Injection Gun},
+  journal     = {IEEE Transactions on Plasma Science},
+  year        = {n.d.},
+  url         = {https://publikationen.bibliothek.kit.edu/1000167894/152943318},
+  mugs_status = {abstract},
+  mugs_note   = {States the EU gyrotron MIG is temperature-limited. Year/volume to verify.}
+}
+
+@article{shinya2024automation,
+  author      = {Shinya, T. and Ikeda, R. and Hayashi, K. and Tsuneyama, M. and Nakai, T. and Yajima, S. and Yoshimura, Y. and others},
+  title       = {Automation of gyrotron electron beam current for fusion devices},
+  journal     = {Nuclear Fusion},
+  year        = {2024},
+  url         = {https://doaj.org/article/5ad760cb06fe4e8e87cf6248a1ab9486},
+  mugs_status = {abstract},
+  mugs_note   = {QST: beam current held at 47 A within +-0.5 % for 900 s via cathode-heater control. Volume/article number to verify.}
+}
+
+@inproceedings{lawson2004scl,
+  author      = {Lawson, W.},
+  title       = {Space-Charge-Limited Magnetron Injection Guns for Gyroklystrons},
+  booktitle   = {Proceedings of EPAC 2004},
+  note        = {Paper TUPKF055},
+  year        = {2004},
+  url         = {https://accelconf.web.cern.ch/e04/PAPERS/TUPKF055.PDF},
+  mugs_status = {abstract},
+  mugs_note   = {Temperature-limited MIG is the standard for gyro-devices.}
+}
+
+@article{azimuthal_emission_2001,
+  author      = {{to verify}},
+  title       = {Effect of the azimuthal inhomogeneity of electron emission on gyrotron operation},
+  journal     = {Physics of Plasmas},
+  year        = {2001},
+  doi         = {10.1063/1.1379968},
+  mugs_status = {abstract},
+  mugs_note   = {MW gyrotron MIGs are temperature-limited; azimuthal non-uniformity studied with MAGY. Authors to verify.}
+}
+
+@article{pagonakis2016trapping,
+  author      = {Pagonakis, I. Gr. and others},
+  title       = {Electron trapping mechanisms in magnetron injection guns},
+  journal     = {Physics of Plasmas},
+  volume      = {23},
+  pages       = {023105},
+  year        = {2016},
+  url         = {https://pubs.aip.org/aip/pop/article-abstract/23/2/023105/318463/Electron-trapping-mechanisms-in-magnetron},
+  mugs_status = {secondary},
+  mugs_note   = {Adiabatic trap and magnetic potential well. From research/MIG_REFERENCES.md.}
+}
+
+@misc{pagonakis2018overview,
+  author      = {Pagonakis, I. Gr. and others},
+  title       = {Overview on recent progress in {MIG} theory and design for high power gyrotrons},
+  howpublished= {EUROfusion WPHCD-CPR(18) 20583},
+  year        = {2018},
+  url         = {https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPHCDCPR18_20583_submitted-4.pdf},
+  mugs_status = {secondary},
+  mugs_note   = {MIG review. From research/MIG_REFERENCES.md.}
+}
+
+@misc{thumm2018operational,
+  author      = {Thumm, M. and others},
+  title       = {Design Studies and Analysis of Operational Limits},
+  howpublished= {EUROfusion WPHCD-PR(18) 19949},
+  year        = {2018},
+  url         = {https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPHCDPR18_19949_submitted.pdf},
+  mugs_status = {secondary},
+  mugs_note   = {Emitter roughness and non-uniform emission as sources of velocity spread. Full title to verify.}
+}
+
+@misc{esray_code,
+  author      = {{to verify}},
+  title       = {Gyrotron electron gun and collector simulation with the {ESRAY} beam optics code},
+  year        = {n.d.},
+  url         = {https://www.researchgate.net/publication/308867811_Gyrotron_electron_gun_and_collector_simulation_with_the_ESRAY_beam_optics_code},
+  mugs_status = {secondary},
+  mugs_note   = {ESRAY (KIT). From research/MIG_REFERENCES.md.}
+}
+
+@misc{ariadne_code,
+  author      = {Pagonakis, I. Gr. and others},
+  title       = {The self-consistent {3D} trajectory electrostatic code {ARIADNE} for gyrotron beam tunnel simulation},
+  year        = {n.d.},
+  url         = {https://www.researchgate.net/publication/224613419_The_self-consistent_3D_trajectory_electrostatic_code_ARIADNE_for_gyrotron_beam_tunnel_simulation},
+  mugs_status = {secondary},
+  mugs_note   = {ARIADNE. Authors and year to verify. From research/MIG_REFERENCES.md.}
+}
+
+@misc{thales_th1507,
+  author      = {{to verify}},
+  title       = {{THALES} {TH1507} 140 {GHz} 1 {MW} {CW} Gyrotron for {W7-X} Stellarator},
+  year        = {n.d.},
+  url         = {https://www.researchgate.net/publication/336704333_THALES_TH1507_140_GHz_1_MW_CW_Gyrotron_for_W7-X_Stellarator},
+  mugs_status = {secondary},
+  mugs_note   = {From research/MIG_REFERENCES.md.}
+}
+
+@article{w7x_gyrotron_fed2005,
+  author      = {{to verify}},
+  title       = {140 {GHz} high-power gyrotron development for the stellarator {W7-X}},
+  journal     = {Fusion Engineering and Design},
+  year        = {2005},
+  url         = {https://www.sciencedirect.com/science/article/abs/pii/S0920379605001791},
+  mugs_status = {secondary},
+  mugs_note   = {From research/MIG_REFERENCES.md.}
+}
+
+@article{w7x_2mw_te28_12_fed2025,
+  author      = {{to verify}},
+  title       = {Design considerations for a {TE28,12}-mode 2-{MW}, 140-{GHz} gyrotron for the {ECRH} system at {W7-X}},
+  journal     = {Fusion Engineering and Design},
+  year        = {2025},
+  url         = {https://www.sciencedirect.com/science/article/pii/S0920379625006611},
+  mugs_status = {secondary},
+  mugs_note   = {Diode vs triode MIG for stronger space-charge depression. From research/MIG_REFERENCES.md.}
+}
+
+@article{mig140ghz_jfe2010,
+  author      = {{to verify}},
+  title       = {Design of Electron Gun for 1.5 {MW}, 140 {GHz} Gyrotron},
+  journal     = {Journal of Fusion Energy},
+  year        = {2010},
+  doi         = {10.1007/s10894-010-9343-6},
+  mugs_status = {secondary},
+  mugs_note   = {Triode MIG, 1.28 % velocity spread at alpha 1.4. Candidate geometry benchmark if outlines are published.}
+}
+
+% ---------------------------------------------------------------------------
+% Beam tunnel and parasitic oscillations
+% ---------------------------------------------------------------------------
+
+@article{genoud2019parasitic,
+  author      = {Genoud, J. and Alberti, S. and Tran, T. M. and Le Bars, G. and Kaminski, P. and Hogge, J.-Ph. and Avramidis, K. A. and Tran, M. Q.},
+  title       = {Parasitic Oscillations in Smooth-Wall Circular Symmetric Gyrotron Beam Ducts},
+  journal     = {Journal of Infrared, Millimeter, and Terahertz Waves},
+  volume      = {40},
+  pages       = {131--149},
+  year        = {2019},
+  doi         = {10.1007/s10762-018-0548-5},
+  mugs_status = {abstract},
+  mugs_note   = {Gyro-backward-wave instability; start currents.}
+}
+
+@article{ioannidis2020parasitic,
+  author      = {Ioannidis, Z. C. and Chelis, I. and Gantenbein, G. and Rzesnicki, T. and Jelonnek, J.},
+  title       = {Experimental Classification and Enhanced Suppression of Parasitic Oscillations in Gyrotron Beam Tunnels},
+  journal     = {IEEE Transactions on Electron Devices},
+  year        = {2020},
+  url         = {https://publikationen.bibliothek.kit.edu/1000128413},
+  mugs_status = {abstract},
+  mugs_note   = {Stacked dielectric-loaded beam tunnel. Year (2020/2021) and volume to verify.}
+}
+
+@article{avramidis2018lossy,
+  author      = {Avramidis, K. A. and Ioannidis, Z. C. and Tigelis, I. G.},
+  title       = {Improved Suppression of Parasitic Oscillations in Gyrotron Beam Tunnels by Proper Selection of the Lossy Ceramic Material},
+  journal     = {IEEE Transactions on Electron Devices},
+  volume      = {65},
+  number      = {6},
+  pages       = {2301--2307},
+  year        = {2018},
+  mugs_status = {secondary},
+  mugs_note   = {Cited in the reference list of genoud2019parasitic.}
+}
+
+@phdthesis{epfl_gyro_bwi_thesis,
+  author      = {{to verify}},
+  title       = {Advanced linear models for gyro-backward wave instabilities in gyrotrons},
+  school      = {EPFL},
+  year        = {n.d.},
+  url         = {https://infoscience.epfl.ch/record/265418},
+  mugs_status = {abstract},
+  mugs_note   = {Backward-wave nature -> strong velocity-spread dependence; TWANGlinspread. Author (likely Genoud) and year to verify.}
+}
+
+% ---------------------------------------------------------------------------
+% Cavity interaction codes
+% ---------------------------------------------------------------------------
+
+@article{avramides2012euridice,
+  author      = {Avramides, K. A. and Pagonakis, I. Gr. and Iatrou, C. T. and Vomvoridis, J. L.},
+  title       = {{EURIDICE}: A code-package for gyrotron interaction simulations and cavity design},
+  journal     = {EPJ Web of Conferences},
+  volume      = {32},
+  pages       = {04016},
+  year        = {2012},
+  url         = {https://publikationen.bibliothek.kit.edu/1000040643/7060696},
+  mugs_status = {abstract},
+  mugs_note   = {Benchmarked against KIT's CAVITY package.}
+}
+
+@article{wu2025rock,
+  author      = {Wu, C. and Feuerstein, L. and Schmidt, A. and Illy, S. and Thumm, M. and Jelonnek, J.},
+  title       = {Relativistic oscillator calculation kit ({ROCK}): multimode interaction model},
+  journal     = {Journal of Infrared, Millimeter, and Terahertz Waves},
+  year        = {2025},
+  url         = {https://publikationen.bibliothek.kit.edu/1000183258/162638233},
+  mugs_status = {abstract},
+  mugs_note   = {Self-consistent time-dependent multimode multi-harmonic FEM code. Exact title and volume to verify.}
+}
+
+@article{danly1986generalized,
+  author      = {Danly, B. G. and Temkin, R. J.},
+  title       = {Generalized nonlinear harmonic gyrotron theory},
+  journal     = {Physics of Fluids},
+  year        = {1986},
+  mugs_status = {secondary},
+  mugs_note   = {Normalised slow-variable equations (MODEL.md 3.2b). Volume/pages to verify.}
+}
+
+% ---------------------------------------------------------------------------
+% Textbooks and general references
+% ---------------------------------------------------------------------------
+
+@book{nusinovich2004introduction,
+  author      = {Nusinovich, G. S.},
+  title       = {Introduction to the Physics of Gyrotrons},
+  publisher   = {Johns Hopkins University Press},
+  year        = {2004},
+  mugs_status = {textbook},
+  mugs_note   = {Core text for cavity interaction (MODEL.md 3).}
+}
+
+@book{kartikeyan2004gyrotrons,
+  author      = {Kartikeyan, M. V. and Borie, E. and Thumm, M.},
+  title       = {Gyrotrons: High Power Microwave and Millimeter Wave Technology},
+  publisher   = {Springer},
+  year        = {2004},
+  mugs_status = {textbook},
+  mugs_note   = {Reference text incl. quasi-optical converters.}
+}
+
+@book{chen_plasma,
+  author      = {Chen, F. F.},
+  title       = {Introduction to Plasma Physics and Controlled Fusion},
+  publisher   = {Springer},
+  year        = {2016},
+  edition     = {3rd},
+  mugs_status = {textbook},
+  mugs_note   = {Single-particle motion, adiabatic invariants, mirrors (ch. 2).}
+}
+
+@book{griffiths_electrodynamics,
+  author      = {Griffiths, D. J.},
+  title       = {Introduction to Electrodynamics},
+  publisher   = {Cambridge University Press},
+  year        = {2017},
+  edition     = {4th},
+  mugs_status = {textbook},
+  mugs_note   = {Magnetostatics, vector potential, relativity.}
+}
+
+@book{jackson_classical,
+  author      = {Jackson, J. D.},
+  title       = {Classical Electrodynamics},
+  publisher   = {Wiley},
+  year        = {1999},
+  edition     = {3rd},
+  mugs_status = {textbook},
+  mugs_note   = {Elliptic-integral field of a current loop (sec. 5.5).}
+}
+
+@book{pozar_microwave,
+  author      = {Pozar, D. M.},
+  title       = {Microwave Engineering},
+  publisher   = {Wiley},
+  year        = {2011},
+  edition     = {4th},
+  mugs_status = {textbook},
+  mugs_note   = {Circular waveguides, resonators, slab transmission.}
+}
+
+@book{birdsall_langdon,
+  author      = {Birdsall, C. K. and Langdon, A. B.},
+  title       = {Plasma Physics via Computer Simulation},
+  publisher   = {CRC Press},
+  year        = {2004},
+  mugs_status = {textbook},
+  mugs_note   = {Boris pusher.}
+}
+
+@article{qin2013boris,
+  author      = {Qin, H. and Zhang, S. and Xiao, J. and Liu, J. and Sun, Y. and Tang, W. M.},
+  title       = {Why is {Boris} algorithm so good?},
+  journal     = {Physics of Plasmas},
+  volume      = {20},
+  pages       = {084503},
+  year        = {2013},
+  mugs_status = {secondary},
+  mugs_note   = {Volume-preserving property of the Boris pusher.}
+}
+
+% ---------------------------------------------------------------------------
+% Further TH1507 / TH1507U items from research/MIG_REFERENCES.md (not opened)
+% ---------------------------------------------------------------------------
+
+@misc{w7x_longpulse_osti,
+  author      = {{to verify}},
+  title       = {Experimental results of the 140 {GHz}, 1 {MW} long-pulse gyrotron for {W7-X}},
+  year        = {n.d.},
+  url         = {https://www.osti.gov/etdeweb/biblio/20410897},
+  mugs_status = {secondary},
+  mugs_note   = {From research/MIG_REFERENCES.md.}
+}
+
+@misc{fzk_status_w7x,
+  author      = {{to verify}},
+  title       = {Status of the 1-{MW}, 140 {GHz}, {CW} Gyrotron {W7-X}},
+  howpublished= {Forschungszentrum Karlsruhe},
+  year        = {n.d.},
+  url         = {http://bibliothek.fzk.de/zb/veroeff/64297.htm},
+  mugs_status = {secondary},
+  mugs_note   = {From research/MIG_REFERENCES.md.}
+}
+
+@misc{fzk_ecrh_w7x_10mw,
+  author      = {{to verify}},
+  title       = {The 10 {MW} {ECRH} and {CD} System for {W7-X}},
+  howpublished= {Forschungszentrum Karlsruhe},
+  year        = {n.d.},
+  url         = {https://fzk.bibliothek.kit.edu/zb/veroeff/55639.pdf},
+  mugs_status = {secondary},
+  mugs_note   = {From research/MIG_REFERENCES.md.}
+}
+
+@misc{mpg_th1507u_gun_report,
+  author      = {{to verify}},
+  title       = {Design report on the 1.5 {MW} {TH1507U} magnetron injection gun},
+  howpublished= {Max-Planck-Gesellschaft repository},
+  year        = {n.d.},
+  url         = {https://pure.mpg.de/rest/items/item_3292687_4/component/file_3292864/content},
+  mugs_status = {secondary},
+  mugs_note   = {Title is descriptive, not the real title. Source of the TH1507U simulated spreads (2 % / 0.03 % / 3.6 %)? to verify.}
+}
+
+@misc{kit_th1507u_a,
+  author      = {{to verify}},
+  title       = {{KIT} publication on the {TH1507U} gyrotron (1000177135)},
+  year        = {n.d.},
+  url         = {https://publikationen.bibliothek.kit.edu/1000177135/158167795},
+  mugs_status = {secondary},
+  mugs_note   = {Title, authors to verify. From research/MIG_REFERENCES.md.}
+}
+
+@misc{kit_th1507u_b,
+  author      = {{to verify}},
+  title       = {{KIT} publication on the {TH1507U} gyrotron (1000131501)},
+  year        = {n.d.},
+  url         = {https://publikationen.bibliothek.kit.edu/1000131501/109780474},
+  mugs_status = {secondary},
+  mugs_note   = {Title, authors to verify. From research/MIG_REFERENCES.md.}
+}
