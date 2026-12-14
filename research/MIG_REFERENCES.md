@@ -1,0 +1,103 @@
+# Magnetron Injection Gun (MIG) references: TH1507 family
+
+An annotated reading list for a future MUGS `gun` module. It was compiled from a web search on
+2026-12-14. Notes come from abstracts, conference slides and search excerpts, **not full
+texts**. Check numbers against the papers before using them as benchmarks.
+
+## TH1507 gun (1 MW, TE28,8)
+
+- **Type:** temperature-limited diode MIG (no intermediate anode).
+- **Design point:** 80 kV (about 81 kV in some reports), 40 A, average α ≈ 1.3, with a spread of
+  about 1.2 reported at that point.
+
+References:
+
+- *THALES TH1507 140 GHz 1 MW CW Gyrotron for W7-X Stellarator*:
+  <https://www.researchgate.net/publication/336704333_THALES_TH1507_140_GHz_1_MW_CW_Gyrotron_for_W7-X_Stellarator>
+- *Experimental Results of the 1-MW, 140-GHz, CW Gyrotron for W7-X* (IAEA, MPG repository):
+  <https://pure.mpg.de/rest/items/item_2143054_1/component/file_2143053/content?download=true>
+- *140 GHz high-power gyrotron development for the stellarator W7-X*, Fusion Eng. Des. (2005):
+  <https://www.sciencedirect.com/science/article/abs/pii/S0920379605001791>
+- *Experimental results of the 140 GHz, 1 MW long-pulse gyrotron for W7-X* (OSTI):
+  <https://www.osti.gov/etdeweb/biblio/20410897>
+- *Status of the 1-MW, 140 GHz, CW Gyrotron W7-X* (FZK): <http://bibliothek.fzk.de/zb/veroeff/64297.htm>
+- *The 10 MW ECRH and CD System for W7-X* (FZK): <https://fzk.bibliothek.kit.edu/zb/veroeff/55639.pdf>
+
+## TH1507U (1.5 MW, TE28,10): the most detailed gun-design material
+
+- **Same gun family:** still a diode gun, adapted to run up to 60 A.
+- **Same emitter, reshaped electrodes:** the emitter ring is kept. The cathode nose and extender
+  contours were optimized so the gun is less sensitive to a misaligned ring.
+- **Emitter moved:** the ring was shifted about 2 cm to stop emission from the rear of the
+  cathode, which was forming a beam halo.
+- **Codes:** designed with ARIADNE and cross-checked with ESRAY.
+- **Beam quality assumed in the simulations:** about 2% rms transverse velocity spread, 0.03%
+  energy spread and 3.6% guiding-centre spread, at 80 keV, 55 A and α = 1.2.
+- **Same beam radius:** unchanged from the TH1507, with a slightly larger cavity radius.
+- **Test results:** 1.5 MW in 1 ms pulses; 1.3 MW for 3 minutes at 45.9% total efficiency;
+  1.2 MW for 580 s with no parasitic modes.
+- **Power-supply limits quoted in one source:** cathode voltage below 65 kV, beam current below
+  60 A. This may refer to the KIT prototype rather than the Thales tube; check before using.
+
+References:
+
+- *Towards a 1.5 MW, 140 GHz gyrotron for the upgraded ECRH system at W7-X* (KIT):
+  <https://publikationen.bibliothek.kit.edu/1000130349/133363831>
+- MPG design report on the 1.5 MW gun:
+  <https://pure.mpg.de/rest/items/item_3292687_4/component/file_3292864/content>
+- *Experimental Results of the Novel 1.5-MW-Class 140-GHz CW Gyrotron for W7-X*:
+  <https://www.researchgate.net/publication/385122536_Experimental_Results_of_the_Novel_15-MW-Class_140-GHz_Continuous-Wave_Gyrotron_for_the_Wendelstein_7-X_Stellarator>
+- Thumm et al., *Design Studies and Analysis of Operational Limits* (EUROfusion WPHCD-PR(18)
+  19949). Covers emitter roughness and non-uniform emission as extra sources of velocity spread:
+  <https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPHCDPR18_19949_submitted.pdf>
+- Further KIT papers on the TH1507U:
+  <https://publikationen.bibliothek.kit.edu/1000177135/158167795>,
+  <https://publikationen.bibliothek.kit.edu/1000176886/155849709>,
+  <https://publikationen.bibliothek.kit.edu/1000131501/109780474>
+- Schmid et al., *Recent* (MPG):
+  <https://pure.mpg.de/pubman/item/item_2145385_1/component/file_2145384/Schmid_Recent.pdf>
+
+## Next step: a 2 MW gun (TE28,12)
+
+- *Design considerations for a TE28,12-mode 2-MW, 140-GHz gyrotron for the ECRH system at W7-X*,
+  Fusion Eng. Des. (2025): <https://www.sciencedirect.com/science/article/pii/S0920379625006611>.
+  Compares the TH1507U diode gun with a new triode MIG. The motivation is the stronger
+  space-charge voltage depression in the higher-order mode.
+
+## Physics and codes of MIGs for these gyrotrons
+
+- **Electron trapping:** Pagonakis et al., *Electron trapping mechanisms in magnetron injection
+  guns*, Phys. Plasmas 23, 023105 (2016). Describes two mechanisms, the adiabatic trap and the
+  magnetic potential well, which explain the excess currents seen in some guns:
+  <https://pubs.aip.org/aip/pop/article-abstract/23/2/023105/318463/Electron-trapping-mechanisms-in-magnetron>
+- **Review:** Pagonakis et al., *Overview on recent progress in MIG theory and design for high
+  power gyrotrons* (EUROfusion WPHCD-CPR(18) 20583):
+  <https://scipub.euro-fusion.org/wp-content/uploads/eurofusion/WPHCDCPR18_20583_submitted-4.pdf>
+- **ESRAY code:** *Gyrotron electron gun and collector simulation with the ESRAY beam optics
+  code*: <https://www.researchgate.net/publication/308867811_Gyrotron_electron_gun_and_collector_simulation_with_the_ESRAY_beam_optics_code>
+- **ARIADNE code:** *The self-consistent 3D trajectory electrostatic code ARIADNE for gyrotron
+  beam tunnel simulation*:
+  <https://www.researchgate.net/publication/224613419_The_self-consistent_3D_trajectory_electrostatic_code_ARIADNE_for_gyrotron_beam_tunnel_simulation>
+
+## Related work, but not on the TH1507 itself
+
+- **Cathode heating model:** Badodi et al., *A New Lumped Approach for the Simulation of the
+  Magnetron Injection Gun for MegaWatt-Class EU Gyrotrons*, Energies 14, 2068 (2021), with Thales
+  as a co-author. Open access: <https://doi.org/10.3390/en14082068>. A lumped thermal model of the
+  emitter, coupled to emission current, that explains the power drop shortly after a pulse
+  starts. Validated on the 170 GHz ITER prototype, not the TH1507. Relevant to the "thermal drift
+  loop" idea in `BRAINSTORM.md`. Follow-ups include Antonione et al., Nucl. Fusion (2025), which
+  re-implements the model in C++, and a KIT/IEEE sensitivity analysis.
+- **Another 140 GHz gun:** *Design of Electron Gun for 1.5 MW, 140 GHz Gyrotron*, J. Fusion Energy
+  (2010), a triode design (1.28% velocity spread at α = 1.4) from a different group:
+  <https://link.springer.com/article/10.1007/s10894-010-9343-6>
+
+## Gaps and implications for MUGS
+
+- **Missing geometry:** no source above publishes the TH1507 electrode geometry (cathode and anode
+  contours, emitter slant angle and radius). Thales probably treats it as proprietary.
+- **Consistency:** the current MUGS-0 gun-end inputs (B_gun = 0.237 T, beam radius 10.1 mm,
+  α = 1.3) agree with what has been published.
+- **Approach:** a `gun` module would likely start from a synthetic geometry and check it against
+  the published integral figures: α, velocity and guiding-centre spread, and beam radius set by
+  flux compression.
