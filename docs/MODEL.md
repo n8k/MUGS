@@ -394,9 +394,24 @@ Open questions:
   published TH1507 (W7-X) gun design values. Found so
   far: cathode half angle 21.8°, cathode–cavity distance 350 mm, diode-type
   gun (Dammertz et al.). Still needed: emitter
-  radius and length, modulation-anode voltage, B at cathode, emitter
-  temperature, work function. Needed for G1/G2 benchmarking. (MUGS-0's
+  radius and length, B at cathode, emitter temperature, work function (a
+  diode gun has no modulation anode). Needed for G1/G2 benchmarking. (MUGS-0's
   invented magnet puts the emitter near 50 mm radius; not a real value.)
+- **The TH1507 electrode geometry is probably not public.** The annotated
+  reading list `research/MIG_REFERENCES.md` (2026-12-14) found no source with
+  cathode/anode contours or emitter radius and slant angle, and suggests Thales
+  treats them as proprietary. Consequence for G1: start from a **synthetic
+  gun geometry** and judge it against the published *integral* figures —
+  α ≈ 1.3, velocity and guiding-centre spreads, and the beam radius set by
+  flux compression — not against electrode dimensions. The same list confirms
+  the MUGS-0 gun-end inputs (B_gun = 0.237 T, beam radius 10.1 mm, α = 1.3)
+  agree with published values.
+- **Variants as later benchmarks:** the TH1507U (1.5 MW, TE28,10) keeps the
+  diode-gun family and emitter ring (reshaped electrodes, emitter shifted
+  ~2 cm to suppress a beam halo, up to 60 A; designed with ARIADNE, checked
+  with ESRAY); a 2 MW TE28,12 design study (Fusion Eng. Des. 2025) compares
+  it with a triode MIG because of stronger space-charge depression. See
+  `research/MIG_REFERENCES.md`.
 - How many thermal nodes G2 needs; Badodi/Antonione give a starting topology
   (to read).
 - Whether to model azimuthal emission non-uniformity (affects beam quality and
@@ -583,10 +598,19 @@ Sources:
 Open questions:
 - W7-X beam-tunnel geometry (radius profile, ring layout, ceramic material),
   needed for ΔV_sc and any T2 screening. Add to the TH1507 research task.
-- Typical gun-exit spreads (Δα/α, ΔE/E) for MW MIGs, to seed T1 [to research].
+- Gun-exit spreads to seed T1: `research/MIG_REFERENCES.md` reports the
+  TH1507U gun simulations assumed ≈ 2 % rms transverse-velocity spread,
+  ≈ 0.03 % energy spread and ≈ 3.6 % guiding-centre spread (80 keV, 55 A,
+  α = 1.2). Usable as **seed values**, labelled as such: different tube and
+  operating point, and taken from secondary notes, not full texts. Emitter
+  roughness and non-uniform emission add to the spread (Thumm et al.,
+  EUROfusion WPHCD-PR(18) 19949).
 - NESTOR: original reference and model details (Novarese cites it; not yet
   read).
 - Whether reflected/trapped electrons need their own model or only a flag.
+  Starting point: Pagonakis et al., "Electron trapping mechanisms in
+  magnetron injection guns", Phys. Plasmas 23, 023105 (2016) — the adiabatic
+  trap and the magnetic potential well (listed in `research/MIG_REFERENCES.md`).
 
 ---
 
