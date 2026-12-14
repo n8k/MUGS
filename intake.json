@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "project_name": "mugs",
+  "skeleton": {
+    "docs_sha256": {
+      "ARCHITECTURE.md": "cbb63d1d87406c865dd7357b4e3bbec75f14c25c5d3b08613a97864d3a49f6c2",
+      "PROJECT.md": "ec56fbf7be8bd315be669779d9253784aec4a4f12907ac429c15b17f6fd418bf"
+    },
+    "apps": [
+      {"name": "mugs", "language": "python", "image": false,
+       "reason": "needs SciPy special functions and numerical stack; existing codebase"},
+      {"name": "mugs-web", "language": "python", "image": true,
+       "reason": "imports the mugs library directly"}
+    ],
+    "extra_dirs": ["tests", "examples"],
+    "track_top": ["tests", "examples", "pyproject.toml", "README.md", "LEARNING.md",
+                  "TODO.md", "LICENSE", "mugs0_chain.png"]
+  },
+  "language": "python",
+  "language_reason": "needs SciPy special functions and numerical stack; existing codebase",
+  "toolchain": "nix",
+  "ci_shell": "ci",
+  "lint_cmd": "ruff check .",
+  "test_cmd": "pytest",
+  "build_cmd": "nix build .#mugs",
+  "package_manager": "nix",
+  "image_scan": false,
+  "branch_strategy": "trunk",
+  "triggers": ["push", "pull_request", "manual"]
+}

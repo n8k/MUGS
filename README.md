@@ -33,7 +33,7 @@ detailed. Nothing here is design-grade.
 
 ### Benchmark: W7-X 140 GHz / 1 MW gyrotron (TE28,8)
 
-Run `python examples/mugs0_chain.py`:
+Run `python examples/mugs0_chain.py` inside `nix develop` (or after `pip install -e .`):
 
 | Quantity | MUGS-0 | Published |
 |---|---|---|
@@ -54,7 +54,7 @@ radius sits on the first maximum of the computed coupling factor.
 ## Layout
 
 ```
-mugs/        package (constants, reference, magnet, beam, orbit, modes)
+src/mugs/    package (constants, reference, magnet, beam, orbit, modes)
 examples/    runnable scripts
 tests/       pytest validation — run `pytest`
 LEARNING.md  study roadmap: physics topic -> MUGS module it unlocks
@@ -86,7 +86,7 @@ research/    BRAINSTORM.md (where the plan came from)
 
 All sources are in the master bibliography [`docs/references.bib`](docs/references.bib)
 and cited by key (`[@key]`); each entry records how far it has been checked.
-Benchmark values in `mugs/reference.py` cite their keys. Main sources so far:
+Benchmark values in `src/mugs/reference.py` cite their keys. Main sources so far:
 [@novarese2025integrated; @dammertz_w7x_kit; @dammertz2002tps;
 @gantenbein_w7x_iaea; @avramides2012euridice].
 

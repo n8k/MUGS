@@ -10,7 +10,7 @@ STATUSES = {"fulltext", "summary", "abstract", "secondary", "textbook"}
 
 # Files that may cite sources by key, pandoc style: [@key] or [@a; @b]
 CITING = [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("research/*.md"),
-          *ROOT.glob("mugs/*.py")]
+          *ROOT.glob("src/mugs/*.py")]
 
 ENTRY = re.compile(r"^@(\w+)\{([^,\s]+),", re.M)
 CITE_GROUP = re.compile(r"\[(@[^\]]+)\]")

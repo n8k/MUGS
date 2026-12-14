@@ -36,8 +36,11 @@ def test_divergence_free():
     # div B = (1/r) d(r B_r)/dr + dB_z/dz = 0 away from the windings
     mag = magnet.illustrative_w7x_magnet()
     r, z, h = 0.02, -0.12, 1e-5
-    rbr = lambda rr: rr * mag.field(rr, z)[0]
-    bz = lambda zz: mag.field(r, zz)[1]
+    def rbr(rr):
+        return rr * mag.field(rr, z)[0]
+
+    def bz(zz):
+        return mag.field(r, zz)[1]
     div = (rbr(r + h) - rbr(r - h)) / (2 * h) / r + (bz(z + h) - bz(z - h)) / (2 * h)
     scale = abs(mag.field(r, z)[1]) / 0.1  # B / (characteristic length)
     assert abs(div) < 1e-5 * scale
