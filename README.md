@@ -58,6 +58,7 @@ mugs/        package (constants, reference, magnet, beam, orbit, modes)
 examples/    runnable scripts
 tests/       pytest validation — run `pytest`
 LEARNING.md  study roadmap: physics topic -> MUGS module it unlocks
+TODO.md      master to-do list (open actions; links to GitHub issues)
 docs/        PROJECT.md (plan), ARCHITECTURE.md (software), MODEL.md (physics)
 research/    BRAINSTORM.md (where the plan came from)
 ```

@@ -148,9 +148,10 @@
   volume      = {14},
   pages       = {2068},
   year        = {2021},
+  number      = {8},
   doi         = {10.3390/en14082068},
-  mugs_status = {abstract},
-  mugs_note   = {Lumped thermal + emission model; start-of-pulse power drop. Open access: read in full before G2.}
+  mugs_status = {summary},
+  mugs_note   = {Open access (CC BY). Emitter ring split into six uniform-temperature sub-zones; conduction between zones, radiation to nose cone, MIG wall and prolongator; emission cooling (Richardson-Dushman + Schottky) on sub-zone M4 only; Simulink; inputs heater power and anode-cathode voltage. Values: surface field ~4.9 kV/mm, Schottky lowering ~0.1 eV, cathode -50 kV, anode +30 kV, surface T ~1200 K. Validation on F4E FALCON (EPFL) data, 42 shots, mean MAPE 3.34 %. Cites a >20 % cathode-current drop over a few seconds after pulse start. Parameter table not in the part read; data restricted (authors, with F4E permission). EU 170 GHz ITER prototype, not TH1507. Corresponding author: A. Cammi.}
 }
 
 @article{antonione2025thermal,
@@ -557,4 +558,31 @@
   doi         = {10.1109/IVEC.2015.7223736},
   mugs_status = {summary},
   mugs_note   = {3D PIC of a 42 GHz (~200 kW) gyrotron, prescribed annular beam (no gun, no collector); ~1.3e6 cells, 1e6 particles, 7 h 40 min on a Tesla K40; ~74 kW vs ~80 kW from MAGIC. Cited only as the cost of full 3D PIC.}
+}
+
+@article{giroudgarampon2026fennecs,
+  author      = {Giroud-Garampon, P. and Loizu, J. and Romano, F. and Le Bars, G. and Hogge, J.-P.},
+  title       = {{FENNECS} {3D}: A three-dimensional particle-in-cell code for non-neutral plasma dynamics and diocotron instability simulations},
+  journal     = {Physics of Plasmas},
+  volume      = {33},
+  pages       = {082110},
+  year        = {2026},
+  doi         = {10.1063/5.0343611},
+  url         = {https://pubs.aip.org/aip/pop/article/33/8/082110/3400931/FENNECS-3D-A-three-dimensional-particle-in-cell},
+  mugs_status = {summary},
+  mugs_note   = {EPFL SPC. Electrostatic 3D PIC (r, theta, z; Fourier in theta + 2D FEM web-splines; Boris; Monte Carlo collisions) for trapped electron clouds in gyrotron MIGs; diocotron instability; validated on the T-REX trapping experiment. Clouds drive parasitic currents and can trip the HV supply. Open-access status and code availability not seen (only ~100k of ~266k characters processed).}
+}
+
+@article{lashmoredavies1992unified,
+  author      = {Lashmore-Davies, C. N.},
+  title       = {A unified theory of gyrotron and peniotron interactions},
+  journal     = {Physics of Fluids B},
+  volume      = {4},
+  number      = {4},
+  pages       = {1047--1057},
+  year        = {1992},
+  doi         = {10.1063/1.860227},
+  url         = {https://scientific-publications.ukaea.uk/wp-content/uploads/Published/PHYSFLUIDSBvol4p1047.pdf},
+  mugs_status = {summary},
+  mugs_note   = {Background. Linear theory of gyrotron and peniotron instabilities of a thin axis-encircling beam in a uniform cylindrical waveguide; analytic growth rates. "Unified" = two interaction mechanisms, not a whole-tube simulator. Possible cross-check for linear start-current / growth-rate work (MODEL.md T2, C4).}
 }

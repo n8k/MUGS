@@ -352,6 +352,17 @@ or, at low fidelity, a parametrised surface field E_c. [std]
   trajectory codes (space charge, non-adiabatic effects); Novarese cites
   ARIADNE and ESRAY, and EGUN elsewhere [N].
 
+**(e) Trapped electron clouds [std].** Electrons can be trapped in potential
+wells in and near the gun (the adiabatic trap and the magnetic potential well
+[@pagonakis2016trapping]). Trapped clouds can grow until they drive parasitic
+currents and **trip the high-voltage supply**; their growth and loss are
+governed by the diocotron instability, which needs 3-D particle-in-cell
+simulation to capture (FENNECS 3D, validated on the T-REX trapping experiment
+[@giroudgarampon2026fennecs]). At whole-tube scale, Marti et al. report
+trapping wells of ~27 kV for electrons between gun and launcher
+[@marti2024overall]. MUGS does not simulate the clouds; it maps this risk to
+the **trapping-risk flag** in the `MagnetronInjectionReport` (§1.5).
+
 **Feedback loops inside and around the MIG**
 
 - T_e → I_b → emission cooling → T_e (internal, slow; causes the start-of-pulse
@@ -395,7 +406,7 @@ Notes:
 |---|---|---|---|
 | G0 | Prescribed beam at the gun exit | V, I_b, α, r_b set directly | **current** (MUGS-0) |
 | G1 | Adiabatic gun theory | `MagnetronInjectionGeometry` (emitter radius, slant angle, cathode surface field E_c; V_mod for triodes) + B_c → `MagnetronInjectionReport` (α, r_b, estimated spread) | post-v1 |
-| G2 | G1 + lumped thermal network + oil + Richardson–Dushman | + I_filament, ΔV_filament, oil IN → T_i(t), I_b(t), report and BeamState over time | post-v1; first true MUGS dynamic states |
+| G2 | G1 + lumped thermal network + oil + Richardson–Dushman | + I_filament, ΔV_filament, oil IN → T_i(t), I_b(t), report and BeamState over time | post-v1; first true MUGS dynamic states. Blueprint: Badodi et al. — emitter ring in six uniform-temperature sub-zones, conduction between zones, radiation to nose cone / wall / prolongator, emission cooling on one sub-zone; inputs heater power and anode–cathode voltage; plausibility values ~1200 K surface temperature, ~4.9 kV/mm surface field, ~0.1 eV Schottky lowering; reproduces a >20 % current drop over seconds (EU 170 GHz tube, not TH1507) [@badodi2021lumped] |
 | G3 | 2-D axisymmetric electrostatic trajectory solver with space charge | full `MagnetronInjectionGeometry` (electrode outlines) → beam distribution and spreads | post-v1, large; possibly via an existing open-source beam-optics code (e.g. IBSimu — suitability unverified) |
 
 G1–G2 enable the "gun → cavity sensitivity" study (how emitter temperature and
@@ -595,7 +606,7 @@ In v1 the beam tunnel has **no ODE states**: it is a pure input → output map.
 |---|---|---|---|
 | T0 | Adiabatic transport | BeamState at gun exit + B(r, z) → α, r_gc at cavity; mirror check; Boris orbit as validation | **done** (MUGS-0 `beam`, `magnet`, `orbit`) |
 | T1 | T0 + spread propagation + space-charge depression + reflected fraction | spreads, I_b, wall radius → Δα, ΔE at cavity; ΔV_sc; fraction of electrons reflected | planned (small) |
-| T2 | Linear parasitic-mode screening | tunnel geometry, wall losses, BeamState(z) → start currents of candidate TE modes; "safe/at risk" margin vs I_b | post-v1 (good learning step after cavity theory) |
+| T2 | Linear parasitic-mode screening | tunnel geometry, wall losses, BeamState(z) → start currents of candidate TE modes; "safe/at risk" margin vs I_b | post-v1 (good learning step after cavity theory); linear growth rates can be cross-checked against [@lashmoredavies1992unified] |
 | T3 | Nonlinear / time-dependent parasitic interaction (or PIC) | → added spread, P_abs, wave to MIG | post-v1, possibly never |
 
 T1 uses an **electron ensemble**: sample N electrons from the gun spreads,
