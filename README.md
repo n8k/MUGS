@@ -12,8 +12,11 @@ magnet ─► electron beam ─► cavity interaction ─► output / launcher �
 codes exist for *individual* subsystems (gun: ESRAY/DAPHNE/ARIADNE; cavity:
 EURIDICE/ROCK/TWANG/SELFT; launcher; collector). A 2025 paper (Novarese et al.,
 *Fusion Eng. Des.* 218) lays out the interfaces for an integrated simulator but
-presents no coupled results. MUGS is an open, honest-sized attempt at the coupling,
-built to learn the physics one module at a time.
+presents no coupled results. The closest coupled work follows the electron beam
+from gun to collector in one electron-optics model with a prescribed cavity field
+(Marti et al., *Phys. Plasmas* 31, 2024), but without the thermal and other
+multiphysics loops. MUGS is an open, honest-sized attempt at the full
+system-level coupling, built to learn the physics one module at a time.
 
 **"Mostly."** Each module starts with the simplest physics that is still correct,
 gets checked against analytic limits and published data, and only then gets more

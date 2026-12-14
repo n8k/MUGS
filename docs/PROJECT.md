@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-12-14
+Status: Draft (revised 2026-12-14: positioning vs Marti et al. 2024; previously approved 2026-12-14)
 
 ## Summary
 
@@ -11,8 +11,13 @@ gyrotron and fusion physics over several years, and a public, benchmarked body o
 work, checked against the W7-X 140 GHz / 1 MW tube, to support a future
 Masters/PhD application. A small web demo (mugs-web) deployed on the Pi shows how
 the modules fit together. Why now: a 2025 paper (Novarese et al., *Fusion Eng.
-Des.* 218) confirms that no integrated gyrotron simulator exists, and only lays
-out the interfaces for one; Nate has years before applying and wants to learn by
+Des.* 218) states that no overall gyrotron simulator exists and only lays out
+the interfaces for one [@novarese2025integrated]. The closest existing work
+couples the electron optics along the whole beam path (gun → cavity →
+collector) with a prescribed cavity field, but is electrostatic and not
+multiphysics [@marti2024overall]. MUGS's niche is therefore an **open,
+multiphysics, system-level** coupling of all components, not the first coupled
+simulation of any kind. Nate has years before applying and wants to learn by
 building.
 
 ## Goals
@@ -173,6 +178,7 @@ Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
 | 2026-12-14 | Cold-cavity Q target 855, self-consistent Q 1100 | Dammertz et al. (KIT) gives both | Single Q ≈ 1100 |
 | 2026-12-14 | K0 collector energy bookkeeping added to v1 | Small; needed to compare with W7-X's published total efficiency | Leave all collector work post-v1 |
 | 2026-12-14 | Gun geometries testable later: `MagnetronInjectionGeometry` → solver level → `MagnetronInjectionReport`, interface fixed in ARCHITECTURE.md now, `mig` module post-v1 | TH1507 electrode geometry not public; design synthetic geometries and score them against published figures | Hard-code one gun model |
+| 2026-12-14 | Positioning: MUGS is an open, multiphysics, system-level coupling — not "the first integrated gyrotron simulation" | Marti et al. (2024) already simulate the beam path gun → collector in one electron-optics model | Keep the "nothing unified exists" claim |
 | 2026-12-14 | Master bibliography `docs/references.bib`, cited by key (`[@key]`) everywhere, with a check-status field and a test that every key exists | Avoid duplicate/inconsistent citations; BibTeX feeds a future proposal/thesis; record how well each source was checked | Cite in full within each document |
 | 2026-12-14 | Q0 ideal Q.O. converter and W1 lossy-slab window added to v1 | Total efficiency and the energy balance need the power after the window; MUGS-3 alone stops at the cavity | Assumed loss factors without modules; keep both post-v1 |
 

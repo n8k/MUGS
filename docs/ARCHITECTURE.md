@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-14
+Status: Draft (revised 2026-12-14: positioning vs Marti et al. 2024; previously approved 2026-12-14)
 
 ## Overview
 
@@ -207,6 +207,19 @@ chain (MODEL.md §1.5):
 - No secrets, no user accounts, no stored personal data.
 
 ## Alternatives considered
+
+- **Full 3-D particle-in-cell of the whole tube (VSim, CST Particle Studio,
+  MAGIC):** rejected. These model everything self-consistently
+  [@smith_techx_gyrotron_sim], but even a 42 GHz low-order-mode tube with a
+  prescribed beam took ~7.7 h on a data-centre GPU [@balk2015cst]; a 140 GHz
+  TE28,8 fusion tube is far larger, and system-level, thermal-time-scale
+  studies need thousands of runs. MUGS uses reduced models and raises fidelity
+  per component instead.
+- **Whole-beam-path electron optics with a prescribed cavity field** (Ariadne +
+  Phaedra, [@marti2024overall]): the closest existing coupled approach and the
+  model for MUGS level C3 + electron tracking; not reused directly (code not
+  open as far as known), and electrostatic only — MUGS adds the multiphysics
+  and system-level loops.
 
 - **Rust/Go core (Tier 1):** rejected for v1; no scientific stack comparable to
   SciPy for special functions and solvers, and the bottleneck is learning

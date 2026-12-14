@@ -520,3 +520,41 @@
   mugs_status = {secondary},
   mugs_note   = {Title, authors to verify. From research/MIG_REFERENCES.md.}
 }
+
+% ---------------------------------------------------------------------------
+% Integrated / full-device simulation approaches
+% ---------------------------------------------------------------------------
+
+@article{marti2024overall,
+  author      = {Marti, L. and Pagonakis, I. Gr. and Sieben, L. and Millen, M. and Genoud, J. and Hogge, J.-P. and Barnes, A. B.},
+  title       = {Electron optics simulation in the overall gyrotron geometry},
+  journal     = {Physics of Plasmas},
+  volume      = {31},
+  pages       = {103102},
+  year        = {2024},
+  doi         = {10.1063/5.0228801},
+  url         = {https://pubs.aip.org/aip/pop/article/31/10/103102/3315459/Electron-optics-simulation-in-the-overall-gyrotron},
+  mugs_status = {summary},
+  mugs_note   = {Open access. Ariadne + fixed-profile self-consistent cavity field from Phaedra: beam from gun through cavity to collector in one model (TCV dual-frequency gyrotron, 126 GHz TE26,7, 1 MW). Power agrees with Phaedra to ~2.5 %; total-energy (kinetic + potential) power accounting; trapping well depths ~27 kV (electrons), 3.8 kV and 12 kV (cations). Electrostatic + prescribed RF; no thermal/multiphysics. Only the first ~100k characters were processed: read in full.}
+}
+
+@misc{smith_techx_gyrotron_sim,
+  author      = {Smith, J. and Smithe, D. and Lin, M.-C.},
+  title       = {State of the Art Gyrotron Simulations and Required Software Features},
+  howpublished= {Technical overview (Tech-X); ARMMS},
+  year        = {n.d.},
+  url         = {https://www.armms.org/media/uploads/11---smith-et-al---state-of-the-art-gyrotron-simul.pdf},
+  mugs_status = {summary},
+  mugs_note   = {Vendor overview of full 3D PIC (VSim), not peer reviewed, undated (~2016?). Background only: requirements checklist for full-device PIC; low-frequency (~100 MHz) oscillations from recirculating electrons near the gun.}
+}
+
+@inproceedings{balk2015cst,
+  author      = {Balk, M. C. and Chua, C.-S. and Li, X. and Alfadhl, Y. and Chen, X.},
+  title       = {{3D} gyrotron simulation with {CST STUDIO SUITE}},
+  booktitle   = {2015 IEEE International Vacuum Electronics Conference (IVEC)},
+  pages       = {1--3},
+  year        = {2015},
+  doi         = {10.1109/IVEC.2015.7223736},
+  mugs_status = {summary},
+  mugs_note   = {3D PIC of a 42 GHz (~200 kW) gyrotron, prescribed annular beam (no gun, no collector); ~1.3e6 cells, 1e6 particles, 7 h 40 min on a Tesla K40; ~74 kW vs ~80 kW from MAGIC. Cited only as the cost of full 3D PIC.}
+}

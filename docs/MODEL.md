@@ -215,6 +215,10 @@ P_beam = P_out + P_cavity,ohmic + P_QO,losses+stray + P_window,abs + P_refl
 
 MUGS uses this balance as a **global validation test**: every block reports
 its losses, and the chain must account for P_beam within numerical tolerance.
+Once space charge and depression fields are included, beam power must be
+accounted for as **total** energy (kinetic + electrostatic potential), not
+kinetic energy alone — the approach used by Marti et al. for whole-beam-path
+power accounting [@marti2024overall].
 Published efficiencies use different definitions (with/without depression,
 before/after the window); every MUGS benchmark states which one it uses.
 
@@ -230,7 +234,26 @@ cooling loops are not covered in detail [N]. MUGS makes them explicit:
 | Power supplies (cathode, modulation anode, body/depression, filament) | voltages, filament power | not yet |
 | Cooling loops (MIG oil; water for cavity, Q.O., window, collector) | coolant Γ, T, p | not yet |
 
-### 0.9 MUGS coverage by component
+### 0.9 Related integrated work [MUGS]
+
+Novarese et al. state that an overall simulator is missing and only define its
+interfaces [@novarese2025integrated]. The closest existing coupled simulation
+is Marti et al. [@marti2024overall]: the electron-optics code Ariadne follows
+the beam through the **whole gyrotron geometry** (MIG, cavity, launcher end,
+mirror box, single-stage depressed collector), with a fixed-profile,
+self-consistent cavity field whose profile, frequency and Q come from the
+interaction code Phaedra; generated power agrees with Phaedra to ~2.5 % (TCV
+dual-frequency gyrotron, 126 GHz, TE26,7, 1 MW). It is electrostatic plus a
+prescribed RF field, without thermal, cooling or drift loops, beam tunnel or
+quasi-optics. Full 3-D particle-in-cell tools (VSim, CST, MAGIC) can in
+principle simulate a whole tube [@smith_techx_gyrotron_sim] but are far too
+costly for system-level studies [@balk2015cst].
+
+So MUGS's contribution is not "the first coupled simulation" but an **open,
+multiphysics, system-level** coupling of all six components plus auxiliaries,
+with reduced models whose fidelity can be raised component by component.
+
+### 0.10 MUGS coverage by component
 
 | § | Component | Novarese eq. | MUGS v1 level | Milestone |
 |---|---|---|---|---|
@@ -627,7 +650,11 @@ Open questions:
 - Whether reflected/trapped electrons need their own model or only a flag.
   Starting point: Pagonakis et al., "Electron trapping mechanisms in
   magnetron injection guns", Phys. Plasmas 23, 023105 (2016) — the adiabatic
-  trap and the magnetic potential well (listed in `research/MIG_REFERENCES.md`).
+  trap and the magnetic potential well [@pagonakis2016trapping] (listed in
+  `research/MIG_REFERENCES.md`). Whole-tube scale of the problem: for a TCV
+  1 MW gyrotron, Marti et al. report trapping wells of ~27 kV for electrons
+  between gun and launcher, and ~3.8 kV (cavity) and ~12 kV (mirror box) for
+  positive ions [@marti2024overall].
 
 ---
 
@@ -752,7 +779,12 @@ MUGS will fix one and test against a published η⊥(F, μ, Δ) map before use.)
   be transcribed from Nusinovich ch. 4 when implementing.] The full
   self-consistent model solves the field-profile equation (a) with the beam's
   current as a source term, which is what codes like EURIDICE, SELFT and TWANG
-  do [N].
+  do [N]. A useful intermediate, and the closest published analogue of MUGS
+  level C3 coupled to electron tracking, is the **fixed-profile,
+  self-consistent** field used by Marti et al.: the axial profile, frequency
+  and Q are taken from an interaction code and only the amplitude is made
+  self-consistent with the tracked beam, iterating until the generated power
+  converges [@marti2024overall].
 - **Space-charge depression** (§2.2c, ≈ 5.5 kV for W7-X) shifts γ₀ and β⊥0 in
   the cavity and must be applied to the BeamState before the interaction.
 - **Start current and mode competition [std, N].** Every mode near resonance
@@ -872,6 +904,7 @@ Sources:
 - [@nusinovich2004introduction] ch. 2–4; [@kartikeyan2004gyrotrons];
   [@danly1986generalized] — interaction theory.
 - [@avramides2012euridice; @wu2025rock] — interaction codes.
+- [@marti2024overall] — fixed-profile self-consistent cavity field inside whole-tube electron tracking.
 
 Open questions:
 - The W7-X cavity **wall profile** R(z) (taper angles and lengths) — needed for
@@ -1323,6 +1356,9 @@ Notes:
   sweep field (Electromagnetism). Same heat sink, different origin.
 - **Reflected electrons have no return path** in Fig. 3 or Eq. 7. MUGS adds
   loop L7 (collector → Q.O. → cavity) as a flag/fraction, off in v1.
+  Marti et al. find that electrons above ~12 keV can escape the potential
+  well after several cavity passes in their whole-tube simulation, which shows
+  that returning electrons are a real, quantifiable effect [@marti2024overall].
 - **The magnetic field** again comes from the magnet model (main coil fringe
   field + collector/sweep coils).
 
