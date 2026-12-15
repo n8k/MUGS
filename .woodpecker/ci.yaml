@@ -42,9 +42,9 @@ steps:
     commands:
       - nix build --print-build-logs .#mugs
 
-  # W7-X benchmark script, run from a temp dir so the committed figure is not
+  # W7-X benchmark scripts, run from a temp dir so the committed figures are not
   # overwritten. The ci shell puts src/ on PYTHONPATH.
   - name: smoke
     <<: *host_nix
     commands:
-      - nix develop .#ci -c sh -c 'root="$${PWD}"; cd "$(mktemp -d)" && python "$${root}/examples/mugs0_chain.py"'
+      - nix develop .#ci -c sh -c 'root="$${PWD}"; cd "$(mktemp -d)" && python "$${root}/examples/mugs0_chain.py" && python "$${root}/examples/mugs1_cavity.py"'

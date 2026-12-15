@@ -51,6 +51,31 @@ radius sits on the first maximum of the computed coupling factor.
 
 ![MUGS-0 chain](mugs0_chain.png)
 
+### MUGS-1 cold cavity (draft: assumed tapers)
+
+`src/mugs/cavity.py` solves the non-uniform waveguide equation
+f″ + [ω²/c² − (χ′/R(z))²] f = 0 with outgoing-wave conditions at both ends for
+the complex frequency ω (shooting + complex secant), giving the axial profile,
+frequency and diffractive Q. Run `python examples/mugs1_cavity.py`.
+
+The solver is validated in `tests/test_mugs1.py`: an exact closed resonator
+(to 1e-10), an open step cavity solved independently, an energy-balance Q, and
+independence from the output-guide length.
+
+| Quantity | MUGS-1 | Published (cold cavity) |
+|---|---|---|
+| Frequency | 140.197 GHz | 140.3 GHz (short pulse, before thermal expansion) |
+| Diffractive Q | 1174 | 855 (cold-cavity calculation) |
+| Q over taper sweep (input 2–3°, output 2–3.5°) | 1114 – 1249 | – |
+
+**Not a benchmark yet.** Only the midsection (R = 20.48 mm, L = 14.5 mm) is
+published; the tapers are assumed typical values and the real cavity has rounded
+transitions. The frequency is within 0.07 %, but Q is 37 % high and no typical
+taper choice brings it down to 855. That is why M2 waits for the real wall
+profile (TODO.md, issue #1).
+
+![MUGS-1 cavity](mugs1_cavity.png)
+
 ## Layout
 
 ```
