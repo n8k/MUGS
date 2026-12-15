@@ -440,7 +440,9 @@ same way:
 Sources:
 - [@novarese2025integrated] — §3.1, Eq. 2, Fig. 4.
 - [@badodi2021lumped] — lumped thermal + emission model; start-of-pulse power drop.
-- [@antonione2025thermal] — benchmarked lumped MIG thermal model.
+- [@antonione2025thermal] — benchmarked lumped MIG thermal model: node
+  layout, material properties, fitted emission parameters, validation on
+  361 FALCON pulses (read in full; summary in `research/MIG_REFERENCES.md`).
 - [@introini_sensitivity_mig] — sensitivity analysis; temperature-limited emission.
 - [@shinya2024automation] — closed-loop beam-current control (QST).
 - [@lawson2004scl] — temperature-limited vs space-charge-limited guns.
@@ -472,8 +474,12 @@ Open questions:
   with ESRAY); a 2 MW TE28,12 design study (Fusion Eng. Des. 2025) compares
   it with a triode MIG because of stronger space-charge depression. See
   `research/MIG_REFERENCES.md`.
-- How many thermal nodes G2 needs; Badodi/Antonione give a starting topology
-  (to read).
+- How many thermal nodes G2 needs. **Starting answer** [@antonione2025thermal]:
+  a tested network of about 25 bodies (8 filament segments with coatings,
+  7 shields, nosecone, prolongator, emitter in 3 layers) in two radiation
+  enclosures, with oil and gyrotron-interior boundaries, and 9 fitted
+  parameters. G2 can start there and merge nodes where the fit allows;
+  Badodi et al. split the emitter into six sub-zones instead of three.
 - Whether to model azimuthal emission non-uniformity (affects beam quality and
   mode competition) or defer it.
 - Novarese's parasitic-wave input (E_p, B_p) needs a beam-tunnel model first;
