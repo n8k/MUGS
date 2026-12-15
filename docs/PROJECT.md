@@ -101,7 +101,7 @@ mugs-web | python | yes | imports the mugs library directly
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | MUGS-0: magnet, adiabatic beam, Boris orbit, TE modes | Done 2026-11-24: 13 tests pass; W7-X checks in README |
-| M1 | Foundations | Flake devShells (`default`, `ci`) work; Woodpecker CI runs `pytest` green from the Gitea mirror; docs/ and research/ in repo |
+| M1 | Foundations | Done 2026-12-15: flake devShells (`default`, `ci`) work; Woodpecker CI runs `pytest` green from the Gitea mirror (PR #2); docs/ and research/ in repo |
 | M2 | MUGS-1 cold cavity | Eigenmode solver for a tapered profile; tests against an analytic/uniform-waveguide case; W7-X-like profile gives ≈ 140.3 GHz and cold Q near the published 855, with differences explained |
 | M3 | mugs-web v0 | Deployed to testing and production on the Pi; runs MUGS-0 + MUGS-1 live from a form; health endpoint probed by Prometheus; inputs validated with bounds |
 | M4 | MUGS-2 fixed-field interaction | Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces a published curve; W7-X field profile from M2 gives a plausible efficiency; added to mugs-web |
