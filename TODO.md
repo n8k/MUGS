@@ -26,15 +26,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         Pi rebuilt.
   - [x] Activate the repo in Woodpecker, mark it Trusted (Network + Volumes).
   - [ ] First pipeline green on `main`.
-- [ ] **M2 MUGS-1 cold cavity:** blocked on the W7-X cavity wall profile
-      (see research below).
+- [~] **M2 MUGS-1 cold cavity:** unblocked. The TH1507 wall profile is published
+      (issue #1); the solver on `claude/mugs1-cavity` gives 140.201 GHz, Q = 854 vs
+      the published cold-cavity 140.3 GHz, Q = 855. To do: review, then PR.
 
 ## Research
 
 - [~] Published TH1507 (W7-X) design values — gun, tunnel, cavity profile,
       launcher, window, collector, magnet
-      ([issue #1](https://github.com/n8k/MUGS/issues/1)). Priority: cavity
-      wall profile R(z).
+      ([issue #1](https://github.com/n8k/MUGS/issues/1)). Cavity wall profile
+      found 2026-12-15 (all but the uptaper's exact shape) and in `reference.py`.
 - [ ] Read Marti et al. 2024 in full (open access) [@marti2024overall];
       upgrade its `mugs_status` to `fulltext`.
 - [ ] Read Badodi et al. 2021 in full (open access) [@badodi2021lumped]; find

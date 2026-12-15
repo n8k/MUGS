@@ -51,7 +51,7 @@ radius sits on the first maximum of the computed coupling factor.
 
 ![MUGS-0 chain](mugs0_chain.png)
 
-### MUGS-1 cold cavity (draft: assumed tapers)
+### MUGS-1 cold cavity: W7-X TH1507
 
 `src/mugs/cavity.py` solves the non-uniform waveguide equation
 f″ + [ω²/c² − (χ′/R(z))²] f = 0 with outgoing-wave conditions at both ends for
@@ -62,17 +62,24 @@ The solver is validated in `tests/test_mugs1.py`: an exact closed resonator
 (to 1e-10), an open step cavity solved independently, an energy-balance Q, and
 independence from the output-guide length.
 
+Cavity geometry, all published [@dammertz_w7x_kit; @gantenbein_w7x_iaea]:
+2.5° linear downtaper over 16.5 mm, 14.5 mm cylindrical part at R = 20.48 mm,
+15.0 mm non-linear uptaper starting at 3°, transitions rounded over 4 mm
+(input) and 6 mm (output).
+
 | Quantity | MUGS-1 | Published (cold cavity) |
 |---|---|---|
-| Frequency | 140.197 GHz | 140.3 GHz (short pulse, before thermal expansion) |
-| Diffractive Q | 1174 | 855 (cold-cavity calculation) |
-| Q over taper sweep (input 2–3°, output 2–3.5°) | 1114 – 1249 | – |
+| Frequency | 140.201 GHz | 140.3 GHz (short pulse) |
+| Diffractive Q | 854 | 855 (cold-cavity calculation) |
 
-**Not a benchmark yet.** Only the midsection (R = 20.48 mm, L = 14.5 mm) is
-published; the tapers are assumed typical values and the real cavity has rounded
-transitions. The frequency is within 0.07 %, but Q is 37 % high and no typical
-taper choice brings it down to 855. That is why M2 waits for the real wall
-profile (TODO.md, issue #1).
+**Read these honestly.** Two things are not published and are modelled:
+the uptaper's shape after its initial 3° (ending it at 2° or 5° moves Q by
+about 1 %), and how "rounded over a length of 4/6 mm" is drawn (here a parabola
+centred on each corner). Q depends strongly on the rounding: 950 at 3/5 mm,
+758 at 5/7 mm, 1203 with sharp corners. So the Q match supports this reading
+of the papers but is not an independent check of it. The frequency is 0.07 %
+low; a 15 µm smaller radius would close it (−6.8 MHz per µm), within what the
+published 20.48 mm can resolve.
 
 ![MUGS-1 cavity](mugs1_cavity.png)
 

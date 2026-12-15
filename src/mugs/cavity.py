@@ -278,14 +278,20 @@ class CavityMode:
 def estimate_frequency(profile, m, p, q=1, length=None):
     """First guess: f = sqrt(f_c^2 + (q c / 2L)^2), f_c and L from the midsection.
 
-    The midsection is taken as the longest constant-radius piece (or the whole
-    profile if there is none). Good to a few hundred MHz for a gyrotron cavity.
+    The midsection is taken as the longest run of consecutive constant-radius
+    pieces (or the whole profile if there is none). Good to a few hundred MHz
+    for a gyrotron cavity.
     """
     dz = np.diff(profile.z)
-    flat = np.isclose(profile.r[:-1], profile.r[1:])
-    if flat.any():
-        k = int(np.argmax(np.where(flat, dz, -1)))
-        r_mid, l_mid = profile.r[k], dz[k]
+    flat = np.isclose(profile.r[:-1], profile.r[1:], rtol=0, atol=1e-9)
+    best_len, best_r, run_len = 0.0, None, 0.0
+    for k in range(dz.size):
+        same = k > 0 and flat[k - 1] and np.isclose(profile.r[k], profile.r[k - 1], rtol=0, atol=1e-9)
+        run_len = (run_len if same else 0.0) + dz[k] if flat[k] else 0.0
+        if flat[k] and run_len > best_len:
+            best_len, best_r = run_len, profile.r[k]
+    if best_r is not None:
+        r_mid, l_mid = best_r, best_len
     else:
         r_mid, l_mid = profile.r.max(), profile.length
     l_eff = length or l_mid
@@ -339,6 +345,8 @@ def refine_mode(
             x2 = complex(x2.real, 0.0)
         x0, g0 = x1, g1
         x1, g1 = x2, res(x2 * w_scale)
+        if not np.isfinite(g1):
+            raise RuntimeError("secant left the physical range (non-finite residual)")
         iterations = it
         if abs(x1 - x0) < tol:
             break
@@ -359,7 +367,7 @@ def find_modes(
     f_max,
     q_min=30.0,
     q_max=1e5,
-    n_f=41,
+    df=25e6,
     n_q=25,
     bc_in="outgoing",
     bc_out="outgoing",
@@ -367,13 +375,15 @@ def find_modes(
     """All eigenmodes with f_min < f < f_max [Hz] and q_min < Q < q_max, sorted by frequency.
 
     Maps |mismatch| on a grid of (frequency, log Q), refines every local minimum
-    with ``refine_mode`` and drops duplicates and roots outside the window. Slow
-    (n_f * n_q shots) but robust: it does not depend on a good first guess.
+    with ``refine_mode`` and drops duplicates and roots outside the window. The
+    frequency step df [Hz] must stay below a mode's width f/Q (~160 MHz at
+    Q = 855, 140 GHz), or the grid can step over it. Robust: it does not depend
+    on a good first guess.
     """
     from scipy.ndimage import minimum_filter
 
     chi = chi_prime(m, p)
-    fs = np.linspace(f_min, f_max, n_f)
+    fs = np.linspace(f_min, f_max, max(3, int(np.ceil((f_max - f_min) / df)) + 1))
     qs = np.geomspace(q_min, q_max, n_q)
     grid = 2 * np.pi * fs[None, :] * (1 - 0.5j / qs[:, None])
     g = np.abs(mismatch_many(grid, profile, chi, bc_in, bc_out))
@@ -408,27 +418,71 @@ def solve_mode(profile, m, p, bc_in="outgoing", bc_out="outgoing", **scan):
 
 
 # ---------------------------------------------------------------------------
-# W7-X-like cavity
+# W7-X TH1507 cavity
 # ---------------------------------------------------------------------------
 
 
-def illustrative_w7x_cavity(
-    r_mid=20.48e-3,
-    l_mid=14.5e-3,
-    l_in=15e-3,
-    angle_in_deg=2.5,
-    l_out=20e-3,
-    angle_out_deg=3.0,
-):
-    """A W7-X-LIKE TE28,8 cavity. Midsection from the papers; tapers ASSUMED.
+def _round_corner(z, r, z_corner, length, slope_left, slope_right):
+    """Replace a corner by a parabola tangent to both sides over ``length``, centred on it.
 
-    Placeholder until the real wall profile is found (TODO.md, issue #1).
-
-    The published midsection radius (20.48 mm) and length (14.5 mm) are used.
-    The taper angles and lengths are typical values for MW gyrotron cavities,
-    NOT the real W7-X design (which is not given in the cited papers), and the
-    real cavity has smoothed (rounded) transitions, which raise Q somewhat.
+    The radius stays continuous and its slope changes linearly from slope_left
+    to slope_right across the rounding.
     """
-    return CavityProfile.from_angles(
-        r_mid, l_in, angle_in_deg, l_mid, l_out, angle_out_deg, name="W7-X-like (assumed tapers)"
+    if length <= 0:
+        return r
+    a, b = z_corner - length / 2, z_corner + length / 2
+    inside = (z > a) & (z < b)
+    r_a = np.interp(a, z, r)
+    s = z[inside] - a
+    r = r.copy()
+    r[inside] = r_a + slope_left * s + (slope_right - slope_left) * s**2 / (2 * length)
+    return r
+
+
+def w7x_cavity(uptaper_end_deg=None, rounding_in=None, rounding_out=None, n_round=41):
+    """The W7-X TH1507 TE28,8 cavity from published values (reference.W7X_140GHZ).
+
+    Published: linear 2.5 deg downtaper over 16.5 mm, 14.5 mm cylindrical part
+    of radius 20.48 mm, non-linear uptaper over 15.0 mm with an INITIAL angle
+    of 3 deg, transitions rounded over 4 mm (input) and 6 mm (output).
+
+    Not published, so modelled:
+      - the uptaper shape: linear at 3 deg by default; with ``uptaper_end_deg``
+        the angle changes linearly along the uptaper to that end angle;
+      - the rounding: read as a parabola centred on each corner over the stated
+        length (see ``_round_corner``). Q depends on this reading: about
+        -100 per extra mm of rounding (tests/test_mugs1.py, README).
+    """
+    from .reference import W7X_140GHZ as W
+
+    r0 = W["cavity_radius_m"]
+    l_in, l_mid, l_out = (
+        W["cavity_downtaper_length_m"],
+        W["cavity_length_m"],
+        W["cavity_uptaper_length_m"],
     )
+    t_in = np.tan(np.radians(W["cavity_downtaper_deg"]))
+    t_out = np.tan(np.radians(W["cavity_uptaper_deg"]))
+    rnd_in = W["cavity_rounding_in_m"] if rounding_in is None else rounding_in
+    rnd_out = W["cavity_rounding_out_m"] if rounding_out is None else rounding_out
+    z1, z2 = l_in, l_in + l_mid
+    z3 = z2 + l_out
+
+    pts = [0.0, z1, z2, z3]
+    pts += list(np.linspace(z1 - rnd_in / 2, z1 + rnd_in / 2, n_round)) if rnd_in > 0 else []
+    pts += list(np.linspace(z2 - rnd_out / 2, z2 + rnd_out / 2, n_round)) if rnd_out > 0 else []
+    if uptaper_end_deg is not None:
+        pts += list(np.linspace(z2, z3, 61))
+    z = np.unique(np.round(np.array(pts), 12))
+
+    r = np.where(z < z1, r0 - (z1 - z) * t_in, r0)
+    s = z - z2
+    if uptaper_end_deg is None:
+        r = np.where(z > z2, r0 + t_out * s, r)
+    else:
+        t_end = np.tan(np.radians(uptaper_end_deg))
+        r = np.where(z > z2, r0 + t_out * s + (t_end - t_out) * s**2 / (2 * l_out), r)
+    r = _round_corner(z, r, z1, rnd_in, t_in, 0.0)
+    r = _round_corner(z, r, z2, rnd_out, 0.0, t_out)
+    shape = "linear 3 deg" if uptaper_end_deg is None else f"3 -> {uptaper_end_deg} deg"
+    return CavityProfile(z, r, name=f"W7-X TH1507 (published; uptaper {shape})")

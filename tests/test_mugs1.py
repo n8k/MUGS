@@ -2,7 +2,8 @@
 
 Order of trust: exact closed resonator -> semi-analytic open step cavity ->
 internal identities (energy balance, boundary placement, two integrators) ->
-W7-X plausibility (NOT a validation: the taper geometry is assumed).
+W7-X TH1507 benchmark (published geometry; uptaper shape and the reading of
+"rounded over 4/6 mm" are modelled, see cavity.w7x_cavity).
 """
 
 import numpy as np
@@ -63,7 +64,7 @@ def test_open_step_cavity_semi_analytic():
 
 @pytest.fixture(scope="module")
 def w7x_mode():
-    return cv.solve_mode(cv.illustrative_w7x_cavity(), M, P)
+    return cv.solve_mode(cv.w7x_cavity(), M, P)
 
 
 def test_energy_balance_q(w7x_mode):
@@ -101,10 +102,30 @@ def test_fundamental_is_highest_q(w7x_mode):
     assert max(md.q_diffractive for md in spectrum) == pytest.approx(w7x_mode.q_diffractive)
 
 
-def test_w7x_like_plausibility(w7x_mode):
-    # NOT a validation: the tapers are assumed (see illustrative_w7x_cavity).
-    # Compared with the published COLD-cavity values (short-pulse frequency, cold Q).
+def test_w7x_cold_cavity_benchmark(w7x_mode):
+    # Published cold-cavity calculation: Q = 855, 140.3 GHz (short pulse).
+    # Q is held to 10 %: about the spread from the modelled rounding (see below).
     f_cut = C * CHI / (2 * np.pi * R0)
     assert f_cut < w7x_mode.frequency
-    assert w7x_mode.frequency == pytest.approx(W["frequency_short_pulse_hz"], rel=2e-3)
-    assert 0.5 * W["q_cold"] < w7x_mode.q_diffractive < 2 * W["q_cold"]
+    assert w7x_mode.frequency == pytest.approx(W["frequency_short_pulse_hz"], rel=1e-3)
+    assert w7x_mode.q_diffractive == pytest.approx(W["q_cold"], rel=0.10)
+
+
+def test_roundings_are_smooth():
+    prof = cv.w7x_cavity()
+    slope = np.diff(prof.r) / np.diff(prof.z)
+    # No kink: the slope never jumps by more than a few percent of the 3 deg taper
+    # (a sharp corner would jump by the full taper slope).
+    assert np.max(np.abs(np.diff(slope))) < 0.05 * np.tan(np.radians(3.0))
+    # The middle of the cylindrical part keeps the published radius.
+    z_mid = W["cavity_downtaper_length_m"] + W["cavity_length_m"] / 2
+    assert prof.radius(z_mid) == pytest.approx(R0, abs=1e-12)
+
+
+def test_unknown_uptaper_shape_matters_little(w7x_mode):
+    # Only the uptaper's initial angle is published; ending it at 2 or 5 deg
+    # instead of 3 must move Q by a few percent at most.
+    for end in (2.0, 5.0):
+        mode = cv.solve_mode(cv.w7x_cavity(uptaper_end_deg=end), M, P)
+        assert mode.q_diffractive == pytest.approx(w7x_mode.q_diffractive, rel=0.03)
+        assert mode.frequency == pytest.approx(w7x_mode.frequency, rel=1e-4)
