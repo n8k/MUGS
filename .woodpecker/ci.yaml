@@ -1,0 +1,50 @@
+# CI for mugs (library). Generated to the pipeline-factory spec; see PIPELINE.md.
+# M1 scope: lint, test, build, benchmark smoke test. Image publish/scan/promote
+# and cd.yaml arrive with mugs-web (M3).
+
+when:
+  - event: [push, pull_request, manual]
+
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    extra_hosts:
+      - "gitea.local:host-gateway"
+
+variables:
+  - &host_nix
+    image: alpine:3.22
+    volumes:
+      - /nix:/nix:ro
+    environment:
+      PATH: /nix/var/nix/profiles/system/sw/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      NIX_REMOTE: daemon
+      NIX_CONFIG: |
+        experimental-features = nix-command flakes
+        accept-flake-config = false
+      XDG_CACHE_HOME: /woodpecker/.cache
+
+steps:
+  - name: lint
+    <<: *host_nix
+    commands:
+      - nix develop .#ci -c ruff check .
+
+  - name: test
+    <<: *host_nix
+    commands:
+      - nix develop .#ci -c pytest -q
+
+  # Builds the package into the host store; its checkPhase runs the tests again
+  # in the Nix sandbox, against the packaged (not in-tree) module.
+  - name: build
+    <<: *host_nix
+    commands:
+      - nix build --print-build-logs .#mugs
+
+  # W7-X benchmark script, run from a temp dir so the committed figure is not
+  # overwritten. The ci shell puts src/ on PYTHONPATH.
+  - name: smoke
+    <<: *host_nix
+    commands:
+      - nix develop .#ci -c sh -c 'root="$${PWD}"; cd "$(mktemp -d)" && python "$${root}/examples/mugs0_chain.py"'

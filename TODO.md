@@ -16,13 +16,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (devShells `default`/`ci`, `packages.mugs`, `checks`), ruff config,
       `intake.json`. To do on the Pi (needs the skill's renderer and Nix):
   - [ ] Clone the Gitea mirror to `/opt/cicd/mugs/repo`.
-  - [ ] Align `flake.nix`'s nixpkgs with the host, `nix flake lock`, commit `flake.lock`.
+  - [x] Align `flake.nix`'s nixpkgs with the host, `nix flake lock`, commit `flake.lock`
+        (`nixos-26.11` at the NixOS flake's revision `8ffbc60b`).
   - [ ] `nix flake check` and `nix develop .#ci -c pytest` pass on the Pi.
-  - [ ] Skeleton dry-run with `intake.json`; review; `--apply`.
-  - [ ] Render `PIPELINE.md`, `.woodpecker/ci.yaml`, `mugs-pipeline.nix` (CI only,
-        no tiers yet); copy the module to `hosts/nixos/projects/`; rebuild.
-  - [ ] Activate the repo in Woodpecker, mark it Trusted (Network + Volumes),
-        first pipeline green.
+  - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
+        pipeline-factory plugin ships only SKILL.md, no renderer or templates.
+  - [x] `PIPELINE.md`, `.woodpecker/ci.yaml`, `mugs-pipeline.nix` (CI only, no tiers
+        yet), written by hand to the skill's spec; module merged in n8k/NixOS#174;
+        Pi rebuilt.
+  - [x] Activate the repo in Woodpecker, mark it Trusted (Network + Volumes).
+  - [ ] First pipeline green on `main`.
 - [ ] **M2 MUGS-1 cold cavity:** blocked on the W7-X cavity wall profile
       (see research below).
 
