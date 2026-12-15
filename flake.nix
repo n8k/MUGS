@@ -4,7 +4,7 @@
   # Follow the same nixpkgs as the host's NixOS flake so CI is all cache hits:
   #   nix flake lock --override-input nixpkgs <the host's nixpkgs ref>
   # (or change the branch below to the host's release).
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
   outputs = { self, nixpkgs }:
     let
