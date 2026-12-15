@@ -28,7 +28,8 @@ Without depression the tube efficiency is ~30 %. The cavity's electronic
 efficiency (what MUGS-3 computes) is higher than the ~30 % output efficiency,
 because Q.O., stray and window losses come after the cavity.
 
-What is NOT here: the real magnet coil geometry, cavity wall profile, launcher,
+What is NOT here: the real magnet coil geometry, the exact shape of the
+non-linear cavity uptaper (only its initial angle and length), launcher,
 beam-tunnel or collector geometry. MUGS-0 uses an invented coil set tuned to
 the published fields (see magnet.illustrative_w7x_magnet).
 """
@@ -54,7 +55,13 @@ W7X_140GHZ = dict(
     cathode_cavity_distance_m=0.350,     # [@dammertz_w7x_kit]
     # --- cavity ---------------------------------------------------------------
     cavity_radius_m=20.48e-3,
-    cavity_length_m=14.5e-3,             # straight (uniform) section
+    cavity_length_m=14.5e-3,             # straight (cylindrical) section [@dammertz_w7x_kit]
+    cavity_downtaper_deg=2.5,            # linear input downtaper [@dammertz_w7x_kit; @gantenbein_w7x_iaea]
+    cavity_downtaper_length_m=16.5e-3,   # [@gantenbein_w7x_iaea]
+    cavity_uptaper_deg=3.0,              # INITIAL angle of the non-linear uptaper [@dammertz_w7x_kit]
+    cavity_uptaper_length_m=15.0e-3,     # [@gantenbein_w7x_iaea]
+    cavity_rounding_in_m=4e-3,           # transition rounding, input side [@dammertz_w7x_kit]
+    cavity_rounding_out_m=6e-3,          # transition rounding, output side [@dammertz_w7x_kit]
     q_self_consistent=1100,              # with beam [@dammertz_w7x_kit]
     q_cold=855,                          # cold-cavity calculation [@dammertz_w7x_kit]
     # --- output and efficiency ------------------------------------------------
