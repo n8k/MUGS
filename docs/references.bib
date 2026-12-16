@@ -1,22 +1,31 @@
 @article{antonione2025control,
   title = {Control System Development and Testing for the Electron Beam Current of {{ITER European}} Gyrotrons},
-  author = {Antonione, A. and De Tommasi, G. and others},
+  author = {Antonione, Andrea and Carannante, Giuseppe and Cindric, Katarina and Ferrari, Martino and De Tommasi, Gianmaria},
   year = 2025,
   journal = {IFAC-PapersOnLine},
   volume = {59},
   number = {11},
-  mugs_note = {Known from search results only. Follow-up to antonione2025thermal: beam-current controller built on the MIG thermal model in MARTe2; model-based feed-forward tested on a real gyrotron. May say where the model code lives; full text not read.},
+  pages = {210--215},
+  issn = {24058963},
+  doi = {10.1016/j.ifacol.2025.09.550},
+  urldate = {2026-12-16},
+  langid = {english},
+  mugs_note = {Follow-up to antonione2025thermal: beam-current controller built on the MIG thermal model in MARTe2; model-based feed-forward tested on a real gyrotron. May say where the model code lives.},
   mugs_status = {secondary}
 }
 
 @article{antonione2025thermal,
   title = {Development and Benchmarking of a Thermal Lumped Model for the Magnetron Injection Gun of the {{MW}}-Power {{ITER European}} Gyrotron},
-  author = {Antonione, A. and Bertazzoni, R. and Carannante, G. and Cindric, K. and Ferrari, M. and Leggieri, A. and others},
+  author = {Antonione, A. and Bertazzoni, R. and Carannante, G. and Cindric, K. and Ferrari, M. and Leggieri, A. and Sanchez, F. and De Tommasi, G.},
   year = 2025,
+  month = mar,
   journal = {Nuclear Fusion},
   volume = {65},
+  number = {3},
   pages = {036034},
+  issn = {0029-5515, 1741-4326},
   doi = {10.1088/1741-4326/ada8be},
+  urldate = {2026-12-16},
   mugs_note = {Read in full 2026-12-15. Open access (CC BY 4.0). Extends Badodi et al. 2021 for the EU 170 GHz ITER gyrotron (Thales), data from F4E FALCON (EPFL); not the TH1507, and no gun dimensions (materials confidential). Network (Fig. 6): 8 filament segments with insulator coatings, 3 upper + 4 lower shields, nosecone, prolongator, emitter in 3 layers (bulk heated by filaments; intermediate; surface cooled by emission), two radiation enclosures (inner, outer) with view factors from FEM (reciprocity forced by symmetrising A\_i F\_ij), boundaries oil and gyrotron interior. Exchanges: radiation, direct radiation, contact conduction, thermionic emission. Table 1 properties (rho g/cm3, k W/mK, cp J/kgK, eps): filaments 19.30/180/134.4/0.50; insulator coatings 3.975/36/756.0/0.14; shields, nosecone, prolongator 10.22/130/251.0/0.40; emitter 15.44/125/142.0/0.60. Emission: Richardson-Dushman with factor eta (taken as 1), Nottingham energy per electron 2 k\_B T + phi, Schottky lowering sqrt(e K\_EV V / 4 pi eps0) with K\_EV fitted 82.0 C2/m (FEM gave 61.9). 9 fitted parameters (Table 2): three emitter layer sizes (two free), R\_BI, R\_IS, gyrotron internal temperature, c2b (Nottingham correction), environment temperature, R\_NE, R\_PE; particle-swarm optimisation, 1000 particles x 60 iterations on 21 multi-pulse shots. Benchmark values: emitter surface  1225-1265 K at filament power  330-378 W (steady state, first-peak emission); beam current 35-60 A at  70-72 kV;  20-25},
   mugs_status = {fulltext}
 }
@@ -38,11 +47,15 @@
 
 @article{avramides2012euridice,
   title = {{{EURIDICE}}: {{A}} Code-Package for Gyrotron Interaction Simulations and Cavity Design},
+  shorttitle = {{{EURIDICE}}},
   author = {Avramides, K. A. and Pagonakis, I. {\relax Gr}. and Iatrou, C. T. and Vomvoridis, J. L.},
   year = 2012,
   journal = {EPJ Web of Conferences},
   volume = {32},
   pages = {04016},
+  issn = {2100-014X},
+  doi = {10.1051/epjconf/20123204016},
+  urldate = {2026-12-16},
   mugs_note = {Benchmarked against KIT's CAVITY package.},
   mugs_status = {abstract}
 }
@@ -61,13 +74,18 @@
 }
 
 @article{avramidis2018lossy,
-  title = {Improved Suppression of Parasitic Oscillations in Gyrotron Beam Tunnels by Proper Selection of the Lossy Ceramic Material},
-  author = {Avramidis, K. A. and Ioannidis, Z. C. and Tigelis, I. G.},
+  title = {Improved {{Suppression}} of {{Parasitic Oscillations}} in {{Gyrotron Beam Tunnels}} by {{Proper Selection}} of the {{Lossy Ceramic Material}}},
+  author = {Chelis, Ioannis G. and Avramidis, Konstantinos A. and Ioannidis, Zisis C. and Tigelis, Ioannis G.},
   year = 2018,
+  month = jun,
   journal = {IEEE Transactions on Electron Devices},
   volume = {65},
   number = {6},
   pages = {2301--2307},
+  issn = {0018-9383, 1557-9646},
+  doi = {10.1109/TED.2017.2784198},
+  urldate = {2026-12-16},
+  copyright = {https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html},
   mugs_note = {Cited in the reference list of genoud2019parasitic.},
   mugs_status = {secondary}
 }
@@ -90,14 +108,18 @@
 }
 
 @article{badodi2021lumped,
-  title = {A New Lumped Approach for the Simulation of the Magnetron Injection Gun for {{MegaWatt}}-Class {{EU}} Gyrotrons},
-  author = {Badodi, N. and Cammi, A. and Leggieri, A. and Sanchez, F. and Savoldi, L.},
+  title = {A {{New Lumped Approach}} for the {{Simulation}} of the {{Magnetron Injection Gun}} for {{MegaWatt-Class EU Gyrotrons}}},
+  author = {Badodi, Nicol{\`o} and Cammi, Antonio and Leggieri, Alberto and Sanchez, Francisco and Savoldi, Laura},
   year = 2021,
+  month = apr,
   journal = {Energies},
   volume = {14},
   number = {8},
   pages = {2068},
+  issn = {1996-1073},
   doi = {10.3390/en14082068},
+  urldate = {2026-12-16},
+  langid = {english},
   mugs_note = {Open access (CC BY). Emitter ring split into six uniform-temperature sub-zones; conduction between zones, radiation to nose cone, MIG wall and prolongator; emission cooling (Richardson-Dushman + Schottky) on sub-zone M4 only; Simulink; inputs heater power and anode-cathode voltage. Values: surface field  4.9 kV/mm, Schottky lowering  0.1 eV, cathode -50 kV, anode +30 kV, surface T  1200 K. Validation on F4E FALCON (EPFL) data, 42 shots, mean MAPE 3.34},
   mugs_status = {summary}
 }
@@ -120,19 +142,28 @@
 
 @book{birdsall_langdon,
   title = {Plasma Physics via Computer Simulation},
-  author = {Birdsall, C. K. and Langdon, A. B.},
-  year = 2004,
-  publisher = {CRC Press},
+  author = {Birdsall, Charles K. and Langdon, A. Bruce},
+  year = 2005,
+  series = {Series in Plasma Physics},
+  publisher = {Taylor \& Francis},
+  address = {New York, NY London},
+  isbn = {978-0-7503-1025-3},
+  langid = {english},
   mugs_note = {Boris pusher.},
   mugs_status = {textbook}
 }
 
 @book{chen_plasma,
-  title = {Introduction to Plasma Physics and Controlled Fusion},
-  author = {Chen, F. F.},
+  title = {Introduction to {{Plasma Physics}} and {{Controlled Fusion}}},
+  author = {Chen, Francis F.},
   year = 2016,
-  edition = {3rd},
-  publisher = {Springer},
+  publisher = {Springer International Publishing},
+  address = {Cham},
+  doi = {10.1007/978-3-319-22309-4},
+  urldate = {2026-12-16},
+  copyright = {http://www.springer.com/tdm},
+  isbn = {978-3-319-22308-7 978-3-319-22309-4},
+  langid = {english},
   mugs_note = {Single-particle motion, adiabatic invariants, mirrors (ch. 2).},
   mugs_status = {textbook}
 }
@@ -156,7 +187,7 @@
 
 @article{dammertz2001frequenz,
   title = {Development of a 140 {{GHz}}, 1 {{MW}}, {{Continuous Wave Gyrotron}} for the {{W7-X Stellarator}}},
-  author = {Dammertz,, G{\"u}nter and Alberti,, Stefano and Arnold,, Andreas and Borie,, Edith and Erckmann,, Volker and Gantenbein,, Gerd and Giguet,, Eric and Hogge,, Jean-Philippe and Illy,, Stefan and Kasparek,, Walter and Koppenburg,, Kai and Laqua,, Heinrich and Cloarec,, Gerard Le and Goff,, Yves Le and Leonhardt,, Wolfgang and Lievin,, Christophe and Magne,, Roland and Michel,, Georg and M{\"u}ller,, G{\"u}nter and Neffe,, G{\"u}nter and Kuntze,, Michael and Piosczyk,, Bernhard and Schmid,, Martin and Thumm,, Manfred and Tran,, Minh Quang},
+  author = {Dammertz, G{\"u}nter and Alberti, Stefano and Arnold, Andreas and Borie, Edith and Erckmann, Volker and Gantenbein, Gerd and Giguet, Eric and Hogge, Jean-Philippe and Illy, Stefan and Kasparek, Walter and Koppenburg, Kai and Laqua, Heinrich and Cloarec, Gerard Le and Goff, Yves Le and Leonhardt, Wolfgang and Lievin, Christophe and Magne, Roland and Michel, Georg and M{\"u}ller, G{\"u}nter and Neffe, G{\"u}nter and Kuntze, Michael and Piosczyk, Bernhard and Schmid, Martin and Thumm, Manfred and Tran, Minh Quang},
   year = 2001,
   month = sep,
   journal = {Frequenz},
