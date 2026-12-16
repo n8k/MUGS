@@ -91,7 +91,9 @@ examples/    runnable scripts
 tests/       pytest validation — run `pytest`
 LEARNING.md  study roadmap: physics topic -> MUGS module it unlocks
 TODO.md      master to-do list (open actions; links to GitHub issues)
-docs/        PROJECT.md (plan), ARCHITECTURE.md (software), MODEL.md (physics)
+tools/       bib_todo.py: checklist of unverified bibliography entries
+docs/        PROJECT.md (plan), ARCHITECTURE.md (software), MODEL.md (physics),
+             BIBLIOGRAPHY.md + references.bib (sources; written by Zotero) + references-inbox.bib
 research/    BRAINSTORM.md (where the plan came from)
 ```
 
@@ -117,7 +119,9 @@ research/    BRAINSTORM.md (where the plan came from)
 ## Sources
 
 All sources are in the master bibliography [`docs/references.bib`](docs/references.bib)
-and cited by key (`[@key]`); each entry records how far it has been checked.
+(written by Zotero; new sources go to `docs/references-inbox.bib`) and cited by key
+(`[@key]`); each entry records how far it has been checked. Conventions and workflow:
+[`docs/BIBLIOGRAPHY.md`](docs/BIBLIOGRAPHY.md); open items: `python3 tools/bib_todo.py`.
 Benchmark values in `src/mugs/reference.py` cite their keys. Main sources so far:
 [@novarese2025integrated; @dammertz_w7x_kit; @dammertz2002tps;
 @gantenbein_w7x_iaea; @avramides2012euridice].

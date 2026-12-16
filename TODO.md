@@ -53,10 +53,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Bibliography hygiene
 
-- [ ] Set up Zotero + Better BibTeX with auto-export to `docs/references.bib`.
-- [ ] Fill the `to verify` fields (authors, years, volumes) — importing by DOI
-      in Zotero does most of this.
+Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`.
+
+- [ ] One-time: Zotero + Better BibTeX; import `docs/references.bib`; check that
+      citation keys and `tex.mugs_*` fields survive; auto-export ("Keep updated")
+      over `docs/references.bib`; tests green; commit.
+- [ ] Work through `tools/bib_todo.py` (to-verify fields, `n.d.` years, DOIs).
 - [ ] Upgrade `mugs_status` as sources are actually read.
+- [ ] Import anything waiting in `docs/references-inbox.bib`.
 
 ## Done
 

@@ -13,8 +13,9 @@ Gyrotrons for fusion reactors", *Fusion Eng. Des.* 218 (2025) 115157
 **Citations.** Sources are cited by key, pandoc style — `[@key]` — and every
 key is an entry in the master bibliography [`docs/references.bib`](references.bib),
 which also records how far each source has been checked (`mugs_status`:
-fulltext / summary / abstract / secondary / textbook). A test checks that every
-cited key exists.
+fulltext / summary / abstract / secondary / textbook). New sources may sit in
+`docs/references-inbox.bib` until imported into Zotero. A test checks that
+every cited key exists. Conventions and workflow: [`BIBLIOGRAPHY.md`](BIBLIOGRAPHY.md).
 
 Provenance labels used throughout: **[N]** = stated in Novarese
 [@novarese2025integrated]; **[std]** =
