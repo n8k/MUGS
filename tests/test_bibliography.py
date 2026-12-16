@@ -76,3 +76,17 @@ def test_every_cited_key_exists():
 def test_something_is_cited():
     # Guards against the regex silently matching nothing.
     assert "novarese2025integrated" in cited_keys()
+
+
+DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
+
+
+def test_doi_fields_are_dois():
+    # A placeholder like "No-DOI" would print as a broken doi.org link in any
+    # bibliography. Record "No DOI." in mugs_note instead (docs/BIBLIOGRAPHY.md).
+    bad = {}
+    for key, body in all_entries().items():
+        m = re.search(r"^\s*doi\s*=\s*\{([^}]*)\}", body, re.M)
+        if m and not DOI_RE.match(m.group(1).strip()):
+            bad[key] = m.group(1)
+    assert not bad, f"doi fields that are not DOIs: {bad}"

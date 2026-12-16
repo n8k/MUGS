@@ -9,7 +9,11 @@ Reads docs/references.bib and docs/references-inbox.bib (stdlib only) and
 reports, per entry:
   - fields containing "to verify", and a missing/"n.d." year;
   - no DOI (the easiest way to complete an entry is Zotero's
-    "Add Item by Identifier" with the DOI);
+    "Add Item by Identifier" with the DOI), unless the note says "No DOI"
+    (checked: the source has none);
+  - a DOI field that is not a DOI (e.g. "No-DOI");
+  - notes with a double space: the sign of a "~" or "%" that Zotero/Better
+    BibTeX swallowed, truncating the note;
   - its mugs_status, so unread sources stand out;
   - entries still waiting in the inbox to be imported into Zotero.
 
@@ -35,10 +39,16 @@ STATUS_ORDER = ["fulltext", "summary", "abstract", "secondary", "textbook", "mis
 # Checklist order: least-checked sources first, textbooks last.
 CHECK_RANK = {"missing": 0, "secondary": 1, "abstract": 2, "summary": 3, "fulltext": 4, "textbook": 5}
 NO_DOI_NEEDED = {"book"}  # textbooks are cited by edition, not DOI
+# A DOI always starts with "10." followed by a registrant code and a slash.
+DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")
 
 
-def parse_fields(body: str) -> dict[str, str]:
-    """Parse `name = {value}` / `name = "value"` / `name = 123` pairs, brace-aware."""
+def parse_fields(body: str, raw: bool = False) -> dict[str, str]:
+    """Parse `name = {value}` / `name = "value"` / `name = 123` pairs, brace-aware.
+
+    Values are whitespace-normalised unless raw=True (raw keeps double spaces,
+    which the truncation check needs).
+    """
     fields: dict[str, str] = {}
     i, n = 0, len(body)
     name_re = re.compile(r"\s*,?\s*([A-Za-z_][\w\-]*)\s*=\s*")
@@ -68,7 +78,7 @@ def parse_fields(body: str) -> dict[str, str]:
             while j < n and body[j] not in ",\n}":
                 j += 1
             value, i = body[i:j].strip(), j
-        fields[name] = " ".join(value.split())
+        fields[name] = value if raw else " ".join(value.split())
     return fields
 
 
@@ -83,7 +93,8 @@ def read_entries(path: Path) -> list[dict]:
         body = text[m.end():end]
         body = body[: body.rfind("}")] if "}" in body else body
         entries.append({"type": m.group(1).lower(), "key": m.group(2),
-                        "fields": parse_fields(body), "file": path.name})
+                        "fields": parse_fields(body), "raw": parse_fields(body, raw=True),
+                        "file": path.name})
     return entries
 
 
@@ -98,8 +109,19 @@ def issues(entry: dict) -> list[str]:
         out.append("note says: " + f["mugs_note"])
     if f.get("year", "n.d.").lower() in ("", "n.d."):
         out.append("year missing (n.d.)")
-    if "doi" not in f and entry["type"] not in NO_DOI_NEEDED:
-        out.append("no DOI")
+    note = f.get("mugs_note", "")
+    if "doi" in f:
+        if not DOI_RE.match(f["doi"]):
+            out.append(f"DOI field is not a DOI: {f['doi']!r} "
+                       "(clear it; record 'No DOI.' in the note instead)")
+    elif entry["type"] not in NO_DOI_NEEDED and "no doi" not in note.lower():
+        out.append("no DOI (add 'No DOI.' to the note once checked)")
+    raw_note = entry.get("raw", {}).get("mugs_note", "")
+    if "  " in raw_note.replace("\n", " "):
+        i = raw_note.index("  ")
+        out.append("note looks truncated (double space; a '~' or '%' was probably "
+                   f"swallowed): ...{' '.join(raw_note[max(0, i - 30):i].split())}  "
+                   f"{' '.join(raw_note[i:i + 20].split())}...")
     return out
 
 

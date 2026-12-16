@@ -40,8 +40,20 @@ Upgrade the status whenever a source is actually read. A number used as a
 benchmark should come from a `fulltext` source eventually.
 
 **`mugs_note`** — what MUGS uses the source for, and anything still to verify.
+Keep the substance (numbers, tables, what was read when); add short markers
+to it rather than replacing it.
 
 Fields containing `to verify`, and `year = {n.d.}`, mark incomplete entries.
+
+**No DOI.** When you have checked and a source has no DOI (older proceedings,
+preprints, vendor papers), leave the `doi` field **empty** and add `No DOI.`
+anywhere in `mugs_note`. Never put a placeholder in the `doi` field: styles
+print it as a broken `https://doi.org/…` link. The test rejects any `doi`
+value that is not a DOI (`10.<registrant>/<suffix>`).
+
+**No `~` or `%` in notes.** In this setup they are swallowed on export and the
+note is cut short or loses a word. Write "about 30 percent". `bib_todo.py`
+flags notes with a double space, which is what a swallowed character leaves.
 
 ## In Zotero
 
@@ -53,7 +65,7 @@ Fields containing `to verify`, and `year = {n.d.}`, mark incomplete entries.
 
   ```
   tex.mugs_status: abstract
-  tex.mugs_note: Efficiency ~30 % without, ~50 % with depression
+  tex.mugs_note: Efficiency about 30 percent without, about 50 percent with depression
   ```
 
 The bibliography test fails if a key or a `mugs_status` is lost.
