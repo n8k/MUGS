@@ -21,11 +21,18 @@
   mugs_status = {fulltext}
 }
 
-@misc{ariadne_code,
+@inproceedings{ariadne_code,
   title = {The Self-Consistent {{3D}} Trajectory Electrostatic Code {{ARIADNE}} for Gyrotron Beam Tunnel Simulation},
-  author = {Pagonakis, I. {\relax Gr}. and others},
-  year = {n.d.},
-  mugs_note = {ARIADNE. Authors and year to verify. From research/MIG\_REFERENCES.md.},
+  booktitle = {Infrared and {{Millimeter Waves}}, {{Conference Digest}} of the 2004 {{Joint}} 29th {{International Conference}} on 2004 and 12th {{International Conference}} on {{Terahertz Electronics}}, 2004.},
+  author = {Pagonakis, {\relax J.Gr}. and Vomvoridis, J.L.},
+  year = 2004,
+  pages = {657--658},
+  publisher = {IEEE},
+  address = {Karlsruhe, Germany},
+  doi = {10.1109/ICIMW.2004.1422262},
+  urldate = {2026-12-16},
+  isbn = {978-0-7803-8490-3},
+  mugs_note = {ARIADNE. From research/MIG\_REFERENCES.md.},
   mugs_status = {secondary}
 }
 
@@ -282,11 +289,16 @@
 }
 
 @book{griffiths_electrodynamics,
-  title = {Introduction to Electrodynamics},
-  author = {Griffiths, D. J.},
-  year = 2017,
-  edition = {4},
+  title = {Introduction to {{Electrodynamics}}},
+  author = {Griffiths, David J.},
+  year = 2023,
+  month = nov,
+  edition = {5},
   publisher = {Cambridge University Press},
+  doi = {10.1017/9781009397735},
+  urldate = {2026-12-16},
+  copyright = {https://www.cambridge.org/core/terms},
+  isbn = {978-1-009-39773-5 978-1-009-39775-9},
   mugs_note = {Magnetostatics, vector potential, relativity.},
   mugs_status = {textbook}
 }
@@ -328,11 +340,11 @@
   mugs_status = {textbook}
 }
 
-@misc{kit_gyrotron_simulation_overview,
-  title = {Simulation and Optimisation of High Power {{CW}} Gyrotrons (Slides: Interaction, Beam Instabilities, Collector Sweeping)},
-  author = {{KIT}},
-  year = {n.d.},
-  mugs_note = {2.5D PIC for gun and collector; conventional and rotating-field collector sweeping. Authors and title to verify.},
+@inproceedings{kit_gyrotron_simulation_overview,
+  title = {Particle-in-Cell Simulation Tools for Design and Optimization of High Power {{CW}} Gyrotron Oscillators},
+  author = {Illy, Stefan and Borie, Edith and Dammertz, Guenter and Piosczyk, Bernhard and Schmid, Markus},
+  year = 2008,
+  mugs_note = {2.5D PIC for gun and collector; conventional and rotating-field collector sweeping.},
   mugs_status = {abstract}
 }
 
@@ -395,11 +407,20 @@
   mugs_status = {summary}
 }
 
-@inproceedings{lawson2004scl,
-  title = {Space-Charge-Limited Magnetron Injection Guns for Gyroklystrons},
-  booktitle = {Proceedings of {{EPAC}} 2004},
-  author = {Lawson, W.},
+@article{lawson2004scl,
+  title = {Space-{{Charge Limited Magnetron Injection Guns}} for {{High-Power Gyrotrons}}},
+  author = {Lawson, W. and Raghunathan, H. and Esteban, M.},
   year = 2004,
+  month = jun,
+  journal = {IEEE Transactions on Plasma Science},
+  volume = {32},
+  number = {3},
+  pages = {1236--1241},
+  issn = {0093-3813},
+  doi = {10.1109/TPS.2004.828780},
+  urldate = {2026-12-16},
+  copyright = {https://ieeexplore.ieee.org/Xplorehelp/downloads/license-information/IEEE.html},
+  langid = {english},
   mugs_note = {Temperature-limited MIG is the standard for gyro-devices.},
   mugs_status = {abstract}
 }
@@ -452,29 +473,46 @@
 }
 
 @book{nusinovich2004introduction,
-  title = {Introduction to the Physics of Gyrotrons},
-  author = {Nusinovich, G. S.},
+  title = {Introduction to the {{Physics}} of {{Gyrotrons}}},
+  author = {Nusinovich, Gregory},
   year = 2004,
   publisher = {Johns Hopkins University Press},
+  doi = {10.1353/book.62236},
+  urldate = {2026-12-16},
+  isbn = {978-1-4214-2941-0 978-1-4214-2764-5 978-0-8018-7921-0},
   mugs_note = {Core text for cavity interaction (MODEL.md 3).},
   mugs_status = {textbook}
 }
 
 @article{pagonakis2016trapping,
   title = {Electron Trapping Mechanisms in Magnetron Injection Guns},
-  author = {Pagonakis, I. {\relax Gr}. and others},
+  author = {Pagonakis, Ioannis Gr. and Piosczyk, Bernhard and Zhang, Jianhua and Illy, Stefan and Rzesnicki, Tomasz and Hogge, Jean-Philippe and Avramidis, Konstantinos and Gantenbein, Gerd and Thumm, Manfred and Jelonnek, John},
   year = 2016,
+  month = feb,
   journal = {Physics of Plasmas},
   volume = {23},
+  number = {2},
   pages = {023105},
+  issn = {1070-664X, 1089-7674},
+  doi = {10.1063/1.4941705},
+  urldate = {2026-12-16},
+  langid = {english},
   mugs_note = {Adiabatic trap and magnetic potential well. From research/MIG\_REFERENCES.md.},
   mugs_status = {secondary}
 }
 
-@misc{pagonakis2018overview,
-  title = {Overview on Recent Progress in {{MIG}} Theory and Design for High Power Gyrotrons},
-  author = {Pagonakis, I. {\relax Gr}. and others},
-  year = 2018,
+@article{pagonakis2018overview,
+  title = {Overview on Recent Progress in Magnetron Injection Gun Theory and Design for High Power Gyrotrons},
+  author = {Pagonakis, Ioannis and Alberti, Stefano and Avramidis, Konstantinos and Legrand, Francois and Gantenbein, Gerd and Genoud, J{\'e}r{\'e}my and Hogge, Jean-Philippe and Illy, Stefan and Ioannidis, Zisis and Kalaria, Parth and Piosczyk, Bernhard and Ruess, Sebastian and Ruess, Tobias and Rzesnicki, Tomasz and Tran, Minh-Quang and Tran{\dag}, Trach-Minh and Thumm, Manfred and Vomvoridis, Ioannis and Jelonnek, John},
+  editor = {Poli, E. and Laqua, H. and Oosterbeek, J.},
+  year = 2019,
+  journal = {EPJ Web of Conferences},
+  volume = {203},
+  pages = {04011},
+  issn = {2100-014X},
+  doi = {10.1051/epjconf/201920304011},
+  urldate = {2026-12-16},
+  copyright = {http://creativecommons.org/licenses/by/4.0},
   howpublished = {EUROfusion WPHCD-CPR(18) 20583},
   mugs_note = {MIG review. From research/MIG\_REFERENCES.md.},
   mugs_status = {secondary}
