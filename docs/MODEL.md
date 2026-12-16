@@ -696,6 +696,13 @@ transverse energy to the wave. Three sections [N]:
 With the correct beam radius and pitch factor α the desired TE mode is
 excited; off-nominal beams can excite unwanted modes and mode competition [N].
 
+**W7-X TH1507 cavity (published).** A standard tapered cavity: linear input
+downtaper, cylindrical section of 40.96 mm diameter (R = 20.48 mm), and a
+non-linear output uptaper, with smoothly rounded transitions between tapers
+and the straight section to avoid mode conversion [@w7x_longpulse_osti].
+Taper angles, lengths and rounding radii used by MUGS-1 are in
+`src/mugs/reference.py` [@dammertz_w7x_kit; @gantenbein_w7x_iaea].
+
 ### 3.2 Physics
 
 Novarese Fig. 6 splits the cavity into four coupled sub-models [N]:
@@ -887,7 +894,7 @@ add after v1.
 | Level | Model | Inputs → outputs | Validation target | Status |
 |---|---|---|---|---|
 | C0 | Waveguide modes | mode, R → cutoff, caustic, coupling G | TE28,8 cutoff ≈ 140 GHz; beam on first coupling maximum | **done** (MUGS-0 `modes`) |
-| C1 | Cold cavity | R(z) profile, mode → f(z), f_res, Q_diff, Q_ohm | uniform-waveguide analytic case; W7-X cold Q **855**, f ≈ 140 GHz | M2 |
+| C1 | Cold cavity | R(z) profile, mode → f(z), f_res, Q_diff, Q_ohm | uniform-waveguide analytic case; W7-X cold Q **855**, f ≈ 140 GHz | M2 — implemented in `src/mugs/cavity.py` (MUGS-1); status in `TODO.md` |
 | C2 | Fixed-field single mode | BeamState, f(z), F → η⊥, η_el, spent BeamState | published η⊥(F, μ, Δ) maps (Gaussian profile) | M4 |
 | C3 | Self-consistent single mode, steady state | BeamState, R(z), B → field profile, f, P_rf, η_el, self-consistent Q | W7-X: self-consistent Q **1100**; P_rf consistent with ~1 MW output (§3.6) | M6 (v1 target) |
 | C4 | Time-dependent multimode | + voltage ramp → mode competition, start-up scenarios | published EURIDICE/TWANG start-up results | MUGS-4, post-v1 |
@@ -923,11 +930,13 @@ Sources:
   [@danly1986generalized] — interaction theory.
 - [@avramides2012euridice; @wu2025rock] — interaction codes.
 - [@marti2024overall] — fixed-profile self-consistent cavity field inside whole-tube electron tracking.
+- [@w7x_longpulse_osti] — W7-X cavity type: linear downtaper, 40.96 mm straight section, non-linear uptaper, rounded transitions.
 
 Open questions:
-- The W7-X cavity **wall profile** R(z) (taper angles and lengths) — needed for
-  C1. Only R = 20.48 mm and L = 14.5 mm are in hand. Add to the TH1507
-  research task.
+- The W7-X cavity **wall profile**: taper angles, lengths and rounding radii
+  are now published values in `src/mugs/reference.py`; only the *initial*
+  angle of the non-linear uptaper is known, not its full shape
+  ([issue #1](https://github.com/n8k/MUGS/issues/1)).
 - Exact normalisation constants for I₀ and η_el (transcribe from Nusinovich
   when implementing C2/C3).
 - Is the W7-X "frequency 140 GHz" in `reference.py` the cold, short-pulse
@@ -956,7 +965,9 @@ touching its wall [N]. Two parts [N]:
 
 Modern fusion gyrotrons put this converter inside the tube ("internal Q.O.
 mode converter"); W7-X's TH1507 has a "highly efficient internal quasi-optical
-mode converter" (Dammertz et al.).
+mode converter" (Dammertz et al.). Its layout matches the two-part scheme
+above: a **rippled-wall waveguide launcher followed by a three-mirror system**,
+converting TE28,8 to a Gaussian TEM₀₀ output beam [@w7x_longpulse_osti].
 
 ### 4.2 Physics
 
@@ -1094,6 +1105,7 @@ Sources:
 - [@dammertz_progress; @dammertz_w7x_kit] — internal Q.O. converter;
   stainless-steel absorber and relief window for stray radiation.
 - [@kartikeyan2004gyrotrons] — quasi-optical mode converters.
+- [@w7x_longpulse_osti] — W7-X converter: rippled-wall launcher + three mirrors.
 - Codes cited by Novarese: TWLDO, LOT (synthesis); SURF3D, KarLESS (analysis).
 
 Open questions:
@@ -1163,8 +1175,12 @@ assumed CVD-diamond values ε_r = 5.67, tan δ = 2×10⁻⁵):
 
 So the 1.80 mm disc is a 4-half-wave window tuned to ≈ 139.9 GHz — between the
 short-pulse (140.3 GHz) and long-pulse (139.8 GHz) frequencies, i.e. close to
-the hot, long-pulse operating point (§3.2e). That fits the design intent, but
-it is my reading of the numbers, not a stated design rationale [unverified].
+the hot, long-pulse operating point (§3.2e). The four-half-wavelength design
+is **published**: a single edge-cooled CVD-diamond disc, 106 mm outer
+diameter, 88 mm aperture, 1.8 mm thick, "corresponding to four half
+wavelengths" [@w7x_longpulse_osti]. That the resonance was placed near the
+*long-pulse* frequency on purpose remains my reading of the numbers
+[unverified].
 The real absorption depends strongly on the actual tan δ of the disc, which
 rises with temperature.
 
@@ -1251,6 +1267,7 @@ Sources:
 - [@novarese2025integrated] — §3.5, Eq. 6, Fig. 8.
 - [@dammertz_w7x_kit] — disk diameter 106 mm, aperture 88 mm, thickness 1.80 mm.
 - [@dammertz2001frequenz] — edge-cooled single-disk CVD-diamond window.
+- [@w7x_longpulse_osti] — 1.8 mm disc = four half wavelengths (published).
 - [@pozar_microwave] — slab transmission; thin-disc heat conduction and plate
   bending: any heat-transfer and strength-of-materials text.
 
@@ -1294,7 +1311,9 @@ current density and eddy currents to Thermo-Hydraulics), **Electromagnetism**
 (longitudinal + azimuthal sweeping coil currents in), **Thermo-Hydraulics**
 (coolant IN/OUT; temperature to Thermo-Mechanics) and **Thermo-Mechanics**.
 The electric field comes from the potential difference between the tube body,
-taken as a model parameter, and the grounded collector [N].
+taken as a model parameter, and the grounded collector [N]. This matches the
+W7-X tube: its collector is at ground potential [@w7x_longpulse_osti], so the
+depression voltage sits on the tube body rather than on the collector.
 
 **(a) The spent-beam energy distribution [std].** The cavity does not take
 the same energy from every electron: some lose a lot, a few even gain. The
@@ -1409,6 +1428,7 @@ Sources:
 - [@dammertz_w7x_kit] — 1.15 MW at 26.3 kV depression (pre-prototype "Maquette").
 - [@kit_gyrotron_simulation_overview] — conventional and rotating-field sweeping.
 - [@schmid_recent_w7x] — 50 Hz transverse-field sweep system.
+- [@w7x_longpulse_osti] — W7-X collector at ground potential.
 
 Open questions:
 - TH1507 collector geometry (radius, length, wall thickness) and sweep system
