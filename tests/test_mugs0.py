@@ -118,3 +118,20 @@ def test_beam_radius_at_first_coupling_maximum():
     c = modes.coupling_factor(m, p, W["cavity_radius_m"], rb, rotation="co")
     first_max = rb[argrelmax(c)[0][0]]
     assert first_max == pytest.approx(W["beam_radius_m"], rel=0.02)
+
+
+# --- Published W7-X numbers are mutually consistent ------------------------ #
+def test_maquette_record_efficiency_bookkeeping():
+    # eta_total = P_out / (P_beam - P_recovered), MODEL.md 0.7 / 6.2b.
+    p_beam = W["maquette_record_voltage_v"] * W["current_a"]
+    low, high = W["maquette_record_depression_v"]
+    eta = [W["maquette_record_power_w"] / (p_beam - v * W["current_a"]) for v in (low, high)]
+    # 25 kV reproduces the published 49 % to within a percent point; 26.3 kV is
+    # about one point higher (the two sources disagree, MODEL.md 6.6).
+    assert eta[0] == pytest.approx(W["maquette_record_efficiency_total"], abs=0.005)
+    assert eta[1] == pytest.approx(W["maquette_record_efficiency_total"], abs=0.015)
+
+
+def test_output_efficiency_below_electronic():
+    # Q.O., stray and window losses come after the cavity (MODEL.md 3.6).
+    assert W["efficiency_output_no_depression"] < W["efficiency_electronic_design"]
