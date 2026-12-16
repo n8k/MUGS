@@ -45,17 +45,18 @@ Fields containing `to verify`, and `year = {n.d.}`, mark incomplete entries.
 
 ## In Zotero
 
-The fields above live in each item's **Extra** field, one per line:
+- **Citation key:** set it in the item's **Citation Key** field (top of the
+  item pane), by overwriting the generated key. Confirmed working in this
+  setup (2026-12-16); a `Citation Key:` line in Extra was *not* picked up.
+- **`mugs_status` / `mugs_note`:** lines in the item's **Extra** field, which
+  Better BibTeX exports as fields of the same name:
 
-```
-Citation Key: dammertz2002tps
-tex.mugs_status: abstract
-tex.mugs_note: Efficiency ~30 % without, ~50 % with depression
-```
+  ```
+  tex.mugs_status: abstract
+  tex.mugs_note: Efficiency ~30 % without, ~50 % with depression
+  ```
 
-Better BibTeX exports `Citation Key` as the entry key and `tex.<name>` lines
-as `<name>` fields. **Check this on the first export** (unverified in this
-setup): the bibliography test fails if keys or `mugs_status` are lost.
+The bibliography test fails if a key or a `mugs_status` is lost.
 
 ## Workflow
 
@@ -78,17 +79,26 @@ setup): the bibliography test fails if keys or `mugs_status` are lost.
    repository).
 3. Zotero: **Add Item by Identifier** (magic wand) with the DOI. Without
    Zotero: `curl -sLH "Accept: application/x-bibtex" https://doi.org/<DOI>`.
-4. Zotero → **Duplicate Items** → merge the new item into the old one. Keep
-   the new metadata; make sure Extra still has `Citation Key` and the
-   `tex.mugs_*` lines. Remove `to verify` from the note once resolved.
-5. If you read the full text, set `tex.mugs_status: fulltext`.
+4. **Check it is the same work:** compare title, authors and year with the
+   original entry. Papers print the DOIs of the papers they cite, and
+   proceedings records can bring in the whole volume instead of one paper; if
+   they don't match, delete the new item instead of merging.
+5. Zotero → **Duplicate Items** → merge. Choose the **original** item as the
+   master version and take the new metadata field by field. Afterwards check
+   the Citation Key field and the `tex.mugs_*` lines in Extra; if the merge
+   dropped them, re-enter them (key in the Citation Key field, the rest in
+   Extra). Remove `to verify` from the note once resolved.
+6. If you read the full text, set `tex.mugs_status: fulltext`.
 
 ### Adding a new source
 
 1. Add the entry to `docs/references-inbox.bib` with a key and
    `mugs_status` (it can be cited immediately).
 2. Zotero: File → Import → `docs/references-inbox.bib` into the MUGS
-   collection; check the key and `tex.mugs_*` lines.
+   collection; check the Citation Key field and the `tex.mugs_*` lines.
+   Make sure the import does not create a second auto-export (Settings →
+   Better BibTeX → Automatic export should list only the MUGS collection →
+   `docs/references.bib`).
 3. Delete the imported entries from the inbox **in the same commit** that
    brings them into `docs/references.bib` (otherwise the test reports a
    duplicate key).
