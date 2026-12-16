@@ -8,15 +8,3 @@
 % After importing into Zotero (File > Import this file) and checking that the
 % key and mugs_* fields came through, delete the entry from this file in the
 % same commit that brings it into docs/references.bib.
-
-@article{pagonakis2025phaedra,
-  author      = {Pagonakis, I. Gr. and Barnes, A. B.},
-  title       = {A gyrotron cavity interaction simulation approach},
-  journal     = {Applied Mathematical Modelling},
-  volume      = {147},
-  pages       = {116194},
-  year        = {2025},
-  doi         = {10.1016/j.apm.2025.116194},
-  mugs_status = {summary},
-  mugs_note   = {Phaedra cavity code (ETH Zurich; C++, not open). Steady-state frequency-domain model: per-frequency Vlasov profile equation with frequency-dependent outgoing BCs (high-order FEM); ohmic losses in k_par via surface impedance (Eq. 20). Operating frequency is the root of the energy-conservation function e_c(f) = P_b - P_dif - P_ohm (Eq. 88). Beamlets differ by entry time; static space-charge field included. Rotating-frame long-axial-step and particle-less Fourier electron methods. Start-up as a series of steady states. Example 792 GHz TE15,6 DNP gyrotron; benchmarked vs TWANG incl. ITER cavity. Stated goal: unify Ariadne + Phaedra + Q.O. into one design code. Open access (CC BY-NC). Method reference for MUGS-3 (MODEL.md 3.8).}
-}
