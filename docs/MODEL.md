@@ -219,7 +219,9 @@ its losses, and the chain must account for P_beam within numerical tolerance.
 Once space charge and depression fields are included, beam power must be
 accounted for as **total** energy (kinetic + electrostatic potential), not
 kinetic energy alone — the approach used by Marti et al. for whole-beam-path
-power accounting [@marti2024overall].
+power accounting [@marti2024overall]. At cavity level the same balance does
+more than check the result: it **determines the operating frequency** (§3.8,
+note P3) [@pagonakis2025phaedra].
 Published efficiencies use different definitions (with/without depression,
 before/after the window); every MUGS benchmark states which one it uses.
 
@@ -249,6 +251,15 @@ prescribed RF field, without thermal, cooling or drift loops, beam tunnel or
 quasi-optics. Full 3-D particle-in-cell tools (VSim, CST, MAGIC) can in
 principle simulate a whole tube [@smith_techx_gyrotron_sim] but are far too
 costly for system-level studies [@balk2015cst].
+
+The same ETH group describes the cavity code Phaedra in detail and states
+its direction: Ariadne's electron optics and a new quasi-optical module are to
+be built into Phaedra, with the ultimate goal of unifying all simulation tools
+required for gyrotron *design* into a single code [@pagonakis2025phaedra].
+That is unification of high-fidelity design tools (electron optics, cavity,
+quasi-optics), not of the thermal, cooling, power-supply and drift physics of
+a running tube; Phaedra's implementation is to be published separately and
+there is no indication it is open source.
 
 So MUGS's contribution is not "the first coupled simulation" but an **open,
 multiphysics, system-level** coupling of all six components plus auxiliaries,
@@ -746,6 +757,10 @@ Q_ohm ≈ (R / δ) · (1 − m² / χ'²)            TE_{m,p} near cutoff
 1/Q = 1/Q_diff + 1/Q_ohm                    (Q_diff dominates: ~10³ vs ~10⁵)
 ```
 
+A more rigorous alternative puts the wall losses *inside* the profile
+equation, via a surface-impedance term in k_z², so the loss shapes f(z) and
+the ohmic power comes out of the same solve (§3.8, note P2).
+
 Worked numbers for W7-X (my estimates; σ = conductivity of copper):
 
 | Quantity | Value |
@@ -810,6 +825,14 @@ MUGS will fix one and test against a published η⊥(F, μ, Δ) map before use.)
   and Q are taken from an interaction code and only the amplitude is made
   self-consistent with the tracked beam, iterating until the generated power
   converges [@marti2024overall].
+- **Closest published method for C3: Phaedra** [@pagonakis2025phaedra]. In
+  steady state the output spectrum consists of discrete frequencies, so the
+  field is written as a sum over modes *and* frequencies, and for each
+  frequency the axial profile obeys the profile equation of (a) with the beam
+  current as a source term and frequency-dependent outgoing-wave boundary
+  conditions at both ends. The beam and the profile are iterated to
+  convergence, and the operating frequency is the root of an
+  energy-conservation function. Method notes for MUGS: §3.8.
 - **Space-charge depression** (§2.2c, ≈ 5.5 kV for W7-X) shifts γ₀ and β⊥0 in
   the cavity and must be applied to the BeamState before the interaction.
 - **Start current and mode competition [std, N].** Every mode near resonance
@@ -896,8 +919,8 @@ add after v1.
 | C0 | Waveguide modes | mode, R → cutoff, caustic, coupling G | TE28,8 cutoff ≈ 140 GHz; beam on first coupling maximum | **done** (MUGS-0 `modes`) |
 | C1 | Cold cavity | R(z) profile, mode → f(z), f_res, Q_diff, Q_ohm | uniform-waveguide analytic case; W7-X cold Q **855**, f ≈ 140 GHz | M2 — implemented in `src/mugs/cavity.py` (MUGS-1); status in `TODO.md` |
 | C2 | Fixed-field single mode | BeamState, f(z), F → η⊥, η_el, spent BeamState | published η⊥(F, μ, Δ) maps (Gaussian profile) | M4 |
-| C3 | Self-consistent single mode, steady state | BeamState, R(z), B → field profile, f, P_rf, η_el, self-consistent Q | W7-X: self-consistent Q **1100**; P_rf consistent with ~1 MW output (§3.6) | M6 (v1 target) |
-| C4 | Time-dependent multimode | + voltage ramp → mode competition, start-up scenarios | published EURIDICE/TWANG start-up results | MUGS-4, post-v1 |
+| C3 | Self-consistent single mode, steady state | BeamState, R(z), B → field profile, f, P_rf, η_el, self-consistent Q; operating frequency from e_c(f) = 0 (§3.8 P3) | W7-X: self-consistent Q **1100**; P_rf consistent with ~1 MW output (§3.6) | M6 (v1 target) |
+| C4 | Time-dependent multimode | + voltage ramp → mode competition, start-up scenarios | published EURIDICE/TWANG start-up results | MUGS-4, post-v1; cheaper start-up variant: §3.8 P6 |
 | C5 | Thermal drift loop | + coolant, materials → T(t), ΔR(t), f(t) | W7-X 140.3 → 139.8 GHz drift | post-v1 (thesis candidate) |
 
 ### 3.6 Benchmark targets — correction to PROJECT.md [MUGS]
@@ -931,6 +954,7 @@ Sources:
 - [@avramides2012euridice; @wu2025rock] — interaction codes.
 - [@marti2024overall] — fixed-profile self-consistent cavity field inside whole-tube electron tracking.
 - [@w7x_longpulse_osti] — W7-X cavity type: linear downtaper, 40.96 mm straight section, non-linear uptaper, rounded transitions.
+- [@pagonakis2025phaedra] — Phaedra: steady-state, frequency-domain self-consistent cavity model; method reference for C3 (§3.8).
 
 Open questions:
 - The W7-X cavity **wall profile**: taper angles, lengths and rounding radii
@@ -943,6 +967,74 @@ Open questions:
   (140.3 GHz) or long-pulse (139.8 GHz) value? Record all three.
 - Copper conductivity at operating temperature and surface roughness factor
   for Q_ohm.
+- Whether MUGS-3 needs the rotating-frame or particle-less electron methods
+  (§3.8 P5), or whether a plain integrator is fast enough in Python.
+
+### 3.8 Method notes: Pagonakis & Barnes 2025 (Phaedra)
+
+Source: [@pagonakis2025phaedra] — the numerical model behind the cavity code
+Phaedra (ETH Zürich; C++), also used inside Ariadne by Marti et al.
+[@marti2024overall]. Worked example: a 792 GHz, 1.5 kW TE15,6 gyrotron for
+NMR/DNP (not a fusion tube); benchmarked against TWANG, including the ITER
+cavity. Equation numbers below are the paper's.
+
+**P1 — Same formulation as MUGS's cold cavity.** For each operating frequency
+ω_n the axial profile a(z) satisfies d²a/dz² + k_z²(z) a = S(z), with
+k_z² = ω_n²/c² − k⊥²(z) and outgoing-wave boundary conditions at *both* ends
+that depend on ω_n (Eqs. 8, 9, 12). Without the source S this is exactly the
+C1 problem `cavity.py` solves; with S from the beam current it is C3. Phaedra
+solves it with high-order Lagrange finite elements (Sec. 2.2).
+
+**P2 — Ohmic losses inside the solve.** Wall losses enter through a
+surface-impedance correction to the axial wavenumber, k_z² → k_z² − (1 + i)
+(δ/χ')(k⊥³ + m²/(χ'² − m²) · ω²/c² · k⊥) (Eq. 20), and the loss density and
+total ohmic power follow from the profile (Eqs. 17, 19). This replaces the
+separate Q_ohm estimate of §3.2a and gives the wall-heating profile the
+thermal drift loop (C5) needs. For a perfect conductor it reduces to the
+lossless case.
+
+**P3 — The operating frequency is solved for, not assumed.** A self-consistent
+iteration at an arbitrary frequency can converge to a field whose diffracted
+power exceeds the beam's power loss — a solution that violates energy
+conservation (their Fig. 10). The operating frequency is the root of the
+energy-conservation function
+
+```
+e_c(f) = P_beam − P_diffracted − P_ohmic          (Eq. 88)
+```
+
+which changes sign across the interaction band (their Fig. 11). For MUGS-3
+this means: wrap the self-consistent iteration in a 1-D root find over f.
+It is also the cavity-level form of the whole-tube energy balance (§0.7, G6).
+
+**P4 — Electron ensemble by entry time.** Instead of a beamlet of electrons
+with artificially spread gyro-phases, all electrons of a beamlet share the
+properties of one macro-particle and differ only in the time they enter the
+cavity, spread uniformly over one RF period (Sec. 3.1). Because the steady
+state is periodic, this samples every field phase without inventing beam
+properties. The static space-charge field is included in the electron
+equations (Sec. 3.2). Both map onto the BeamState ensemble (§2.6) and the
+space-charge depression (§2.2c).
+
+**P5 — Fast electron integration.** Integrating the deviation from a
+reference electron in a frame rotating with it needs about 3–4 steps per
+gyration instead of about 50 for direct integration, at the same accuracy
+("long axial step", Sec. 3.3; Fig. 5). The "particle-less" method goes
+further: it expands the beamlet's properties in a Fourier series over entry
+time and integrates the coefficients (Sec. 3.4; after Antonsen & Levush
+1987), giving a continuous electron flow and the source term for harmonics
+too. MUGS-3 can start with direct integration and adopt the rotating frame if
+Python is too slow; the Fourier method is post-v1.
+
+**P6 — Start-up as a sequence of steady states.** Raising the voltage in small
+steps and seeding each steady-state solve with the previous profile follows
+the hysteresis of hard excitation, at ~10 iterations per step (Sec. 5). This
+is a cheaper alternative to fully time-dependent simulation (C4) for start-up
+scenarios, though not for genuinely non-stationary behaviour.
+
+**P7 — Positioning.** The authors aim to integrate Ariadne and a quasi-optical
+module into Phaedra, to unify gyrotron *design* tools in one code. This is
+related to, but different from, MUGS's system-level multiphysics aim (§0.9).
 
 ---
 
