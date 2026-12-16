@@ -35,9 +35,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       α ≈ 1.3, with a spread of about 1.2") against the full text.
 - [ ] Confirm the source of the TH1507U simulated spreads (2 % / 0.03 % / 3.6 %)
       [@mpg_th1507u_gun_report].
-- [ ] Find the C++ MIG thermal model of Antonione et al. 2025, called open source
-      but not linked [@antonione2025thermal]: read the IFAC follow-up
-      [@antonione2025control]; if still missing, ask the corresponding author.
 
 ## Outreach
 
@@ -51,6 +48,18 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       terms (attribution, no redistribution, etc.). Tip: the request is easier
       to grant once MUGS has a working G2 model to show; keep the data out of
       the public repo unless the terms allow it.
+- [ ] **Find C++ code open source code.**
+      Paper: Antonione et al. 2025, "Development and benchmarking of a thermal
+      lumped model for the magnetron injection gun of the MW-power ITER
+      European gyrotron", Nucl. Fusion 65, 036034 (doi:10.1088/1741-4326/ada8be)
+      [@antonione2025thermal]. The paper says its C++ port of the model (a
+      500 s pulse in ~3 s) is open source, but gives no link, and on
+      2026-12-15 it was not on GitHub, GitLab, Zenodo or the authors' pages.
+      Steps: (1) check the IFAC follow-up [@antonione2025control] for a link;
+      (2) if still missing, contact the authors. Corresponding author:
+      A. Antonione (Università di Napoli Federico II / CREATE); co-author
+      G. De Tommasi. Ask: where the code lives, under what licence, and
+      whether the G2 parameter set can be reused in MUGS with attribution.
 - [ ] Decide whether and when to contact the PoliTo group (Novarese / Savoldi),
       Tsukuba PRC and QST (open question in `docs/PROJECT.md`).
 
