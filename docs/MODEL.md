@@ -562,7 +562,8 @@ beam cannot propagate. Worked estimate for W7-X **in the cavity** (r_w =
 ΔV_sc ≈ 5.5 kV, i.e. ~7 % of the beam energy — not negligible. In the tunnel
 the ratio r_w/r_b differs; to be computed once the tunnel radius is known.
 (Self-consistently v∥ also drops with the depression, so this is a first
-estimate.)
+estimate.) **Published:** 5.7 kV in the series-tube design table
+[@gantenbein_w7x_iaea] — the first-order estimate is within about 4 percent.
 
 **(d) Parasitic oscillations [std, N].** In the compression zone the beam can
 resonate with modes of the tunnel waveguide near their cutoff, at frequencies
@@ -833,7 +834,8 @@ MUGS will fix one and test against a published η⊥(F, μ, Δ) map before use.)
   conditions at both ends. The beam and the profile are iterated to
   convergence, and the operating frequency is the root of an
   energy-conservation function. Method notes for MUGS: §3.8.
-- **Space-charge depression** (§2.2c, ≈ 5.5 kV for W7-X) shifts γ₀ and β⊥0 in
+- **Space-charge depression** (§2.2c: 5.7 kV published for W7-X, 5.5 kV
+  estimated) shifts γ₀ and β⊥0 in
   the cavity and must be applied to the BeamState before the interaction.
 - **Start current and mode competition [std, N].** Every mode near resonance
   has a start current; the operating point must excite the wanted mode while
@@ -934,6 +936,9 @@ Checking sources while writing this section changed two v1 targets:
    window losses come after the cavity. Consistent check: P_out ≈ 1 MW,
    P_beam = 81 kV × 40 A = 3.24 MW → η_out ≈ 31 %. So the MUGS-3 target is
    "P_rf slightly above 1 MW, η_el in the low-to-mid 30 %s", **not 45 %**.
+   The series-tube design table confirms this: electronic efficiency about
+   35 percent [@gantenbein_w7x_iaea] (`efficiency_electronic_design` in
+   `reference.py`).
 2. **Cavity Q.** The published Q = 1100 is **self-consistent**; the cold-cavity
    value is **855**. M2 (cold cavity) should target 855, M6 should reproduce
    1100.
@@ -1435,6 +1440,13 @@ without, ~45–50 % with depression" — a useful consistency check on §0.7 and
 on the corrected efficiency target in §3.6. With P_rf ≈ 1.1 MW: spent beam ≈
 2.1 MW, recovered ≈ 1.05 MW, collector heat ≈ 1.1 MW.
 
+Second check, on the Maquette short-pulse record (1.15 MW at 84 kV, 40 A,
+49 percent total efficiency [@w7x_longpulse_osti]): P_beam = 3.36 MW, so
+η_out ≈ 34 percent and, with **25 kV** depression, η_total = 1.15 /
+(3.36 − 1.00) ≈ 49 percent — exactly the published value. The same result is
+quoted at **26.3 kV** in [@dammertz_w7x_kit], which would give about 50
+percent; which voltage is right is unresolved (§6.6).
+
 **(c) Where the beam lands [std].** In the collector the magnetic field falls
 steeply; the guiding centres follow their flux surfaces ψ = const outward
 (the same physics as §2.2a and the `field_line_radius` function in MUGS-0)
@@ -1451,8 +1463,11 @@ sweep) moves it around. The **time-averaged** heat flux sets the mean wall
 temperature; the **cyclic** heating sets thermal fatigue. The AC field induces
 eddy currents in the copper wall, which add heat and screen/delay the sweep
 field [N]. KIT has studied both conventional and rotating-field sweeping
-(KIT simulation overview); W7-X has used a 50 Hz transverse-field sweep system
-(Schmid et al.) [to confirm for the TH1507 series].
+(KIT simulation overview). The W7-X tubes used both, by stage: the Maquette
+swept **axially at 7 Hz** with additional normal-conducting coils
+[@w7x_longpulse_osti]; the series tubes use a **50 Hz transverse-field**
+sweep [@schmid_recent_w7x]. A MUGS collector model must say which stage it
+represents.
 
 **(e) Secondary and backscattered electrons [std].** Electrons hitting copper
 release secondaries and some are backscattered; with a depressed collector a
@@ -1518,13 +1533,18 @@ Sources:
 - [@dammertz2002tps] — single-stage depressed collector; depression up to
   33 kV; ~30 % → ~50 % efficiency.
 - [@dammertz_w7x_kit] — 1.15 MW at 26.3 kV depression (pre-prototype "Maquette").
+- [@w7x_longpulse_osti] — Maquette: 1.15 MW at 84 kV with 25 kV depression, 49 percent;
+  7 Hz axial sweep; depression voltage applied to cavity and first two mirrors (body).
 - [@kit_gyrotron_simulation_overview] — conventional and rotating-field sweeping.
 - [@schmid_recent_w7x] — 50 Hz transverse-field sweep system.
 - [@w7x_longpulse_osti] — W7-X collector at ground potential.
 
 Open questions:
+- **25 kV or 26.3 kV** for the Maquette's 1.15 MW record? The two sources
+  disagree; 25 kV reproduces the published 49 percent exactly. Check the
+  full text of [@w7x_longpulse_osti].
 - TH1507 collector geometry (radius, length, wall thickness) and sweep system
   parameters (add to the TH1507 research task).
 - The spent-beam energy distribution's minimum energy at the W7-X operating
   point — comes out of MUGS-3 (C3) and decides the safe V_dep.
-- Whether K0 should be pulled into v1 (decision for the PROJECT.md update).
+- (Resolved 2026-12-14: K0 energy bookkeeping is in v1, PROJECT.md R5a.)

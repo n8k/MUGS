@@ -18,6 +18,16 @@ by their keys in docs/references.bib (full entries and check status there):
   [@dammertz_progress]
            G. Dammertz et al., "Progress in the development of 1 MW CW gyrotrons
            for the stellarator W7-X", https://core.ac.uk/download/210818495.pdf
+  [@w7x_longpulse_osti]
+           K. Koppenburg, A. Arnold, E. Borie, "Experimental results of the
+           140 GHz, 1 MW long-pulse gyrotron for W7-X", EC-12 (2003) 433-442
+  [@schmid_recent_w7x]
+           M. Schmid et al., series-tube tests at KIT (beam tunnel, sweeping)
+
+Tube stages. The published values come from different stages of the same
+design: the pre-prototype "Maquette" (tested 2001-2002), the improved
+prototype (delivered April 2002) and the series tubes (from about 2005).
+Values that differ between stages are labelled with the stage.
 
 Published design values, not measurements of every tube. Different papers quote
 80 kV or 81 kV and an alpha of 1.2-1.3; the values below are one consistent set.
@@ -68,8 +78,22 @@ W7X_140GHZ = dict(
     output_power_w=1.0e6,                # nominal CW output
     efficiency_output_no_depression=0.30,  # "about 30 % without" [@dammertz2002tps]
     efficiency_total_with_depression=0.45,  # ~45-50 % with depression [@dammertz2002tps], [@dammertz_progress]
-    depression_voltage_v=(26.3e3, 33e3),  # 26.3 kV at 1.15 MW [@dammertz_w7x_kit]; up to 33 kV
-                                          # without output loss [@dammertz2002tps]
+    efficiency_electronic_design=0.35,   # cavity electronic efficiency, series design table
+                                         # [@gantenbein_w7x_iaea] (full text)
+    space_charge_depression_v=5.7e3,     # in the cavity, series design table [@gantenbein_w7x_iaea]
+    # Maquette short-pulse record: 1.15 MW at 84 kV, 40 A, 49 % total efficiency.
+    # The depression for it is 25 kV in [@w7x_longpulse_osti] but 26.3 kV in
+    # [@dammertz_w7x_kit]; unresolved. 25 kV reproduces 49 % exactly
+    # (1.15 / (3.36 - 1.00) MW), 26.3 kV gives 50 %.
+    maquette_record_power_w=1.15e6,
+    maquette_record_voltage_v=84e3,
+    maquette_record_depression_v=(25e3, 26.3e3),
+    maquette_record_efficiency_total=0.49,  # [@w7x_longpulse_osti; @dammertz2001frequenz]
+    depression_max_no_power_loss_v=33e3,    # [@dammertz2002tps; @w7x_longpulse_osti]
+    # --- collector ------------------------------------------------------------
+    collector_grounded=True,             # depression voltage sits on the body [@w7x_longpulse_osti]
+    collector_sweep_maquette_hz=7.0,     # axial sweep, normal-conducting coils [@w7x_longpulse_osti]
+    collector_sweep_series_hz=50.0,      # transverse-field sweep [@schmid_recent_w7x]
     # --- window ---------------------------------------------------------------
     window_disk_diameter_m=106e-3,       # edge-cooled single-disk CVD diamond [@dammertz_w7x_kit; @dammertz2001frequenz]
     window_aperture_m=88e-3,
