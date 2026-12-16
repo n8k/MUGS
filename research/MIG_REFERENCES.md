@@ -94,6 +94,42 @@ References:
   (2010), a triode design (1.28% velocity spread at α = 1.4) from a different group:
   <https://link.springer.com/article/10.1007/s10894-010-9343-6>
 
+## Antonione et al. 2025: the G2 blueprint (read in full)
+
+[@antonione2025thermal] *Development and benchmarking of a thermal lumped model
+for the magnetron injection gun of the MW-power ITER European gyrotron*, Nucl.
+Fusion 65, 036034 (2025), open access. EU 170 GHz ITER gyrotron (Thales), data
+from FALCON at EPFL: not the TH1507, and no gun dimensions.
+
+- **Network (Fig. 6).** 8 filament segments, each with an insulator coating;
+  3 upper and 4 lower heat shields; nosecone; prolongator; emitter split into
+  bulk (heated by the filaments), intermediate and surface (cooled by
+  emission). Two radiation enclosures with FEM view factors; boundaries are the
+  cooling oil and the gyrotron interior. Exchanges: radiation, direct
+  radiation, contact conduction, thermionic emission.
+- **Materials (Table 1)**, density / conductivity / heat capacity / emissivity:
+  filaments 19.30 g/cm³, 180 W/mK, 134.4 J/kgK, 0.50; insulator coatings 3.975,
+  36, 756.0, 0.14; shields, nosecone, prolongator 10.22, 130, 251.0, 0.40;
+  emitter 15.44, 125, 142.0, 0.60.
+- **Emission.** Richardson–Dushman; each electron carries away 2k_BT + φ
+  (Nottingham cooling); Schottky lowering √(e K_EV V / 4πε₀) written directly
+  in the accelerating voltage, with K_EV fitted to 82.0 C² m⁻¹ (FEM gave 61.9).
+  The emitter temperature is recovered from measured current by inverting the
+  emission law with the Lambert W function: a cheap way to make "measured"
+  temperatures for G2.
+- **Fitting.** 9 parameters (Table 2), particle-swarm optimisation, 21
+  multi-pulse shots; viewed as a recipe, the same fit could run on the
+  EliteDesk.
+- **Benchmark values for G2.** Emitter surface ≈ 1225–1265 K at filament power
+  ≈ 330–378 W (steady state); beam current 35–60 A at ≈ 70–72 kV; the current
+  droops by ≈ 20–25 % over a long pulse (Fig. 2). Validation: 98 % of 361
+  pulses within 10 % RMS relative error, 85 % within 5 %.
+- **Code.** The C++ port runs a 500 s pulse in ≈ 3 s and is called "open
+  source", but no repository or code-availability statement is given. Not
+  found on GitHub, GitLab or Zenodo (2026-12-15). The follow-up controller
+  paper [@antonione2025control] runs on MARTe2 and may say more; otherwise ask
+  the corresponding author.
+
 ## Gaps and implications for MUGS
 
 - **Missing geometry:** no source above publishes the TH1507 electrode geometry (cathode and anode

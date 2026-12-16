@@ -149,8 +149,21 @@
   pages       = {036034},
   year        = {2025},
   url         = {https://publikationen.bibliothek.kit.edu/1000179821/157476350},
-  mugs_status = {abstract},
-  mugs_note   = {Benchmarked lumped MIG thermal model, re-implemented in C++.}
+  doi         = {10.1088/1741-4326/ada8be},
+  mugs_status = {fulltext},
+  mugs_note   = {Read in full 2026-12-15. Open access (CC BY 4.0). Extends Badodi et al. 2021 for the EU 170 GHz ITER gyrotron (Thales), data from F4E FALCON (EPFL); not the TH1507, and no gun dimensions (materials confidential). Network (Fig. 6): 8 filament segments with insulator coatings, 3 upper + 4 lower shields, nosecone, prolongator, emitter in 3 layers (bulk heated by filaments; intermediate; surface cooled by emission), two radiation enclosures (inner, outer) with view factors from FEM (reciprocity forced by symmetrising A_i F_ij), boundaries oil and gyrotron interior. Exchanges: radiation, direct radiation, contact conduction, thermionic emission. Table 1 properties (rho g/cm3, k W/mK, cp J/kgK, eps): filaments 19.30/180/134.4/0.50; insulator coatings 3.975/36/756.0/0.14; shields, nosecone, prolongator 10.22/130/251.0/0.40; emitter 15.44/125/142.0/0.60. Emission: Richardson-Dushman with factor eta (taken as 1), Nottingham energy per electron 2 k_B T + phi, Schottky lowering sqrt(e K_EV V / 4 pi eps0) with K_EV fitted 82.0 C2/m (FEM gave 61.9). 9 fitted parameters (Table 2): three emitter layer sizes (two free), R_BI, R_IS, gyrotron internal temperature, c2b (Nottingham correction), environment temperature, R_NE, R_PE; particle-swarm optimisation, 1000 particles x 60 iterations on 21 multi-pulse shots. Benchmark values: emitter surface ~1225-1265 K at filament power ~330-378 W (steady state, first-peak emission); beam current 35-60 A at ~70-72 kV; ~20-25 % current droop over a long pulse (Fig. 2). Validation on 361 pulses: 98 % within 10 % RMS relative error, 85 % within 5 %. C++ port runs a 500 s pulse in ~3 s; called open source but no repository or code-availability statement given (searched 2026-12-15, not found).}
+}
+
+@article{antonione2025control,
+  author      = {Antonione, A. and De Tommasi, G. and others},
+  title       = {Control system development and testing for the electron beam current of {ITER} European gyrotrons},
+  journal     = {IFAC-PapersOnLine},
+  volume      = {59},
+  number      = {11},
+  year        = {2025},
+  url         = {https://www.sciencedirect.com/science/article/pii/S2405896325013138},
+  mugs_status = {secondary},
+  mugs_note   = {Known from search results only. Follow-up to antonione2025thermal: beam-current controller built on the MIG thermal model in MARTe2; model-based feed-forward tested on a real gyrotron. May say where the model code lives; full text not read.}
 }
 
 @article{introini_sensitivity_mig,

@@ -35,6 +35,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       α ≈ 1.3, with a spread of about 1.2") against the full text.
 - [ ] Confirm the source of the TH1507U simulated spreads (2 % / 0.03 % / 3.6 %)
       [@mpg_th1507u_gun_report].
+- [ ] Find the C++ MIG thermal model of Antonione et al. 2025, called open source
+      but not linked [@antonione2025thermal]: read the IFAC follow-up
+      [@antonione2025control]; if still missing, ask the corresponding author.
 
 ## Outreach
 
