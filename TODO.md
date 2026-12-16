@@ -33,8 +33,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       the parameter table for G2.
 - [ ] Check the TH1507 α note in `research/MIG_REFERENCES.md` ("average
       α ≈ 1.3, with a spread of about 1.2") against the full text.
-- [ ] Confirm the source of the TH1507U simulated spreads (2 % / 0.03 % / 3.6 %)
-      [@mpg_th1507u_gun_report].
+- [ ] Confirm the source of the TH1507U simulated spreads (2 % / 0.03 % / 3.6 %);
+      likely Avramidis et al. [@avramidis_towards15mw].
 
 ## Outreach
 

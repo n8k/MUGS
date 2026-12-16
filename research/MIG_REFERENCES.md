@@ -43,10 +43,12 @@ References:
 
 References:
 
-- *Towards a 1.5 MW, 140 GHz gyrotron for the upgraded ECRH system at W7-X* (KIT) [@avramidis_towards15mw]:
-  <https://publikationen.bibliothek.kit.edu/1000130349/133363831>
-- MPG design report on the 1.5 MW gun [@mpg_th1507u_gun_report]:
-  <https://pure.mpg.de/rest/items/item_3292687_4/component/file_3292864/content>
+- *Towards a 1.5 MW, 140 GHz gyrotron for the upgraded ECRH system at W7-X*
+  (Avramidis et al.) [@avramidis_towards15mw]. Two copies of the same paper:
+  <https://publikationen.bibliothek.kit.edu/1000130349/133363831> (KIT) and
+  <https://pure.mpg.de/rest/items/item_3292687_4/component/file_3292864/content> (MPG;
+  earlier listed separately as a "design report"). Covers gun, beam tunnel, cavity,
+  Q.O. system, window and collector of the 1.5 MW prototype.
 - *Experimental Results of the Novel 1.5-MW-Class 140-GHz CW Gyrotron for W7-X* [@ponomarenko2024edl]:
   <https://www.researchgate.net/publication/385122536_Experimental_Results_of_the_Novel_15-MW-Class_140-GHz_Continuous-Wave_Gyrotron_for_the_Wendelstein_7-X_Stellarator>
 - Thumm et al., *Design Studies and Analysis of Operational Limits* [@thumm2018operational] (EUROfusion WPHCD-PR(18)
