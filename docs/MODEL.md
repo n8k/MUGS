@@ -234,7 +234,7 @@ cooling loops are not covered in detail [N]. MUGS makes them explicit:
 | Auxiliary | Provides | MUGS status |
 |---|---|---|
 | Magnet system (SC main coil, gun coil, sweep coils) | B(r, z) for all blocks; coil currents as inputs | MUGS-0 (`magnet.py`, invented geometry) |
-| Power supplies (cathode, modulation anode, body/depression, filament) | voltages, filament power | not yet |
+| Power supplies (cathode, modulation anode, body/depression, filament) | voltages, filament power; W7-X limits: V_cathode < 65 kV, I_beam < 60 A, V_body < 35 kV, P_DC < 3.3 MW, accelerating voltage = V_cathode + V_body [@avramidis_towards15mw] | not yet |
 | Cooling loops (MIG oil; water for cavity, Q.O., window, collector) | coolant Γ, T, p | not yet |
 
 ### 0.9 Related integrated work [MUGS]
@@ -564,6 +564,11 @@ the ratio r_w/r_b differs; to be computed once the tunnel radius is known.
 (Self-consistently v∥ also drops with the depression, so this is a first
 estimate.) **Published:** 5.7 kV in the series-tube design table
 [@gantenbein_w7x_iaea] — the first-order estimate is within about 4 percent.
+In long pulses ionised residual gas partly neutralises this space charge:
+the TH1507U design assumes about **70 percent neutralisation**, which is why
+it needs 82 kV of accelerating voltage for 80 keV electrons in the cavity
+[@avramidis_towards15mw]. Neutralisation is a slow (seconds) effect and part
+of the drift loop (§3.2e).
 
 **(d) Parasitic oscillations [std, N].** In the compression zone the beam can
 resonate with modes of the tunnel waveguide near their cutoff, at frequencies
@@ -604,7 +609,9 @@ Notes:
 - No coolant in u or y (consistent with Fig. 3; see §0.4).
 - Code cited: NESTOR, which assumes constant magnetic field and radius [N] — a
   real limitation, because the compression zone is exactly where B and radius
-  change. Other codes in the literature: TWANGlinspec / TWANGlinspread
+  change. Method reference: resonant modes of disk-loaded cylindrical
+  structures with open boundaries [@chelis2015nestor]; KIT used it to design
+  the 1.5 MW tube's beam tunnel [@avramidis_towards15mw]. Other codes in the literature: TWANGlinspec / TWANGlinspread
   (EPFL, linear spectral analysis of parasitic modes) and 2-D PIC.
 
 ### 2.4 Time scales [MUGS]
@@ -624,8 +631,8 @@ In v1 the beam tunnel has **no ODE states**: it is a pure input → output map.
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
 | T0 | Adiabatic transport | BeamState at gun exit + B(r, z) → α, r_gc at cavity; mirror check; Boris orbit as validation | **done** (MUGS-0 `beam`, `magnet`, `orbit`) |
-| T1 | T0 + spread propagation + space-charge depression + reflected fraction | spreads, I_b, wall radius → Δα, ΔE at cavity; ΔV_sc; fraction of electrons reflected | planned (small) |
-| T2 | Linear parasitic-mode screening | tunnel geometry, wall losses, BeamState(z) → start currents of candidate TE modes; "safe/at risk" margin vs I_b | post-v1 (good learning step after cavity theory); linear growth rates can be cross-checked against [@lashmoredavies1992unified] |
+| T1 | T0 + spread propagation + space-charge depression + reflected fraction | spreads, I_b, wall radius → Δα, ΔE at cavity; ΔV_sc; fraction of electrons reflected | planned (small). Seed spreads (TH1507U gun design, same emitter ring as the TH1507): δβ⊥ 2 percent rms, energy 0.03 percent rms, guiding centre 3.6 percent **uniform** (not rms) [@avramidis_towards15mw] |
+| T2 | Linear parasitic-mode screening | tunnel geometry, wall losses, BeamState(z) → start currents of candidate TE modes; "safe/at risk" margin vs I_b | post-v1 (good learning step after cavity theory); linear growth rates can be cross-checked against [@lashmoredavies1992unified]. Published benchmark (cold-cavity, 115–135 GHz, Q > 60): existing 1 MW W7-X beam tunnel 1135 modes, Q_max 267; alternative 1.5 MW design 419 modes, Q_max 170 [@avramidis_towards15mw] |
 | T3 | Nonlinear / time-dependent parasitic interaction (or PIC) | → added spread, P_abs, wave to MIG | post-v1, possibly never |
 
 T1 uses an **electron ensemble**: sample N electrons from the gun spreads,
@@ -664,19 +671,23 @@ Sources:
 - [@schmid_recent_w7x] — W7-X series tubes, corrugated beam tunnel.
 - [@pagonakis2016trapping] — electron trapping.
 - [@chen_plasma] — adiabatic invariants, magnetic mirrors (ch. 2).
+- [@avramidis_towards15mw] — TH1507U: gun-exit spreads, neutralisation, beam-tunnel design and parasitic-mode benchmark.
+- [@chelis2015nestor] — NESTOR method.
+- [@gantenbein2010parasitic] — parasitic RF oscillations in high-power gyrotrons (W7-X).
 
 Open questions:
 - W7-X beam-tunnel geometry (radius profile, ring layout, ceramic material),
   needed for ΔV_sc and any T2 screening. Add to the TH1507 research task.
-- Gun-exit spreads to seed T1: `research/MIG_REFERENCES.md` reports the
-  TH1507U gun simulations assumed ≈ 2 % rms transverse-velocity spread,
-  ≈ 0.03 % energy spread and ≈ 3.6 % guiding-centre spread (80 keV, 55 A,
-  α = 1.2). Usable as **seed values**, labelled as such: different tube and
-  operating point, and taken from secondary notes, not full texts. Emitter
-  roughness and non-uniform emission add to the spread (Thumm et al.,
-  EUROfusion WPHCD-PR(18) 19949).
-- NESTOR: original reference and model details (Novarese cites it; not yet
-  read).
+- Gun-exit spreads to seed T1: **resolved** — Table 1 of
+  [@avramidis_towards15mw] (read in full): δβ⊥ 2 percent rms, kinetic energy
+  0.03 percent rms, guiding centre 3.6 percent uniform, for the TH1507U at
+  80 keV, 55 A, α = 1.2. The emitter ring is identical to the TH1507's, so
+  they are reasonable seeds for the TH1507 too, labelled as TH1507U values.
+  Emitter roughness and non-uniform emission add to the spread
+  [@thumm2018operational].
+- NESTOR: method reference found [@chelis2015nestor]; not yet read.
+- W7-X beam-tunnel parasitics: the peer-reviewed account of the experiments
+  is [@gantenbein2010parasitic] (to read).
 - Whether reflected/trapped electrons need their own model or only a flag.
   Starting point: Pagonakis et al., "Electron trapping mechanisms in
   magnetron injection guns", Phys. Plasmas 23, 023105 (2016) — the adiabatic
@@ -767,12 +778,19 @@ Worked numbers for W7-X (my estimates; σ = conductivity of copper):
 | Quantity | Value |
 |---|---|
 | Skin depth δ (σ = 5.8×10⁷ S/m, ideal Cu) | 0.18 µm |
-| Q_ohm (ideal Cu) / (σ halved for heat + roughness) | ≈ 91 000 / ≈ 64 000 |
-| Ohmic fraction Q/Q_ohm at Q = 1100 | 1.2 % / 1.7 % |
-| Ohmic wall power at ~1.1 MW generated | ≈ 13 kW / ≈ 19 kW |
+| Q_ohm (ideal Cu) / (KIT practice: losses × 1.8) | ≈ 91 000 / ≈ 51 000 |
+| Ohmic fraction Q/Q_ohm at Q = 1100 | 1.2 % / 2.2 % |
+| Ohmic wall power at ~1.1 MW generated | ≈ 13 kW / ≈ 24 kW |
 | Straight-section wall area 2πRL | ≈ 18.7 cm² |
 | Rough estimate Q ≈ 4π(L/λ)² (L = 14.5 mm, λ = 2.14 mm) | ≈ 580 |
 | Published: cold-cavity Q / self-consistent Q | **855 / 1100** (Dammertz et al.) |
+
+Real copper at operating temperature, with surface roughness, loses more
+than ideal room-temperature copper. KIT's design practice is a **correction
+factor of 1.8** on the ideal-copper ohmic losses, and a design limit of
+**about 2 kW/cm²** peak wall loading; the TH1507U cavity reaches 61 kW and
+2.2 kW/cm² at 1.83 MW [@avramidis_towards15mw]. The right column above uses
+that factor (an earlier draft assumed "σ halved", about × 1.4).
 
 The gap between the rough 4π(L/λ)² estimate (≈ 580) and the published cold
 Q (855) is why the profile equation has to be solved: the tapers matter. The
@@ -803,6 +821,22 @@ F                                        normalised field amplitude
 
 (Normalisation constants and sign conventions differ between references;
 MUGS will fix one and test against a published η⊥(F, μ, Δ) map before use.)
+
+**Definition trap: "transverse efficiency".** At least two definitions are in
+use, and they differ by several percent:
+
+```
+η_el = η⊥ · β⊥0² / (2 (1 − 1/γ₀))     relativistic form above (Nusinovich) [to verify, ch. 4]
+η_el = η⊥ · α² / (1 + α²)             fraction of momentum that is transverse
+```
+
+For the TH1507U design (80 keV, α = 1.2) EURIDICE gives 1.9 MW extracted from
+a 4.4 MW beam, η_el = 43.2 percent, "corresponding to 73.2 percent transverse
+interaction efficiency" [@avramidis_towards15mw]. The ratio 0.590 is exactly
+α²/(1 + α²); the relativistic form would give 0.550, i.e. η_el = 40.3
+percent. MUGS-2 must state which η⊥ it reports, and compare like with like.
+KIT quotes the theoretical maximum of η⊥ as about 75 percent
+[@avramidis_towards15mw].
 
 - **Fixed-field model (MUGS-2):** prescribe f(ζ) (Gaussian, or the cold-cavity
   profile from (a)) and amplitude F; integrate an ensemble of electrons with
@@ -923,7 +957,7 @@ add after v1.
 | C2 | Fixed-field single mode | BeamState, f(z), F → η⊥, η_el, spent BeamState | published η⊥(F, μ, Δ) maps (Gaussian profile) | M4 |
 | C3 | Self-consistent single mode, steady state | BeamState, R(z), B → field profile, f, P_rf, η_el, self-consistent Q; operating frequency from e_c(f) = 0 (§3.8 P3) | W7-X: self-consistent Q **1100**; P_rf consistent with ~1 MW output (§3.6) | M6 (v1 target) |
 | C4 | Time-dependent multimode | + voltage ramp → mode competition, start-up scenarios | published EURIDICE/TWANG start-up results | MUGS-4, post-v1; cheaper start-up variant: §3.8 P6 |
-| C5 | Thermal drift loop | + coolant, materials → T(t), ΔR(t), f(t) | W7-X 140.3 → 139.8 GHz drift | post-v1 (thesis candidate) |
+| C5 | Thermal drift loop | + coolant, materials → T(t), ΔR(t), f(t) | W7-X 140.3 → 139.8 GHz drift | post-v1 (thesis candidate). Key reference: numerical study of how cavity thermal expansion (a "bell-shaped" deformation) lowers Q and efficiency [@avramidis2018thermal]; the TH1507U anticipates a 300–500 MHz thermal down-shift [@avramidis_towards15mw] |
 
 ### 3.6 Benchmark targets — correction to PROJECT.md [MUGS]
 
@@ -960,6 +994,9 @@ Sources:
 - [@marti2024overall] — fixed-profile self-consistent cavity field inside whole-tube electron tracking.
 - [@w7x_longpulse_osti] — W7-X cavity type: linear downtaper, 40.96 mm straight section, non-linear uptaper, rounded transitions.
 - [@pagonakis2025phaedra] — Phaedra: steady-state, frequency-domain self-consistent cavity model; method reference for C3 (§3.8).
+- [@avramidis_towards15mw] — TH1507U cavity (TE28,10, R 22.83 mm); ohmic correction factor 1.8, 2 kW/cm² limit; efficiency definitions.
+- [@avramidis2018thermal] — influence of cavity thermal expansion on performance (C5).
+- [@thumm2019review] — review of high-power gyrotrons for ECH/ECCD.
 
 Open questions:
 - The W7-X cavity **wall profile**: taper angles, lengths and rounding radii
@@ -1185,7 +1222,7 @@ with stated (assumed) conversion-efficiency and stray-fraction parameters.
 
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
-| Q0 | Ideal converter | WaveState (mode, f, P) → Gaussian WaveState with fixed conversion efficiency and stray fraction (parameters); spent beam passed through with adiabatic decompression | **v1** (M6; needed for output power and the energy balance) |
+| Q0 | Ideal converter | WaveState (mode, f, P) → Gaussian WaveState with fixed conversion efficiency and stray fraction (parameters); spent beam passed through with adiabatic decompression | **v1** (M6; needed for output power and the energy balance). Default parameters from the TH1507U design: about 5 percent losses between uptaper and window, stray radiation 1.65 percent, Gaussian content 99 percent (measured at low power: above 97 percent) [@avramidis_towards15mw] |
 | Q1 | Geometric-optics launcher | mode, launcher radius → Brillouin angle and length, caustic, cut geometry, beam direction | post-v1 (good learning step; small) |
 | Q2 | Gaussian-beam optics through mirrors | launcher beam estimate, mirror curvatures and distances → waist size and position at the window; ohmic loading estimates | post-v1 |
 | Q3 | Physical-optics launcher + mirrors | wall perturbation and mirror surfaces → full field, Gaussian content, stray fraction | post-v1, heavy (EliteDesk); possibly never |
@@ -1204,6 +1241,7 @@ Sources:
 - [@kartikeyan2004gyrotrons] — quasi-optical mode converters.
 - [@w7x_longpulse_osti] — W7-X converter: rippled-wall launcher + three mirrors.
 - Codes cited by Novarese: TWLDO, LOT (synthesis); SURF3D, KarLESS (analysis).
+- [@avramidis_towards15mw] — TH1507U converter (mirror-line launcher + three quasi-quadratic mirrors, TWLDO + SURF3D): Gaussian content, stray radiation, beam waists at the window; Q0 defaults.
 
 Open questions:
 - W7-X launcher radius, cut geometry and mirror layout (add to the TH1507
@@ -1279,7 +1317,11 @@ wavelengths" [@w7x_longpulse_osti]. That the resonance was placed near the
 *long-pulse* frequency on purpose remains my reading of the numbers
 [unverified].
 The real absorption depends strongly on the actual tan δ of the disc, which
-rises with temperature.
+rises with temperature. **Cross-check:** KIT's worst case for the same disc at
+1.5 MW, tan δ = 5.68×10⁻⁵, absorbs 1.5 kW, i.e. 0.1 percent
+[@avramidis_towards15mw]. Scaling the table's 3.5×10⁻⁴ (at tan δ = 2×10⁻⁵) to
+that loss tangent gives 9.9×10⁻⁴ — the same 0.1 percent, an independent check
+of the slab calculation W1 will implement.
 
 **(b) Heating and temperature profile [std].** The Gaussian beam deposits
 most heat near the centre; the disc is cooled at its rim. For a thin disc of
@@ -1291,7 +1333,11 @@ radius R_e, the steady centre-to-edge temperature rise is
 ```
 
 With P_abs ≈ 350 W, κ ≈ 1800 W/(m·K), d = 1.80 mm, R_e = 53 mm and an assumed
-w = 20 mm: ΔT ≈ 28 K. Diamond's conductivity falls and its tan δ rises with
+w = 20 mm: ΔT ≈ 28 K (≈ 26 K with the published beam radius at the window of
+the TH1507U, about 22.5 mm [@avramidis_towards15mw]). For comparison, KIT's
+full conjugate heat-transfer analysis of the 1.5 MW, oil-cooled window in the
+worst case (1.5 kW absorbed) stays below 215 °C at the disc centre, against a
+conservative 250 °C limit for diamond [@avramidis_towards15mw]. Diamond's conductivity falls and its tan δ rises with
 temperature, which makes this a (weak, for diamond) positive feedback;
 lossier materials can run away thermally, which is why diamond is used.
 
@@ -1365,13 +1411,15 @@ Sources:
 - [@dammertz_w7x_kit] — disk diameter 106 mm, aperture 88 mm, thickness 1.80 mm.
 - [@dammertz2001frequenz] — edge-cooled single-disk CVD-diamond window.
 - [@w7x_longpulse_osti] — 1.8 mm disc = four half wavelengths (published).
+- [@avramidis_towards15mw] — same disc in the TH1507U (1 mm copper cuffs, edge cooled; oil cooling planned); worst-case tan δ and absorption; beam radius at the window.
 - [@pozar_microwave] — slab transmission; thin-disc heat conduction and plate
   bending: any heat-transfer and strength-of-materials text.
 
 Open questions:
 - Measured ε_r and tan δ of the W7-X window discs (the 2×10⁻⁵ used here is an
   assumed typical value); temperature dependence of κ and tan δ.
-- Beam radius w at the window (taken as 20 mm above, an assumption).
+- Beam radius w at the window for the TH1507 itself (the TH1507U's is about
+  22.5 mm [@avramidis_towards15mw]; the window disc is the same).
 - Edge clamping condition and coolant parameters, for W2.
 - Does the window sit at normal incidence to the beam in the TH1507, or
   tilted (which shifts the resonance and changes reflection)?

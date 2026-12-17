@@ -135,3 +135,29 @@ def test_maquette_record_efficiency_bookkeeping():
 def test_output_efficiency_below_electronic():
     # Q.O., stray and window losses come after the cavity (MODEL.md 3.6).
     assert W["efficiency_output_no_depression"] < W["efficiency_electronic_design"]
+
+
+def test_th1507u_efficiency_definitions():
+    # MODEL.md 3.2b: KIT's "transverse interaction efficiency" relates to the
+    # interaction efficiency by alpha^2/(1+alpha^2), not by the relativistic
+    # factor beta_perp^2 / (2 (1 - 1/gamma)).
+    from mugs.reference import W7X_TH1507U as U
+
+    p_beam = U["kinetic_energy_ev"] * U["current_a"]
+    assert U["power_extracted_ideal_beam_w"] / p_beam == pytest.approx(
+        U["efficiency_interaction_ideal"], abs=0.002)
+    a = U["alpha"]
+    assert U["efficiency_transverse_ideal"] * a**2 / (1 + a**2) == pytest.approx(
+        U["efficiency_interaction_ideal"], abs=0.001)
+    g = beam.gamma_from_kinetic(U["kinetic_energy_ev"])
+    beta2 = 1 - 1 / g**2
+    rel = beta2 * a**2 / (1 + a**2) / (2 * (1 - 1 / g))
+    assert U["efficiency_transverse_ideal"] * rel != pytest.approx(
+        U["efficiency_interaction_ideal"], abs=0.01)
+
+
+def test_th1507u_cutoff_near_frequency():
+    from mugs.reference import W7X_TH1507U as U
+
+    f = modes.cutoff_frequency(*U["mode"], U["cavity_radius_m"])
+    assert f == pytest.approx(U["frequency_cold_hz"], rel=0.003)
