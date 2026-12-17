@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Draft (re-approval needed: R4, M4 and a decision added 2026-12-17; previously Approved 2026-12-14)
+Status: Draft (re-approval needed: R4, M4, G7, R17, a non-goal and two decisions added 2026-12-17; previously Approved 2026-12-14)
 
 ## Summary
 
@@ -43,6 +43,11 @@ building.
   interactively, growing with each module.
 - G5. LEARNING.md maps each physics topic to the module it unlocks, so the code
   doubles as a study record.
+- G7 (post-v1). MUGS works as a framework for **other gyrotrons**: a new tube is
+  a new parameter set, not new module code. Candidate second benchmarks: the
+  792 GHz, TE15,6 DNP gyrotron [@pagonakis2025phaedra] and the TCV
+  dual-frequency gyrotron at 126 GHz, TE26,7 [@marti2024overall]. v1 prepares
+  for this through R17.
 
 ## Non-goals
 
@@ -55,6 +60,12 @@ building.
 - Machine-learning surrogates; GPU acceleration; R components.
 - Design-grade accuracy or use for designing real tubes.
 - Fixed dates: milestones have done-criteria, not deadlines.
+- Tube types that need new physics or modules: coaxial cavities, triode
+  (modulation-anode) guns, multi-stage depressed collectors, multi-mode or
+  multi-frequency operation. v1 covers the conventional cylindrical cavity,
+  diode gun, single-stage collector and single mode of the W7-X tube. These
+  are tracked in `TODO.md` ("Future capabilities") and added to the design
+  when the literature covers them.
 
 ## Users and use cases
 
@@ -90,6 +101,7 @@ building.
 | R14 | Every published number used as a benchmark cites its source in code (`reference.py`) | must | MUGS-0 practice |
 | R15 | `docs/MODEL.md` describes the physics of every implemented stage (role, physics, interface, time scales, fidelity level, sources) and is updated with each module | must | MODEL.md walk-through 2026-12-14 |
 | R16 | Every cited source is an entry in `docs/references.bib` with a `mugs_status`; documents and code cite by key; a test fails on unknown keys | must | Decision 2026-12-14 |
+| R17 | Module code holds no tube-specific numbers: a tube is a parameter set in `reference.py` plus clearly named builder functions (e.g. the W7-X cavity builder); modules take geometry, mode, field and beam values as inputs | must | Decision 2026-12-17 (G7: other gyrotrons) |
 
 ## Apps
 
@@ -181,6 +193,7 @@ Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
 | 2026-12-14 | Positioning: MUGS is an open, multiphysics, system-level coupling — not "the first integrated gyrotron simulation" | Marti et al. (2024) already simulate the beam path gun → collector in one electron-optics model | Keep the "nothing unified exists" claim |
 | 2026-12-14 | Master bibliography `docs/references.bib`, cited by key (`[@key]`) everywhere, with a check-status field and a test that every key exists | Avoid duplicate/inconsistent citations; BibTeX feeds a future proposal/thesis; record how well each source was checked | Cite in full within each document |
 | 2026-12-17 | M4's published target is the Danly & Temkin 2nd-harmonic peak (η⊥ = 0.72 at F = 0.22, μ = 16.0), harmonics 3–5 as extra checks | An exact, published, solver-only check independent of the W7-X data; the paper fully specifies the method (RK4, ±√3·μ/2 limits, 32 phases, Δ optimised) | An unnamed "published curve"; W7-X data only |
+| 2026-12-17 | Other gyrotrons as a post-v1 goal (G7); no tube-specific numbers in module code (R17); coaxial cavities, triode guns, multi-stage collectors and multi-mode operation tracked as future capabilities, designed when the literature covers them | The modules are already general (W7-X appears only in `reference.py` and two builder functions); cheap to keep it that way now, costly to undo later | Keep MUGS W7-X-only; design all tube types up front |
 | 2026-12-14 | Q0 ideal Q.O. converter and W1 lossy-slab window added to v1 | Total efficiency and the energy balance need the power after the window; MUGS-3 alone stops at the cavity | Assumed loss factors without modules; keep both post-v1 |
 
 ## Sources
