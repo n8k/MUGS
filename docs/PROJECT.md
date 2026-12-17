@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-12-14
+Status: Draft (re-approval needed: R4, M4 and a decision added 2026-12-17; previously Approved 2026-12-14)
 
 ## Summary
 
@@ -73,7 +73,7 @@ building.
 | R1 | Python library `mugs` with one module per subsystem and a shared parameter set | must | Chat: "earnest start"; Clarify Q2–Q3 |
 | R2 | Every module has tests against analytic limits and/or published values; CI fails on regressions | must | MUGS-0 practice; intent statement |
 | R3 | MUGS-1 cold cavity: tapered-profile eigenmode → frequency and diffractive Q (target ≈ 140.3 GHz short-pulse frequency, cold Q ≈ 855) | must | Intent statement; corrected per MODEL.md §3.6 |
-| R4 | MUGS-2 single-mode interaction in a fixed field → efficiency vs detuning and field amplitude | must | Intent statement |
+| R4 | MUGS-2 single-mode interaction in a fixed field → efficiency vs detuning and field amplitude, at the fundamental and cyclotron harmonics; reproduces the Danly & Temkin peak transverse efficiency for the 2nd harmonic (η⊥ = 0.72 at F = 0.22, μ = 16.0) [@danly1986generalized] | must | Intent statement; Danly & Temkin read 2026-12-17 |
 | R5 | MUGS-3 self-consistent single mode reproduces the W7-X operating point (self-consistent Q ≈ 1100, P_rf ≳ 1 MW, η_el low-to-mid 30 %s) within tolerance, gap explained | must | Clarify Q6; corrected per MODEL.md §3.6 |
 | R5a | K0 collector bookkeeping: spent-beam energy distribution + depression voltage → recovered power, collector heat, reflected fraction, total efficiency | must | MODEL.md §6.5; decision 2026-12-14 |
 | R5b | Whole-tube energy-balance test: stage losses sum to the beam power within numerical tolerance | must | MODEL.md §0.7 |
@@ -104,7 +104,7 @@ mugs-web | python | yes | imports the mugs library directly
 | M1 | Foundations | Done 2026-12-15: flake devShells (`default`, `ci`) work; Woodpecker CI runs `pytest` green from the Gitea mirror (PR #2); docs/ and research/ in repo |
 | M2 | MUGS-1 cold cavity | Eigenmode solver for a tapered profile; tests against an analytic/uniform-waveguide case; W7-X-like profile gives ≈ 140.3 GHz and cold Q near the published 855, with differences explained |
 | M3 | mugs-web v0 | Deployed to testing and production on the Pi; runs MUGS-0 + MUGS-1 live from a form; health endpoint probed by Prometheus; inputs validated with bounds |
-| M4 | MUGS-2 fixed-field interaction | Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces a published curve; W7-X field profile from M2 gives a plausible efficiency; added to mugs-web |
+| M4 | MUGS-2 fixed-field interaction | Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces the Danly & Temkin 2nd-harmonic peak: η⊥ = 0.72 at F = 0.22, μ = 16.0 after optimising over Δ, within ±0.01 (tolerance an assumption) [@danly1986generalized]; their 3rd–5th-harmonic peaks pass as extra checks; W7-X field profile from M2 gives a plausible efficiency; added to mugs-web |
 | M5 | Result records + EliteDesk batch | Chain runner writes result records; a sweep runs in batch on the EliteDesk; mugs-web lists and displays precomputed results |
 | M6 | MUGS-3 self-consistent single mode + Q0 converter + W1 window + K0 collector bookkeeping (v1 done) | W7-X run within the agreed tolerance (see Open questions) on self-consistent Q (1100), RF power and electronic efficiency; output power after Q0 + W1 ≈ 1 MW; K0 gives total efficiency ≈ 45–50 % at 26.3–33 kV depression from MUGS's own output power; energy balance closes; gap explained in docs; added to mugs-web |
 
@@ -180,6 +180,7 @@ Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
 | 2026-12-14 | Gun geometries testable later: `MagnetronInjectionGeometry` → solver level → `MagnetronInjectionReport`, interface fixed in ARCHITECTURE.md now, `mig` module post-v1 | TH1507 electrode geometry not public; design synthetic geometries and score them against published figures | Hard-code one gun model |
 | 2026-12-14 | Positioning: MUGS is an open, multiphysics, system-level coupling — not "the first integrated gyrotron simulation" | Marti et al. (2024) already simulate the beam path gun → collector in one electron-optics model | Keep the "nothing unified exists" claim |
 | 2026-12-14 | Master bibliography `docs/references.bib`, cited by key (`[@key]`) everywhere, with a check-status field and a test that every key exists | Avoid duplicate/inconsistent citations; BibTeX feeds a future proposal/thesis; record how well each source was checked | Cite in full within each document |
+| 2026-12-17 | M4's published target is the Danly & Temkin 2nd-harmonic peak (η⊥ = 0.72 at F = 0.22, μ = 16.0), harmonics 3–5 as extra checks | An exact, published, solver-only check independent of the W7-X data; the paper fully specifies the method (RK4, ±√3·μ/2 limits, 32 phases, Δ optimised) | An unnamed "published curve"; W7-X data only |
 | 2026-12-14 | Q0 ideal Q.O. converter and W1 lossy-slab window added to v1 | Total efficiency and the energy balance need the power after the window; MUGS-3 alone stops at the cavity | Assumed loss factors without modules; keep both post-v1 |
 
 ## Sources
