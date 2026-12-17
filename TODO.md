@@ -33,8 +33,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       the parameter table for G2.
 - [ ] Check the TH1507 α note in `research/MIG_REFERENCES.md` ("average
       α ≈ 1.3, with a spread of about 1.2") against the full text.
-- [ ] Confirm the source of the TH1507U simulated spreads (2 % / 0.03 % / 3.6 %);
-      likely Avramidis et al. [@avramidis_towards15mw].
+
 
 ## Outreach
 
@@ -76,6 +75,8 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-17 — TH1507U spreads confirmed: Table 1 of Avramidis et al.
+      [@avramidis_towards15mw] (2 percent rms, 0.03 percent rms, 3.6 percent uniform).
 - [x] 2026-12-15 — **M1 Foundations.** Woodpecker CI green from the Gitea mirror
       (lint, pytest, `nix build .#mugs`, benchmark smoke test) on PR #2;
       flake locked to the host's nixpkgs; `mugs-pipeline.nix` merged in

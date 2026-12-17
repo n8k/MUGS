@@ -38,6 +38,9 @@ Without depression the tube efficiency is ~30 %. The cavity's electronic
 efficiency (what MUGS-3 computes) is higher than the ~30 % output efficiency,
 because Q.O., stray and window losses come after the cavity.
 
+W7X_TH1507U (end of file): the 1.5 MW upgrade, a second benchmark tube with a
+full published scientific design [@avramidis_towards15mw].
+
 What is NOT here: the real magnet coil geometry, the exact shape of the
 non-linear cavity uptaper (only its initial angle and length), launcher,
 beam-tunnel or collector geometry. MUGS-0 uses an invented coil set tuned to
@@ -98,4 +101,54 @@ W7X_140GHZ = dict(
     window_disk_diameter_m=106e-3,       # edge-cooled single-disk CVD diamond [@dammertz_w7x_kit; @dammertz2001frequenz]
     window_aperture_m=88e-3,
     window_thickness_m=1.80e-3,
+)
+
+
+# --------------------------------------------------------------------------- #
+# W7-X 1.5 MW upgrade (TH1507U): second benchmark tube, same magnet and beam
+# radius as the TH1507. Scientific design values from [@avramidis_towards15mw]
+# (read in full; Table 1, Table 2 and text). Design calculations (EURIDICE,
+# Ariadne, TWLDO/SURF3D), not measurements, unless stated.
+# --------------------------------------------------------------------------- #
+W7X_TH1507U = dict(
+    name="W7-X 140 GHz / 1.5 MW upgrade (TH1507U), design",
+    mode=(28, 10),                        # TE_{m,p}; m kept at 28 so the beam radius is unchanged
+    frequency_cold_hz=140.35e9,           # cold cavity; 300-500 MHz thermal down-shift expected
+    frequency_hz=140.36e9,                # Table 1, nominal long-pulse performance
+    cavity_radius_m=22.83e-3,             # TH1507: 20.48 mm
+    # --- operating point (Table 1) -----------------------------------------
+    kinetic_energy_ev=80e3,               # in the cavity
+    accelerating_voltage_v=82e3,          # assumes about 70 percent space-charge neutralisation
+    space_charge_neutralisation=0.70,     # long-pulse, calculated
+    current_a=55.0,
+    b_cavity_t=5.56,
+    alpha=1.2,
+    beam_radius_m=10.1e-3,
+    # gun-exit spreads (Ariadne); emitter ring identical to the TH1507's
+    spread_beta_perp_rms=0.02,
+    spread_energy_rms=0.0003,
+    spread_guiding_centre_uniform=0.036,  # uniform distribution, not rms
+    # --- cavity performance (EURIDICE) -------------------------------------
+    power_extracted_ideal_beam_w=1.9e6,   # ideal beam (no spreads)
+    efficiency_interaction_ideal=0.432,   # = 1.9 MW / (80 kV * 55 A)
+    efficiency_transverse_ideal=0.732,    # eta_el / eta_perp = alpha^2/(1+alpha^2); see MODEL.md 3.2b
+    power_end_of_uptaper_w=1.83e6,        # with spreads, Table 1
+    ohmic_losses_w=61e3,                  # copper correction factor 1.8 vs ideal at room temperature
+    ohmic_wall_loading_max_w_per_cm2=2.2e3,
+    efficiency_no_depression=0.385,       # assumes about 5 percent losses uptaper -> window
+    losses_uptaper_to_window=0.05,
+    # --- quasi-optical system (Table 2) -------------------------------------
+    gaussian_content=0.99,                # design; above 0.97 measured at low power
+    stray_radiation=0.0165,
+    beam_radius_at_window_m=(22.48e-3, 22.59e-3),  # (x, y)
+    beam_waist_m=(21.67e-3, 21.69e-3),             # (x, y)
+    # --- window: same disc as the TH1507 ------------------------------------
+    window_loss_tangent_worst_case=5.68e-5,        # 1.5 kW absorbed at 1.5 MW
+    window_max_temperature_c=215.0,                # worst case, oil cooled; limit 250 C
+    # --- W7-X power-supply limits ---------------------------------------------
+    supply_cathode_voltage_max_v=65e3,
+    supply_current_max_a=60.0,
+    supply_body_voltage_max_v=35e3,
+    supply_dc_power_max_w=3.3e6,
+    efficiency_total_required=0.46,       # to reach 1.5 MW within the supply limits
 )
