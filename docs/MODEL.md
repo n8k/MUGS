@@ -219,7 +219,13 @@ its losses, and the chain must account for P_beam within numerical tolerance.
 Once space charge and depression fields are included, beam power must be
 accounted for as **total** energy (kinetic + electrostatic potential), not
 kinetic energy alone — the approach used by Marti et al. for whole-beam-path
-power accounting [@marti2024overall]. At cavity level the same balance does
+power accounting [@marti2024overall]. The size matters: in their Fig. 3 the
+kinetic-only estimate shows a ≈ 0.05 MW "loss" with no RF field at all
+(≈ 4 percent of the 1.17 MW generated), because the space-charge potential at
+the cavity exit differs from the entrance (values read from the plot; see
+`research/NOTES_MARTI_2024.md`). That is the same size as MUGS's benchmark
+tolerances, so MUGS evaluates the space-charge potential (§2) at the cavity
+entrance and exit and books the difference. At cavity level the same balance does
 more than check the result: it **determines the operating frequency** (§3.8,
 note P3) [@pagonakis2025phaedra].
 Published efficiencies use different definitions (with/without depression,
@@ -850,8 +856,22 @@ KIT quotes the theoretical maximum of η⊥ as about 75 percent
 
   which in normalised form reads F² = η⊥(F, Δ, μ) · I₀, where the normalised
   current I₀ ∝ Q · I_b · G_{m,p} · (geometry, β, γ factors) and G_{m,p} is the
-  beam–wave coupling factor MUGS-0 already computes. [The exact I₀ constant to
-  be transcribed from Nusinovich ch. 4 when implementing.] The full
+  beam–wave coupling factor MUGS-0 already computes. For a Gaussian profile
+  f(z) = exp(−(2z/L)²) Danly and Temkin give the constant (their Eq. 16)
+  [@danly1986generalized]:
+
+  ```
+  I₀ = 0.238×10⁻³ · (Q_T I_b/γ₀) · β⊥0^(2(n−3)) · (λ/L) · (nⁿ/(2ⁿ n!))²
+       · J²_{m±n}(k⊥Rₑ) / ((ν²_mp − m²) · J²_m(ν_mp))      (I_b in A)
+  ```
+
+  This is the same closure as Marti et al.'s amplitude rule V = √(ΔP_beam/G),
+  P_gen = G·V² with G = (ω/(2μ₀c²))(1/Q)∫f dz [@marti2024overall], in
+  normalised form: keep the field's shape, set its strength so that beam power
+  lost = power leaving the cavity. Added to C2 it turns MUGS-2 from "η for a
+  given field" into "operating point for a given current" at little cost.
+  Marti et al. also note that convergence needs the amplitude ramped in over
+  several iterations rather than switched on at once. The full
   self-consistent model solves the field-profile equation (a) with the beam's
   current as a source term, which is what codes like EURIDICE, SELFT and TWANG
   do [N]. A useful intermediate, and the closest published analogue of MUGS
@@ -954,7 +974,7 @@ add after v1.
 |---|---|---|---|---|
 | C0 | Waveguide modes | mode, R → cutoff, caustic, coupling G | TE28,8 cutoff ≈ 140 GHz; beam on first coupling maximum | **done** (MUGS-0 `modes`) |
 | C1 | Cold cavity | R(z) profile, mode → f(z), f_res, Q_diff, Q_ohm | uniform-waveguide analytic case; W7-X cold Q **855**, f ≈ 140 GHz | M2 — implemented in `src/mugs/cavity.py` (MUGS-1); status in `TODO.md` |
-| C2 | Fixed-field single mode | BeamState, f(z), F → η⊥, η_el, spent BeamState | published η⊥(F, μ, Δ) maps (Gaussian profile) | M4 |
+| C2 | Fixed-field single mode | BeamState, f(z), F → η⊥, η_el, spent BeamState; optional closure F² = η⊥ I₀ (§3.2b) → operating point for a given current | Danly & Temkin 2nd-harmonic peak η⊥ = 0.72 at F = 0.22, μ = 16.0 [@danly1986generalized]; their I–μ maps for the closure | M4 |
 | C3 | Self-consistent single mode, steady state | BeamState, R(z), B → field profile, f, P_rf, η_el, self-consistent Q; operating frequency from e_c(f) = 0 (§3.8 P3) | W7-X: self-consistent Q **1100**; P_rf consistent with ~1 MW output (§3.6) | M6 (v1 target) |
 | C4 | Time-dependent multimode | + voltage ramp → mode competition, start-up scenarios | published EURIDICE/TWANG start-up results | MUGS-4, post-v1; cheaper start-up variant: §3.8 P6 |
 | C5 | Thermal drift loop | + coolant, materials → T(t), ΔR(t), f(t) | W7-X 140.3 → 139.8 GHz drift | post-v1 (thesis candidate). Key reference: numerical study of how cavity thermal expansion (a "bell-shaped" deformation) lowers Q and efficiency [@avramidis2018thermal]; the TH1507U anticipates a 300–500 MHz thermal down-shift [@avramidis_towards15mw] |
@@ -1569,7 +1589,7 @@ Notes:
 
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
-| K0 | Energy bookkeeping | spent-beam energy distribution (from the cavity ensemble), V_dep → P_rec, P_heat, reflected fraction, η_total | small; **recommended alongside MUGS-3**, because the published W7-X efficiencies include depression |
+| K0 | Energy bookkeeping | spent-beam energy distribution (from the cavity ensemble), V_dep → P_rec, P_heat, reflected fraction, η_total; energies booked as **total** (kinetic + space-charge potential at each reference plane, §0.7) | small; **recommended alongside MUGS-3**, because the published W7-X efficiencies include depression |
 | K1 | Flux-surface footprint | spent BeamState, magnet field, collector wall shape, sweep coil currents → impact positions, time-averaged heat-flux profile | post-v1 (reuses MUGS-0 `magnet`) |
 | K2 | Trajectory tracking with depression field | + electrostatic solve (Laplace) → reflections, accurate footprint (Boris pusher from MUGS-0) | post-v1 |
 | K3 | Thermal / fatigue model | + coolant → wall T(t), stress, fatigue estimate under sweeping | post-v1 |

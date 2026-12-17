@@ -33,8 +33,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       launcher, window, collector, magnet
       ([issue #1](https://github.com/n8k/MUGS/issues/1)). Cavity wall profile
       found 2026-12-15 (all but the uptaper's exact shape) and in `reference.py`.
-- [ ] Read Marti et al. 2024 in full (open access) [@marti2024overall];
-      upgrade its `mugs_status` to `fulltext`.
+- [ ] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
+      set its `mugs_status` to `fulltext` in Zotero [@marti2024overall]. (Nate)
+- [ ] M4 (cheap add-on): energy-balance closure F² = η⊥ I₀ in MUGS-2, giving the
+      operating point for a given current (MODEL.md §3.2b); check against a
+      Danly & Temkin I–μ map [@danly1986generalized].
+- [ ] M6 / R5b: book total energy (kinetic + space-charge potential) at the
+      cavity entrance and exit and in K0; add a test that the kinetic-only and
+      total-energy losses differ by the potential change (MODEL.md §0.7).
 - [ ] Read Badodi et al. 2021 in full (open access) [@badodi2021lumped]; find
       the parameter table for G2.
 - [ ] Danly & Temkin follow-ups (`research/NOTES_DANLY_TEMKIN.md`): set
