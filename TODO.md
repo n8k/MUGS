@@ -21,6 +21,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (issue #1); the solver on `claude/mugs1-cavity` gives 140.201 GHz, Q = 854 vs
       the published cold-cavity 140.3 GHz, Q = 855. To do: review, then PR.
 
+- [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
+      η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
+      with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
+      [@danly1986generalized]. Method and table: `research/NOTES_DANLY_TEMKIN.md`.
+- [ ] Re-approve `docs/PROJECT.md` (R4, M4 and a decision changed 2026-12-17). (Nate)
+
 ## Research
 
 - [~] Published TH1507 (W7-X) design values — gun, tunnel, cavity profile,
@@ -31,6 +37,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       upgrade its `mugs_status` to `fulltext`.
 - [ ] Read Badodi et al. 2021 in full (open access) [@badodi2021lumped]; find
       the parameter table for G2.
+- [ ] Danly & Temkin follow-ups (`research/NOTES_DANLY_TEMKIN.md`): set
+      `mugs_status` to `fulltext` in Zotero; re-derive Eqs. (6)–(9) for the
+      sign in Eq. (7); work the 241 GHz example by hand.
 - [ ] Check the TH1507 α note in `research/MIG_REFERENCES.md` ("average
       α ≈ 1.3, with a spread of about 1.2") against the full text.
 
