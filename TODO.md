@@ -25,7 +25,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
       [@danly1986generalized]. Method and table: `research/NOTES_DANLY_TEMKIN.md`.
-- [ ] Re-approve `docs/PROJECT.md` (R4, M4 and a decision changed 2026-12-17). (Nate)
+- [ ] Re-approve `docs/PROJECT.md` (R4, M4, G7, R17, a non-goal and two decisions changed 2026-12-17). (Nate)
 
 ## Research
 
@@ -49,6 +49,33 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Check the TH1507 α note in `research/MIG_REFERENCES.md` ("average
       α ≈ 1.3, with a spread of about 1.2") against the full text.
 
+
+## Future capabilities (post-v1, PROJECT.md G7)
+
+Tube types MUGS cannot yet simulate. When a source covering one of these turns
+up, review it and add the physics to `docs/MODEL.md` (and the source to the
+bibliography), then update the item here.
+
+- [ ] **Coaxial cavities** (e.g. the 170 GHz, 2 MW EU ITER gyrotron): needs a
+      coaxial-insert mode solver (modes and cold cavity), and the insert's
+      ohmic losses. No source reviewed yet.
+- [ ] **Triode guns** (modulation anode): the `MagnetronInjectionGeometry`
+      interface already has V_mod (MODEL.md §1); needs the electrode and
+      supply model. Sources so far: a 140 GHz triode MIG design
+      [@mig140ghz_jfe2010]; a 2 MW TE28,12 study comparing diode and triode
+      guns [@w7x_2mw_te28_12_fed2025].
+- [ ] **Multi-stage depressed collectors:** K0 bookkeeping per stage, then
+      trajectory-level sorting (K2). No source reviewed yet.
+- [ ] **Multi-mode / multi-frequency operation:** C4 (MUGS-4); Phaedra's
+      per-mode energy-conservation system e_c,n(f₀, f₁, …) = 0 is a candidate
+      method [@pagonakis2025phaedra] (MODEL.md §3.8).
+- [ ] **Low-power, very-high-frequency tubes** (e.g. 792 GHz DNP): no new
+      module, but wall roughness and ohmic losses dominate; revisit the
+      C1 ohmic model and fidelity choices.
+- [ ] **Second benchmark tube:** choose between the 792 GHz DNP gyrotron
+      (operating point, frequency and start-up curve published; cavity profile
+      only as a plot) [@pagonakis2025phaedra] and the TCV dual-frequency
+      gyrotron [@marti2024overall].
 
 ## Outreach
 
