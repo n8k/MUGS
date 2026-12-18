@@ -110,7 +110,7 @@ and "satisfactory agreement" with experiments. No accuracy numbers given.
   KIT's CHIMP eigenvalue code and the surface-impedance model for corrugated
   inserts (refs. 6–7).
 - **Design and Istart gaps:** see MODEL.md §3.9 — start currents are cheap
-  and proposed for M4; mode selection is post-v1.
+  and added to M4 (PROJECT.md R18); mode selection is post-v1.
 
 ## Follow-ups
 

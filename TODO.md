@@ -8,6 +8,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
+- [ ] Re-approve `docs/PROJECT.md` (R18, M4 and a decision added 2026-12-18). (Nate)
 - [ ] Delete merged branches on GitHub (the session proxy cannot): `claude/`
       `antonione-g2`, `bib-todo-checks`, `danly-temkin-notes`, `marti-notes`,
       `model-avramidis-th1507u`, `model-koppenburg-confirmations`, `model-phaedra`,
@@ -27,7 +28,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
       [@danly1986generalized]. Method and table: `research/NOTES_DANLY_TEMKIN.md`.
-- [ ] **Proposed (M4, pending a PROJECT.md decision): start currents.** I_ST vs
+- [ ] **M4 start currents (PROJECT.md R18, should):** I_ST vs
       beam voltage or B for the operating and neighbouring modes, from C1's
       f(z) and C0's coupling (EURIDICE's "Istart"). Check: Danly & Temkin
       Eq. 17 and the universal curve Eq. 20 / Fig. 12. MODEL.md §3.9 E2.

@@ -973,7 +973,7 @@ add after v1.
 | Level | Model | Inputs → outputs | Validation target | Status |
 |---|---|---|---|---|
 | C0 | Waveguide modes | mode, R → cutoff, caustic, coupling G | TE28,8 cutoff ≈ 140 GHz; beam on first coupling maximum | **done** (MUGS-0 `modes`) |
-| C1 | Cold cavity | R(z) profile, mode → f(z), f_res, Q_diff, Q_ohm; proposed add-on: start currents I_ST(V or B) for the operating and neighbouring modes (§3.9 E2) | uniform-waveguide analytic case; W7-X cold Q **855**, f ≈ 140 GHz; Danly & Temkin Eq. 20 / Fig. 12 for I_ST | M2 — implemented in `src/mugs/cavity.py` (MUGS-1); status in `TODO.md` |
+| C1 | Cold cavity | R(z) profile, mode → f(z), f_res, Q_diff, Q_ohm; start currents I_ST(V or B) (R18, built in M4) for the operating and neighbouring modes (§3.9 E2) | uniform-waveguide analytic case; W7-X cold Q **855**, f ≈ 140 GHz; Danly & Temkin Eq. 20 / Fig. 12 for I_ST | M2 — implemented in `src/mugs/cavity.py` (MUGS-1); status in `TODO.md` |
 | C2 | Fixed-field single mode | BeamState, f(z), F → η⊥, η_el, spent BeamState; optional closure F² = η⊥ I₀ (§3.2b) → operating point for a given current | Danly & Temkin 2nd-harmonic peak η⊥ = 0.72 at F = 0.22, μ = 16.0 [@danly1986generalized]; their I–μ maps for the closure | M4 |
 | C3 | Self-consistent single mode, steady state | BeamState, R(z), B → field profile, f, P_rf, η_el, self-consistent Q; operating frequency from e_c(f) = 0 (§3.8 P3) | W7-X: self-consistent Q **1100**; P_rf consistent with ~1 MW output (§3.6) | M6 (v1 target) |
 | C4 | Time-dependent multimode | + voltage ramp → mode competition, start-up scenarios | published EURIDICE/TWANG start-up results | MUGS-4, post-v1; cheaper start-up variant: §3.8 P6; numerics: §3.9 E5 |
@@ -1121,8 +1121,8 @@ show where the tube can oscillate at all (I_MIN), the soft/hard-excitation
 boundary for the W7-X operating point, and which neighbouring modes could
 start first — mode-competition insight without C4. Check: Danly and Temkin's
 Gaussian-profile I_ST (Eq. 17) and the universal curve of their Eq. 20 /
-Fig. 12 [@danly1986generalized]. Proposed for M4 (TODO.md; PROJECT.md change
-pending Nate's decision). Mode selection matters for designing a *new* tube;
+Fig. 12 [@danly1986generalized]. Added to M4 as R18 (should), 2026-12-18.
+Mode selection matters for designing a *new* tube;
 for W7-X the mode is given, so it is post-v1 (G7, other gyrotrons).
 
 **E3 — Simplification ladder.** Full equations (their Eqs. 1–5) keep the axial
