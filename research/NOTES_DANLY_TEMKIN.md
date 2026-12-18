@@ -1,5 +1,7 @@
 # Notes on Danly and Temkin
 
+**Citation key:** `danly1986generalized`
+
 B. G. Danly and R. J. Temkin, *Generalized nonlinear harmonic gyrotron theory*
 [@danly1986generalized]. Read from the MIT Plasma Fusion Center report
 PFC/JA-85-6 (April 1985), the preprint of the 1986 *Physics of Fluids* paper.

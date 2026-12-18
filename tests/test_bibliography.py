@@ -90,3 +90,17 @@ def test_doi_fields_are_dois():
         if m and not DOI_RE.match(m.group(1).strip()):
             bad[key] = m.group(1)
     assert not bad, f"doi fields that are not DOIs: {bad}"
+
+
+def test_reading_notes_name_their_citation_key():
+    """Each research/NOTES_*.md states the source's citation key near the top,
+    and that key exists in the bibliography."""
+    keys = set(all_entries())
+    notes = sorted(ROOT.glob("research/NOTES_*.md"))
+    assert notes, "no reading notes found"
+    for path in notes:
+        head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:10])
+        found = re.findall(r"\*\*Citation keys?:\*\*\s*((?:`[^`]+`[,\s]*)+)", head)
+        assert found, f"{path.name}: no '**Citation key:** `key`' line in the first 10 lines"
+        for key in re.findall(r"`([^`]+)`", found[0]):
+            assert key in keys, f"{path.name}: citation key {key!r} not in the bibliography"

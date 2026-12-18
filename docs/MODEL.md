@@ -1046,6 +1046,11 @@ k_z² = ω_n²/c² − k⊥²(z) and outgoing-wave boundary conditions at *both*
 that depend on ω_n (Eqs. 8, 9, 12). Without the source S this is exactly the
 C1 problem `cavity.py` solves; with S from the beam current it is C3. Phaedra
 solves it with high-order Lagrange finite elements (Sec. 2.2).
+**Sign convention trap:** the paper writes the time dependence as e^{+iωt}
+(Eq. 7); `cavity.py` uses e^{−iωt}. The boundary-condition signs (Eq. 12 vs
+the docstring of `cavity.py`) and the sign of the imaginary ohmic term in
+Eq. 20 flip between the two, so every formula taken from the paper is
+converted before use, and a test checks that power flows *out* of both ends.
 
 **P2 — Ohmic losses inside the solve.** Wall losses enter through a
 surface-impedance correction to the axial wavenumber, k_z² → k_z² − (1 + i)
