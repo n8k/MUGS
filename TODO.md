@@ -8,6 +8,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
+- [ ] Re-approve `docs/PROJECT.md` (R18, M4 and a decision added 2026-12-18). (Nate)
 - [ ] Delete merged branches on GitHub (the session proxy cannot): `claude/`
       `antonione-g2`, `bib-todo-checks`, `danly-temkin-notes`, `marti-notes`,
       `model-avramidis-th1507u`, `model-koppenburg-confirmations`, `model-phaedra`,
@@ -37,6 +38,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
       [@danly1986generalized]. Method and table: `research/NOTES_DANLY_TEMKIN.md`.
+- [ ] **M4 start currents (PROJECT.md R18, should):** I_ST vs
+      beam voltage or B for the operating and neighbouring modes, from C1's
+      f(z) and C0's coupling (EURIDICE's "Istart"). Check: Danly & Temkin
+      Eq. 17 and the universal curve Eq. 20 / Fig. 12. MODEL.md §3.9 E2.
 
 ## Research
 
@@ -50,6 +55,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       for the cavity type, Q.O. converter, window, grounded collector and the
       Maquette depression; the full text may settle 25 vs 26.3 kV and the
       uptaper shape (issue #1). (Nate)
+- [ ] Avramides et al. 2012 (EURIDICE) read in full 2026-12-18
+      (`research/NOTES_AVRAMIDES_2012.md`); set its `mugs_status` to
+      `fulltext` in Zotero [@avramides2012euridice]. (Nate)
 - [ ] Pagonakis & Barnes 2025 read in full 2026-12-18
       (`research/NOTES_PAGONAKIS_2025.md`); set its `mugs_status` to `fulltext`
       in Zotero [@pagonakis2025phaedra]. (Nate)
@@ -78,7 +86,9 @@ bibliography), then update the item here.
 
 - [ ] **Coaxial cavities** (e.g. the 170 GHz, 2 MW EU ITER gyrotron): needs a
       coaxial-insert mode solver (modes and cold cavity), and the insert's
-      ohmic losses. No source reviewed yet.
+      ohmic losses. First source: EURIDICE treats coaxial cavities using
+      KIT's CHIMP eigenvalue code and a surface-impedance model for corrugated
+      inserts (its refs. 6–7) [@avramides2012euridice].
 - [ ] **Triode guns** (modulation anode): the `MagnetronInjectionGeometry`
       interface already has V_mod (MODEL.md §1); needs the electrode and
       supply model. Sources so far: a 140 GHz triode MIG design
@@ -92,6 +102,10 @@ bibliography), then update the item here.
 - [ ] **Low-power, very-high-frequency tubes** (e.g. 792 GHz DNP): no new
       module, but wall roughness and ohmic losses dominate; revisit the
       C1 ohmic model and fidelity choices.
+- [ ] **Operating-mode selection ("Design", as in EURIDICE):** list candidate
+      TE modes for a target frequency and power under constraints (wall
+      loading, space charge, gun), from Danly and Temkin's normalised
+      variables. Needed for new tubes, not for W7-X (MODEL.md §3.9 E2).
 - [ ] **Second benchmark tube:** choose between the 792 GHz DNP gyrotron
       (operating point, frequency and start-up curve published; cavity profile
       only as a plot) [@pagonakis2025phaedra] and the TCV dual-frequency
