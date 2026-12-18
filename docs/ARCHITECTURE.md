@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-14
+Status: Approved 2026-12-14; M3 details changed 2026-12-18 (`GET /run`, run isolation, ports, module path), to review
 
 ## Overview
 
@@ -117,12 +117,17 @@ chain (MODEL.md §1.5):
   (input validation with bounds), jinja2 (HTML templates), matplotlib (SVG).
   No JavaScript framework; plain HTML forms.
 - Interfaces exposed:
-  - `GET /` form + presets; `POST /run` run chain, return HTML page
-  - `GET /results`, `GET /results/{id}` precomputed records
-  - `GET /healthz` health (returns version and stage list)
-  - `GET /api/run?…` JSON result of a light run (optional, read-only)
-- Run control: one live run at a time (semaphore), per-run timeout (e.g. 30 s),
-  in-memory LRU cache keyed by a hash of the validated parameters.
+  - `GET /` form + presets; `GET /run?…` run chain, return HTML page (query
+    parameters, not `POST`: a run is a read-only computation, its URL can be
+    shared, and no form-body parser is needed)
+  - `GET /results`, `GET /results/{id}` precomputed records (M5)
+  - `GET /healthz` health (returns version, stage list and whether a run is busy)
+  - `GET /api/run?…` JSON result of a light run (read-only)
+- Run control: one live run at a time (semaphore), per-run timeout (90 s on
+  the Pi), in-memory LRU cache keyed by a hash of the validated parameters.
+  Each run is a child process (forkserver with mugs preloaded) that computes
+  and renders the SVGs, so a timed-out run is killed and `/healthz` stays
+  responsive while a run is in progress.
 
 ## Data
 
@@ -158,7 +163,7 @@ chain (MODEL.md §1.5):
     uvicorn, pydantic, jinja2 (+ ruff for lint)
   - `devShells.ci`: same minus interactive tools
   - `packages.mugs`: `buildPythonPackage` from `pyproject.toml`
-  - `packages.mugs-web` and `packages.mugs-web-image`
+  - `packages.mugs-web` and `packages.image`
     (`dockerTools.streamLayeredImage`, aarch64 for the Pi)
   - systems: `aarch64-linux` (Pi), `x86_64-linux` (EliteDesk, NixyBookPro)
 - **CI (Woodpecker on the Pi, from the Gitea mirror):** `nix develop .#ci -c
@@ -168,10 +173,11 @@ chain (MODEL.md §1.5):
   approval.
 - **Runs as:** mugs-web container per tier (testing, production), uvicorn with a
   single worker, bound to `127.0.0.1`.
-- **Ports and hostnames:** ports from the project's reserved block, assigned by
-  pipeline-factory; nginx hostnames `mugs.testing` and `mugs.production` with
-  the shared certificate (SAN list and `modules/etc-hosts.nix` updated per the
-  usual workflow). NixOS module at `hosts/nixos/projects/mugs.nix`.
+- **Ports and hostnames:** ports from the project's reserved block 8270–8279
+  (testing 8270, production 8271); nginx hostnames `mugs.testing` and
+  `mugs.production` with the shared certificate (SAN list and
+  `modules/etc-hosts.nix` updated per the usual workflow). NixOS module at
+  `hosts/nixos/projects/mugs-pipeline.nix`; deploy contract in `PIPELINE.md`.
 - **Resource expectations on the Pi:** idle ~150–250 MB RAM per tier
   (Python + NumPy/SciPy/matplotlib; estimate, to be measured); a live MUGS-0
   chain takes ~4 s of one core on a laptop, likely 2–4× longer on the Pi

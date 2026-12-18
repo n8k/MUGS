@@ -22,7 +22,17 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         layout is still wanted for mugs.
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
-- [~] **M3 mugs-web v0:** started 2026-12-18.
+- [~] **M3 mugs-web v0:** started 2026-12-18. App, image and pipeline in the mugs
+      repo; NixOS module and domains file in n8k/NixOS. Then on the Pi:
+  - [ ] Merge both PRs; `switch` the Pi (registers `nate/mugs` as Trusted, adds
+        the vhosts and deploy units); regenerate the shared certificate's SANs
+        for `mugs.testing` and `mugs.production` if that is not automatic. (Nate)
+  - [ ] First `main` pipeline: image published, testing deployed and verified;
+        then set `probe = true` for testing in `mugs-pipeline.nix`.
+  - [ ] Promote to production; then `probe = true` for production. M3 done.
+  - [ ] Measure on the Pi: idle RAM per tier, W7-X run time (timeout is 90 s).
+  - [ ] Later: slim the image (matplotlib pulls in Tk and X11 libraries, ~835 MB
+        unpacked) without breaking cache hits.
 - [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks

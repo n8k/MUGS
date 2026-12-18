@@ -1,134 +1,170 @@
 # PIPELINE — mugs
 
 CI/CD spec for MUGS, generated to the pipeline-factory spec from
-`intake.json`, `docs/PROJECT.md` and `docs/ARCHITECTURE.md`.
+`intake.json`, `docs/PROJECT.md` and `docs/ARCHITECTURE.md`, and modelled on the
+cv-mcp pipeline (same deploy contract as cv-mcp, hippo and 321fire).
 
-Status: **M1, CI only.** The `mugs` library has no deploy tiers. Image build,
-scan, promotion, `cd.yaml`, hostnames and MCP endpoints arrive with `mugs-web`
-(M3) and are listed under "Deferred to M3".
+Status: **M3.** CI for the library and the web app, a Nix-built `mugs-web`
+image, testing deployed on every green `main`, production by human promotion.
+Both tiers are LAN only.
 
 ## Apps and language
 
 | App | Language | Image | Reason (below Tier 1) | In this pipeline |
 |---|---|---|---|---|
-| mugs | Python | no | needs SciPy special functions and numerical stack; existing codebase | yes (M1) |
-| mugs-web | Python | yes | imports the mugs library directly | no, M3 |
+| mugs | Python | no | needs SciPy special functions and numerical stack; existing codebase | yes |
+| mugs-web | Python | yes | imports the mugs library directly | yes (M3) |
 
 ## Source and flow
 
-- Canonical repo on GitHub, mirrored to Gitea; Woodpecker runs from the Gitea
-  mirror. Branch strategy: trunk (`main`).
-- Triggers: `push`, `pull_request`, `manual`.
-- Source in `/opt/cicd/mugs/repo/` once the mirror is set up. No deployed
-  tiers yet.
+- Canonical repo on GitHub, mirrored to Gitea (`nate/mugs`); Woodpecker runs
+  from the Gitea mirror. Branch strategy: trunk (`main`).
+- Triggers: `push` and `manual` on `main`, `pull_request`; `deployment` to
+  `production` for promotion.
+- Flow: push to `main` → `ci.yaml` (lint, test, build, smoke, image, scan,
+  publish) → `cd.yaml` (deploy testing, verify) → a human promotes the
+  pipeline → `release.yaml` (check, tag, deploy production, verify).
+- Pull requests stop after `smoke`: no image, no deploy.
 
 ## Toolchain
 
-All steps run on the `host_nix` template: `alpine:3.22` with the host's `/nix`
-mounted read-only, `NIX_REMOTE=daemon`, and `nix develop .#ci -c <cmd>`.
-Python, numpy, scipy, matplotlib, pytest and ruff come from the flake's
-`devShells.<system>.ci`. nixpkgs follows the host: `nixos-26.11`, locked to the
-same revision as the NixOS flake (`8ffbc60b`), so every step is a cache hit.
-When the host's nixpkgs moves, update `flake.lock` to match.
+All Nix steps run on the `host_nix` template: `alpine:3.22` with the host's
+`/nix` mounted read-only, `NIX_REMOTE=daemon`, and `nix develop .#ci -c <cmd>`.
+The `ci` shell has Python with numpy, scipy, matplotlib, fastapi, uvicorn,
+jinja2, pydantic, pytest and httpx, plus ruff, skopeo, trivy and curl.
+nixpkgs follows the host: `nixos-26.11`, locked to the same revision as the
+NixOS flake (`8ffbc60b`), so every step is a cache hit; only mugs itself and
+the image layers are built. When the host's nixpkgs moves, update
+`flake.lock` to match, then check `nix build --dry-run .#mugs-web .#image`.
+
+Workflows carry no agent labels, so they run on the Pi's agent (the
+EliteDesk's agent takes only `host=elitedesk` workflows): `.#image` is the
+aarch64 image both tiers run.
 
 ## Workflows
 
 ### `.woodpecker/ci.yaml`
 
-| Step | Command | Notes |
+| Step | Command | When |
 |---|---|---|
-| clone | `woodpeckerci/plugin-git` | `extra_hosts: gitea.local:host-gateway` |
-| lint | `nix develop .#ci -c ruff check .` | rules pinned in `pyproject.toml` (`E4,E7,E9,F`) |
-| test | `nix develop .#ci -c pytest -q` | MUGS-0 validation and bibliography tests |
-| build | `nix build --print-build-logs .#mugs` | builds into the host store; checkPhase re-runs pytest in the sandbox |
-| smoke | `python examples/mugs0_chain.py` from a temp dir | W7-X benchmark report; temp dir keeps the committed figure untouched |
+| clone | `woodpeckerci/plugin-git` with `extra_hosts: gitea.local:host-gateway` | always |
+| lint | `nix develop .#ci -c ruff check .` (rules pinned in `pyproject.toml`) | always |
+| test | `nix develop .#ci -c pytest -q` | always |
+| build | `nix flake check --print-build-logs`: suite again in the sandbox; `mugs` and `mugs-web` packages | always |
+| smoke | `examples/mugs0_chain.py` and `mugs1_cavity.py` from a temp dir | always |
+| image | `"$(nix build --no-link --print-out-paths .#image)" > image.tar` | main |
+| scan | Trivy on `image.tar`, fixable HIGH/CRITICAL fail (DB cached in `/var/cache/woodpecker/trivy`) | main |
+| publish | skopeo → `gitea.local/nate/mugs:${CI_COMMIT_SHA}`, then the `testing` tag | main |
 
-Artifact: `result/` (the `mugs` Python package in the Nix store).
+### `.woodpecker/cd.yaml` (after `ci`, on `main`)
 
-### `.woodpecker/cd.yaml`
+| Step | What |
+|---|---|
+| deploy-testing | writes `/opt/cicd/mugs/testing/compose.yaml` (from `deploy/compose.yaml`) and `release.env` (`APP_IMAGE=gitea.local/nate/mugs:<sha>`, written then renamed) |
+| verify | `https://mugs.testing/healthz` healthy twice in a row, within ~200 s |
 
-Not generated: no `env_tiers` in M1.
+### `.woodpecker/release.yaml` (deployment event, target `production`)
 
-## Exceptions (steps not on Nix)
+| Step | What |
+|---|---|
+| check | commit is on `main`; its SHA image exists in the registry |
+| tag | moves the `production` tag to that digest |
+| deploy | writes `/opt/cicd/mugs/production/compose.yaml` and `release.env` |
+| verify | `https://mugs.production/healthz` healthy twice in a row |
 
-None.
+Promote: Woodpecker → the commit's pipeline → Promote → `production`, or
+`woodpecker-cli pipeline deploy nate/mugs <number> production`.
+
+## Runtime (on the Pi)
+
+`deploy/compose.yaml`, run by `mugs-<tier>-deploy.service` (NixOS module) with
+`docker compose up --wait`:
+
+- image `gitea.local/nate/mugs:<sha>`; uvicorn, one worker, container port 8000
+  published on `127.0.0.1:${APP_PORT}`;
+- read-only root, `/tmp` tmpfs (matplotlib cache, forkserver socket), user 65534;
+- `cpus: 2`, `mem_limit: 1g`; one live run at a time, `MUGS_RUN_TIMEOUT=90` s;
+- the image's `HEALTHCHECK` (`mugs-web-health` → `/healthz`) is what `--wait`
+  waits for; logs to journald (tag `mugs-<tier>`) → Loki; one JSON line per run
+  (`"event": "run"`, params hash, stages, seconds, cache hit/miss, outcome).
 
 ## Woodpecker repo settings and secrets
 
 | Setting | Value | Why |
 |---|---|---|
-| Trusted → Network | on | `extra_hosts` on the clone step |
-| Trusted → Volumes | on | `/nix` mount in every step |
+| Trusted → Network | on | `extra_hosts` on clone, publish, verify |
+| Trusted → Volumes | on | `/nix`, Trivy cache and `/opt/cicd/mugs/<tier>` mounts |
+
+Set declaratively by `"nate/mugs" = { };` in cicd.nix's `woodpecker.repos`
+(NixOS config repo, with the M3 module).
 
 | Woodpecker secret | Used by |
 |---|---|
-| none in M1 | `CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD` arrive with the image publish step (M3) |
-
-These settings live in Woodpecker's database, not in Nix.
+| `ci_registry_user`, `ci_registry_password` (global, from cicd.nix) | `publish`, `check`, `tag` |
 
 ## Runtime secrets (sops-nix)
 
-None in M1 (PROJECT.md: "Secrets: none needed for v1").
+None (PROJECT.md: "Secrets: none needed for v1"). The tier env file
+`/run/secrets/rendered/mugs-<tier>.env` carries only `APP_TIER` and `APP_PORT`.
 
 ## NixOS module
 
 `hosts/nixos/projects/mugs-pipeline.nix` in the NixOS config repo, not this
-repo. M1 content: `services.cicdCenter.projects = [ "mugs" ];` only.
+repo: tiers, ports, nginx vhosts, deploy service and path units, blackbox
+probes. Hostnames in `modules/domains/mugs-domains.nix`.
 
-## Hostnames
+## Hostnames and ports
 
-None in M1, so there is no `modules/domains/mugs-domains.nix` yet.
+Port block **8270–8279** (quartet 8220s, 321fire 8230s, star_tensai 8240s,
+cv-mcp 8250s, hayabusa 8260s).
 
 | Name | Tier | Port | Kind |
 |---|---|---|---|
-| (M3) `mugs.testing` | testing | from reserved block | nginx vhost |
-| (M3) `mugs.production` | production | from reserved block | nginx vhost |
+| `mugs.testing` | testing | 8270 | nginx vhost, shared certificate |
+| `mugs.production` | production | 8271 | nginx vhost, shared certificate |
+
+Probes: `http://127.0.0.1:<port>/healthz` per tier, enabled after the first
+deploy (a probe on nothing raises a critical alert after 3 minutes).
 
 ## MCP endpoints
 
 Project: none (ARCHITECTURE.md: no MCP endpoint in v1).
-Host-level endpoints (Gitea, Grafana, Woodpecker) belong to `cicd.nix`.
 
 ## Deployed commit per tier
 
 | Tier | Commit SHA | Deployed |
 |---|---|---|
-| — | CI only, nothing deployed | — |
+| testing | — | not yet |
+| production | — | not yet |
 
 ## Rollback
 
-Not applicable in M1. From M3: redeploy a previous `${CI_COMMIT_SHA}` image
-tag; never rebuild.
-
-## Deferred to M3 (mugs-web)
-
-- `packages.mugs-web` and `packages.mugs-web-image` in `flake.nix`
-  (`streamLayeredImage`, aarch64).
-- `ci.yaml`: publish (`skopeo` to `gitea.local/cicd/mugs:${CI_COMMIT_SHA}`,
-  with `extra_hosts`), Trivy scan (HIGH/CRITICAL fail), promote tier tag;
-  `skopeo` and `trivy` added to `devShells.ci`.
-- `cd.yaml`: testing on green `main`, production on manual approval.
-- Ports from the reserved block, `GET /healthz` probes, nginx vhosts,
-  `modules/domains/mugs-domains.nix`, `intake.json` fields `env_tiers`, `health_url`,
-  `containers`, `deploy_method`.
+Testing: restart `cd.yaml` on an older commit's pipeline. Production: promote
+an older commit's pipeline. Both write that commit's SHA tag; nothing is
+rebuilt.
 
 ## Pre-flight status
 
 Checked while generating (in a cloud container, not on the Pi):
 
-- [x] Flake locked to the host's nixpkgs (NAR hash matches the NixOS flake's lock).
-- [x] Flake evaluates on both systems (`nix flake check --all-systems
-      --no-build`) and has `devShells.<system>.ci`.
-- [x] All four step commands ran green locally against the pinned flake.
-- [x] `woodpecker-cli lint` (3.14.1): config valid.
-- [x] Module parses; statix, deadnix and nixfmt clean.
-- [x] Python's below-Tier-1 reason is recorded in PROJECT.md.
+- [x] Flake locked to the host's nixpkgs; the new Python packages (fastapi,
+      uvicorn, jinja2, pydantic, httpx, skopeo, trivy) are cache hits; only
+      mugs, the env and the image layers are built (x86_64 checked).
+- [x] `nix flake check`: 61 tests pass in the sandbox; both packages build.
+- [x] Packaged `mugs-web` run with the image's environment: `/healthz` answers
+      during a run (`busy: true`), W7-X run 8 s (140.201 GHz, Q = 854), second
+      run cached, bad input → 422; `mugs-web-health` exits 0.
+- [x] Image streams (835 MB uncompressed, 100 layers); Trivy (HIGH/CRITICAL,
+      fixable): 0 findings on the x86_64 build.
+- [x] `woodpecker-cli lint` (3.14.1): only the step-level `extra_hosts`
+      schema warnings that cv-mcp's working pipeline also shows.
+- [ ] Container not run here (no Docker daemon in the cloud container).
 
 On the host:
 
-- [x] Gitea mirror of the GitHub repo exists; Woodpecker activated for it;
-      webhook delivered.
-- [x] Repo marked Trusted (Network and Volumes) in Woodpecker.
-- [x] Module copied to `hosts/nixos/projects/` (n8k/NixOS#174), `git add`ed,
-      `nixos-rebuild dry-build` then `switch`.
-- [ ] First pipeline green, including the clone step.
+- [ ] NixOS module (tiers, vhosts, deploy units) and `mugs-domains.nix`
+      merged; `"nate/mugs"` in `woodpecker.repos`; `switch`.
+- [ ] Certificate SAN list regenerated for `mugs.testing`, `mugs.production`.
+- [ ] First `main` pipeline: image published, testing deployed and verified;
+      then `probe = true` for testing.
+- [ ] First promotion to production; then `probe = true` for production.

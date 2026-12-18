@@ -1,0 +1,128 @@
+"""mugs-web: a form for the MUGS chain, run live, results as inline SVG.
+
+Endpoints (ARCHITECTURE.md, mugs-web):
+  GET /          form, filled with the W7-X preset (or ?preset=w7x)
+  GET /run?...   validate, run the light stages, show plots and the W7-X comparison
+  GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs)
+  GET /healthz   {"status": "ok", "version", "tier", "stages", "busy"}
+
+Runs use GET with query parameters: a run is a read-only computation, the URL
+can be shared, and no form-body parser is needed. Configuration from the
+environment: APP_TIER, MUGS_RUN_TIMEOUT (s, default 60), MUGS_QUEUE_WAIT (s, 10).
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from contextlib import asynccontextmanager
+from importlib.resources import files
+from urllib.parse import urlencode
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.templating import Jinja2Templates
+
+from mugs.chain import STAGES, __version__ as chain_version
+from mugs.reference import W7X_140GHZ
+
+from . import __version__
+from .forms import GROUPS, PRESETS, parse, params_for, preset_form
+from .runner import Busy, Runner, RunTimeout
+
+TIER = os.environ.get("APP_TIER", "dev")
+templates = Jinja2Templates(directory=str(files("mugs_web") / "templates"))
+templates.env.globals.update(tier=TIER, version=__version__, chain_version=chain_version,
+                             groups=GROUPS, w7x_name=W7X_140GHZ["name"])
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+
+def make_runner() -> Runner:
+    return Runner(timeout=float(os.environ.get("MUGS_RUN_TIMEOUT", "60")),
+                  queue_wait=float(os.environ.get("MUGS_QUEUE_WAIT", "10")))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if getattr(app.state, "runner", None) is None:
+        app.state.runner = make_runner()
+    yield
+
+
+app = FastAPI(title="mugs-web", version=__version__, lifespan=lifespan, docs_url=None,
+              redoc_url=None, openapi_url=None)
+
+
+def _query(request: Request) -> dict:
+    return {k: v for k, v in request.query_params.items() if k != "preset"}
+
+
+def _form_page(request, form_values, errors=(), status=200):
+    return templates.TemplateResponse(
+        request, "index.html",
+        dict(values=form_values, errors=list(errors), presets=list(PRESETS)),
+        status_code=status,
+    )
+
+
+@app.get("/", response_class=HTMLResponse)
+async def index(request: Request, preset: str = "w7x"):
+    if preset not in PRESETS:
+        preset = "w7x"
+    return _form_page(request, preset_form(preset).model_dump())
+
+
+async def _run(request: Request):
+    form, errors = parse(_query(request))
+    if form is None:
+        return None, None, errors
+    params = params_for(form)
+    out = await request.app.state.runner.run(params, STAGES)
+    return form, out, []
+
+
+@app.get("/run", response_class=HTMLResponse)
+async def run(request: Request):
+    try:
+        form, out, errors = await _run(request)
+    except Busy as exc:
+        return _form_page(request, _query(request), [("server", str(exc))], status=503)
+    except RunTimeout as exc:
+        return _form_page(request, _query(request), [("run", str(exc))], status=504)
+    except RuntimeError as exc:
+        return _form_page(request, _query(request), [("run", str(exc))], status=500)
+    if form is None:
+        return _form_page(request, _query(request), errors, status=422)
+    values = form.model_dump()
+    return templates.TemplateResponse(
+        request, "run.html",
+        dict(values=values, out=out, is_w7x=out.params.name == W7X_140GHZ["name"],
+             api_url="/api/run?" + urlencode(values)),
+    )
+
+
+@app.get("/api/run")
+async def api_run(request: Request):
+    try:
+        form, out, errors = await _run(request)
+    except Busy as exc:
+        return JSONResponse({"error": str(exc)}, status_code=503)
+    except RunTimeout as exc:
+        return JSONResponse({"error": str(exc)}, status_code=504)
+    except RuntimeError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=500)
+    if form is None:
+        return JSONResponse({"errors": [dict(field=f, message=m) for f, m in errors]},
+                            status_code=422)
+    return dict(
+        params=out.params.physics(), preset=out.params.name, digest=out.digest,
+        scalars=out.scalars, comparison=out.comparison, timings=out.timings,
+        errors=out.errors, seconds=out.seconds, cached=out.cached, version=chain_version,
+    )
+
+
+@app.get("/healthz")
+async def healthz(request: Request):
+    return dict(status="ok", version=__version__, chain=chain_version, tier=TIER,
+                stages=list(STAGES), busy=request.app.state.runner.busy)

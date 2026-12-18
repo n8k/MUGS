@@ -1,0 +1,134 @@
+"""Run the chain in a child process: one at a time, with a hard timeout, cached.
+
+The child does the physics and renders the SVGs, so a stuck or slow run can be
+killed without touching the web server, and the server's event loop (and
+/healthz) stays responsive while it runs. A forkserver with mugs preloaded
+makes each child start in milliseconds instead of re-importing SciPy.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import multiprocessing as mp
+import time
+from collections import OrderedDict
+from dataclasses import dataclass, field
+
+from mugs.chain import STAGES, GyrotronParams
+
+log = logging.getLogger("mugs_web.run")
+
+
+class Busy(Exception):
+    """Another run holds the slot for longer than the queue wait."""
+
+
+class RunTimeout(Exception):
+    pass
+
+
+@dataclass
+class RunOutput:
+    params: GyrotronParams
+    digest: str
+    scalars: dict
+    comparison: list
+    svgs: dict
+    timings: dict
+    errors: dict
+    seconds: float
+    cached: bool = False
+    stages: list = field(default_factory=list)
+
+
+def _child(params, stages, conn):
+    """Runs in the child process: chain + comparison + SVGs -> plain data."""
+    try:
+        from mugs.chain import run_chain, w7x_comparison
+        from mugs.plots import chain_svgs
+
+        res = run_chain(params, stages)
+        out = dict(scalars=res.scalars, comparison=w7x_comparison(res),
+                   svgs=chain_svgs(res), timings=res.timings, errors=res.errors)
+        conn.send(("ok", out))
+    except BaseException as exc:  # noqa: BLE001 - sent to the parent, which reports it
+        conn.send(("error", f"{type(exc).__name__}: {exc}"))
+    finally:
+        conn.close()
+
+
+class Runner:
+    def __init__(self, timeout=60.0, queue_wait=10.0, cache_size=32, start_method="forkserver"):
+        self.timeout = timeout
+        self.queue_wait = queue_wait
+        self.cache_size = cache_size
+        self._cache: OrderedDict[str, RunOutput] = OrderedDict()
+        self._slot = asyncio.Semaphore(1)
+        self._ctx = mp.get_context(start_method)
+        if start_method == "forkserver":
+            self._ctx.set_forkserver_preload(["mugs.chain", "mugs.plots"])
+
+    @property
+    def busy(self) -> bool:
+        return self._slot.locked()
+
+    def _run_blocking(self, params, stages) -> dict:
+        parent, child = self._ctx.Pipe(duplex=False)
+        proc = self._ctx.Process(target=_child, args=(params, stages, child), daemon=True)
+        proc.start()
+        child.close()
+        try:
+            if not parent.poll(self.timeout):
+                raise RunTimeout(f"the run took longer than {self.timeout:.0f} s and was stopped")
+            status, payload = parent.recv()
+        except EOFError:
+            status, payload = "error", f"the run process exited (code {proc.exitcode})"
+        finally:
+            parent.close()
+            if proc.is_alive():
+                proc.terminate()
+            proc.join(5)
+            if proc.is_alive():
+                proc.kill()
+                proc.join()
+        if status != "ok":
+            raise RuntimeError(payload)
+        return payload
+
+    async def run(self, params: GyrotronParams, stages=STAGES) -> RunOutput:
+        key = f"{params.digest()}:{','.join(stages)}"
+        t0 = time.perf_counter()
+        hit = self._cache.get(key)
+        if hit is not None:
+            self._cache.move_to_end(key)
+            out = RunOutput(**{**hit.__dict__, "cached": True, "params": params})
+            self._log(params, stages, time.perf_counter() - t0, "hit", "ok")
+            return out
+        try:
+            await asyncio.wait_for(self._slot.acquire(), self.queue_wait)
+        except TimeoutError:
+            self._log(params, stages, time.perf_counter() - t0, "miss", "busy")
+            raise Busy("another run is in progress; try again in a moment") from None
+        outcome = "error"
+        try:
+            payload = await asyncio.to_thread(self._run_blocking, params, list(stages))
+            outcome = "ok" if not payload["errors"] else "stage-error"
+        except RunTimeout:
+            outcome = "timeout"
+            raise
+        finally:
+            self._slot.release()
+            self._log(params, stages, time.perf_counter() - t0, "miss", outcome)
+        out = RunOutput(params=params, digest=params.digest(), seconds=time.perf_counter() - t0,
+                        stages=list(stages), **payload)
+        self._cache[key] = out
+        while len(self._cache) > self.cache_size:
+            self._cache.popitem(last=False)
+        return out
+
+    @staticmethod
+    def _log(params, stages, seconds, cache, outcome):
+        log.info(json.dumps(dict(event="run", params=params.digest(), stages=list(stages),
+                                 seconds=round(seconds, 3), cache=cache, outcome=outcome)))

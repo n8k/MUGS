@@ -439,32 +439,34 @@ def _round_corner(z, r, z_corner, length, slope_left, slope_right):
     return r
 
 
-def w7x_cavity(uptaper_end_deg=None, rounding_in=None, rounding_out=None, n_round=41):
-    """The W7-X TH1507 TE28,8 cavity from published values (reference.W7X_140GHZ).
+def tapered_cavity(
+    radius,
+    length,
+    downtaper_deg,
+    downtaper_length,
+    uptaper_deg,
+    uptaper_length,
+    rounding_in=0.0,
+    rounding_out=0.0,
+    uptaper_end_deg=None,
+    n_round=41,
+    name="tapered cavity",
+):
+    """A three-section cavity: linear downtaper, cylinder, uptaper; corners rounded.
 
-    Published: linear 2.5 deg downtaper over 16.5 mm, 14.5 mm cylindrical part
-    of radius 20.48 mm, non-linear uptaper over 15.0 mm with an INITIAL angle
-    of 3 deg, transitions rounded over 4 mm (input) and 6 mm (output).
-
-    Not published, so modelled:
-      - the uptaper shape: linear at 3 deg by default; with ``uptaper_end_deg``
-        the angle changes linearly along the uptaper to that end angle;
-      - the rounding: read as a parabola centred on each corner over the stated
-        length (see ``_round_corner``). Q depends on this reading: about
-        -100 per extra mm of rounding (tests/test_mugs1.py, README).
+    All lengths in metres, angles in degrees. The cylinder has ``radius`` and
+    ``length``; the downtaper narrows at ``downtaper_deg`` over
+    ``downtaper_length`` before it; the uptaper widens after it, starting at
+    ``uptaper_deg``. With ``uptaper_end_deg`` the uptaper angle changes linearly
+    along its length to that end angle; otherwise it is linear. Each corner is
+    rounded by a parabola over ``rounding_in`` / ``rounding_out`` centred on it
+    (see ``_round_corner``); 0 leaves it sharp.
     """
-    from .reference import W7X_140GHZ as W
-
-    r0 = W["cavity_radius_m"]
-    l_in, l_mid, l_out = (
-        W["cavity_downtaper_length_m"],
-        W["cavity_length_m"],
-        W["cavity_uptaper_length_m"],
-    )
-    t_in = np.tan(np.radians(W["cavity_downtaper_deg"]))
-    t_out = np.tan(np.radians(W["cavity_uptaper_deg"]))
-    rnd_in = W["cavity_rounding_in_m"] if rounding_in is None else rounding_in
-    rnd_out = W["cavity_rounding_out_m"] if rounding_out is None else rounding_out
+    r0 = radius
+    l_in, l_mid, l_out = downtaper_length, length, uptaper_length
+    t_in = np.tan(np.radians(downtaper_deg))
+    t_out = np.tan(np.radians(uptaper_deg))
+    rnd_in, rnd_out = rounding_in, rounding_out
     z1, z2 = l_in, l_in + l_mid
     z3 = z2 + l_out
 
@@ -484,5 +486,36 @@ def w7x_cavity(uptaper_end_deg=None, rounding_in=None, rounding_out=None, n_roun
         r = np.where(z > z2, r0 + t_out * s + (t_end - t_out) * s**2 / (2 * l_out), r)
     r = _round_corner(z, r, z1, rnd_in, t_in, 0.0)
     r = _round_corner(z, r, z2, rnd_out, 0.0, t_out)
+    return CavityProfile(z, r, name=name)
+
+
+def w7x_cavity(uptaper_end_deg=None, rounding_in=None, rounding_out=None, n_round=41):
+    """The W7-X TH1507 TE28,8 cavity from published values (reference.W7X_140GHZ).
+
+    Published: linear 2.5 deg downtaper over 16.5 mm, 14.5 mm cylindrical part
+    of radius 20.48 mm, non-linear uptaper over 15.0 mm with an INITIAL angle
+    of 3 deg, transitions rounded over 4 mm (input) and 6 mm (output).
+
+    Not published, so modelled:
+      - the uptaper shape: linear at 3 deg by default; with ``uptaper_end_deg``
+        the angle changes linearly along the uptaper to that end angle;
+      - the rounding: read as a parabola centred on each corner over the stated
+        length (see ``_round_corner``). Q depends on this reading: about
+        -100 per extra mm of rounding (tests/test_mugs1.py, README).
+    """
+    from .reference import W7X_140GHZ as W
+
     shape = "linear 3 deg" if uptaper_end_deg is None else f"3 -> {uptaper_end_deg} deg"
-    return CavityProfile(z, r, name=f"W7-X TH1507 (published; uptaper {shape})")
+    return tapered_cavity(
+        radius=W["cavity_radius_m"],
+        length=W["cavity_length_m"],
+        downtaper_deg=W["cavity_downtaper_deg"],
+        downtaper_length=W["cavity_downtaper_length_m"],
+        uptaper_deg=W["cavity_uptaper_deg"],
+        uptaper_length=W["cavity_uptaper_length_m"],
+        rounding_in=W["cavity_rounding_in_m"] if rounding_in is None else rounding_in,
+        rounding_out=W["cavity_rounding_out_m"] if rounding_out is None else rounding_out,
+        uptaper_end_deg=uptaper_end_deg,
+        n_round=n_round,
+        name=f"W7-X TH1507 (published; uptaper {shape})",
+    )

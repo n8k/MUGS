@@ -4,58 +4,125 @@
   # Follow the same nixpkgs as the host's NixOS flake so CI is all cache hits:
   #   nix flake lock --override-input nixpkgs <the host's nixpkgs ref>
   # (or change the branch below to the host's release).
+  # After an update, check that only mugs itself is built:
+  #   nix build --dry-run .#mugs-web .#image
   inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
   outputs = { self, nixpkgs }:
     let
+      inherit (nixpkgs) lib;
       systems = [ "aarch64-linux" "x86_64-linux" ];
-      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 
-      # One Python environment for people and CI: library deps + test/lint tools.
-      pythonEnv = pkgs: pkgs.python3.withPackages (ps: with ps; [
-        numpy
-        scipy
-        matplotlib
-        pytest
-      ]);
+      # Only what the installed package needs, so doc, CI or test edits do not change the
+      # package or the image.
+      pkgSrc = lib.fileset.toSource {
+        root = ./.;
+        fileset = lib.fileset.unions [ ./pyproject.toml ./src ];
+      };
+
+      libDeps = ps: with ps; [ numpy scipy matplotlib ];
+      webDeps = ps: with ps; [ fastapi uvicorn jinja2 pydantic ];
+      testDeps = ps: with ps; [ pytest httpx ];
+
+      # One Python environment for people and CI: library + web deps + test tools.
+      pythonEnv = pkgs: pkgs.python3.withPackages (ps: libDeps ps ++ webDeps ps ++ testDeps ps);
+
+      mkShellFor = pkgs: extra: pkgs.mkShell {
+        packages = [ (pythonEnv pkgs) pkgs.ruff ] ++ extra;
+        shellHook = ''
+          export PYTHONPATH="$PWD/src''${PYTHONPATH:+:$PYTHONPATH}"
+          export MPLBACKEND=Agg
+        '';
+      };
     in
     {
       packages = forAllSystems (pkgs: rec {
+        # The library (and the mugs_web package, whose deps come with mugs-web below).
+        # Tests run in checks.tests against the whole repo (the bibliography test reads docs/).
         mugs = pkgs.python3Packages.buildPythonPackage {
           pname = "mugs";
-          version = "0.0.1";
+          version = "0.1.0";
           pyproject = true;
-          src = ./.;
+          src = pkgSrc;
           build-system = [ pkgs.python3Packages.setuptools ];
-          dependencies = with pkgs.python3Packages; [ numpy scipy matplotlib ];
-          nativeCheckInputs = [ pkgs.python3Packages.pytestCheckHook ];
-          pythonImportsCheck = [ "mugs" ];
+          dependencies = libDeps pkgs.python3Packages;
+          doCheck = false;
+          pythonImportsCheck = [ "mugs" "mugs.chain" ];
         };
+
+        # The web app: `mugs-web` serves on HOST:PORT; `mugs-web-health` is the container
+        # health check (the image has no curl).
+        mugs-web =
+          let
+            python = pkgs.python3.withPackages (ps: [ mugs ] ++ webDeps ps);
+          in
+          pkgs.runCommand "mugs-web" { meta.mainProgram = "mugs-web"; } ''
+            mkdir -p $out/bin
+            cat > $out/bin/mugs-web <<EOF
+            #!${pkgs.runtimeShell}
+            exec ${python}/bin/python -m mugs_web "\$@"
+            EOF
+            cat > $out/bin/mugs-web-health <<EOF
+            #!${pkgs.runtimeShell}
+            exec ${python}/bin/python -m mugs_web.health
+            EOF
+            chmod +x $out/bin/*
+          '';
+
+        # A script that streams the image tar to stdout (run it; do not `docker load` the
+        # path). Built for the system it is evaluated on: .#image on the Pi is the aarch64
+        # image both tiers run.
+        image = pkgs.dockerTools.streamLayeredImage {
+          name = "mugs-web";
+          tag = "latest"; # the pipeline pushes it under the commit SHA
+          contents = [ mugs-web ];
+          extraCommands = "mkdir -m 1777 tmp";
+          config = {
+            Cmd = [ "${mugs-web}/bin/mugs-web" ];
+            User = "65534:65534";
+            Env = [
+              "HOST=0.0.0.0"
+              "PORT=8000"
+              "HOME=/tmp"
+              "MPLCONFIGDIR=/tmp/matplotlib"
+              "MPLBACKEND=Agg"
+            ];
+            ExposedPorts."8000/tcp" = { };
+            Healthcheck = {
+              Test = [ "CMD" "${mugs-web}/bin/mugs-web-health" ];
+              Interval = 30000000000;
+              Timeout = 10000000000;
+              StartPeriod = 30000000000;
+              Retries = 3;
+            };
+          };
+        };
+
         default = mugs;
       });
 
       devShells = forAllSystems (pkgs: {
-        # `nix develop` for people: src/ on PYTHONPATH so examples run in place.
-        default = pkgs.mkShell {
-          packages = [ (pythonEnv pkgs) pkgs.ruff ];
-          shellHook = ''
-            export PYTHONPATH="$PWD/src''${PYTHONPATH:+:$PYTHONPATH}"
-            export MPLBACKEND=Agg
-          '';
-        };
-        # `nix develop .#ci`: exactly what Woodpecker runs (pytest finds src/ via pyproject).
-        ci = pkgs.mkShell {
-          packages = [ (pythonEnv pkgs) pkgs.ruff ];
-          shellHook = ''
-            export PYTHONPATH="$PWD/src''${PYTHONPATH:+:$PYTHONPATH}"
-            export MPLBACKEND=Agg
-          '';
-        };
+        # `nix develop` for people: src/ on PYTHONPATH so examples and the app run in place
+        # (python -m mugs_web).
+        default = mkShellFor pkgs [ ];
+        # `nix develop .#ci`: what Woodpecker runs, plus the image tools (no Docker socket).
+        ci = mkShellFor pkgs (with pkgs; [ skopeo trivy curl ]);
       });
 
-      # `nix flake check` builds the package, which runs the test suite in the sandbox.
-      checks = forAllSystems (pkgs: {
-        mugs = self.packages.${pkgs.stdenv.hostPlatform.system}.mugs;
-      });
+      # `nix flake check`: the whole test suite in the sandbox, and both packages built.
+      checks = forAllSystems (pkgs:
+        let
+          system = pkgs.stdenv.hostPlatform.system;
+        in
+        {
+          tests = pkgs.runCommand "mugs-tests" { nativeBuildInputs = [ (pythonEnv pkgs) ]; } ''
+            cp -r ${self}/. . && chmod -R u+w .
+            export HOME=$TMPDIR MPLBACKEND=Agg PYTHONPATH=$PWD/src
+            pytest -q -p no:cacheprovider
+            touch $out
+          '';
+          inherit (self.packages.${system}) mugs mugs-web;
+        });
     };
 }

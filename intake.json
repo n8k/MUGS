@@ -3,7 +3,7 @@
   "project_name": "mugs",
   "skeleton": {
     "docs_sha256": {
-      "ARCHITECTURE.md": "cbb63d1d87406c865dd7357b4e3bbec75f14c25c5d3b08613a97864d3a49f6c2",
+      "ARCHITECTURE.md": "6a93d96c099e7937b11372fdfd121b94bbb47d4aae05f649d3b65c1b44c6afdf",
       "PROJECT.md": "4903ff212cadc94d2aedf72aed126cfff7ff056d54f1b92ada8ea38e8b28a2e4"
     },
     "apps": [
@@ -22,9 +22,17 @@
   "ci_shell": "ci",
   "lint_cmd": "ruff check .",
   "test_cmd": "pytest",
-  "build_cmd": "nix build .#mugs",
+  "check_cmd": "nix flake check",
+  "build_cmd": "nix build .#mugs .#mugs-web .#image",
   "package_manager": "nix",
-  "image_scan": false,
+  "image_scan": true,
   "branch_strategy": "trunk",
-  "triggers": ["push", "pull_request", "manual"]
+  "triggers": ["push", "pull_request", "manual", "deployment"],
+  "env_tiers": ["testing", "production"],
+  "deploy_method": "compose-release-env",
+  "registry_image": "gitea.local/nate/mugs",
+  "containers": [{"name": "mugs-web", "port": 8000}],
+  "ports": {"testing": 8270, "production": 8271},
+  "hostnames": {"testing": "mugs.testing", "production": "mugs.production"},
+  "health_url": "/healthz"
 }
