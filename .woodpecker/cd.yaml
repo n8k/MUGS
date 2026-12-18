@@ -12,9 +12,20 @@
 # pipeline → Restart), which writes that commit's SHA tag. Nothing is rebuilt.
 # Needs the repo Trusted (network + volumes).
 
+# Like ci.yaml's image steps, it runs only when a push changes the image or its
+# deployment; a manual run (rollback) always runs.
 when:
   - event: [push, manual]
     branch: main
+    path:
+      include:
+        - "src/**"
+        - pyproject.toml
+        - flake.nix
+        - flake.lock
+        - "deploy/**"
+        - ".woodpecker/ci.yaml"
+        - ".woodpecker/cd.yaml"
 
 depends_on:
   - ci
@@ -70,4 +81,12 @@ steps:
             sleep 5
           done
           echo "mugs.testing/healthz not healthy after deploy" >&2
+          # Which side of TLS is wrong: the bundle curl trusts, the certificate nginx serves
+          # for this name (subject, issuer, dates, SANs), and the handshake as curl sees it.
+          echo "--- CA bundle: $${CURL_CA_BUNDLE}" >&2
+          ls -l "$${CURL_CA_BUNDLE}" >&2
+          echo "--- certificate served for mugs.testing:" >&2
+          openssl s_client -connect mugs.testing:443 -servername mugs.testing </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName >&2
+          echo "--- curl -v:" >&2
+          curl -sv --max-time 5 -o /dev/null https://mugs.testing/healthz 2>&1 | grep "^\*" >&2
           exit 1'

@@ -107,7 +107,7 @@
         # (python -m mugs_web).
         default = mkShellFor pkgs [ ];
         # `nix develop .#ci`: what Woodpecker runs, plus the image tools (no Docker socket).
-        ci = mkShellFor pkgs (with pkgs; [ skopeo trivy curl ]);
+        ci = mkShellFor pkgs (with pkgs; [ skopeo trivy curl openssl ]);
       });
 
       # `nix flake check`: the whole test suite in the sandbox, and both packages built.

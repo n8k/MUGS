@@ -5,9 +5,12 @@
 #   build    nix flake check: the whole suite again in the Nix sandbox, plus the
 #            mugs and mugs-web packages
 #   smoke    the W7-X benchmark scripts
-#   image    stream the aarch64 mugs-web image to image.tar            (main only)
-#   scan     Trivy on image.tar, fails on fixable HIGH/CRITICAL         (main only)
-#   publish  push gitea.local/nate/mugs:<sha>, move the `testing` tag   (main only)
+#   image    stream the aarch64 mugs-web image to image.tar             (main, image changed)
+#   scan     Trivy on image.tar, fails on fixable HIGH/CRITICAL          (main, image changed)
+#   publish  push gitea.local/nate/mugs:<sha>, move the `testing` tag    (main, image changed)
+#
+# "image changed": the push touches src/, pyproject.toml, the flake, deploy/ or the
+# ci/cd workflows. Docs-only pushes stop after smoke, and testing keeps its image.
 #
 # cd.yaml then deploys that SHA to testing; release.yaml promotes it to production.
 
@@ -34,10 +37,22 @@ variables:
         experimental-features = nix-command flakes
         accept-flake-config = false
       XDG_CACHE_HOME: /woodpecker/.cache
+  # Image steps run on main only, and only when the push changes something that goes into
+  # the image or its deployment (most merges here are research notes). Path conditions
+  # apply to push events only, so a manual run always builds and publishes.
   - &on_main
     when:
       - event: [push, manual]
         branch: main
+        path:
+          include:
+            - "src/**"
+            - pyproject.toml
+            - flake.nix
+            - flake.lock
+            - "deploy/**"
+            - ".woodpecker/ci.yaml"
+            - ".woodpecker/cd.yaml"
 
 steps:
   - name: lint
@@ -98,11 +113,13 @@ steps:
       REGISTRY_PASSWORD:
         from_secret: ci_registry_password
     commands:
+      # Retries cover transient registry errors (e.g. a 500 from Gitea while another
+      # pipeline pushes the same blobs).
       - >-
-        nix develop .#ci -c skopeo --insecure-policy copy --dest-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
+        nix develop .#ci -c skopeo --insecure-policy copy --retry-times 3 --retry-delay 15s --dest-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
         docker-archive:image.tar docker://gitea.local/nate/mugs:${CI_COMMIT_SHA}
       # Mutable tier tag, same digest. Deploys always use the SHA tag.
       - >-
-        nix develop .#ci -c skopeo --insecure-policy copy --src-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
+        nix develop .#ci -c skopeo --insecure-policy copy --retry-times 3 --retry-delay 15s --src-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
         --dest-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
         docker://gitea.local/nate/mugs:${CI_COMMIT_SHA} docker://gitea.local/nate/mugs:testing
