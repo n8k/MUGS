@@ -15,6 +15,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       `mugs1-cavity`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
       `reference-verified-values`, `todo-longpulse`, `other-gyrotrons` (its
       approval commit is carried over in the M2 close-out PR).
+- [ ] Re-approve `docs/ARCHITECTURE.md` (array-backed electron ensembles; EliteDesk GPU option and revisit triggers, 2026-12-18). (Nate)
 
 ## Milestones (next up)
 

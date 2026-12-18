@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-14; M3 details changed 2026-12-18 (`GET /run`, run isolation, ports, module path), to review
+Status: Draft (re-approval needed: M3 details changed 2026-12-18 (`GET /run`, run isolation, ports, module path); compute path and array-backed electron ensembles added 2026-12-18; previously Approved 2026-12-14)
 
 ## Overview
 
@@ -83,6 +83,18 @@ flowchart LR
   thermal drift, W2/K3 thermal); v1 stages are algebraic, steady-state maps
   (MODEL.md §0.5). The chain runner is therefore a sequential pipeline in v1,
   and becomes a coupled ODE integrator only when slow states are added.
+- **Array-backed electron ensembles (keeps a GPU path open).** Electron
+  ensembles (in `BeamState` and inside `interaction`) are stored as arrays with
+  one row per electron (structure of arrays: e.g. `p_perp`, `u_par`, `phase`,
+  `r_gc` as 1-D arrays), never as lists of Python objects. Hot loops are
+  written as whole-array operations, with the array module used through one
+  name (`xp = numpy` by default) and no per-electron Python loops or in-place
+  tricks specific to NumPy. Parameter sweeps take the grid as arrays or as
+  independent points. Then the speed-up path is, in order: vectorise with
+  NumPy → compile hot loops with Numba → run sweep points in parallel
+  processes on the EliteDesk → swap `xp` for a GPU array library (CuPy or
+  JAX) without restructuring. Double precision stays the default; any
+  single-precision run must be checked against a double-precision one.
 - Key libraries (all in nixpkgs as `python3Packages.*`): numpy, scipy,
   matplotlib; pytest (dev).
 - Interfaces exposed: Python API; CLI `python -m mugs.chain --params <file.toml>
@@ -185,6 +197,25 @@ chain (MODEL.md §1.5):
 - **EliteDesk (batch host, not a deploy target in v1):** `nix run .#mugs --
   chain …` or `nix develop` + CLI; x86_64; 32 GB RAM for sweeps and later
   MUGS-3/4 runs.
+  CPU: Intel Core i5-9500, 6 cores / 6 threads, 3.0 GHz base, up to 4.4 GHz,
+  9 MB L3, AVX2 + FMA (Nate, 2026-12-18). Theoretical double-precision peak
+  about 6 cores × 4.4 GHz × 16 flop/cycle ≈ 420 GFLOP/s (two 4-wide FMA units
+  per core; all-core turbo is lower, NumPy reaches a fraction of it). Sweeps
+  parallelise over the 6 cores.
+  No discrete GPU. The SFF case takes a low-profile card up to about 70 W
+  (Nate, 2026-12-18), an option kept open by the array-backed ensembles
+  above; see "GPU acceleration" under Alternatives considered for when to
+  revisit it. CPU core count, not GPU, sets sweep throughput in v1.
+- **Lenovo Legion laptop (optional second batch host, not always on):**
+  AMD Ryzen 7 5800H, 8 cores / 16 threads, AVX2 + FMA, 16 MB L3; NVIDIA
+  GeForce RTX 3060 Laptop GPU (GA106M, 6 GB), driver installed (Nate,
+  2026-12-18). Same flake and CLI as the EliteDesk (x86_64-linux), with a
+  CUDA-enabled build (`allowUnfree`) only if the GPU is used. On CPU it is
+  likely as fast as or faster than the EliteDesk for sweeps, but sustained
+  load is thermally limited and sleep, battery and availability interrupt
+  long runs, so the EliteDesk stays the main batch host. Its GPU is a
+  consumer GeForce part: FP64 runs at about 1/64 of FP32 (as far as known),
+  so it is useful only for runs that tolerate FP32 (checked against FP64).
 
 ## Secrets
 
@@ -236,8 +267,23 @@ chain (MODEL.md §1.5):
 - **Wrapping existing codes (EURIDICE, ESRAY…) as in Novarese et al.:** most
   are closed or unavailable; MUGS implements its own simplified models to learn
   the physics and stay open.
-- **GPU acceleration:** consumer GPUs are slow at FP64 and v1 problems are
-  small; not needed.
+- **GPU acceleration:** not needed for v1. v1 problems are small (single
+  runs take milliseconds to seconds; an F–μ efficiency map with a vectorised
+  grid takes seconds to minutes on a CPU; estimates), sweeps parallelise
+  across CPU cores, and, as far as known, the ~70 W low-profile cards that fit
+  the EliteDesk (RTX A2000 / RTX 4000 SFF class) run FP64 at a small fraction
+  of their FP32 rate, while interaction codes normally use double precision.
+  Order of magnitude (Claude, from memory, to check before buying): an RTX
+  A2000-class card at roughly 8 TFLOP/s FP32 and 1/32 of that in FP64 gives
+  about 0.25 TFLOP/s FP64, below the i5-9500's ≈ 0.4 TFLOP/s theoretical
+  FP64 peak. A GPU only pays off here for work that tolerates FP32.
+  **Kept open** by the array-backed ensembles rule (Components). **Revisit
+  when** C4 (time-dependent multimode; EURIDICE needs ~24 h on 16 cores for a
+  heavy start-up run [@avramides2012euridice]) is started, or when a sweep no
+  longer finishes overnight on the EliteDesk after the NumPy → Numba →
+  multiprocessing steps, or for machine-learning surrogates (a PROJECT.md
+  non-goal for v1). Before buying, check the card's FP64 rate and whether the
+  run tolerates FP32.
 - **Live heavy runs with a job queue on the Pi:** rejected; precompute on the
   EliteDesk instead.
 - **GitHub Actions CI:** rejected in favour of Nate's standard Woodpecker setup.
