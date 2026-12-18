@@ -33,6 +33,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       launcher, window, collector, magnet
       ([issue #1](https://github.com/n8k/MUGS/issues/1)). Cavity wall profile
       found 2026-12-15 (all but the uptaper's exact shape) and in `reference.py`.
+- [ ] Pagonakis & Barnes 2025 read in full 2026-12-18
+      (`research/NOTES_PAGONAKIS_2025.md`); set its `mugs_status` to `fulltext`
+      in Zotero [@pagonakis2025phaedra]. (Nate)
 - [ ] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
       set its `mugs_status` to `fulltext` in Zotero [@marti2024overall]. (Nate)
 - [ ] M4 (cheap add-on): energy-balance closure F² = η⊥ I₀ in MUGS-2, giving the

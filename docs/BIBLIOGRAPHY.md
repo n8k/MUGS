@@ -22,6 +22,11 @@ Cite by key everywhere, pandoc style:
 A key may be cited as soon as its entry is in the master file **or** the
 inbox. The test fails on any cited key that is in neither.
 
+Reading notes go in `research/NOTES_<AUTHOR>_<YEAR>.md`, titled "Notes on …",
+with a `**Citation key:** `key`` line within the first 10 lines (several keys
+allowed, comma-separated). A test checks the line exists and each key is in
+the bibliography.
+
 ## Custom fields
 
 BibTeX/biber ignore these; MUGS uses them.

@@ -1,5 +1,7 @@
 # Notes on Marti et al. 2024
 
+**Citation key:** `marti2024overall`
+
 L. Marti, I. Gr. Pagonakis, L. Sieben, M. Millen, J. Genoud, J.-P. Hogge and
 A. B. Barnes, *Electron optics simulation in the overall gyrotron geometry*,
 Phys. Plasmas 31, 103102 (2024), open access (CC BY) [@marti2024overall].
