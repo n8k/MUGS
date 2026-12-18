@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Run{% endblock %}
+{% block body %}
+<p>
+  Runs the MUGS chain live: an invented two-coil <b>magnet</b> tuned to the two fields,
+  adiabatic <b>beam</b> compression, a Boris-tracked <b>orbit</b> from the cathode,
+  the TE<sub>m,p</sub> <b>mode</b> and its coupling to the beam, and the
+  <b>cold cavity</b> eigenmode (frequency and diffractive Q) of a tapered cavity.
+  The preset is the {{ w7x_name }} gyrotron for Wendelstein 7-X.
+</p>
+{% if errors %}
+<div class="errors" role="alert">
+  <b>Not run:</b>
+  <ul>{% for field, msg in errors %}<li>{% if field not in ("form", "run", "server") %}<code>{{ field }}</code>: {% endif %}{{ msg }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% include "_form.html" %}
+{% endblock %}

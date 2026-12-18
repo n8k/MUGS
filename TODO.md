@@ -8,6 +8,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
+- [ ] Re-approve `docs/PROJECT.md` (R18, M4 and a decision added 2026-12-18). (Nate)
 - [ ] Delete merged branches on GitHub (the session proxy cannot): `claude/`
       `antonione-g2`, `bib-todo-checks`, `danly-temkin-notes`, `marti-notes`,
       `model-avramidis-th1507u`, `model-koppenburg-confirmations`, `model-phaedra`,
@@ -23,11 +24,25 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         layout is still wanted for mugs.
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
-- [~] **M3 mugs-web v0:** started 2026-12-18.
+- [~] **M3 mugs-web v0:** started 2026-12-18. App, image and pipeline in the mugs
+      repo; NixOS module and domains file in n8k/NixOS. Then on the Pi:
+  - [ ] Merge both PRs; `switch` the Pi (registers `nate/mugs` as Trusted, adds
+        the vhosts and deploy units); regenerate the shared certificate's SANs
+        for `mugs.testing` and `mugs.production` if that is not automatic. (Nate)
+  - [ ] First `main` pipeline: image published, testing deployed and verified;
+        then set `probe = true` for testing in `mugs-pipeline.nix`.
+  - [ ] Promote to production; then `probe = true` for production. M3 done.
+  - [ ] Measure on the Pi: idle RAM per tier, W7-X run time (timeout is 90 s).
+  - [ ] Later: slim the image (matplotlib pulls in Tk and X11 libraries, ~835 MB
+        unpacked) without breaking cache hits.
 - [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
       [@danly1986generalized]. Method and table: `research/NOTES_DANLY_TEMKIN.md`.
+- [ ] **M4 start currents (PROJECT.md R18, should):** I_ST vs
+      beam voltage or B for the operating and neighbouring modes, from C1's
+      f(z) and C0's coupling (EURIDICE's "Istart"). Check: Danly & Temkin
+      Eq. 17 and the universal curve Eq. 20 / Fig. 12. MODEL.md §3.9 E2.
 
 ## Research
 
@@ -41,6 +56,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       for the cavity type, Q.O. converter, window, grounded collector and the
       Maquette depression; the full text may settle 25 vs 26.3 kV and the
       uptaper shape (issue #1). (Nate)
+- [ ] Avramides et al. 2012 (EURIDICE) read in full 2026-12-18
+      (`research/NOTES_AVRAMIDES_2012.md`); set its `mugs_status` to
+      `fulltext` in Zotero [@avramides2012euridice]. (Nate)
 - [ ] Pagonakis & Barnes 2025 read in full 2026-12-18
       (`research/NOTES_PAGONAKIS_2025.md`); set its `mugs_status` to `fulltext`
       in Zotero [@pagonakis2025phaedra]. (Nate)
@@ -60,6 +78,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Check the TH1507 α note in `research/MIG_REFERENCES.md` ("average
       α ≈ 1.3, with a spread of about 1.2") against the full text.
 
+- [ ] Wu et al. 2025 (ROCK) read 2026-12-18 (`research/NOTES_WU_2025.md`); set
+      its `mugs_status` to `fulltext` in Zotero [@wu2025rock]; import
+      `kern1996coaxial` and `borie1991review` from the inbox. (Nate)
+- [ ] M4 test idea from ROCK: check the slow-variable electron equations against
+      MUGS-0's Boris pusher (Cartesian) in a fixed field, probe beam of ~63
+      electrons around one guiding centre [@wu2025rock].
+- [ ] Compute the cold resonance of ROCK's 2nd-harmonic TE₀₂ test cavity with
+      MUGS-1 (≈ 96.5 GHz expected; geometry in `research/NOTES_WU_2025.md`).
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 
@@ -69,7 +95,9 @@ bibliography), then update the item here.
 
 - [ ] **Coaxial cavities** (e.g. the 170 GHz, 2 MW EU ITER gyrotron): needs a
       coaxial-insert mode solver (modes and cold cavity), and the insert's
-      ohmic losses. No source reviewed yet.
+      ohmic losses. First source: EURIDICE treats coaxial cavities using
+      KIT's CHIMP eigenvalue code and a surface-impedance model for corrugated
+      inserts (its refs. 6–7) [@avramides2012euridice].
 - [ ] **Triode guns** (modulation anode): the `MagnetronInjectionGeometry`
       interface already has V_mod (MODEL.md §1); needs the electrode and
       supply model. Sources so far: a 140 GHz triode MIG design
@@ -83,10 +111,17 @@ bibliography), then update the item here.
 - [ ] **Low-power, very-high-frequency tubes** (e.g. 792 GHz DNP): no new
       module, but wall roughness and ohmic losses dominate; revisit the
       C1 ohmic model and fidelity choices.
+- [ ] **Operating-mode selection ("Design", as in EURIDICE):** list candidate
+      TE modes for a target frequency and power under constraints (wall
+      loading, space charge, gun), from Danly and Temkin's normalised
+      variables. Needed for new tubes, not for W7-X (MODEL.md §3.9 E2).
 - [ ] **Second benchmark tube:** choose between the 792 GHz DNP gyrotron
       (operating point, frequency and start-up curve published; cavity profile
       only as a plot) [@pagonakis2025phaedra] and the TCV dual-frequency
       gyrotron [@marti2024overall].
+- [ ] Coaxial sources found 2026-12-18: Kern 1996 thesis (SELFT, coaxial
+      geometry; German) [@kern1996coaxial]; ROCK's TE₂₈,₁₆ coaxial benchmark
+      (Table 1) [@wu2025rock].
 
 ## Outreach
 
