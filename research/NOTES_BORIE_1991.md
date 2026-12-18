@@ -13,7 +13,7 @@ computed from the TE_mp field formulas; geometry as a new schematic) by
 **Page numbers below are the report's printed page numbers** (the PDF page is
 printed page + 6).
 
-Reading in progress: Nate, 2026-12-18. Notes N1–N7 and Q1 from Nate;
+Reading in progress: Nate, 2026-12-18. Notes N1–N7, Q1 and Q2 from Nate;
 comments and answers from discussion with Claude the same day.
 
 ## Contents
@@ -140,6 +140,65 @@ down-taper is **below** cutoff, acting as a mirror towards the gun; the output
 up-taper lets the mode propagate out. For W7-X, TE28,8 (χ ≈ 60.1) at
 R = 20.48 mm has f_c ≈ 140.1 GHz, just under the 140.2 GHz cold-cavity
 frequency that MUGS-1 computes.
+
+## Q2. Table 1 (p. 14): what is a "good" or "bad" Q, and what is its unit?
+
+Question from Nate while reading **Table 1, printed page 14** (frequency,
+quality factor and FWHM of the TE₀,₃,n modes against resonator geometry).
+Answer from Claude, 2026-12-18.
+
+**Unit: none.** Q is a pure number, a ratio of two energies:
+
+  Q = 2π × (energy stored in the cavity) / (energy lost per oscillation cycle)
+
+Three equivalent ways to read it:
+
+- **How long the cavity "rings":** the stored energy falls to about 37 percent
+  (1/e) in Q/ω seconds. For Table 1's first row (Q = 851 at 140.23 GHz) that
+  is about 1 ns, roughly 135 oscillations.
+- **How sharp the resonance is:** its width is f/Q, about 165 MHz here.
+- **How strong the field is for a given power:** higher Q means more stored
+  energy, so a stronger field for the same output power.
+
+Everyday comparison: a bell. A good bell has a high Q and rings for a long
+time; a cracked one has a low Q and goes "thunk".
+
+**"Good" or "bad" depends on which Q:**
+
+1. **Diffractive Q** (Table 1, and the 855 for W7-X): the useful part, energy
+   leaving through the output taper as microwaves. Not "higher is better" but
+   a trade-off; gyrotron cavities typically sit at a few hundred to a couple
+   of thousand.
+   - Too low: more current is needed to start oscillating, and the
+     interaction is weaker.
+   - Too high: a stronger field heats the walls more (wall loading rises with
+     Q; for long-pulse tubes about 2 kW/cm² is the practical ceiling,
+     MODEL.md §3.2a), and the narrower resonance makes the frequency more
+     sensitive to the cavity expanding as it heats.
+
+   Mostly set by the cavity length. Rough rule of thumb, from memory and not
+   checked against a source: the lowest Q a cavity of length L can have is
+   about 4π(L/λ)².
+2. **Ohmic Q:** energy lost as heat in the copper walls. **Higher is always
+   better.** W7-X has about 50 000–90 000, so only 1–2 percent of the power
+   is lost in the walls. The fraction reaching the output is
+   Q_ohm / (Q_ohm + Q_diff).
+3. **Q of unwanted modes:** **lower is better**, because a lossy mode is
+   harder for the beam to excite. This is the real point of Table 1: Borie
+   compares each cavity's wanted mode (n = 1, first axial mode) with its
+   second axial mode (n = 2).
+
+| Cavity (Table 1, p. 14) | Q, n = 1 | Q, n = 2 | Ratio |
+|---|---|---|---|
+| 10 mm, θ₂ = 0° | 851 | 257 | ≈ 3.3 |
+| 10 mm, θ₂ = 0.1° | 424 | 206 | ≈ 2.1 |
+| 15 mm, θ₂ = 0° | 1679 | 432 | ≈ 3.9 |
+| 15 mm, θ₂ = 0.1° | 481 | 298 | ≈ 1.6 |
+
+A big ratio is good: the wanted mode is much easier to excite than its
+competitor. Tilting the midsection by just 0.1° roughly halves the wanted
+mode's Q, and the ratio drops with it; that is why θ₂ = 0° cavities, like
+W7-X's, are the usual choice.
 
 ## For MUGS
 
