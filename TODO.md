@@ -131,6 +131,9 @@ bibliography), then update the item here.
 - [ ] Coaxial sources found 2026-12-18: Kern 1996 thesis (SELFT, coaxial
       geometry; German) [@kern1996coaxial]; ROCK's TE₂₈,₁₆ coaxial benchmark
       (Table 1) [@wu2025rock].
+      English: the IEEE MTT 1996 paper on corrugated inner conductors
+      [@iatrou1996corrugated] and the FZKA 5813 ITER coaxial final report
+      [@thumm1996itercoaxial] (2026-12-18). Kern thesis translation in progress.
 
 ## Outreach
 
