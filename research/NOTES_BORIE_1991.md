@@ -176,9 +176,18 @@ time; a cracked one has a low Q and goes "thunk".
      MODEL.md §3.2a), and the narrower resonance makes the frequency more
      sensitive to the cavity expanding as it heats.
 
-   Mostly set by the cavity length. Rough rule of thumb, from memory and not
-   checked against a source: the lowest Q a cavity of length L can have is
-   about 4π(L/λ)².
+   Mostly set by the cavity length. The lowest diffractive Q a cavity of
+   effective length L can have is **Q_min = 4π(L/λ)²** (λ the free-space
+   wavelength). Source (checked 2026-12-18): Kreischer, Danly, Tran, Temkin
+   and Saito 1986, *A gyrotron with a minimum Q cavity*, Int. J. Electronics
+   61(6), 757–770 [@kreischer1986minimumq], which defines Q_min this way;
+   the same expression appears as the "diffraction limited Q" in US patent
+   4,356,430 (*Gyrotron cavity resonator with an improved value of Q*).
+   Seen so far only in abstracts and the patent text, not the paper itself.
+   Rough check (Claude): Table 1 row 1 has L_fwhm = 11.0 mm and λ ≈ 2.14 mm,
+   so Q_min ≈ 330 against Q = 851, about 2.6 × Q_min. The answer depends on
+   how "effective length" is defined (FWHM here vs the paper's definition),
+   so treat the ratio as indicative only.
 2. **Ohmic Q:** energy lost as heat in the copper walls. **Higher is always
    better.** W7-X has about 50 000–90 000, so only 1–2 percent of the power
    is lost in the walls. The fraction reaching the output is
