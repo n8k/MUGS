@@ -973,10 +973,10 @@ add after v1.
 | Level | Model | Inputs → outputs | Validation target | Status |
 |---|---|---|---|---|
 | C0 | Waveguide modes | mode, R → cutoff, caustic, coupling G | TE28,8 cutoff ≈ 140 GHz; beam on first coupling maximum | **done** (MUGS-0 `modes`) |
-| C1 | Cold cavity | R(z) profile, mode → f(z), f_res, Q_diff, Q_ohm | uniform-waveguide analytic case; W7-X cold Q **855**, f ≈ 140 GHz | M2 — implemented in `src/mugs/cavity.py` (MUGS-1); status in `TODO.md` |
+| C1 | Cold cavity | R(z) profile, mode → f(z), f_res, Q_diff, Q_ohm; proposed add-on: start currents I_ST(V or B) for the operating and neighbouring modes (§3.9 E2) | uniform-waveguide analytic case; W7-X cold Q **855**, f ≈ 140 GHz; Danly & Temkin Eq. 20 / Fig. 12 for I_ST | M2 — implemented in `src/mugs/cavity.py` (MUGS-1); status in `TODO.md` |
 | C2 | Fixed-field single mode | BeamState, f(z), F → η⊥, η_el, spent BeamState; optional closure F² = η⊥ I₀ (§3.2b) → operating point for a given current | Danly & Temkin 2nd-harmonic peak η⊥ = 0.72 at F = 0.22, μ = 16.0 [@danly1986generalized]; their I–μ maps for the closure | M4 |
 | C3 | Self-consistent single mode, steady state | BeamState, R(z), B → field profile, f, P_rf, η_el, self-consistent Q; operating frequency from e_c(f) = 0 (§3.8 P3) | W7-X: self-consistent Q **1100**; P_rf consistent with ~1 MW output (§3.6) | M6 (v1 target) |
-| C4 | Time-dependent multimode | + voltage ramp → mode competition, start-up scenarios | published EURIDICE/TWANG start-up results | MUGS-4, post-v1; cheaper start-up variant: §3.8 P6 |
+| C4 | Time-dependent multimode | + voltage ramp → mode competition, start-up scenarios | published EURIDICE/TWANG start-up results | MUGS-4, post-v1; cheaper start-up variant: §3.8 P6; numerics: §3.9 E5 |
 | C5 | Thermal drift loop | + coolant, materials → T(t), ΔR(t), f(t) | W7-X 140.3 → 139.8 GHz drift | post-v1 (thesis candidate). Key reference: numerical study of how cavity thermal expansion (a "bell-shaped" deformation) lowers Q and efficiency [@avramidis2018thermal]; the TH1507U anticipates a 300–500 MHz thermal down-shift [@avramidis_towards15mw] |
 
 ### 3.6 Benchmark targets — correction to PROJECT.md [MUGS]
@@ -1102,6 +1102,45 @@ scenarios, though not for genuinely non-stationary behaviour.
 **P7 — Positioning.** The authors aim to integrate Ariadne and a quasi-optical
 module into Phaedra, to unify gyrotron *design* tools in one code. This is
 related to, but different from, MUGS's system-level multiphysics aim (§0.9).
+
+
+### 3.9 Method notes: Avramides et al. 2012 (EURIDICE)
+
+Source: [@avramides2012euridice] — overview of the NTUA code package behind
+the TH1507U design numbers. Reading notes: `research/NOTES_AVRAMIDES_2012.md`.
+
+**E1 — The same ladder, independently.** EURIDICE's codes map onto §3.5:
+Coldcav ≈ C1, Self ≈ C3, Inter (fixed-field, time-dependent) contains C2,
+Evridiki ≈ C4. Two have no MUGS level: **Design** (operating-mode selection
+from Danly and Temkin's normalised variables) and **Istart** (start-current
+curves vs voltage or B from the linearised equations).
+
+**E2 — Gaps: start currents yes, mode selection later.** Start currents are a
+small, linear calculation once C1 gives f(z) and C0 gives the coupling; they
+show where the tube can oscillate at all (I_MIN), the soft/hard-excitation
+boundary for the W7-X operating point, and which neighbouring modes could
+start first — mode-competition insight without C4. Check: Danly and Temkin's
+Gaussian-profile I_ST (Eq. 17) and the universal curve of their Eq. 20 /
+Fig. 12 [@danly1986generalized]. Proposed for M4 (TODO.md; PROJECT.md change
+pending Nate's decision). Mode selection matters for designing a *new* tube;
+for W7-X the mode is given, so it is post-v1 (G7, other gyrotrons).
+
+**E3 — Simplification ladder.** Full equations (their Eqs. 1–5) keep the axial
+RF magnetic field (hₙ) and the transverse one (εₙ); dropping hₙ (weakly
+relativistic), εₙ (near cutoff), then the change of u∥ and β∥ gives Danly and
+Temkin's Eqs. 13–14 — the C2 model. Rough size for W7-X: hₙ ≈ β⊥² ≈ 0.16
+(estimate, unverified effect on η).
+
+**E4 — Assumptions differ from Phaedra.** EURIDICE neglects the static
+electric field and space charge; Phaedra includes them (§3.8 P4). Where MUGS
+results differ from published EURIDICE numbers by a few percent, this is a
+candidate cause.
+
+**E5 — Numerics for time dependence (C4).** Ordering T_cycl ≪ T_trans ≪
+T_field ≪ T_param (cf. §3.4), with T_trans ≪ T_field critical; loop: freeze
+fields → integrate electrons (second-order predictor–corrector) → average the
+source → advance fields (Crank–Nicolson). Cost reference: 900 electrons,
+60 modes, 10⁵ steps ≈ 24 h on 16 processors (FORTRAN/MPI).
 
 ---
 

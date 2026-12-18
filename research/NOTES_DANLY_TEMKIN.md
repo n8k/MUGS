@@ -159,8 +159,11 @@ wave the transverse RF magnetic field is smaller than the electric field by
 k∥c/ω = c/v_phase, so its force on the electrons is dropped. The static
 guide field B₀ stays in. The approximation fails for devices well above
 cutoff (gyro-TWTs, CARMs), where the RF magnetic force causes axial bunching.
-Open: the TE mode's axial RF magnetic field is not discussed in the paper
-(refs. 20 and 21).
+The TE mode's axial RF magnetic field is not discussed in this paper
+(refs. 20 and 21). **Answered by EURIDICE** [@avramides2012euridice]: it is
+the hₙ term in their electron equations, dropped for weakly relativistic
+beams (v⊥/c ≪ 1). Rough size for W7-X hₙ ≈ β⊥² ≈ 0.16 (estimate; effect on
+efficiency not checked). See `NOTES_AVRAMIDES_2012.md`.
 
 ## Transcription notes (Nate's ePub copy)
 
