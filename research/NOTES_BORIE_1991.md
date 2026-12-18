@@ -5,8 +5,10 @@
 E. Borie, *Review of Gyrotron Theory*, report KfK 4898, Kernforschungszentrum
 Karlsruhe, August 1991, DOI 10.5445/IR/270031114, free PDF on KITopen
 [@borie1991review]. 71 numbered pages (77 in the PDF). In English. "All
-rights reserved" (no open licence), so these notes paraphrase and describe
-rather than copy text or figures.
+rights reserved" (no open licence), so these notes paraphrase rather than
+copy text, and Figs. 1.4 and 2.1 are **redrawn** for MUGS (mode patterns
+computed from the TE_mp field formulas; geometry as a new schematic) by
+`research/figures/make_borie_figures.py`, credited to the report.
 
 **Page numbers below are the report's printed page numbers** (the PDF page is
 printed page + 6).
@@ -67,6 +69,11 @@ severe.
 **N4. Fig. 1.4, common classes of cavity modes (p. 6).** Three cross-sections
 of electric-field patterns:
 
+![Common classes of gyrotron cavity modes: TE0,3, TE15,2, TE10,4 (redrawn)](figures/borie1991_fig1_4_mode_classes.svg)
+
+*Redrawn for MUGS: |E| contours of standing TE_mp modes computed from the
+field formulas; after Borie 1991, Fig. 1.4.*
+
 - **TE0,3** — concentric rings; purely azimuthal electric field (the TE0n
   class). Used in many early gyrotrons, but prone to competition from TE2,n
   modes for n ≥ 3.
@@ -82,6 +89,11 @@ The W7-X tube's TE28,8 is a volume mode of this kind.
 
 **N5. Fig. 2.1, resonator geometry (p. 11).** A side view of the classic
 three-section cavity, radius R(z) along the axis z:
+
+![Three-section resonator geometry with L1-L3, theta1-theta3, R0, z1-z4 (redrawn)](figures/borie1991_fig2_1_resonator_geometry.svg)
+
+*Redrawn for MUGS (not to scale, angles exaggerated); after Borie 1991,
+Fig. 2.1.*
 
 - z₁ → z₂, length L₁, wall at angle θ₁: input down-taper; most of it is
   **below cutoff**, so no RF power reaches the gun.
