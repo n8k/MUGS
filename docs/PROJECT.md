@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Draft (re-approval needed: R4, M4, G7, R17, a non-goal and two decisions added 2026-12-17; previously Approved 2026-12-14)
+Status: Approved 2026-12-18
 
 ## Summary
 
@@ -114,7 +114,7 @@ mugs-web | python | yes | imports the mugs library directly
 |---|---|---|
 | M0 | MUGS-0: magnet, adiabatic beam, Boris orbit, TE modes | Done 2026-11-24: 13 tests pass; W7-X checks in README |
 | M1 | Foundations | Done 2026-12-15: flake devShells (`default`, `ci`) work; Woodpecker CI runs `pytest` green from the Gitea mirror (PR #2); docs/ and research/ in repo |
-| M2 | MUGS-1 cold cavity | Eigenmode solver for a tapered profile; tests against an analytic/uniform-waveguide case; W7-X-like profile gives ≈ 140.3 GHz and cold Q near the published 855, with differences explained |
+| M2 | MUGS-1 cold cavity | Done 2026-12-15: tapered-profile eigenmode solver (PR #4), 12 tests incl. uniform-waveguide and closed-cavity limits; published TH1507 profile gives 140.201 GHz, Q = 854 vs published 140.3 GHz, 855; sensitivity to uptaper shape, corner rounding and radius in README |
 | M3 | mugs-web v0 | Deployed to testing and production on the Pi; runs MUGS-0 + MUGS-1 live from a form; health endpoint probed by Prometheus; inputs validated with bounds |
 | M4 | MUGS-2 fixed-field interaction | Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces the Danly & Temkin 2nd-harmonic peak: η⊥ = 0.72 at F = 0.22, μ = 16.0 after optimising over Δ, within ±0.01 (tolerance an assumption) [@danly1986generalized]; their 3rd–5th-harmonic peaks pass as extra checks; W7-X field profile from M2 gives a plausible efficiency; added to mugs-web |
 | M5 | Result records + EliteDesk batch | Chain runner writes result records; a sweep runs in batch on the EliteDesk; mugs-web lists and displays precomputed results |

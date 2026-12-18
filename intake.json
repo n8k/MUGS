@@ -4,7 +4,7 @@
   "skeleton": {
     "docs_sha256": {
       "ARCHITECTURE.md": "cbb63d1d87406c865dd7357b4e3bbec75f14c25c5d3b08613a97864d3a49f6c2",
-      "PROJECT.md": "9380c2b66deb85d76ac83cb5875d654e00c1f597f760b6f662f3cb8860ebc2a9"
+      "PROJECT.md": "4903ff212cadc94d2aedf72aed126cfff7ff056d54f1b92ada8ea38e8b28a2e4"
     },
     "apps": [
       {"name": "mugs", "language": "python", "image": false,

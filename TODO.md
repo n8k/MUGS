@@ -8,7 +8,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
-- [ ] Delete the merged branch `claude/pensive-knuth-b2gu1n` on GitHub.
+- [ ] Delete merged branches on GitHub (the session proxy cannot): `claude/`
+      `antonione-g2`, `bib-todo-checks`, `danly-temkin-notes`, `marti-notes`,
+      `model-avramidis-th1507u`, `model-koppenburg-confirmations`, `model-phaedra`,
+      `mugs1-cavity`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
+      `reference-verified-values`, `todo-longpulse`, `other-gyrotrons` (its
+      approval commit is carried over in the M2 close-out PR).
 
 ## Milestones (next up)
 
@@ -17,15 +22,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         layout is still wanted for mugs.
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
-- [~] **M2 MUGS-1 cold cavity:** unblocked. The TH1507 wall profile is published
-      (issue #1); the solver on `claude/mugs1-cavity` gives 140.201 GHz, Q = 854 vs
-      the published cold-cavity 140.3 GHz, Q = 855. To do: review, then PR.
-
+- [~] **M3 mugs-web v0:** started 2026-12-18.
 - [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
       [@danly1986generalized]. Method and table: `research/NOTES_DANLY_TEMKIN.md`.
-- [ ] Re-approve `docs/PROJECT.md` (R4, M4, G7, R17, a non-goal and two decisions changed 2026-12-17). (Nate)
 
 ## Research
 
@@ -126,6 +127,10 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-18 — `docs/PROJECT.md` re-approved (R4/M4 Danly & Temkin target; G7 other
+      gyrotrons; R17; future-capabilities non-goal; two decisions).
+- [x] 2026-12-15 — **M2 MUGS-1 cold cavity** (PR #4). Published TH1507 profile:
+      140.201 GHz, Q = 854 vs published cold-cavity 140.3 GHz, Q = 855.
 - [x] 2026-12-17 — TH1507U spreads confirmed: Table 1 of Avramidis et al.
       [@avramidis_towards15mw] (2 percent rms, 0.03 percent rms, 3.6 percent uniform).
 - [x] 2026-12-15 — **M1 Foundations.** Woodpecker CI green from the Gitea mirror
