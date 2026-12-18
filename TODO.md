@@ -67,6 +67,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       electrons around one guiding centre [@wu2025rock].
 - [ ] Compute the cold resonance of ROCK's 2nd-harmonic TE₀₂ test cavity with
       MUGS-1 (≈ 96.5 GHz expected; geometry in `research/NOTES_WU_2025.md`).
+- [ ] Find literature that describes the basics of waveguide modes (TE, TM,
+      TE_mp indices, TE_0n vs whispering-gallery vs volume modes, cutoff,
+      co- and counter-rotating modes) for a beginner. (Nate, 2026-12-18)
+- [ ] Borie 1991 (KfK 4898) being read (`research/NOTES_BORIE_1991.md`);
+      import `borie1991review` from the inbox and update its `mugs_status`
+      when finished [@borie1991review]. (Nate)
+- [ ] Optional MUGS-1 check: Borie's Table 1 TE0,3,q cavities (pp. 13-14);
+      row 1 gave 140.224 GHz / Q 831 vs 140.23 / 851 (inputs only approximate
+      in the report).
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 

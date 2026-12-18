@@ -129,3 +129,13 @@ def test_unknown_uptaper_shape_matters_little(w7x_mode):
         mode = cv.solve_mode(cv.w7x_cavity(uptaper_end_deg=end), M, P)
         assert mode.q_diffractive == pytest.approx(w7x_mode.q_diffractive, rel=0.03)
         assert mode.frequency == pytest.approx(w7x_mode.frequency, rel=1e-4)
+
+
+def test_borie_te10_4_published_cavity():
+    """Borie 1991, KfK 4898, pp. 11-12: TE10,4 cavity, R0 = 8.11 mm,
+    5 deg x 10 mm / 11 mm straight / 3 deg x 12 mm. Single-mode (Vlasov)
+    result: 140.128 GHz, Q = 590. MUGS-1 gave 140.129 GHz, Q = 586."""
+    prof = cv.CavityProfile.from_angles(8.11e-3, 10e-3, 5.0, 11e-3, 12e-3, 3.0, "Borie TE10,4")
+    mode = cv.solve_mode(prof, 10, 4)
+    assert mode.frequency == pytest.approx(140.128e9, rel=1e-4)
+    assert mode.q_diffractive == pytest.approx(590, rel=0.03)

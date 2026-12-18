@@ -841,6 +841,14 @@ a 4.4 MW beam, η_el = 43.2 percent, "corresponding to 73.2 percent transverse
 interaction efficiency" [@avramidis_towards15mw]. The ratio 0.590 is exactly
 α²/(1 + α²); the relativistic form would give 0.550, i.e. η_el = 40.3
 percent. MUGS-2 must state which η⊥ it reports, and compare like with like.
+The α²/(1 + α²) form goes back at least to Borie's review, where it is the
+**maximum** efficiency, written as approximate: only transverse energy can be
+given to the wave, so η_max ≃ α²/(1 + α²) [@borie1991review, p. 5]. It is the
+non-relativistic form. Exact (u_z constant, all transverse momentum removed),
+for 80 keV: 0.611 at α = 1.3 (W7-X) and 0.572 at α = 1.2 (TH1507U), between
+α²/(1 + α²) (0.628 / 0.590) and the weakly relativistic Danly and Temkin
+factor (0.586 / 0.550) [@danly1986generalized] (Claude's calculation,
+2026-12-18; see `research/NOTES_BORIE_1991.md`).
 KIT quotes the theoretical maximum of η⊥ as about 75 percent
 [@avramidis_towards15mw].
 
