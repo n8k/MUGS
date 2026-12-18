@@ -33,6 +33,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       launcher, window, collector, magnet
       ([issue #1](https://github.com/n8k/MUGS/issues/1)). Cavity wall profile
       found 2026-12-15 (all but the uptaper's exact shape) and in `reference.py`.
+- [ ] Get the full text of Koppenburg et al. 2003 (W7-X long-pulse results, EC-12)
+      [@w7x_longpulse_osti]: not found online 2026-12-18. Contact the
+      corresponding author or request it via interlibrary loan. Cited in MODEL.md
+      for the cavity type, Q.O. converter, window, grounded collector and the
+      Maquette depression; the full text may settle 25 vs 26.3 kV and the
+      uptaper shape (issue #1). (Nate)
 - [ ] Pagonakis & Barnes 2025 read in full 2026-12-18
       (`research/NOTES_PAGONAKIS_2025.md`); set its `mugs_status` to `fulltext`
       in Zotero [@pagonakis2025phaedra]. (Nate)
