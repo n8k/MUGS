@@ -59,6 +59,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Check the TH1507 α note in `research/MIG_REFERENCES.md` ("average
       α ≈ 1.3, with a spread of about 1.2") against the full text.
 
+- [ ] Wu et al. 2025 (ROCK) read 2026-12-18 (`research/NOTES_WU_2025.md`); set
+      its `mugs_status` to `fulltext` in Zotero [@wu2025rock]; import
+      `kern1996coaxial` and `borie1991review` from the inbox. (Nate)
+- [ ] M4 test idea from ROCK: check the slow-variable electron equations against
+      MUGS-0's Boris pusher (Cartesian) in a fixed field, probe beam of ~63
+      electrons around one guiding centre [@wu2025rock].
+- [ ] Compute the cold resonance of ROCK's 2nd-harmonic TE₀₂ test cavity with
+      MUGS-1 (≈ 96.5 GHz expected; geometry in `research/NOTES_WU_2025.md`).
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 
@@ -86,6 +94,9 @@ bibliography), then update the item here.
       (operating point, frequency and start-up curve published; cavity profile
       only as a plot) [@pagonakis2025phaedra] and the TCV dual-frequency
       gyrotron [@marti2024overall].
+- [ ] Coaxial sources found 2026-12-18: Kern 1996 thesis (SELFT, coaxial
+      geometry; German) [@kern1996coaxial]; ROCK's TE₂₈,₁₆ coaxial benchmark
+      (Table 1) [@wu2025rock].
 
 ## Outreach
 
