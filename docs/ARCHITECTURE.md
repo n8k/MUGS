@@ -200,6 +200,16 @@ chain (MODEL.md §1.5):
   (Nate, 2026-12-18), an option kept open by the array-backed ensembles
   above; see "GPU acceleration" under Alternatives considered for when to
   revisit it. CPU core count, not GPU, sets sweep throughput in v1.
+- **Lenovo Legion laptop (optional second batch host, not always on):**
+  AMD Ryzen 7 5800H, 8 cores / 16 threads, AVX2 + FMA, 16 MB L3; NVIDIA
+  GeForce RTX 3060 Laptop GPU (GA106M, 6 GB), driver installed (Nate,
+  2026-12-18). Same flake and CLI as the EliteDesk (x86_64-linux), with a
+  CUDA-enabled build (`allowUnfree`) only if the GPU is used. On CPU it is
+  likely as fast as or faster than the EliteDesk for sweeps, but sustained
+  load is thermally limited and sleep, battery and availability interrupt
+  long runs, so the EliteDesk stays the main batch host. Its GPU is a
+  consumer GeForce part: FP64 runs at about 1/64 of FP32 (as far as known),
+  so it is useful only for runs that tolerate FP32 (checked against FP64).
 
 ## Secrets
 
