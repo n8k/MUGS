@@ -25,6 +25,15 @@ Both tiers are LAN only.
   publish) → `cd.yaml` (deploy testing, verify) → a human promotes the
   pipeline → `release.yaml` (check, tag, deploy production, verify).
 - Pull requests stop after `smoke`: no image, no deploy.
+- Pushes to `main` that change nothing in the image or its deployment
+  (`src/`, `pyproject.toml`, `flake.nix`, `flake.lock`, `deploy/`, `ci.yaml`,
+  `cd.yaml`) also stop after `smoke`, and `cd.yaml` does not run: testing keeps
+  its image. Most merges here are research notes. A manual run ignores the path
+  filter (that is how to rebuild or roll back). Only commits that published an
+  image can be promoted.
+- `skopeo` retries each push 3 times (15 s apart) on transient registry errors.
+- `verify` prints, on failure, the CA bundle it used, the certificate nginx
+  serves for the name (subject, issuer, dates, SANs) and curl's handshake log.
 
 ## Toolchain
 

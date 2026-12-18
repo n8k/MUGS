@@ -54,7 +54,8 @@ steps:
     commands:
       # Only commits on main reach production.
       - '[ "${CI_COMMIT_BRANCH}" = main ] || { echo "refusing to promote branch ${CI_COMMIT_BRANCH}"; exit 1; }'
-      # ci.yaml published this SHA only if lint, test, build and scan passed.
+      # ci.yaml published this SHA only if lint, test, build and scan passed, and only if
+      # the push changed the image (a docs-only commit has no image: promote a code commit).
       - >-
         nix develop .#ci -c skopeo --insecure-policy inspect
         --creds "$REGISTRY_USER:$REGISTRY_PASSWORD" --format '{{.Digest}}'
@@ -105,4 +106,12 @@ steps:
             sleep 5
           done
           echo "mugs.production/healthz not healthy after promotion" >&2
+          # Which side of TLS is wrong: the bundle curl trusts, the certificate nginx serves
+          # for this name (subject, issuer, dates, SANs), and the handshake as curl sees it.
+          echo "--- CA bundle: $${CURL_CA_BUNDLE}" >&2
+          ls -l "$${CURL_CA_BUNDLE}" >&2
+          echo "--- certificate served for mugs.production:" >&2
+          openssl s_client -connect mugs.production:443 -servername mugs.production </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName >&2
+          echo "--- curl -v:" >&2
+          curl -sv --max-time 5 -o /dev/null https://mugs.production/healthz 2>&1 | grep "^\*" >&2
           exit 1'
