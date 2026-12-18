@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-14
+Status: Draft (re-approval needed: compute path and array-backed electron ensembles added 2026-12-18; previously Approved 2026-12-14)
 
 ## Overview
 
@@ -83,6 +83,18 @@ flowchart LR
   thermal drift, W2/K3 thermal); v1 stages are algebraic, steady-state maps
   (MODEL.md §0.5). The chain runner is therefore a sequential pipeline in v1,
   and becomes a coupled ODE integrator only when slow states are added.
+- **Array-backed electron ensembles (keeps a GPU path open).** Electron
+  ensembles (in `BeamState` and inside `interaction`) are stored as arrays with
+  one row per electron (structure of arrays: e.g. `p_perp`, `u_par`, `phase`,
+  `r_gc` as 1-D arrays), never as lists of Python objects. Hot loops are
+  written as whole-array operations, with the array module used through one
+  name (`xp = numpy` by default) and no per-electron Python loops or in-place
+  tricks specific to NumPy. Parameter sweeps take the grid as arrays or as
+  independent points. Then the speed-up path is, in order: vectorise with
+  NumPy → compile hot loops with Numba → run sweep points in parallel
+  processes on the EliteDesk → swap `xp` for a GPU array library (CuPy or
+  JAX) without restructuring. Double precision stays the default; any
+  single-precision run must be checked against a double-precision one.
 - Key libraries (all in nixpkgs as `python3Packages.*`): numpy, scipy,
   matplotlib; pytest (dev).
 - Interfaces exposed: Python API; CLI `python -m mugs.chain --params <file.toml>
@@ -179,6 +191,10 @@ chain (MODEL.md §1.5):
 - **EliteDesk (batch host, not a deploy target in v1):** `nix run .#mugs --
   chain …` or `nix develop` + CLI; x86_64; 32 GB RAM for sweeps and later
   MUGS-3/4 runs.
+  No discrete GPU. The SFF case takes a low-profile card up to about 70 W
+  (Nate, 2026-12-18), an option kept open by the array-backed ensembles
+  above; see "GPU acceleration" under Alternatives considered for when to
+  revisit it. CPU core count, not GPU, sets sweep throughput in v1.
 
 ## Secrets
 
@@ -230,8 +246,19 @@ chain (MODEL.md §1.5):
 - **Wrapping existing codes (EURIDICE, ESRAY…) as in Novarese et al.:** most
   are closed or unavailable; MUGS implements its own simplified models to learn
   the physics and stay open.
-- **GPU acceleration:** consumer GPUs are slow at FP64 and v1 problems are
-  small; not needed.
+- **GPU acceleration:** not needed for v1. v1 problems are small (single
+  runs take milliseconds to seconds; an F–μ efficiency map with a vectorised
+  grid takes seconds to minutes on a CPU; estimates), sweeps parallelise
+  across CPU cores, and, as far as known, the ~70 W low-profile cards that fit
+  the EliteDesk (RTX A2000 / RTX 4000 SFF class) run FP64 at a small fraction
+  of their FP32 rate, while interaction codes normally use double precision.
+  **Kept open** by the array-backed ensembles rule (Components). **Revisit
+  when** C4 (time-dependent multimode; EURIDICE needs ~24 h on 16 cores for a
+  heavy start-up run [@avramides2012euridice]) is started, or when a sweep no
+  longer finishes overnight on the EliteDesk after the NumPy → Numba →
+  multiprocessing steps, or for machine-learning surrogates (a PROJECT.md
+  non-goal for v1). Before buying, check the card's FP64 rate and whether the
+  run tolerates FP32.
 - **Live heavy runs with a job queue on the Pi:** rejected; precompute on the
   EliteDesk instead.
 - **GitHub Actions CI:** rejected in favour of Nate's standard Woodpecker setup.
