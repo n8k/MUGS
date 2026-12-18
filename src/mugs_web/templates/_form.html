@@ -1,0 +1,20 @@
+<form action="/run" method="get">
+  {% for title, fields in groups %}
+  <fieldset>
+    <legend>{{ title }}</legend>
+    <div class="grid">
+    {% for name, label, unit, step in fields %}
+      <label for="{{ name }}">{{ label }}
+        <span><input type="number" id="{{ name }}" name="{{ name }}" step="{{ step }}"
+               value="{{ values.get(name, '') }}" required><span class="unit">{{ unit }}</span></span>
+      </label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <p>
+    <button type="submit">Run</button>
+    <a class="button secondary" href="/?preset=w7x">Reset to W7-X</a>
+    <span class="muted">A run takes about 10–30 s on the Pi; results of the same inputs are cached.</span>
+  </p>
+</form>

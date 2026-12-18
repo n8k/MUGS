@@ -1,0 +1,26 @@
+# Both tiers on the Pi (testing, production). Woodpecker copies this file to
+# /opt/cicd/mugs/<tier>/compose.yaml (cd.yaml for testing, release.yaml for production)
+# and writes release.env beside it; mugs-<tier>-deploy.service (NixOS config repo,
+# hosts/nixos/projects/mugs-pipeline.nix) runs it with two env files:
+#   /run/secrets/rendered/mugs-<tier>.env   APP_TIER, APP_PORT
+#   release.env                             APP_IMAGE=gitea.local/nate/mugs:<sha>
+services:
+  mugs-web:
+    image: ${APP_IMAGE:?APP_IMAGE not set}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:?APP_PORT not set}:8000"
+    environment:
+      APP_TIER: ${APP_TIER:-testing}
+      MUGS_RUN_TIMEOUT: "90"   # the Pi is 2-4x slower than a laptop (~6 s there)
+    read_only: true
+    tmpfs:
+      - /tmp
+    # One live run at a time (the app's own semaphore); cap what a run can take.
+    cpus: 2
+    mem_limit: 1g
+    # The image's own HEALTHCHECK (mugs-web-health) is what `up --wait` waits for.
+    logging:
+      driver: journald
+      options:
+        tag: mugs-${APP_TIER:-testing}

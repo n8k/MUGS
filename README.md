@@ -83,10 +83,31 @@ published 20.48 mm can resolve.
 
 ![MUGS-1 cavity](mugs1_cavity.png)
 
+### mugs-web (M3)
+
+A small web app runs the chain from a form: an invented magnet tuned to the two
+fields, beam compression, a tracked orbit, the operating mode and its coupling,
+and the cold cavity eigenmode. It shows the W7-X comparison (each row labelled
+independent check, self-consistency, or depends on modelled geometry) and the
+plots as inline SVG. Inputs are numbers only, checked against physical bounds;
+one run at a time, in a child process with a timeout; repeated inputs are cached.
+
+```bash
+nix develop
+python -m mugs_web          # http://127.0.0.1:8000  (HOST, PORT to change)
+```
+
+Endpoints: `/` (form), `/run?…` (HTML), `/api/run?…` (JSON), `/healthz`.
+Deployed on the Pi as `mugs.testing` and `mugs.production` (LAN only) by the
+pipeline in `PIPELINE.md`; the image is `nix build .#image`.
+
 ## Layout
 
 ```
-src/mugs/    package (constants, reference, magnet, beam, orbit, modes)
+src/mugs/    package (constants, reference, magnet, beam, orbit, modes, cavity,
+             chain, plots)
+src/mugs_web/ web app (FastAPI + Jinja2 templates)
+deploy/      compose.yaml run by the Pi for each tier
 examples/    runnable scripts
 tests/       pytest validation — run `pytest`
 LEARNING.md  study roadmap: physics topic -> MUGS module it unlocks
