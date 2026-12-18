@@ -8,14 +8,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
-- [ ] Re-approve `docs/ARCHITECTURE.md` (array-backed electron ensembles; EliteDesk GPU option and revisit triggers, 2026-12-18). (Nate)
-- [ ] Report the EliteDesk CPU (`nproc`, `lscpu`) for runtime estimates. (Nate)
 - [ ] Delete merged branches on GitHub (the session proxy cannot): `claude/`
       `antonione-g2`, `bib-todo-checks`, `danly-temkin-notes`, `marti-notes`,
       `model-avramidis-th1507u`, `model-koppenburg-confirmations`, `model-phaedra`,
       `mugs1-cavity`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
       `reference-verified-values`, `todo-longpulse`, `other-gyrotrons` (its
       approval commit is carried over in the M2 close-out PR).
+- [ ] Re-approve `docs/ARCHITECTURE.md` (array-backed electron ensembles; EliteDesk GPU option and revisit triggers, 2026-12-18). (Nate)
+- [ ] Report the EliteDesk CPU (`nproc`, `lscpu`) for runtime estimates. (Nate)
 
 ## Milestones (next up)
 
