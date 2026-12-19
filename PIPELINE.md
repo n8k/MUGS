@@ -21,13 +21,19 @@ Both tiers are LAN only.
   from the Gitea mirror. Branch strategy: trunk (`main`).
 - Triggers: `push` and `manual` on `main`, `pull_request`; `deployment` to
   `production` for promotion.
-- Flow: push to `main` → `ci.yaml` (lint, test, build, smoke, image, scan,
-  publish) → `cd.yaml` (deploy testing, verify) → a human promotes the
-  pipeline → `release.yaml` (check, tag, deploy production, verify).
+- Flow: push to `main` → `ci.yaml` (lint, test, build, smoke) → `image.yaml`
+  (image, scan, publish) → `cd.yaml` (deploy testing, verify) → a human promotes
+  the pipeline → `release.yaml` (check, tag, deploy production, verify).
+- Woodpecker agents: `ci.yaml` has no `labels:`, so either agent can run it.
+  `image.yaml`, `cd.yaml` and `release.yaml` say `labels: host: pi`: the image is
+  aarch64 and built by the Pi's nix-daemon, and the deploys write into the Pi's
+  `/opt/cicd`. Every clone points `gitea.local` at the Pi's LAN address
+  (192.168.1.5), which works from either agent.
 - Pull requests stop after `smoke`: no image, no deploy.
 - Pushes to `main` that change nothing in the image or its deployment
   (`src/`, `pyproject.toml`, `flake.nix`, `flake.lock`, `deploy/`, `ci.yaml`,
-  `cd.yaml`) also stop after `smoke`, and `cd.yaml` does not run: testing keeps
+  `image.yaml`, `cd.yaml`) also stop after `smoke`: `image.yaml` and `cd.yaml` do
+  not run, and testing keeps
   its image. Most merges here are research notes. A manual run ignores the path
   filter (that is how to rebuild or roll back). Only commits that published an
   image can be promoted.
@@ -56,16 +62,21 @@ aarch64 image both tiers run.
 
 | Step | Command | When |
 |---|---|---|
-| clone | `woodpeckerci/plugin-git` with `extra_hosts: gitea.local:host-gateway` | always |
+| clone | `woodpeckerci/plugin-git` with `extra_hosts: gitea.local:192.168.1.5` | always |
 | lint | `nix develop .#ci -c ruff check .` (rules pinned in `pyproject.toml`) | always |
 | test | `nix develop .#ci -c pytest -q` | always |
 | build | `nix flake check --print-build-logs`: suite again in the sandbox; `mugs` and `mugs-web` packages | always |
 | smoke | `examples/mugs0_chain.py` and `mugs1_cavity.py` from a temp dir | always |
+
+### `.woodpecker/image.yaml` (after `ci`, on `main` when the image changed; Pi agent)
+
+| Step | Command | When |
+|---|---|---|
 | image | `"$(nix build --no-link --print-out-paths .#image)" > image.tar` | main |
 | scan | Trivy on `image.tar`, fixable HIGH/CRITICAL fail (DB cached in `/var/cache/woodpecker/trivy`) | main |
 | publish | skopeo → `gitea.local/nate/mugs:${CI_COMMIT_SHA}`, then the `testing` tag | main |
 
-### `.woodpecker/cd.yaml` (after `ci`, on `main`)
+### `.woodpecker/cd.yaml` (after `image`, on `main`)
 
 | Step | What |
 |---|---|

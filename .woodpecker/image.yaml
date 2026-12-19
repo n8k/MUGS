@@ -1,0 +1,99 @@
+# image.yaml — build, scan and publish the aarch64 mugs-web image, after ci.yaml passes on main.
+#
+#   image    stream the mugs-web image to image.tar
+#   scan     Trivy on image.tar, fails on fixable HIGH/CRITICAL
+#   publish  push gitea.local/nate/mugs:<sha>, move the `testing` tag
+#
+# Split from ci.yaml so the checks can run on any Woodpecker agent (the EliteDesk, x86_64, once
+# it is the default) while this runs on the Pi's agent (`labels: host: pi`): the image runs on
+# the Pi, and the Pi's own nix-daemon builds it.
+#
+# It runs only when a push changes something that goes into the image or its deployment (most
+# merges here are research notes). Path conditions apply to push events only, so a manual run
+# always builds and publishes. cd.yaml has the same filter.
+# Needs the repo Trusted (network + volumes).
+
+when:
+  - event: [push, manual]
+    branch: main
+    path:
+      include:
+        - "src/**"
+        - pyproject.toml
+        - flake.nix
+        - flake.lock
+        - "deploy/**"
+        - ".woodpecker/ci.yaml"
+        - ".woodpecker/image.yaml"
+        - ".woodpecker/cd.yaml"
+
+depends_on:
+  - ci
+
+labels:
+  host: pi
+
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    extra_hosts:
+      - "gitea.local:192.168.1.5"
+
+variables:
+  - &host_nix
+    image: alpine:3.22
+    volumes:
+      - /nix:/nix:ro
+    environment:
+      PATH: /nix/var/nix/profiles/system/sw/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      NIX_REMOTE: daemon
+      NIX_CONFIG: |
+        experimental-features = nix-command flakes
+        accept-flake-config = false
+      XDG_CACHE_HOME: /woodpecker/.cache
+
+steps:
+  - name: image
+    <<: *host_nix
+    commands:
+      - '"$(nix build --no-link --print-out-paths .#image)" > image.tar'
+
+  # The vulnerability DB is kept in the host's /var/cache/woodpecker/trivy (cicd.nix).
+  # Secret scanning is off: the image holds only Nix store paths.
+  - name: scan
+    <<: *host_nix
+    volumes:
+      - /nix:/nix:ro
+      - /var/cache/woodpecker/trivy:/trivy-cache
+    commands:
+      - >-
+        nix develop .#ci -c trivy image --input image.tar
+        --cache-dir /trivy-cache --scanners vuln --timeout 15m --skip-version-check
+        --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress
+
+  - name: publish
+    <<: *host_nix
+    extra_hosts:
+      - "gitea.local:192.168.1.5"
+    environment:
+      PATH: /nix/var/nix/profiles/system/sw/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      NIX_REMOTE: daemon
+      NIX_CONFIG: |
+        experimental-features = nix-command flakes
+        accept-flake-config = false
+      XDG_CACHE_HOME: /woodpecker/.cache
+      REGISTRY_USER:
+        from_secret: ci_registry_user
+      REGISTRY_PASSWORD:
+        from_secret: ci_registry_password
+    commands:
+      # Retries cover transient registry errors (e.g. a 500 from Gitea while another
+      # pipeline pushes the same blobs).
+      - >-
+        nix develop .#ci -c skopeo --insecure-policy copy --retry-times 3 --retry-delay 15s --dest-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
+        docker-archive:image.tar docker://gitea.local/nate/mugs:${CI_COMMIT_SHA}
+      # Mutable tier tag, same digest. Deploys always use the SHA tag.
+      - >-
+        nix develop .#ci -c skopeo --insecure-policy copy --retry-times 3 --retry-delay 15s --src-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
+        --dest-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
+        docker://gitea.local/nate/mugs:${CI_COMMIT_SHA} docker://gitea.local/nate/mugs:testing

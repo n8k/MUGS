@@ -1,4 +1,4 @@
-# cd.yaml — deploy the testing tier on the Pi after ci.yaml passes on main.
+# cd.yaml — deploy the testing tier on the Pi after ci.yaml and image.yaml pass on main.
 #
 # Same contract as cv-mcp, hippo and 321fire: this workflow only writes two files into
 # /opt/cicd/mugs/testing/ and never talks to Docker itself.
@@ -12,7 +12,7 @@
 # pipeline → Restart), which writes that commit's SHA tag. Nothing is rebuilt.
 # Needs the repo Trusted (network + volumes).
 
-# Like ci.yaml's image steps, it runs only when a push changes the image or its
+# Like image.yaml, it runs only when a push changes the image or its
 # deployment; a manual run (rollback) always runs.
 when:
   - event: [push, manual]
@@ -25,16 +25,21 @@ when:
         - flake.lock
         - "deploy/**"
         - ".woodpecker/ci.yaml"
+        - ".woodpecker/image.yaml"
         - ".woodpecker/cd.yaml"
 
 depends_on:
-  - ci
+  - image
+
+# Runs on the Pi's agent: it deploys to or builds for the Pi.
+labels:
+  host: pi
 
 clone:
   git:
     image: woodpeckerci/plugin-git
     extra_hosts:
-      - "gitea.local:host-gateway"
+      - "gitea.local:192.168.1.5"
 
 variables:
   - &nix_env
