@@ -5,14 +5,10 @@
 #   build    nix flake check: the whole suite again in the Nix sandbox, plus the
 #            mugs and mugs-web packages
 #   smoke    the W7-X benchmark scripts
-#   image    stream the aarch64 mugs-web image to image.tar             (main, image changed)
-#   scan     Trivy on image.tar, fails on fixable HIGH/CRITICAL          (main, image changed)
-#   publish  push gitea.local/nate/mugs:<sha>, move the `testing` tag    (main, image changed)
 #
-# "image changed": the push touches src/, pyproject.toml, the flake, deploy/ or the
-# ci/cd workflows. Docs-only pushes stop after smoke, and testing keeps its image.
-#
-# cd.yaml then deploys that SHA to testing; release.yaml promotes it to production.
+# No labels, so it can run on either Woodpecker agent. On main, image.yaml then builds,
+# scans and publishes the aarch64 image on the Pi, when the push changes the image or its
+# deployment; cd.yaml deploys that SHA to testing; release.yaml promotes it to production.
 
 when:
   - event: [push, manual]
@@ -23,7 +19,7 @@ clone:
   git:
     image: woodpeckerci/plugin-git
     extra_hosts:
-      - "gitea.local:host-gateway"
+      - "gitea.local:192.168.1.5"
 
 variables:
   - &host_nix
@@ -37,22 +33,6 @@ variables:
         experimental-features = nix-command flakes
         accept-flake-config = false
       XDG_CACHE_HOME: /woodpecker/.cache
-  # Image steps run on main only, and only when the push changes something that goes into
-  # the image or its deployment (most merges here are research notes). Path conditions
-  # apply to push events only, so a manual run always builds and publishes.
-  - &on_main
-    when:
-      - event: [push, manual]
-        branch: main
-        path:
-          include:
-            - "src/**"
-            - pyproject.toml
-            - flake.nix
-            - flake.lock
-            - "deploy/**"
-            - ".woodpecker/ci.yaml"
-            - ".woodpecker/cd.yaml"
 
 steps:
   - name: lint
@@ -78,48 +58,3 @@ steps:
     <<: *host_nix
     commands:
       - nix develop .#ci -c sh -c 'root="$${PWD}"; cd "$(mktemp -d)" && python "$${root}/examples/mugs0_chain.py" && python "$${root}/examples/mugs1_cavity.py"'
-
-  - name: image
-    <<: [*host_nix, *on_main]
-    commands:
-      - '"$(nix build --no-link --print-out-paths .#image)" > image.tar'
-
-  # The vulnerability DB is kept in the host's /var/cache/woodpecker/trivy (cicd.nix).
-  # Secret scanning is off: the image holds only Nix store paths.
-  - name: scan
-    <<: [*host_nix, *on_main]
-    volumes:
-      - /nix:/nix:ro
-      - /var/cache/woodpecker/trivy:/trivy-cache
-    commands:
-      - >-
-        nix develop .#ci -c trivy image --input image.tar
-        --cache-dir /trivy-cache --scanners vuln --timeout 15m --skip-version-check
-        --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress
-
-  - name: publish
-    <<: [*host_nix, *on_main]
-    extra_hosts:
-      - "gitea.local:host-gateway"
-    environment:
-      PATH: /nix/var/nix/profiles/system/sw/bin:/usr/sbin:/usr/bin:/sbin:/bin
-      NIX_REMOTE: daemon
-      NIX_CONFIG: |
-        experimental-features = nix-command flakes
-        accept-flake-config = false
-      XDG_CACHE_HOME: /woodpecker/.cache
-      REGISTRY_USER:
-        from_secret: ci_registry_user
-      REGISTRY_PASSWORD:
-        from_secret: ci_registry_password
-    commands:
-      # Retries cover transient registry errors (e.g. a 500 from Gitea while another
-      # pipeline pushes the same blobs).
-      - >-
-        nix develop .#ci -c skopeo --insecure-policy copy --retry-times 3 --retry-delay 15s --dest-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
-        docker-archive:image.tar docker://gitea.local/nate/mugs:${CI_COMMIT_SHA}
-      # Mutable tier tag, same digest. Deploys always use the SHA tag.
-      - >-
-        nix develop .#ci -c skopeo --insecure-policy copy --retry-times 3 --retry-delay 15s --src-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
-        --dest-creds "$REGISTRY_USER:$REGISTRY_PASSWORD"
-        docker://gitea.local/nate/mugs:${CI_COMMIT_SHA} docker://gitea.local/nate/mugs:testing

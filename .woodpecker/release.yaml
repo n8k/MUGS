@@ -22,11 +22,15 @@ when:
   - event: deployment
     evaluate: 'CI_PIPELINE_DEPLOY_TARGET == "production"'
 
+# Runs on the Pi's agent: it deploys to or builds for the Pi.
+labels:
+  host: pi
+
 clone:
   git:
     image: woodpeckerci/plugin-git
     extra_hosts:
-      - "gitea.local:host-gateway"
+      - "gitea.local:192.168.1.5"
 
 variables:
   - &nix_env
@@ -48,7 +52,7 @@ steps:
     volumes:
       - /nix:/nix:ro
     extra_hosts:
-      - "gitea.local:host-gateway"
+      - "gitea.local:192.168.1.5"
     environment:
       <<: [*nix_env, *registry]
     commands:
@@ -66,7 +70,7 @@ steps:
     volumes:
       - /nix:/nix:ro
     extra_hosts:
-      - "gitea.local:host-gateway"
+      - "gitea.local:192.168.1.5"
     environment:
       <<: [*nix_env, *registry]
     commands:
