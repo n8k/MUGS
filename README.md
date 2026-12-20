@@ -30,6 +30,7 @@ detailed. Nothing here is design-grade.
 | `beam` | Relativistic kinematics, cyclotron frequency, adiabatic α compression, mirror limit | 28 GHz/T, round-trip identities |
 | `orbit` | Single-electron relativistic Boris pusher | energy conservation (~1e-15), Larmor radius, adiabatic theory |
 | `modes` | TE_{m,p} cutoff, caustic, beam–wave coupling, resonance check | W7-X 140 GHz gyrotron |
+| `interaction` | Fixed-field interaction (MUGS-2, M4): Danly & Temkin slow-variable equations for harmonic n, η⊥ with Δ optimised, start currents, F² = η⊥ I closure | Danly & Temkin peaks n = 2–5 (0.716 / 0.568 / 0.450 / 0.362 vs 0.72 / 0.57 / 0.45 / 0.36); small-signal I_ST vs their Eq. 17 to 1e-3 |
 
 ### Benchmark: W7-X 140 GHz / 1 MW gyrotron (TE28,8)
 

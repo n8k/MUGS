@@ -25,14 +25,23 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         layout is still wanted for mugs.
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
-- [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
-      η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
-      with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
-      [@danly1986generalized]. Method and table: `research/NOTES_DANLY_TEMKIN.md`.
-- [ ] **M4 start currents (PROJECT.md R18, should):** I_ST vs
-      beam voltage or B for the operating and neighbouring modes, from C1's
-      f(z) and C0's coupling (EURIDICE's "Istart"). Check: Danly & Temkin
-      Eq. 17 and the universal curve Eq. 20 / Fig. 12. MODEL.md §3.9 E2.
+- [~] **M4 MUGS-2 fixed-field interaction:** started 2026-12-20.
+  - [x] Normalised core `src/mugs/interaction.py` (Danly & Temkin Eqs. 13–14,
+        any harmonic, Gaussian or tabulated complex f(ζ)). Peaks with Δ
+        optimised: n = 2: 0.714 at (F, μ) = (0.22, 16.0), converged peak 0.716 at
+        (0.227, 16.3), target 0.72 ± 0.01; n = 3–5: 0.568 / 0.450 / 0.362 vs
+        0.57 / 0.45 / 0.36 [@danly1986generalized]. 128 electrons by default (the
+        paper's 32 leave η⊥(Δ) jagged, error ∝ 1/N).
+  - [x] Start current: Eq. 17/18 closed form, the n/μ → 0 universal curve
+        (Eq. 20), and a numerical I_ST for any profile from the small-signal
+        limit; numeric vs Eq. 17 agree to 1e-3 (n = 1–3).
+  - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`).
+  - [ ] Physical mapping: F, μ, Δ and normalised current I from the beam
+        (V, α, R_e, I_b), B and the cold-cavity f(z), Q; η_el. Then the W7-X
+        field profile from M2 should give a plausible efficiency.
+  - [ ] Start currents I_ST(V or B) for TE28,8 and neighbours (PROJECT.md R18;
+        MODEL.md §3.9 E2), with the W7-X operating point marked.
+  - [ ] Chain stage and mugs-web: efficiency vs Δ, start-current curves.
 
 ## Research
 
@@ -54,9 +63,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       in Zotero [@pagonakis2025phaedra]. (Nate)
 - [ ] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
       set its `mugs_status` to `fulltext` in Zotero [@marti2024overall]. (Nate)
-- [ ] M4 (cheap add-on): energy-balance closure F² = η⊥ I₀ in MUGS-2, giving the
-      operating point for a given current (MODEL.md §3.2b); check against a
-      Danly & Temkin I–μ map [@danly1986generalized].
+- [ ] Check the energy-balance closure (done in M4, `operating_amplitude`) against
+      a Danly & Temkin I–μ map (Figs. 6–11) [@danly1986generalized]; needs the
+      figure digitised.
 - [ ] M6 / R5b: book total energy (kinetic + space-charge potential) at the
       cavity entrance and exit and in K0; add a test that the kinetic-only and
       total-energy losses differ by the potential change (MODEL.md §0.7).
