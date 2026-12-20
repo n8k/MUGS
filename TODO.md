@@ -24,16 +24,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         layout is still wanted for mugs.
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
-- [~] **M3 mugs-web v0:** started 2026-12-18. App, image and pipeline in the mugs
-      repo; NixOS module and domains file in n8k/NixOS. Then on the Pi:
-  - [ ] Merge both PRs; `switch` the Pi (registers `nate/mugs` as Trusted, adds
-        the vhosts and deploy units); regenerate the shared certificate's SANs
-        for `mugs.testing` and `mugs.production` if that is not automatic. (Nate)
-  - [ ] First `main` pipeline: image published, testing deployed and verified;
-        then set `probe = true` for testing in `mugs-pipeline.nix`.
-  - [ ] Promote to production; then `probe = true` for production. M3 done.
+- [ ] M3 follow-ups (not blocking M4):
   - [ ] Measure on the Pi: idle RAM per tier, W7-X run time (timeout is 90 s).
-  - [ ] Later: slim the image (matplotlib pulls in Tk and X11 libraries, ~835 MB
+  - [ ] Slim the image (matplotlib pulls in Tk and X11 libraries, ~835 MB
         unpacked) without breaking cache hits.
 - [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
@@ -175,6 +168,10 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-19 — **M3 mugs-web v0** (PRs #18, #24; n8k/NixOS #178, #179, #181,
+      #184, #188). Testing and production deployed on the Pi and probed; both
+      `/healthz` return `ok` on `0.1.0`. Form and `/api/run` run the chain to
+      the cavity: W7-X 140.201 GHz, Q = 854.
 - [x] 2026-12-18 — `docs/PROJECT.md` re-approved (R4/M4 Danly & Temkin target; G7 other
       gyrotrons; R17; future-capabilities non-goal; two decisions).
 - [x] 2026-12-15 — **M2 MUGS-1 cold cavity** (PR #4). Published TH1507 profile:

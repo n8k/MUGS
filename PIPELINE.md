@@ -4,7 +4,7 @@ CI/CD spec for MUGS, generated to the pipeline-factory spec from
 `intake.json`, `docs/PROJECT.md` and `docs/ARCHITECTURE.md`, and modelled on the
 cv-mcp pipeline (same deploy contract as cv-mcp, hippo and 321fire).
 
-Status: **M3.** CI for the library and the web app, a Nix-built `mugs-web`
+Status: **M3 done 2026-12-19** (testing and production deployed and probed). CI for the library and the web app, a Nix-built `mugs-web`
 image, testing deployed on every green `main`, production by human promotion.
 Both tiers are LAN only.
 
