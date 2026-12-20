@@ -144,7 +144,11 @@ bibliography), then update the item here.
 - [ ] **Second benchmark tube:** choose between the 792 GHz DNP gyrotron
       (operating point, frequency and start-up curve published; cavity profile
       only as a plot) [@pagonakis2025phaedra] and the TCV dual-frequency
-      gyrotron [@marti2024overall].
+      gyrotron [@marti2024overall]. New lead candidate (2026-12-20): the
+      WEST TH1511, a 105 GHz TE-20,8 sister of the W7-X tube with a
+      published design point (counter-rotating mode, reversed field)
+      [@delpech2023west105]; cavity profile, beam radius and alpha still
+      needed, possibly in [@leggieri2026th1511] (Nate searching).
 - [ ] Coaxial sources found 2026-12-18: Kern 1996 thesis (SELFT, coaxial
       geometry; German) [@kern1996coaxial]; ROCK's TE₂₈,₁₆ coaxial benchmark
       (Table 1) [@wu2025rock].
