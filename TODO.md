@@ -116,6 +116,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       start-current plot (Fig. 11) and a start-up simulation (Fig. 12) for
       R18 and C4. Follow-up: model the parabolic smoothing in
       `CavityProfile` and recheck Q.
+- [ ] Gyrotron catalogue `data/gyrotrons.toml` (started 2026-12-20): make
+      `src/mugs/reference.py` read it so W7-X values live in one place; add
+      `tex.mugs_gyrotron` tags in Zotero for sources with specs; fill entries
+      as sources are read (TH1511 from leggieri2026th1511, FZK coaxial from
+      Kern Ch. 7, TCV, MIT 330 GHz). Possible later: a generated Markdown or
+      web table, and mugs-web presets from the catalogue.
 - [ ] C1 / mugs-web add-ons from Kern Ch. 2 (cheap, no new physics): Fresnel
       parameter C_F (2.13), Q_min (2.16), mean and peak wall loading (2.18)
       at a given power, limiting current (2.25) with the I_B ≤ I_lim/2 check,

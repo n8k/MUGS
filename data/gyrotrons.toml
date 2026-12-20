@@ -1,0 +1,426 @@
+# MUGS gyrotron catalogue
+#
+# One entry per tube or published design that a MUGS source describes.
+# Started 2026-12-20. Checked by tests/test_gyrotrons.py.
+#
+# How to use it
+# - `id` is the short, permanent name. It is also what goes into a Zotero
+#   item's Extra field, so a source can be found by tube:
+#       tex.mugs_gyrotron: th1507; th1507u
+#   (several ids separated by "; "). Never rename an id once it is used.
+# - `names`: what primary sources call the tube (aliases, for searching).
+# - `basis`: what the numbers are: "measured" (experiments on the tube),
+#   "design" (published design calculations), or "mixed" (say which in
+#   notes). Measured and design values for the same quantity get separate
+#   fields (e.g. frequency_hz vs frequency_cold_hz) or a note.
+# - `[<id>.specs]`: numbers in SI units, unit in the field name; only the
+#   fields listed under [fields] are allowed. Leave a field out when it is
+#   not known: never guess, never write 0 for "unknown".
+# - `[<id>.cite]`: the citation key(s) for each spec field ("*" = the
+#   default source for fields not listed). Keys must exist in
+#   docs/references.bib or docs/references-inbox.bib.
+# - `[<id>.notes]`: free text per field, for caveats.
+#
+# src/mugs/reference.py still holds the W7-X values the code uses; the
+# W7-X entries here repeat them. Making reference.py read this file is a
+# TODO, so there is one copy.
+
+[fields]
+# --- identity / operating point ---
+frequency_hz = "operating (hot) frequency, nominal or measured [Hz]"
+frequency_cold_hz = "cold-cavity resonance frequency [Hz]"
+mode_m = "azimuthal index m of the operating TE_m,p mode"
+mode_p = "radial index p of the operating TE_m,p mode"
+rotation = "'co' or 'counter': mode rotation relative to the electrons"
+harmonic = "cyclotron harmonic s (1 = fundamental)"
+output_power_w = "nominal output power at the window [W]"
+pulse_length_s = "design or demonstrated pulse length [s]"
+cavity_type = "'hollow' or 'coaxial'"
+# --- beam ---
+accelerating_voltage_v = "voltage between cathode and body [V]"
+cathode_voltage_v = "cathode voltage to ground (magnitude) [V]"
+body_voltage_v = "body voltage to ground for a depressed collector [V]"
+beam_energy_ev = "kinetic energy in the cavity, after voltage depression [eV]"
+voltage_depression_v = "space-charge voltage depression in the cavity [V]"
+current_a = "beam current [A]"
+alpha = "pitch factor v_perp / v_par"
+alpha_convention = "'cavity, after depression' or 'undepressed' or 'unknown'"
+alpha_spread = "relative spread of alpha (rms unless noted)"
+beta_perp_spread_rms = "relative rms spread of v_perp"
+beam_radius_m = "guiding-centre radius in the cavity [m]"
+limiting_current_a = "space-charge limiting current [A]"
+# --- gun ---
+gun_type = "'diode' or 'triode'"
+emitter_radius_m = "mean emitter radius [m]"
+emitter_width_m = "emitter width along the cathode [m]"
+cathode_angle_deg = "cathode cone half-angle [deg]"
+cathode_anode_distance_m = "cathode-anode perpendicular distance [m]"
+emitter_current_density_a_per_cm2 = "emission current density [A/cm2]"
+cathode_field_v_per_m = "maximum electric field at the cathode [V/m]"
+# --- magnet ---
+b_cavity_t = "magnetic field in the cavity (magnitude) [T]"
+b_gun_t = "magnetic field at the emitter [T]"
+b_reversed = "true if the field direction is reversed vs the family's usual tubes"
+compression = "magnetic compression B_cavity / B_gun"
+cathode_cavity_distance_m = "axial distance emitter to cavity centre [m]"
+# --- cavity geometry ---
+cavity_radius_m = "radius of the straight section [m]"
+cavity_inner_radius_m = "coaxial insert radius in the cavity [m]"
+cavity_length_m = "length of the straight section [m]"
+cavity_downtaper_deg = "input taper half-angle [deg]"
+cavity_downtaper_length_m = "input taper length [m]"
+cavity_uptaper_deg = "output taper half-angle (initial angle if non-linear) [deg]"
+cavity_uptaper_length_m = "output taper length [m]"
+cavity_uptaper_nonlinear = "true if the real uptaper is non-linear"
+cavity_rounding_in_m = "smoothing length at the input corner [m]"
+cavity_rounding_out_m = "smoothing length at the output corner [m]"
+# --- cavity performance ---
+q_diffractive = "diffractive Q (cold unless noted)"
+q_ohmic = "ohmic Q"
+q_total = "loaded Q"
+q_self_consistent = "Q with the beam (self-consistent field profile)"
+wall_loading_peak_w_per_cm2 = "peak ohmic wall loading [W/cm2]"
+ohmic_loss_w = "total cavity wall losses [W]"
+power_cavity_exit_w = "RF power leaving the cavity, before internal losses [W]"
+# --- efficiencies (see MODEL.md 0.7 for definitions) ---
+efficiency_electronic = "power given up by the beam / beam power in the cavity"
+efficiency_output = "output power / (accelerating voltage x current), no depression"
+efficiency_total = "output power / power drawn, with depressed collector"
+# --- output coupling, window, collector ---
+gaussian_content = "fraction of output power in the Gaussian mode"
+stray_fraction = "stray radiation inside the tube, fraction of power"
+window_material = "output window material"
+window_diameter_m = "window disc diameter [m]"
+window_thickness_m = "window disc thickness [m]"
+collector_stages = "number of depressed-collector stages (0 = none)"
+collector_recovery = "collector recovery efficiency"
+# --- what benchmark data the sources have (true/false) ---
+has_cavity_profile = "a full cavity profile is published"
+has_gun_geometry = "a gun geometry is published"
+has_start_currents = "start-current curves are published"
+has_startup = "a start-up (time-dependent) simulation or measurement is published"
+
+# ---------------------------------------------------------------------------
+[th1507]
+names = ["W7-X gyrotron", "TH1507", "Thales TH1507", "W7-X 140 GHz 1 MW", "Maquette (pre-prototype)", "series tubes"]
+facility = "Wendelstein 7-X (IPP Greifswald); KIT/FZK, Thales, CRPP"
+status = "built (pre-prototype 2001-02, prototype 2002, series from about 2005)"
+basis = "mixed"
+
+[th1507.specs]
+frequency_hz = 140.3e9
+mode_m = 28
+mode_p = 8
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.0e6
+accelerating_voltage_v = 81e3
+current_a = 40.0
+alpha = 1.3
+alpha_convention = "unknown"
+beam_radius_m = 10.1e-3
+voltage_depression_v = 5.7e3
+gun_type = "diode"
+cathode_angle_deg = 21.8
+b_cavity_t = 5.56
+b_gun_t = 0.237
+cathode_cavity_distance_m = 0.350
+cavity_radius_m = 20.48e-3
+cavity_length_m = 14.5e-3
+cavity_downtaper_deg = 2.5
+cavity_downtaper_length_m = 16.5e-3
+cavity_uptaper_deg = 3.0
+cavity_uptaper_length_m = 15.0e-3
+cavity_uptaper_nonlinear = true
+cavity_rounding_in_m = 4e-3
+cavity_rounding_out_m = 6e-3
+q_diffractive = 855
+q_self_consistent = 1100
+efficiency_electronic = 0.35
+efficiency_output = 0.30
+efficiency_total = 0.45
+window_material = "CVD diamond"
+window_diameter_m = 106e-3
+window_thickness_m = 1.80e-3
+collector_stages = 1
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = false
+has_startup = false
+
+[th1507.cite]
+"*" = "dammertz_w7x_kit"
+accelerating_voltage_v = "dammertz_progress"
+voltage_depression_v = "gantenbein_w7x_iaea"
+cavity_downtaper_length_m = "gantenbein_w7x_iaea"
+cavity_uptaper_length_m = "gantenbein_w7x_iaea"
+efficiency_electronic = "gantenbein_w7x_iaea"
+efficiency_output = "dammertz2002tps"
+efficiency_total = "dammertz2002tps"
+gun_type = "dammertz2002tps"
+
+[th1507.notes]
+frequency_hz = "140.3 GHz short pulse (cold cavity); 139.8 GHz long pulse after thermal expansion"
+accelerating_voltage_v = "papers quote 80 or 81 kV; one consistent set kept in src/mugs/reference.py"
+alpha = "papers quote 1.2-1.3; whether this is the depressed cavity value is not stated (TODO)"
+q_diffractive = "cold-cavity calculation"
+efficiency_total = "45-50 percent with the depressed collector"
+has_cavity_profile = "angles, lengths and roundings published, not the non-linear uptaper shape"
+
+# ---------------------------------------------------------------------------
+[th1507u]
+names = ["TH1507U", "W7-X 1.5 MW upgrade", "W7-X 140 GHz 1.5 MW"]
+facility = "Wendelstein 7-X; KIT, Thales"
+status = "design (2021)"
+basis = "design"
+
+[th1507u.specs]
+frequency_hz = 140.36e9
+frequency_cold_hz = 140.35e9
+mode_m = 28
+mode_p = 10
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.5e6
+accelerating_voltage_v = 82e3
+beam_energy_ev = 80e3
+current_a = 55.0
+alpha = 1.2
+beta_perp_spread_rms = 0.02
+beam_radius_m = 10.1e-3
+b_cavity_t = 5.56
+cavity_radius_m = 22.83e-3
+power_cavity_exit_w = 1.83e6
+ohmic_loss_w = 61e3
+wall_loading_peak_w_per_cm2 = 2.2e3
+gaussian_content = 0.99
+stray_fraction = 0.0165
+window_material = "CVD diamond"
+collector_stages = 1
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = false
+has_startup = false
+
+[th1507u.cite]
+"*" = "avramidis_towards15mw"
+
+[th1507u.notes]
+accelerating_voltage_v = "82 kV assumes about 70 percent space-charge neutralisation in long pulses"
+power_cavity_exit_w = "end of uptaper, with beam spreads; 1.9 MW for an ideal beam"
+
+# ---------------------------------------------------------------------------
+[th1511]
+names = ["TH1511", "WEST gyrotron", "Thales TH1511", "WEST 105 GHz 1 MW"]
+facility = "WEST (CEA Cadarache); designed by KIT, built by Thales"
+status = "built; prototype tested at KIT in short pulses"
+basis = "design"
+
+[th1511.specs]
+frequency_hz = 104.92e9
+mode_m = 20
+mode_p = 8
+rotation = "counter"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.0e6
+pulse_length_s = 1000
+cathode_voltage_v = 55e3
+body_voltage_v = 23e3
+accelerating_voltage_v = 78e3
+current_a = 45.0
+b_cavity_t = 4.13
+b_reversed = true
+power_cavity_exit_w = 1.30e6
+wall_loading_peak_w_per_cm2 = 1.08e3
+efficiency_output = 0.285
+efficiency_total = 0.40
+gaussian_content = 0.9885
+stray_fraction = 0.017
+window_material = "CVD diamond"
+collector_stages = 1
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = false
+has_startup = false
+
+[th1511.cite]
+"*" = "delpech2023west105"
+
+[th1511.notes]
+rotation = "counter-rotating TE-20,8 chosen to avoid a major gun redesign; field reversed vs TH1507/1509/1510"
+efficiency_output = "Table 1 'interaction efficiency ~28.5 percent' equals 1 MW / (78 kV x 45 A), so it is output efficiency"
+stray_fraction = "estimated 1 to 1.7 percent; upper value kept"
+status = "short-pulse tests at KIT: 1.2 MW, 46 percent (leggieri2026th1511, not yet read)"
+
+# ---------------------------------------------------------------------------
+[eu170-1995]
+names = ["EU 170 GHz 1 MW CW gyrotron (1995 feasibility design)", "ITER EU home team 170 GHz TE28,8 design"]
+facility = "ITER (design study by FZK, CRPP, CEA)"
+status = "design only (1995), not built as specified"
+basis = "design"
+
+[eu170-1995.specs]
+frequency_hz = 170.004e9
+mode_m = 28
+mode_p = 8
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.016e6
+cathode_voltage_v = 79e3
+accelerating_voltage_v = 79e3
+beam_energy_ev = 73.4e3
+voltage_depression_v = 5.6e3
+current_a = 36.0
+alpha = 1.5
+alpha_convention = "cavity, after depression"
+alpha_spread = 0.02
+beam_radius_m = 8.40e-3
+limiting_current_a = 77
+gun_type = "diode"
+emitter_radius_m = 49e-3
+emitter_width_m = 3.6e-3
+cathode_angle_deg = 22
+cathode_anode_distance_m = 19.4e-3
+emitter_current_density_a_per_cm2 = 3.0
+cathode_field_v_per_m = 5.1e5
+b_cavity_t = 6.67
+compression = 32.5
+cathode_cavity_distance_m = 0.365
+cavity_radius_m = 16.89e-3
+cavity_length_m = 12.5e-3
+cavity_downtaper_deg = 3.5
+cavity_downtaper_length_m = 16e-3
+cavity_uptaper_deg = 4.5
+cavity_uptaper_length_m = 15e-3
+cavity_uptaper_nonlinear = true
+cavity_rounding_in_m = 4e-3
+cavity_rounding_out_m = 4e-3
+q_diffractive = 1220
+q_ohmic = 41555
+q_total = 1185
+wall_loading_peak_w_per_cm2 = 2.97e3
+ohmic_loss_w = 34e3
+power_cavity_exit_w = 1.164e6
+efficiency_electronic = 0.44
+efficiency_output = 0.357
+gaussian_content = 0.96
+collector_stages = 1
+collector_recovery = 0.65
+has_cavity_profile = true
+has_gun_geometry = true
+has_start_currents = true
+has_startup = true
+
+[eu170-1995.cite]
+"*" = "iatrou1995iterfeasibility"
+
+[eu170-1995.notes]
+cathode_field_v_per_m = "5.1 kV/cm at alpha 1.5 (Table 2)"
+cathode_cavity_distance_m = "cathode at z = 30 mm, cavity at z = 395 mm (Fig. 1)"
+cavity_uptaper_nonlinear = "Fig. 8 shows the linear uptaper used in the simulations"
+q_diffractive = "MUGS-1 gives 1345 without the parabolic smoothing (tests/test_mugs1.py)"
+gaussian_content = "launcher and mirrors, computed overall mode purity"
+collector_recovery = "single stage, -27 kV; about 76 percent with two stages"
+output_power_w = "in the Gaussian beam at the window"
+
+# ---------------------------------------------------------------------------
+[fzk-coax-140]
+names = ["FZK 140 GHz 1.5 MW coaxial gyrotron", "TE28,16 coaxial experiment"]
+facility = "Forschungszentrum Karlsruhe, with IAP Nizhny Novgorod"
+status = "built (short-pulse experiment, mid-1990s)"
+basis = "mixed"
+
+[fzk-coax-140.specs]
+frequency_hz = 140e9
+mode_m = 28
+mode_p = 16
+harmonic = 1
+cavity_type = "coaxial"
+output_power_w = 1.5e6
+efficiency_output = 0.27
+
+[fzk-coax-140.cite]
+"*" = "kern1996coaxial"
+
+[fzk-coax-140.notes]
+output_power_w = "design goal; almost 1.2 MW reached at 27 percent with axial output (Kern Ch. 8)"
+mode_m = "single-mode operation also shown up to chi about 99 (TE32,18); Kern Ch. 7 not read yet"
+general = "ROCK benchmark (wu2025rock): 1.73 MW / 139.967 GHz single-mode vs SELFT 1.72 MW"
+
+# ---------------------------------------------------------------------------
+[tcv-dual]
+names = ["TCV dual-frequency gyrotron", "EPFL 84/126 GHz gyrotron", "SPC bi-frequency gyrotron"]
+facility = "TCV (Swiss Plasma Center, EPFL)"
+status = "built"
+basis = "design"
+
+[tcv-dual.specs]
+frequency_hz = 126e9
+mode_m = 26
+mode_p = 7
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.0e6
+
+[tcv-dual.cite]
+"*" = "marti2024overall"
+
+[tcv-dual.notes]
+frequency_hz = "the 126 GHz setting only (as simulated in marti2024overall); 84 GHz is the other"
+output_power_w = "about 1 MW"
+
+# ---------------------------------------------------------------------------
+[dnp-792]
+names = ["792 GHz DNP gyrotron", "Bridge12 / ETH 1.2 GHz NMR gyrotron"]
+facility = "ETH Zurich with Bridge12 (pulsed DNP for 1.2 GHz NMR)"
+status = "design and simulation (Phaedra)"
+basis = "design"
+
+[dnp-792.specs]
+frequency_hz = 792.07e9
+mode_m = 15
+mode_p = 6
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.5e3
+accelerating_voltage_v = 15.5e3
+current_a = 0.4325
+alpha = 1.32
+has_startup = true
+
+[dnp-792.cite]
+"*" = "pagonakis2025phaedra"
+
+[dnp-792.notes]
+output_power_w = "nominal 1.5 kW; about 0.5 kW at the 15.5 kV operating point, peak about 1.7 kW (Fig. 14)"
+has_cavity_profile = "profile only as a plot"
+
+# ---------------------------------------------------------------------------
+[mit-330]
+names = ["MIT 330 GHz gyrotron", "330 GHz DNP gyrotron (MIT)"]
+facility = "MIT Plasma Science and Fusion Center (DNP-NMR at 500 MHz)"
+status = "built"
+basis = "measured"
+
+[mit-330.specs]
+mode_m = 4
+mode_p = 3
+harmonic = 2
+cavity_type = "hollow"
+output_power_w = 19
+accelerating_voltage_v = 13e3
+current_a = 0.190
+has_start_currents = true
+
+[mit-330.cite]
+"*" = "torrezan2010tunable"
+
+[mit-330.notes]
+frequency_hz = "330 GHz nominal (not stored until the thesis is read)"
+harmonic = "second harmonic per the thesis title; to verify when read"
+mode_m = "TE4,3,q; measured start currents for axial modes q = 1 to 6, minimum 21 mA"
+output_power_w = "19 W from a 13 kV, 190 mA beam"

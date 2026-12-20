@@ -73,6 +73,16 @@ flags notes with a double space, which is what a swallowed character leaves.
   tex.mugs_note: Efficiency about 30 percent without, about 50 percent with depression
   ```
 
+- **`mugs_gyrotron`** (optional): which tubes a source has specs for, as
+  ids from `data/gyrotrons.toml`, separated by `; `:
+
+  ```
+  tex.mugs_gyrotron: th1507; th1507u
+  ```
+
+  Add the tube to the catalogue first (or in the same commit);
+  `tests/test_gyrotrons.py` fails on an unknown id.
+
 The bibliography test fails if a key or a `mugs_status` is lost.
 
 ## Workflow
