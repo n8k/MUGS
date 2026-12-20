@@ -150,6 +150,13 @@ Small-signal start current from the nonlinear equations matches Eq. 17 to
 1e-3 once the Gaussian is integrated past ±1.5 μ (Eq. 17 is for the
 untruncated profile; with the figures' e⁻³ window the difference is ~10 %).
 
+**Which Q goes into I (found 2026-12-20).** The worked example below quotes
+I = 6.35×10⁻³. MUGS reproduces it to 0.4 % with the *diffractive* Q_D = 4800;
+with the total Q_T = 3680 it gives 4.89×10⁻³ (μ = 18.25 either way). The energy
+balance F² = η⊥ I needs the total Q (the beam's power covers ohmic as well as
+diffractive loss), so MUGS uses Q_T; either the example used Q_D or Eq. 16's Q
+means something else. To settle with the journal text.
+
 **Worked example to try by hand (p. 18).** Second-harmonic experiment,
 241 GHz, TE₁₁,₂,₁: β⊥0/β∥0 = 1.5, V = 64.3 kV, I_A = 6 A, Rₑ = 1.82 mm,
 L = 1.26 cm, μ = 18.2, Q_D = 4800, Q_ohm = 15 770, I = 6.35×10⁻³.

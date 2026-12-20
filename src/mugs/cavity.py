@@ -66,7 +66,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy.integrate import solve_ivp, trapezoid
 
-from .constants import C
+from .constants import C, MU_0
 from .modes import chi_prime
 
 # ---------------------------------------------------------------------------
@@ -327,6 +327,21 @@ class CavityMode:
         if flux <= 0:
             return np.inf
         return (w.real / C) ** 2 * stored / flux
+
+
+COPPER_CONDUCTIVITY = 5.8e7  # [S/m], ideal copper at room temperature
+
+
+def ohmic_q(m, p, radius, frequency, conductivity=COPPER_CONDUCTIVITY):
+    """Ohmic Q of TE_{m,p} near cutoff in a cylindrical wall of the given radius [std].
+
+    Q_ohm = (R/δ)(1 − m²/χ'²), skin depth δ = √(2/(ω μ₀ σ)). End effects and
+    surface roughness are ignored; real copper at operating temperature
+    loses more (KIT use a factor 1.8 on the ideal losses for the TH1507U).
+    """
+    chi = chi_prime(m, p)
+    skin = np.sqrt(2 / (2 * np.pi * frequency * MU_0 * conductivity))
+    return radius / skin * (1 - m**2 / chi**2)
 
 
 def estimate_frequency(profile, m, p, q=1, length=None):

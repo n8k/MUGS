@@ -23,7 +23,8 @@ of *transverse* energy given to the wave; the electronic efficiency is
 
 Method (the paper's recipe, p. 12)
 ----------------------------------
-Fixed-step RK4 over an ensemble of electrons evenly spaced in entry phase,
+Fixed-step RK4 (in the equivalent complex-momentum form, see ``_integrate``)
+over an ensemble of electrons evenly spaced in entry phase,
 vectorised over electrons, F and detunings. Gaussian profile
 f = exp(−(2ζ/μ)²) integrated between its e⁻³ points, ζ = ±√3 μ/2.
 
@@ -51,9 +52,13 @@ field and asynchronous terms neglected, weakly relativistic: n β⊥0²/2 ≪ 1.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import factorial
 
 import numpy as np
 from scipy.optimize import brentq, minimize_scalar
+
+from .constants import C, E_CHARGE, M_E, MC2_EV
+from .modes import coupling_factor
 
 SQRT3_2 = np.sqrt(3) / 2
 
@@ -111,44 +116,56 @@ def tabulated(zeta, f, name: str = "tabulated") -> Profile:
 # --------------------------------------------------------------------------- #
 def _integrate(F, delta, n, profile, n_electrons, steps_per_unit, history=False):
     """RK4 through the profile. F and delta broadcast together (shape S); the
-    ensemble is the last axis. Returns final (u, θ), or their histories."""
+    ensemble is the last axis. Returns final (u, θ), or their histories.
+
+    Integrated in the complex transverse momentum a = √(1 − u) e^{iθ/n}, in
+    which Eqs. 13-14 become
+
+        da/dζ = i a (Δ − 1 + |a|²)/n − i F f* (a*)^(n−1)
+
+    (substitute and separate |a| and arg a to get them back). The (u, θ) form
+    has a (1 − u)^(−1/2) singularity at n = 1 when an electron gives up all its
+    transverse energy; this form has none. Entry phases θ evenly spaced over
+    2π are arg a evenly spaced over 2π/n.
+    """
     if int(n) != n or n < 1:
         raise ValueError("harmonic n must be a positive integer")
+    n = int(n)
     F, d = np.broadcast_arrays(np.asarray(F, dtype=float), np.asarray(delta, dtype=float))
     if np.any(F < 0):
         raise ValueError("F must be >= 0")
     F, d = F[..., None], d[..., None]
-    theta = np.broadcast_to(
-        2 * np.pi * np.arange(n_electrons) / n_electrons, F.shape[:-1] + (n_electrons,)
-    ).copy()
-    u = np.zeros_like(theta)
+    theta0 = 2 * np.pi * np.arange(n_electrons) / n_electrons
+    a = np.broadcast_to(np.exp(1j * theta0 / n), F.shape[:-1] + (n_electrons,)).astype(complex)
     steps = max(1, int(np.ceil(profile.length * steps_per_unit)))
     zeta = np.linspace(profile.start, profile.end, steps + 1)
     h = zeta[1] - zeta[0]
-    fz = np.asarray(profile.f(zeta), dtype=complex)
-    fm = np.asarray(profile.f(zeta[:-1] + h / 2), dtype=complex)
-    p = n / 2 - 1
+    fz = np.conj(np.asarray(profile.f(zeta), dtype=complex))
+    fm = np.conj(np.asarray(profile.f(zeta[:-1] + h / 2), dtype=complex))
+    iF = 1j * F
+    ik = 1j * (d - 1.0) / n
 
-    def rhs(f, u, th):
-        w = np.maximum(1.0 - u, 0.0)  # 1 − u >= 0 physically; guard round-off
-        fe = f * np.exp(1j * th)
-        wp = w**p if p else 1.0
-        return 2 * F * w * wp * fe.imag, d - u - n * F * wp * fe.real
+    def rhs(fc, a):
+        drive = iF * fc if n == 1 else iF * fc * np.conj(a) ** (n - 1)
+        return a * (ik + (1j / n) * (a.real**2 + a.imag**2)) - drive
 
-    us, ths = ([u], [theta]) if history else (None, None)
+    hist = [a] if history else None
     for k in range(steps):
-        a1, b1 = rhs(fz[k], u, theta)
-        a2, b2 = rhs(fm[k], u + h / 2 * a1, theta + h / 2 * b1)
-        a3, b3 = rhs(fm[k], u + h / 2 * a2, theta + h / 2 * b2)
-        a4, b4 = rhs(fz[k + 1], u + h * a3, theta + h * b3)
-        u = u + h / 6 * (a1 + 2 * a2 + 2 * a3 + a4)
-        theta = theta + h / 6 * (b1 + 2 * b2 + 2 * b3 + b4)
+        k1 = rhs(fz[k], a)
+        k2 = rhs(fm[k], a + h / 2 * k1)
+        k3 = rhs(fm[k], a + h / 2 * k2)
+        k4 = rhs(fz[k + 1], a + h * k3)
+        a = a + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
         if history:
-            us.append(u)
-            ths.append(theta)
+            hist.append(a)
+
+    def to_u_theta(a):
+        return 1.0 - (a.real**2 + a.imag**2), n * np.angle(a)
+
     if history:
-        return zeta, np.array(us), np.array(ths)
-    return u, theta
+        u, th = to_u_theta(np.array(hist))
+        return zeta, u, th
+    return to_u_theta(a)
 
 
 def track(F, delta, n, profile, n_electrons=128, steps_per_unit=20.0):
@@ -264,3 +281,200 @@ def operating_amplitude(current, delta, n, profile, n_scan=120, **kw):
                 )
             )
     return 0.0
+
+
+# --------------------------------------------------------------------------- #
+# Physical units: a beam in a cold-cavity mode
+# --------------------------------------------------------------------------- #
+@dataclass(frozen=True)
+class Beam:
+    """The electron beam inside the cavity.
+
+    voltage_v is the electrons' kinetic energy there [eV], i.e. the
+    accelerating voltage minus the space-charge depression (MODEL.md §2.2c).
+    """
+
+    voltage_v: float
+    alpha: float  # pitch factor v⊥/v∥ in the cavity
+    radius_m: float  # guiding-centre radius
+    current_a: float
+
+    @property
+    def gamma(self) -> float:
+        return 1.0 + self.voltage_v / MC2_EV
+
+    @property
+    def beta(self) -> float:
+        return float(np.sqrt(1.0 - 1.0 / self.gamma**2))
+
+    @property
+    def beta_perp(self) -> float:
+        return self.beta * self.alpha / float(np.sqrt(1 + self.alpha**2))
+
+    @property
+    def beta_par(self) -> float:
+        return self.beta / float(np.sqrt(1 + self.alpha**2))
+
+    def electronic_efficiency(self, eta_perp):
+        """η_el = η⊥ β⊥0² / (2(1 − 1/γ₀)) (Danly and Temkin p. 9; MODEL.md §3.2b)."""
+        return np.asarray(eta_perp) * self.beta_perp**2 / (2 * (1 - 1 / self.gamma))
+
+
+def normalised_current(current_a, q_total, gamma, beta_perp, wavelength, length, n, coupling):
+    """Danly and Temkin's normalised current I (Eq. 16), Gaussian profile of length L.
+
+    I = 0.238e-3 (Q I_b/γ₀) β⊥0^(2(n−3)) (λ/L) (nⁿ/(2ⁿ n!))² C, with C the
+    coupling factor J²_{m∓n}(k⊥Rₑ)/((χ'² − m²) J²_m(χ')) (``modes.coupling_factor``).
+    For another profile pass L = ``effective_length`` (same ∫|f|²dz).
+
+    Q: the energy balance needs the total Q (beam power = diffractive + ohmic
+    loss). Note: the paper's worked example (p. 18) gives I = 6.35e-3, which
+    this reproduces with the diffractive Q_D = 4800, not Q_T = 3680 (tested).
+    """
+    return (
+        0.238e-3
+        * q_total
+        * current_a
+        / gamma
+        * beta_perp ** (2 * (n - 3))
+        * (wavelength / length)
+        * (n**n / (2**n * factorial(n))) ** 2
+        * coupling
+    )
+
+
+def effective_length(z, f):
+    """Length L of the Gaussian exp(−(2z/L)²) with the same ∫|f|²dz (peak |f| = 1).
+
+    The stored energy, and so the normalised current, depends on the profile
+    only through ∫|f|²dz; for the Gaussian it is L √(π/8).
+    """
+    f = np.abs(np.asarray(f))
+    f = f / f.max()
+    return float(np.trapezoid(f**2, z) / np.sqrt(np.pi / 8))
+
+
+@dataclass(frozen=True)
+class Coupled:
+    """A cold-cavity mode seen by a beam, in Danly and Temkin's units."""
+
+    m: int
+    p: int
+    n: int  # cyclotron harmonic
+    rotation: str  # "co" or "counter"
+    beam: Beam
+    frequency_hz: float
+    q_diffractive: float
+    q_ohmic: float
+    radius_m: float  # wall radius at the field peak
+    coupling: float  # modes.coupling_factor at the beam radius
+    length_eff_m: float
+    profile: Profile  # f(ζ), ζ = π (β⊥0²/β∥0) z/λ from the start of the field
+
+    @property
+    def q_total(self) -> float:
+        return 1.0 / (1.0 / self.q_diffractive + 1.0 / self.q_ohmic)
+
+    @property
+    def wavelength_m(self) -> float:
+        return C / self.frequency_hz
+
+    @property
+    def mu_eff(self) -> float:
+        """μ of the Gaussian with the same ∫|f|²dz."""
+        b = self.beam
+        return float(np.pi * b.beta_perp**2 / b.beta_par * self.length_eff_m / self.wavelength_m)
+
+    @property
+    def current_per_amp(self) -> float:
+        b = self.beam
+        return normalised_current(
+            1.0,
+            self.q_total,
+            b.gamma,
+            b.beta_perp,
+            self.wavelength_m,
+            self.length_eff_m,
+            self.n,
+            self.coupling,
+        )
+
+    @property
+    def current(self) -> float:
+        """Normalised current of this beam."""
+        return self.current_per_amp * self.beam.current_a
+
+    def delta(self, b_t):
+        """Detuning Δ = 2(1 − n ω_c/ω)/β⊥0² for a uniform cavity field B [T]."""
+        b = self.beam
+        ratio = self.n * E_CHARGE * np.asarray(b_t, dtype=float) / (b.gamma * M_E)
+        return 2 * (1 - ratio / (2 * np.pi * self.frequency_hz)) / b.beta_perp**2
+
+    def b_field(self, delta):
+        """Inverse of ``delta``: the field [T] for a detuning."""
+        b = self.beam
+        ratio = 1 - np.asarray(delta, dtype=float) * b.beta_perp**2 / 2
+        return ratio * 2 * np.pi * self.frequency_hz * b.gamma * M_E / (self.n * E_CHARGE)
+
+
+def couple(beam, mode, n=1, rotation="co", conductivity=None) -> Coupled:
+    """Put a beam into a solved cold-cavity mode (``cavity.CavityMode``).
+
+    The field profile is the mode's own f(z), complex, from the start of the
+    profile; the coupling uses the wall radius where |f| peaks. q_ohmic from
+    ``cavity.ohmic_q`` (ideal copper unless a conductivity is given).
+    """
+    from .cavity import COPPER_CONDUCTIVITY, ohmic_q
+
+    f = np.asarray(mode.f, dtype=complex)
+    z = np.asarray(mode.z, dtype=float)
+    radius = float(np.interp(z[np.argmax(np.abs(f))], mode.profile.z, mode.profile.r))
+    lam = C / mode.frequency
+    zeta = np.pi * beam.beta_perp**2 / beam.beta_par * (z - z[0]) / lam
+    return Coupled(
+        m=mode.m,
+        p=mode.p,
+        n=int(n),
+        rotation=rotation,
+        beam=beam,
+        frequency_hz=float(mode.frequency),
+        q_diffractive=float(mode.q_diffractive),
+        q_ohmic=float(
+            ohmic_q(mode.m, mode.p, radius, mode.frequency, conductivity or COPPER_CONDUCTIVITY)
+        ),
+        radius_m=radius,
+        coupling=float(
+            coupling_factor(mode.m, mode.p, radius, beam.radius_m, s=n, rotation=rotation)
+        ),
+        length_eff_m=effective_length(z, f),
+        profile=tabulated(zeta, f, name=f"TE{mode.m},{mode.p} ({rotation})"),
+    )
+
+
+@dataclass(frozen=True)
+class OperatingPoint:
+    b_t: float
+    delta: float
+    F: float  # 0 if the beam cannot sustain the mode here
+    eta_perp: float
+    eta_el: float
+    power_w: float  # RF power generated in the cavity (before ohmic loss)
+
+
+def operating_point(cp: Coupled, b_t, **kw) -> OperatingPoint:
+    """Steady state of the fixed-field model at field B: F² = η⊥(F) I (Eq. 16)."""
+    d = float(cp.delta(b_t))
+    F = operating_amplitude(cp.current, d, cp.n, cp.profile, **kw)
+    eta = efficiency(F, d, cp.n, cp.profile, **kw) if F > 0 else 0.0
+    el = float(cp.beam.electronic_efficiency(eta))
+    return OperatingPoint(float(b_t), d, F, eta, el, el * cp.beam.voltage_v * cp.beam.current_a)
+
+
+def start_current_amps(cp: Coupled, b_t, n_electrons=8, **kw):
+    """Start current [A] against B [T] (inf where the beam gives no gain).
+
+    The small-signal limit is exact once the phase average resolves the
+    response's low harmonics, so 8 electrons suffice (tested against 128).
+    """
+    ist = start_current_numeric(cp.delta(b_t), cp.n, cp.profile, n_electrons=n_electrons, **kw)
+    return ist / cp.current_per_amp

@@ -6,7 +6,12 @@ import pytest
 from mugs import interaction as it
 
 # Peak transverse efficiency after optimising Δ, Gaussian profile (NOTES_DANLY_TEMKIN.md).
-DT_PEAKS = [(2, 0.22, 16.0, 0.72), (3, 0.15, 16.75, 0.57), (4, 0.09, 21.0, 0.45), (5, 0.055, 26.0, 0.36)]
+DT_PEAKS = [
+    (2, 0.22, 16.0, 0.72),
+    (3, 0.15, 16.75, 0.57),
+    (4, 0.09, 21.0, 0.45),
+    (5, 0.055, 26.0, 0.36),
+]
 
 
 @pytest.mark.parametrize(("n", "F", "mu", "eta"), DT_PEAKS)
@@ -49,10 +54,14 @@ def test_tabulated_and_phase_shifted_profiles():
     g = it.gaussian(16.0)
     z = np.linspace(g.start, g.end, 4001)
     tab = it.tabulated(z, g.f(z))
-    assert it.efficiency(0.22, 0.55, 2, tab) == pytest.approx(it.efficiency(0.22, 0.55, 2, g), abs=1e-5)
+    assert it.efficiency(0.22, 0.55, 2, tab) == pytest.approx(
+        it.efficiency(0.22, 0.55, 2, g), abs=1e-5
+    )
     shift = np.exp(1j * 2 * np.pi / 32)
     rot = it.tabulated(z, g.f(z) * shift)
-    assert it.efficiency(0.22, 0.55, 2, rot) == pytest.approx(it.efficiency(0.22, 0.55, 2, g), abs=1e-5)
+    assert it.efficiency(0.22, 0.55, 2, rot) == pytest.approx(
+        it.efficiency(0.22, 0.55, 2, g), abs=1e-5
+    )
 
 
 @pytest.mark.parametrize(("n", "mu"), [(1, 15.0), (2, 16.0), (3, 20.0)])
@@ -104,3 +113,92 @@ def test_rejects_bad_inputs():
         it.efficiency(0.1, 0.5, 0, it.gaussian(10.0))
     with pytest.raises(ValueError):
         it.efficiency(-0.1, 0.5, 2, it.gaussian(10.0))
+
+
+# --- Physical units ---------------------------------------------------------- #
+def test_normalised_current_reproduces_worked_example():
+    # Danly & Temkin p. 18: 241 GHz, TE11,2, n = 2, α = 1.5, 64.3 kV, 6 A,
+    # Rₑ = 1.82 mm, L = 1.26 cm: μ = 18.2, I = 6.35e-3. Their I comes out with the
+    # diffractive Q_D = 4800 (with Q_T = 3680 it would be 4.89e-3); see the docstring.
+    from mugs.constants import C
+    from mugs.modes import chi_prime, coupling_factor
+
+    beam = it.Beam(64.3e3, 1.5, 1.82e-3, 6.0)
+    lam = C / 241e9
+    radius = chi_prime(11, 2) * lam / (2 * np.pi)
+    assert np.pi * beam.beta_perp**2 / beam.beta_par * 1.26e-2 / lam == pytest.approx(18.2, abs=0.1)
+    g = coupling_factor(11, 2, radius, 1.82e-3, s=2, rotation="co")
+    cur = it.normalised_current(6.0, 4800, beam.gamma, beam.beta_perp, lam, 1.26e-2, 2, g)
+    assert cur == pytest.approx(6.35e-3, rel=0.01)
+
+
+def test_effective_length_of_gaussian():
+    z = np.linspace(-0.03, 0.03, 6001)
+    assert it.effective_length(z, 3 * np.exp(-((2 * z / 0.012) ** 2))) == pytest.approx(
+        0.012, rel=1e-6
+    )
+
+
+def test_ohmic_q_te0n_is_r_over_skin_depth():
+    from mugs.cavity import ohmic_q
+    from mugs.constants import MU_0
+
+    skin = np.sqrt(2 / (2 * np.pi * 140e9 * MU_0 * 5.8e7))
+    assert ohmic_q(0, 2, 0.01, 140e9) == pytest.approx(0.01 / skin, rel=1e-12)
+
+
+@pytest.fixture(scope="module")
+def w7x_coupled():
+    from mugs import cavity as cv
+    from mugs.reference import W7X_140GHZ as W
+
+    beam = it.Beam(
+        W["voltage_v"] - W["space_charge_depression_v"],
+        W["alpha"],
+        W["beam_radius_m"],
+        W["current_a"],
+    )
+    return it.couple(beam, cv.solve_mode(cv.w7x_cavity(), 28, 8))
+
+
+def test_w7x_coupling_numbers(w7x_coupled):
+    cp = w7x_coupled
+    assert cp.q_total < cp.q_diffractive < 860
+    assert 80e3 < cp.q_ohmic < 100e3  # ideal copper, TE28,8 at 140 GHz
+    assert 15 < cp.mu_eff < 21
+    assert float(cp.b_field(cp.delta(5.56))) == pytest.approx(5.56, rel=1e-12)
+
+
+def test_w7x_fixed_field_efficiency_is_plausible(w7x_coupled):
+    # Plausibility (M4), not validation: the cold-cavity profile and Q in a fixed
+    # field. Best over B at 40 A: η_el ≈ 0.28 near 5.61 T (2026-12-20). W7-X's
+    # design electronic efficiency is 0.35 at 5.56 T; the self-consistent model
+    # (M6) is the real test.
+    best = max(
+        (it.operating_point(w7x_coupled, b) for b in np.linspace(5.56, 5.66, 11)),
+        key=lambda op: op.eta_el,
+    )
+    assert 0.2 < best.eta_el < 0.4
+    assert 5.56 <= best.b_t <= 5.66
+    assert best.F**2 == pytest.approx(best.eta_perp * w7x_coupled.current, rel=1e-6)
+
+
+def test_w7x_start_current(w7x_coupled):
+    bs = np.linspace(5.50, 5.70, 21)
+    ist = it.start_current_amps(w7x_coupled, bs)
+    # The operating mode can start below the 40 A beam current somewhere in range,
+    ist_min = np.min(ist)
+    assert ist_min < 40
+    # the small-signal limit needs only a few electrons,
+    ref = it.start_current_amps(w7x_coupled, bs, n_electrons=128)
+    fin = np.isfinite(ref)
+    assert np.allclose(ist[fin], ref[fin], rtol=1e-5) and np.array_equal(np.isinf(ist), ~fin)
+    # and a counter-rotating beam couples (and so starts) far less easily.
+    ctr = it.couple(w7x_coupled.beam, _mode_of(w7x_coupled), rotation="counter")
+    assert np.min(it.start_current_amps(ctr, bs)) > ist_min
+
+
+def _mode_of(cp):
+    from mugs import cavity as cv
+
+    return cv.solve_mode(cv.w7x_cavity(), cp.m, cp.p)
