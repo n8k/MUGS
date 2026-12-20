@@ -86,6 +86,12 @@ power_cavity_exit_w = "RF power leaving the cavity, before internal losses [W]"
 efficiency_electronic = "power given up by the beam / beam power in the cavity"
 efficiency_output = "output power / (accelerating voltage x current), no depression"
 efficiency_total = "output power / power drawn, with depressed collector"
+# --- measured results (tests), when the specs above are design values ---
+frequency_measured_hz = "measured operating frequency [Hz]"
+power_measured_max_w = "highest measured output power [W]"
+efficiency_output_measured = "best measured output efficiency without depression"
+efficiency_total_measured = "best measured total efficiency with depressed collector"
+gaussian_content_measured = "measured Gaussian (TEM00) mode purity of the output beam"
 # --- output coupling, window, collector ---
 gaussian_content = "fraction of output power in the Gaussian mode"
 stray_fraction = "stray radiation inside the tube, fraction of power"
@@ -172,7 +178,7 @@ has_cavity_profile = "angles, lengths and roundings published, not the non-linea
 [th1507u]
 names = ["TH1507U", "W7-X 1.5 MW upgrade", "W7-X 140 GHz 1.5 MW"]
 facility = "Wendelstein 7-X; KIT, Thales"
-status = "design (2021)"
+status = "design (2021); built, tests reported in 2025 (leggieri2025th1507u, not yet read)"
 basis = "design"
 
 [th1507u.specs]
@@ -214,9 +220,9 @@ power_cavity_exit_w = "end of uptaper, with beam spreads; 1.9 MW for an ideal be
 # ---------------------------------------------------------------------------
 [th1511]
 names = ["TH1511", "WEST gyrotron", "Thales TH1511", "WEST 105 GHz 1 MW"]
-facility = "WEST (CEA Cadarache); designed by KIT, built by Thales"
-status = "built; prototype tested at KIT in short pulses"
-basis = "design"
+facility = "WEST (CEA Cadarache); designed by KIT and NKUA, built by Thales"
+status = "built (prototype late 2023 to early 2024); short-pulse tests at KIT FULGOR; long-pulse tests at CEA ongoing"
+basis = "mixed"
 
 [th1511.specs]
 frequency_hz = 104.92e9
@@ -231,6 +237,7 @@ cathode_voltage_v = 55e3
 body_voltage_v = 23e3
 accelerating_voltage_v = 78e3
 current_a = 45.0
+gun_type = "diode"
 b_cavity_t = 4.13
 b_reversed = true
 power_cavity_exit_w = 1.30e6
@@ -241,6 +248,11 @@ gaussian_content = 0.9885
 stray_fraction = 0.017
 window_material = "CVD diamond"
 collector_stages = 1
+frequency_measured_hz = 104.984e9
+power_measured_max_w = 1.2e6
+efficiency_output_measured = 0.35
+efficiency_total_measured = 0.46
+gaussian_content_measured = 0.966
 has_cavity_profile = false
 has_gun_geometry = false
 has_start_currents = false
@@ -248,14 +260,24 @@ has_startup = false
 
 [th1511.cite]
 "*" = "delpech2023west105"
+gun_type = "leggieri2026th1511"
+frequency_measured_hz = "leggieri2026th1511"
+power_measured_max_w = "leggieri2026th1511"
+efficiency_output_measured = "leggieri2026th1511"
+efficiency_total_measured = "leggieri2026th1511"
+gaussian_content_measured = "leggieri2026th1511"
 
 [th1511.notes]
 rotation = "counter-rotating TE-20,8 chosen to avoid a major gun redesign; field reversed vs TH1507/1509/1510"
-efficiency_output = "Table 1 'interaction efficiency ~28.5 percent' equals 1 MW / (78 kV x 45 A), so it is output efficiency"
+efficiency_output = "design. Table 1 'interaction efficiency ~28.5 percent' equals 1 MW / (78 kV x 45 A), so it is output efficiency"
 stray_fraction = "estimated 1 to 1.7 percent; upper value kept"
-status = "short-pulse tests at KIT: 1.2 MW, 46 percent (leggieri2026th1511, not yet read)"
+frequency_measured_hz = "1 ms pulses, non-depressed collector, KIT FULGOR"
+power_measured_max_w = "about 1.2 MW at 50 A (30 percent) in the text; Fig. 2 shows 1.15-1.2 MW at 43-49 A and 82-85 kV"
+efficiency_output_measured = "about 35 percent at 40 A in the text (Fig. 2 legend shows 38 and 43 A); the conclusions say 1.2 MW at 35 percent, which the text does not support"
+efficiency_total_measured = "3 ms pulses, 40 A, body voltage 26 kV, main coil 59.45 A: 1 MW at about 46 percent; 1.1 MW at 59.77 A"
+gaussian_content_measured = "above 96.6 percent, IR imaging; beam waist about 20 mm"
+general = "accelerating voltage scanned about 74-86 kV in the tests, above the 78 kV design; gun coil tuned between -9.73 and -8.73 A to adjust beam radius and alpha together. Still no published cavity profile, beam radius or alpha."
 
-# ---------------------------------------------------------------------------
 [eu170-1995]
 names = ["EU 170 GHz 1 MW CW gyrotron (1995 feasibility design)", "ITER EU home team 170 GHz TE28,8 design"]
 facility = "ITER (design study by FZK, CRPP, CEA)"
