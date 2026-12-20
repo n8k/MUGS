@@ -46,6 +46,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         Δ ↔ B. W7-X, cold profile, 40 A: best η_el = 0.28 at 5.61 T (0.84 MW) vs
         design 0.35; no steady state at 5.56 T in the fixed cold field.
         Complex-momentum integrator: no singularity at n = 1.
+  - [x] Full-orbit check (ROCK's test idea [@wu2025rock]): 63-electron probe
+        beam around one guiding centre, relativistic Boris (exact gyration) in a
+        Cartesian TE field, vs the slow-variable η⊥. Difference → 0 as β⊥²;
+        +0.004 (n = 1) and +0.012 (n = 2) at β⊥ = 0.2, +0.017 at W7-X's β⊥ (n = 1).
+        `src/mugs/fullorbit.py`, `research/NOTES_FULLORBIT.md`.
   - [x] Start currents I_ST(B) for TE28,8 and the six Kern neighbours, both
         rotations (`research/figures/make_start_currents.py`, table and reading in
         `research/NOTES_KERN_1996.md`). TE28,8 is hard-excited at 5.56 T (242 A);
@@ -90,9 +95,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Wu et al. 2025 (ROCK) read 2026-12-18 (`research/NOTES_WU_2025.md`); set
       its `mugs_status` to `fulltext` in Zotero [@wu2025rock]; import
       `kern1996coaxial` and `borie1991review` from the inbox. (Nate)
-- [ ] M4 test idea from ROCK: check the slow-variable electron equations against
-      MUGS-0's Boris pusher (Cartesian) in a fixed field, probe beam of ~63
-      electrons around one guiding centre [@wu2025rock].
 - [ ] Compute the cold resonance of ROCK's 2nd-harmonic TE₀₂ test cavity with
       MUGS-1 (≈ 96.5 GHz expected; geometry in `research/NOTES_WU_2025.md`).
 - [ ] Find literature that describes the basics of waveguide modes (TE, TM,
