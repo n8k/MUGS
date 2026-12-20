@@ -35,13 +35,22 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] Start current: Eq. 17/18 closed form, the n/μ → 0 universal curve
         (Eq. 20), and a numerical I_ST for any profile from the small-signal
         limit; numeric vs Eq. 17 agree to 1e-3 (n = 1–3).
-  - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`).
+  - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`), and the
+        I–μ map point with Δ optimised (`optimise_closure`). Check against the
+        paper's I–μ map (Fig. 5) at its worked example, μ = 18.2, I = 6.35e-3:
+        η⊥ = 0.421 vs 0.43 read from the figure (hard-excited). Full n = 2 map:
+        `research/figures/make_closure_map.py`.
   - [x] Physical mapping (`interaction.Beam`, `couple`, `operating_point`):
         ζ, effective length from ∫|f|²dz, total Q with ideal-copper Q_ohm, coupling,
         normalised current (Eq. 16 checked against the paper's worked example),
         Δ ↔ B. W7-X, cold profile, 40 A: best η_el = 0.28 at 5.61 T (0.84 MW) vs
         design 0.35; no steady state at 5.56 T in the fixed cold field.
         Complex-momentum integrator: no singularity at n = 1.
+  - [x] Full-orbit check (ROCK's test idea [@wu2025rock]): 63-electron probe
+        beam around one guiding centre, relativistic Boris (exact gyration) in a
+        Cartesian TE field, vs the slow-variable η⊥. Difference → 0 as β⊥²;
+        +0.004 (n = 1) and +0.012 (n = 2) at β⊥ = 0.2, +0.017 at W7-X's β⊥ (n = 1).
+        `src/mugs/fullorbit.py`, `research/NOTES_FULLORBIT.md`.
   - [x] Start currents I_ST(B) for TE28,8 and the six Kern neighbours, both
         rotations (`research/figures/make_start_currents.py`, table and reading in
         `research/NOTES_KERN_1996.md`). TE28,8 is hard-excited at 5.56 T (242 A);
@@ -68,9 +77,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       in Zotero [@pagonakis2025phaedra]. (Nate)
 - [ ] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
       set its `mugs_status` to `fulltext` in Zotero [@marti2024overall]. (Nate)
-- [ ] Check the energy-balance closure (done in M4, `operating_amplitude`) against
-      a Danly & Temkin I–μ map (Figs. 6–11) [@danly1986generalized]; needs the
-      figure digitised.
+- [ ] Compare MUGS's 2nd-harmonic I–μ map
+      (`research/figures/closure_map_n2.svg`, data in `closure_map_n2.csv`) with
+      Danly & Temkin's Fig. 5 by eye; note any region that differs by more than
+      one contour (0.1) [@danly1986generalized]. (Nate: needs the paper's figure)
 - [ ] M6 / R5b: book total energy (kinetic + space-charge potential) at the
       cavity entrance and exit and in K0; add a test that the kinetic-only and
       total-energy losses differ by the potential change (MODEL.md §0.7).
@@ -85,9 +95,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Wu et al. 2025 (ROCK) read 2026-12-18 (`research/NOTES_WU_2025.md`); set
       its `mugs_status` to `fulltext` in Zotero [@wu2025rock]; import
       `kern1996coaxial` and `borie1991review` from the inbox. (Nate)
-- [ ] M4 test idea from ROCK: check the slow-variable electron equations against
-      MUGS-0's Boris pusher (Cartesian) in a fixed field, probe beam of ~63
-      electrons around one guiding centre [@wu2025rock].
 - [ ] Compute the cold resonance of ROCK's 2nd-harmonic TE₀₂ test cavity with
       MUGS-1 (≈ 96.5 GHz expected; geometry in `research/NOTES_WU_2025.md`).
 - [ ] Find literature that describes the basics of waveguide modes (TE, TM,

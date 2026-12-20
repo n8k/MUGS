@@ -30,7 +30,8 @@ detailed. Nothing here is design-grade.
 | `beam` | Relativistic kinematics, cyclotron frequency, adiabatic α compression, mirror limit | 28 GHz/T, round-trip identities |
 | `orbit` | Single-electron relativistic Boris pusher | energy conservation (~1e-15), Larmor radius, adiabatic theory |
 | `modes` | TE_{m,p} cutoff, caustic, beam–wave coupling, resonance check | W7-X 140 GHz gyrotron |
-| `interaction` | Fixed-field interaction (MUGS-2, M4): Danly & Temkin slow-variable equations for harmonic n, η⊥ with Δ optimised, start currents, F² = η⊥ I closure; a beam in a cold-cavity mode in physical units (η_el, power, I_ST in A vs B) | Danly & Temkin peaks n = 2–5 (0.716 / 0.568 / 0.450 / 0.362 vs 0.72 / 0.57 / 0.45 / 0.36); small-signal I_ST vs their Eq. 17 to 1e-3; their worked example's μ and I |
+| `interaction` | Fixed-field interaction (MUGS-2, M4): Danly & Temkin slow-variable equations for harmonic n, η⊥ with Δ optimised, start currents, F² = η⊥ I closure; a beam in a cold-cavity mode in physical units (η_el, power, I_ST in A vs B) | Danly & Temkin peaks n = 2–5 (0.716 / 0.568 / 0.450 / 0.362 vs 0.72 / 0.57 / 0.45 / 0.36); small-signal I_ST vs their Eq. 17 to 1e-3; their worked example's μ and I, and its η⊥ = 0.43 read from the I–μ map (0.421 via the closure) |
+| `fullorbit` | Test harness: a probe beam pushed with the relativistic Boris scheme (E and B, exact gyration) through a Cartesian TE field, for checking `interaction` | slow-variable η⊥ reproduced; difference → 0 as β⊥² (0.004 / 0.012 for n = 1 / 2 at β⊥ = 0.2) [@wu2025rock] |
 
 ### Benchmark: W7-X 140 GHz / 1 MW gyrotron (TE28,8)
 
