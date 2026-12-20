@@ -19,6 +19,8 @@ on why it works [@qin2013boris].
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from .beam import gamma_from_kinetic, split_momentum
@@ -47,15 +49,26 @@ def electron_on_field_line(magnet, r_gc, z, t_ev, alpha, phase=0.0):
 
 
 def boris_push(x, u, b, dt):
-    """One relativistic Boris step in a pure magnetic field (E = 0)."""
-    gamma = np.sqrt(1.0 + np.dot(u, u) / C**2)
-    t = QM * dt / (2.0 * gamma) * b
-    s = 2.0 * t / (1.0 + np.dot(t, t))
-    u_prime = u + np.cross(u, t)
-    u_new = u + np.cross(u_prime, s)
-    gamma_new = np.sqrt(1.0 + np.dot(u_new, u_new) / C**2)
-    x_new = x + u_new / gamma_new * dt
-    return x_new, u_new
+    """One relativistic Boris step in a pure magnetic field (E = 0).
+
+    Written out in Python floats: for 3-vectors, np.cross and np.dot cost far
+    more in call overhead than in arithmetic, and the push runs ~10^4 times
+    per orbit.
+    """
+    ux, uy, uz = float(u[0]), float(u[1]), float(u[2])
+    c2 = C**2
+    gamma = math.sqrt(1.0 + (ux * ux + uy * uy + uz * uz) / c2)
+    f = QM * dt / (2.0 * gamma)
+    tx, ty, tz = f * float(b[0]), f * float(b[1]), f * float(b[2])
+    g = 2.0 / (1.0 + (tx * tx + ty * ty + tz * tz))
+    sx, sy, sz = g * tx, g * ty, g * tz
+    px, py, pz = ux + (uy * tz - uz * ty), uy + (uz * tx - ux * tz), uz + (ux * ty - uy * tx)
+    nx, ny, nz = ux + (py * sz - pz * sy), uy + (pz * sx - px * sz), uz + (px * sy - py * sx)
+    h = dt / math.sqrt(1.0 + (nx * nx + ny * ny + nz * nz) / c2)
+    return (
+        np.array([x[0] + nx * h, x[1] + ny * h, x[2] + nz * h]),
+        np.array([nx, ny, nz]),
+    )
 
 
 def track(magnet, x0, u0, z_stop, steps_per_turn=40, b_max=None,

@@ -72,6 +72,41 @@ def test_adiabatic_alpha_roundtrip_and_mirror():
     assert np.isnan(beam.adiabatic_alpha(1.3, 5.56, b_m * 1.01))
 
 
+def test_point_field_matches_vector_path():
+    # field_xyz's single-point fast path must agree with the broadcast path.
+    mag = magnet.illustrative_w7x_magnet()
+    pts = np.array([[0.01, 0.0, 0.0], [0.003, -0.004, -0.2], [0.02, 0.03, 0.15], [1e-12, 0, 0.1]])
+    batch = mag.field_xyz(pts)
+    for p, b in zip(pts, batch, strict=True):
+        assert np.allclose(mag.field_xyz(p), b, rtol=1e-13, atol=1e-15)
+
+
+def test_filament_cache_follows_coil_changes():
+    mag = magnet.illustrative_w7x_magnet()
+    b1 = mag.on_axis(0.0)
+    for c in mag.coils:
+        c.ampere_turns *= 2
+    assert mag.on_axis(0.0) == pytest.approx(2 * b1, rel=1e-12)
+    mag.coils[0].length *= 1.1
+    assert mag.on_axis(0.0) != pytest.approx(2 * b1, rel=1e-6)
+
+
+def test_boris_push_matches_vector_formula():
+    # The float-arithmetic push equals the textbook vector form.
+    from mugs.constants import C
+    rng = np.random.default_rng(1)
+    for _ in range(5):
+        x, u, b = rng.normal(size=3), rng.normal(size=3) * 1e8, rng.normal(size=3) * 5
+        dt = 1e-13
+        gamma = np.sqrt(1 + u @ u / C**2)
+        tv = orbit.QM * dt / (2 * gamma) * b
+        s = 2 * tv / (1 + tv @ tv)
+        u_new = u + np.cross(u + np.cross(u, tv), s)
+        x_new = x + u_new / np.sqrt(1 + u_new @ u_new / C**2) * dt
+        xg, ug = orbit.boris_push(x, u, b, dt)
+        assert np.allclose(ug, u_new, rtol=1e-14) and np.allclose(xg, x_new, rtol=1e-14)
+
+
 # --- Orbit vs adiabatic theory -------------------------------------------- #
 def test_boris_conserves_energy_and_gyroradius_uniform_field():
     coil = magnet.Coil("long", 0.5, 0.51, 0.0, 20.0, 5e6, n_r=1, n_z=800)
