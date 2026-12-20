@@ -85,6 +85,20 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Borie 1991 (KfK 4898) being read (`research/NOTES_BORIE_1991.md`);
       import `borie1991review` from the inbox and update its `mugs_status`
       when finished [@borie1991review]. (Nate)
+- [ ] Kern 1996 first pass (Chapters 1–3, 8) done 2026-12-20
+      (`research/NOTES_KERN_1996.md`) [@kern1996coaxial]. Next: import the
+      11 new inbox entries from its reading list (Nate); confirm which
+      Iatrou et al. 1995 Kern cites for the 65–70 % collector figure; find
+      DOIs for `iatrou1995iterfeasibility` and `correa1993spacecharge`;
+      Chapters 4–7 and appendices (English translation round 2, optional).
+- [ ] Open question from the Kern notes: his worked example (p. 28) gives
+      I_lim = 77 A, but Eq. (2.25) with the stated inputs gives about 60 A.
+      Find out which input differs (Ganguly & Chu 1984 may show it).
+- [ ] C1 / mugs-web add-ons from Kern Ch. 2 (cheap, no new physics): Fresnel
+      parameter C_F (2.13), Q_min (2.16), mean and peak wall loading (2.18)
+      at a given power, limiting current (2.25) with the I_B ≤ I_lim/2 check,
+      first-order and self-consistent voltage depression (2.24). W7-X values
+      in `research/NOTES_KERN_1996.md` (Q4) become test targets.
 - [ ] Optional MUGS-1 check: Borie's Table 1 TE0,3,q cavities (pp. 13-14);
       row 1 gave 140.224 GHz / Q 831 vs 140.23 / 851 (inputs only approximate
       in the report).
@@ -126,7 +140,12 @@ bibliography), then update the item here.
       (Table 1) [@wu2025rock].
       English: the IEEE MTT 1996 paper on corrugated inner conductors
       [@iatrou1996corrugated] and the FZKA 5813 ITER coaxial final report
-      [@thumm1996itercoaxial] (2026-12-18). Kern thesis translation in progress.
+      [@thumm1996itercoaxial] (2026-12-18). Kern thesis: Chapters 1–3 and 8
+      read in English (private translation, 2026-12-20); coaxial depression
+      and limiting current (Eqs. 2.26, 2.27) and the coaxial power bound
+      (2.31) noted in `research/NOTES_KERN_1996.md`; more coaxial sources in
+      the inbox (`nusinovich1994coaxial`, `barroso1992te427`,
+      `correa1993spacecharge`).
 
 ## Outreach
 
