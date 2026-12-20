@@ -107,7 +107,12 @@ compromise between the two families.
 | TE₂₉,₈ | azimuthal neighbour | +2.04 % | **0.96** | 0.48 |
 
 Read it this way: the W7-X beam radius almost switches off the co-rotating
-TE₂₅,₉ and TE₂₆,₉, exactly Kern's point. It does nothing against the
+TE₂₅,₉ and TE₂₆,₉, exactly Kern's point. The same family matters for the
+counter-rotating version too: in the 170 GHz TE₂₈,₈ design of Iatrou et al.
+1995 (same mode, smaller radius), the main competitor is the
+counter-rotating TE₂₅,₉, only 622 MHz away, and the beam is moved from the
+coupling peak (8.29 mm) out to 8.40 mm to cut its relative coupling from
+0.97 to 0.71 (`NOTES_IATROU_1995.md`). It does nothing against the
 azimuthal neighbours TE₂₇,₈ and TE₂₉,₈, which couple as well as the operating
 mode. (The counter-rotating column shows that the filter only works for one
 rotation sense; counter-rotating modes are weaker partners for other reasons,
@@ -220,14 +225,21 @@ L = 14.5 mm flat section, λ₀ = 2.14 mm, χ = 60.10, m = 28, I_B = 40 A,
   lowered self-consistently. MODEL.md already has 5.5 kV and the published
   5.7 kV [@gantenbein_w7x_iaea]; the published value sits between the two
   estimates.
-- **Limiting current** (2.25): **I_lim ≈ 79 A**, so the 40 A beam is at
-  I_lim/2, right at Kern's practical limit (2.29).
-- **Not reproduced:** Kern's own worked example (p. 28: β∥0 = 0.28,
-  R_o/R_e = 2, U_K = 79 kV, I_B = 36 A) quotes |ΔU| = 5.6 kV and
-  I_lim = 77 A. From Eqs. (2.24) and (2.25) with those inputs Claude gets
-  5.3 kV (first order) to 6.2 kV (self-consistent) and **I_lim = 60 A**
-  (62 A with the exact form). The 77 A is not reproduced; perhaps a different
-  β∥0 or radius ratio was used than stated. Open.
+- **Limiting current** (2.25): **I_lim ≈ 79–99 A**. 79 A if α = 1.3 is the
+  pitch factor of the undepressed beam; 99 A if α = 1.3 is the cavity value
+  after depression (the convention that explains Kern's own example, next
+  item). Either way the 40 A beam is at or below I_lim/2 (2.29). Which
+  convention MUGS's W7-X α uses is to be stated (TODO).
+- **Kern's worked example, resolved 2026-12-20.** His example (p. 28:
+  "β∥0 = 0.28", R_o/R_e = 2, U_K = 79 kV, I_B = 36 A, |ΔU| = 5.6 kV,
+  I_lim = 77 A) is the EU 170 GHz ITER design of Iatrou et al. 1995
+  (Table 3 there: the same 5.6 kV and 77 A; `NOTES_IATROU_1995.md`). There,
+  α = 1.5 is the pitch factor **in the cavity after depression** (beam
+  energy 73.4 keV). The undepressed beam with the same transverse momentum
+  has β∥0 = 0.300 (α = 1.33), and Eq. (2.25) then gives **77.5 A**, matching
+  both papers. The "0.28" in Kern's text is the β∥ for α = 1.5 at the full
+  79 kV, which is not the β∥0 the formula wants. With the depressed β∥
+  (0.269), Eq. (2.24) gives 5.55 kV, matching the 5.6 kV.
 
 ## Nate's notes (paraphrased) with comments
 
@@ -492,9 +504,10 @@ DOIs found 2026-12-20 where they exist:
   doi 10.1007/BF01010704 → coaxial cavities.
 - Iatrou et al. 1995, EU feasibility study of a 170 GHz / 1 MW CW gyrotron
   for ITER, IJIMW 16(6) 1129–1158 (Kern a co-author) → depressed collector,
-  65–70 %. (Kern's other "Iatrou et al. 1995" is a 165 GHz coaxial
-  conference paper; the collector citation is probably the feasibility
-  study. To confirm.)
+  65–70 %. Confirmed 2026-12-20: the feasibility study gives about 0.65
+  system efficiency with a one-stage collector and 0.70 with two stages
+  (its Eq. 3, Fig. 6). (Kern's other "Iatrou et al. 1995" is a 165 GHz
+  coaxial conference paper.)
 - Nusinovich 1981, *Mode interaction in gyrotrons*, Int. J. Electronics
   51(4) 457–474, doi 10.1080/00207218108901349; Dumbrajs 1993, review of
   Soviet mode-competition theory, chapter 4 of Edgcombe (ed.), *Gyrotron
