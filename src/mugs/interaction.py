@@ -283,6 +283,57 @@ def operating_amplitude(current, delta, n, profile, n_scan=120, **kw):
     return 0.0
 
 
+@dataclass(frozen=True)
+class ClosureOptimum:
+    eta: float  # η⊥ at the best detuning, with F from the energy balance
+    delta: float
+    F: float
+
+
+def optimise_closure(current, n, profile, delta_range=(-0.5, 1.5), n_delta=41, n_F=16, **kw):
+    """Best η⊥ over Δ for a normalised current I, F from F² = η⊥(F, Δ) I.
+
+    One point of Danly and Temkin's I–μ maps (efficiency with Δ optimised at
+    given current, Figs. 6-11). At a steady state η⊥ = F²/I, so each Δ needs
+    only its root: a coarse scan in F from √I down brackets the largest root
+    (the high-field branch, as in ``operating_amplitude``), a bisection that
+    runs all Δ at once refines it, and the best Δ is then refined alone.
+    Returns ClosureOptimum(0, nan, 0) if no Δ in range sustains a field.
+    """
+    deltas = np.linspace(*delta_range, n_delta)
+    f_max = 1.01 * np.sqrt(current)
+    Fs = np.linspace(f_max, f_max / n_F, n_F)
+    bal = efficiency(Fs[:, None], deltas[None, :], n, profile, **kw) * current - Fs[:, None] ** 2
+    lo = np.full(n_delta, np.nan)  # F with balance > 0
+    hi = np.full(n_delta, np.nan)  # F with balance < 0
+    for j in range(n_delta):
+        k = np.nonzero((bal[:-1, j] < 0) & (bal[1:, j] > 0))[0]
+        if k.size:
+            hi[j], lo[j] = Fs[k[0]], Fs[k[0] + 1]
+    ok = np.isfinite(lo)
+    if not ok.any():
+        return ClosureOptimum(0.0, float("nan"), 0.0)
+    lo, hi, d = lo[ok], hi[ok], deltas[ok]
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        pos = efficiency(mid, d, n, profile, **kw) * current - mid**2 > 0
+        lo, hi = np.where(pos, mid, lo), np.where(pos, hi, mid)
+    roots = (lo + hi) / 2
+    j = int(np.argmax(roots))
+    step = deltas[1] - deltas[0]
+
+    def neg_eta(dl):
+        return -(operating_amplitude(current, dl, n, profile, n_scan=n_F, **kw) ** 2) / current
+
+    res = minimize_scalar(
+        neg_eta, bounds=(d[j] - step, d[j] + step), method="bounded", options=dict(xatol=1e-5)
+    )
+    if -res.fun > roots[j] ** 2 / current:
+        F = operating_amplitude(current, res.x, n, profile, n_scan=n_F, **kw)
+        return ClosureOptimum(F**2 / current, float(res.x), F)
+    return ClosureOptimum(float(roots[j] ** 2 / current), float(d[j]), float(roots[j]))
+
+
 # --------------------------------------------------------------------------- #
 # Physical units: a beam in a cold-cavity mode
 # --------------------------------------------------------------------------- #

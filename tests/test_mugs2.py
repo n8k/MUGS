@@ -202,3 +202,22 @@ def _mode_of(cp):
     from mugs import cavity as cv
 
     return cv.solve_mode(cv.w7x_cavity(), cp.m, cp.p)
+
+
+def test_closure_reproduces_worked_example_reading_of_fig5():
+    # Danly & Temkin p. 18: at μ = 18.2, I = 6.35e-3 (2nd harmonic), Fig. 5 (the
+    # I–μ map, Δ optimised) gives η⊥ = 0.43. MUGS: 0.421 (2026-12-20), hard-excited.
+    prof = it.gaussian(18.2)
+    opt = it.optimise_closure(6.35e-3, 2, prof, delta_range=(0.1, 0.7), n_delta=13)
+    assert opt.eta == pytest.approx(0.43, abs=0.015)
+    assert opt.F**2 == pytest.approx(opt.eta * 6.35e-3, rel=1e-9)
+    assert it.efficiency(opt.F, opt.delta, 2, prof) == pytest.approx(opt.eta, abs=1e-6)
+    assert it.start_current(opt.delta, 18.2, 2) > 6.35e-3  # beyond the start-current line
+
+
+def test_closure_below_minimum_start_current_gives_no_field():
+    # Far below I_MIN no detuning sustains an oscillation from noise or otherwise.
+    opt = it.optimise_closure(
+        0.05 * it.min_start_current(18.2, 2).value, 2, it.gaussian(18.2), n_delta=9
+    )
+    assert opt.eta == 0.0 and opt.F == 0.0

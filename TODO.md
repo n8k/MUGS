@@ -35,7 +35,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] Start current: Eq. 17/18 closed form, the n/μ → 0 universal curve
         (Eq. 20), and a numerical I_ST for any profile from the small-signal
         limit; numeric vs Eq. 17 agree to 1e-3 (n = 1–3).
-  - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`).
+  - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`), and the
+        I–μ map point with Δ optimised (`optimise_closure`). Check against the
+        paper's I–μ map (Fig. 5) at its worked example, μ = 18.2, I = 6.35e-3:
+        η⊥ = 0.421 vs 0.43 read from the figure (hard-excited). Full n = 2 map:
+        `research/figures/make_closure_map.py`.
   - [x] Physical mapping (`interaction.Beam`, `couple`, `operating_point`):
         ζ, effective length from ∫|f|²dz, total Q with ideal-copper Q_ohm, coupling,
         normalised current (Eq. 16 checked against the paper's worked example),
@@ -68,9 +72,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       in Zotero [@pagonakis2025phaedra]. (Nate)
 - [ ] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
       set its `mugs_status` to `fulltext` in Zotero [@marti2024overall]. (Nate)
-- [ ] Check the energy-balance closure (done in M4, `operating_amplitude`) against
-      a Danly & Temkin I–μ map (Figs. 6–11) [@danly1986generalized]; needs the
-      figure digitised.
+- [ ] Compare MUGS's 2nd-harmonic I–μ map
+      (`research/figures/closure_map_n2.svg`, data in `closure_map_n2.csv`) with
+      Danly & Temkin's Fig. 5 by eye; note any region that differs by more than
+      one contour (0.1) [@danly1986generalized]. (Nate: needs the paper's figure)
 - [ ] M6 / R5b: book total energy (kinetic + space-charge potential) at the
       cavity entrance and exit and in K0; add a test that the kinetic-only and
       total-energy losses differ by the potential change (MODEL.md §0.7).

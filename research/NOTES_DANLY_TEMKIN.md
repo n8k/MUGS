@@ -150,6 +150,20 @@ Small-signal start current from the nonlinear equations matches Eq. 17 to
 1e-3 once the Gaussian is integrated past ±1.5 μ (Eq. 17 is for the
 untruncated profile; with the figures' e⁻³ window the difference is ~10 %).
 
+**Closure check against the I–μ map (M4, 2026-12-20).** With F set by the
+energy balance F² = η⊥ I and Δ optimised (`interaction.optimise_closure`), the
+worked example's point μ = 18.2, I = 6.35×10⁻³ gives η⊥ = 0.421 at Δ = 0.336,
+F = 0.052; the paper reads 0.43 from Fig. 5. The point lies beyond the
+start-current line (I_ST = 1.6×10⁻² at that Δ): hard excitation, as for most
+of the high-efficiency region. MUGS's whole n = 2 map is in
+`research/figures/closure_map_n2.svg` (data: `closure_map_n2.csv`) for a
+side-by-side look at Fig. 5. At high current and long μ (μ ≳ 22,
+I ≳ 0.03) the contours wiggle. There the best Δ jumps between two branches
+(about 0.5 and 0.4) and η⊥ dips between them by up to 0.2 (e.g. 0.70 → 0.48 →
+0.68 across μ at I = 0.068): the electrons overbunch in a long, strong field.
+Since η⊥ = F²/I at a steady state, the largest root is also the most
+efficient one at each Δ, so the dip is not an artefact of the root choice.
+
 **Which Q goes into I (found 2026-12-20).** The worked example below quotes
 I = 6.35×10⁻³. MUGS reproduces it to 0.4 % with the *diffractive* Q_D = 4800;
 with the total Q_T = 3680 it gives 4.89×10⁻³ (μ = 18.25 either way). The energy
