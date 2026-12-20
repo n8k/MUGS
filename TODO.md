@@ -9,12 +9,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 ## Approvals and project admin
 
 - [ ] Re-approve `docs/PROJECT.md` (R18, M4 and a decision added 2026-12-18). (Nate)
-- [ ] Delete merged branches on GitHub (the session proxy cannot): `claude/`
-      `antonione-g2`, `bib-todo-checks`, `danly-temkin-notes`, `marti-notes`,
-      `model-avramidis-th1507u`, `model-koppenburg-confirmations`, `model-phaedra`,
-      `mugs1-cavity`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
-      `reference-verified-values`, `todo-longpulse`, `other-gyrotrons` (its
-      approval commit is carried over in the M2 close-out PR).
+- [ ] Delete merged branches on GitHub (the session proxy cannot). All checked
+      merged into `main` on 2026-12-20 (`other-gyrotrons`' one extra commit is
+      superseded): `claude/` `antonione-g2`, `arch-array-ensemble`,
+      `bib-todo-checks`, `borie-notes`, `ci-elitedesk-default`, `coaxial-sources`,
+      `danly-temkin-notes`, `euridice-notes`, `m3-ci-fixes`, `m3-close`,
+      `m3-mugs-web`, `marti-notes`, `model-avramidis-th1507u`,
+      `model-koppenburg-confirmations`, `model-phaedra`, `mugs1-cavity`,
+      `other-gyrotrons`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
+      `reference-verified-values`, `rock-notes`, `todo-longpulse`. (Nate)
 - [ ] Re-approve `docs/ARCHITECTURE.md` (array-backed electron ensembles; EliteDesk GPU option and revisit triggers, 2026-12-18). (Nate)
 
 ## Milestones (next up)
@@ -26,8 +29,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
 - [ ] M3 follow-ups (not blocking M4):
   - [ ] Measure on the Pi: idle RAM per tier, W7-X run time (timeout is 90 s).
-  - [ ] Slim the image (matplotlib pulls in Tk and X11 libraries, ~835 MB
-        unpacked) without breaking cache hits.
 - [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
@@ -172,6 +173,12 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
       #184, #188). Testing and production deployed on the Pi and probed; both
       `/healthz` return `ok` on `0.1.0`. Form and `/api/run` run the chain to
       the cavity: W7-X 140.201 GHz, Q = 854.
+- [x] 2026-12-20 — Image slimmed 835 → 811 MB: matplotlib without Tk (drops
+      tcl, tk, tkinter, libX11, wayland), a variant cache.nixos.org has for both
+      systems, so nothing builds from source. What is left is not worth a source
+      rebuild: openblas is in the image three times (`openblas`, `blas-3`,
+      `lapack-3`, ~105 MB; fixing it rebuilds NumPy and SciPy) and Pillow's AVIF
+      support pulls in glib and libaom (~27 MB; no override, rebuilds Pillow).
 - [x] 2026-12-18 — `docs/PROJECT.md` re-approved (R4/M4 Danly & Temkin target; G7 other
       gyrotrons; R17; future-capabilities non-goal; two decisions).
 - [x] 2026-12-15 — **M2 MUGS-1 cold cavity** (PR #4). Published TH1507 profile:
