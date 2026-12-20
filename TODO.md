@@ -36,11 +36,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         (Eq. 20), and a numerical I_ST for any profile from the small-signal
         limit; numeric vs Eq. 17 agree to 1e-3 (n = 1–3).
   - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`).
-  - [ ] Physical mapping: F, μ, Δ and normalised current I from the beam
-        (V, α, R_e, I_b), B and the cold-cavity f(z), Q; η_el. Then the W7-X
-        field profile from M2 should give a plausible efficiency.
-  - [ ] Start currents I_ST(V or B) for TE28,8 and neighbours (PROJECT.md R18;
-        MODEL.md §3.9 E2), with the W7-X operating point marked.
+  - [x] Physical mapping (`interaction.Beam`, `couple`, `operating_point`):
+        ζ, effective length from ∫|f|²dz, total Q with ideal-copper Q_ohm, coupling,
+        normalised current (Eq. 16 checked against the paper's worked example),
+        Δ ↔ B. W7-X, cold profile, 40 A: best η_el = 0.28 at 5.61 T (0.84 MW) vs
+        design 0.35; no steady state at 5.56 T in the fixed cold field.
+        Complex-momentum integrator: no singularity at n = 1.
+  - [x] Start currents I_ST(B) for TE28,8 and the six Kern neighbours, both
+        rotations (`research/figures/make_start_currents.py`, table and reading in
+        `research/NOTES_KERN_1996.md`). TE28,8 is hard-excited at 5.56 T (242 A);
+        TE27,8 co can start there (27 A).
   - [ ] Chain stage and mugs-web: efficiency vs Δ, start-current curves.
 
 ## Research
