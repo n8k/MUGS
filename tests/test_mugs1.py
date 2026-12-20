@@ -161,3 +161,16 @@ def test_borie_te10_4_published_cavity():
     mode = cv.solve_mode(prof, 10, 4)
     assert mode.frequency == pytest.approx(140.128e9, rel=1e-4)
     assert mode.q_diffractive == pytest.approx(590, rel=0.03)
+
+
+def test_iatrou_te28_8_cavity():
+    """EU 170 GHz ITER design, Iatrou et al. 1995 Fig. 8 and Table 3.
+
+    Frequency 170.004 GHz (their hot value) and Q0 = 1220. MUGS's sharp
+    corners (no 4 mm parabolic smoothing) give Q about 10 percent high;
+    research/NOTES_IATROU_1995.md.
+    """
+    prof = cv.CavityProfile.from_angles(16.89e-3, 16e-3, 3.5, 12.5e-3, 15e-3, 4.5, "Iatrou TE28,8")
+    mode = cv.solve_mode(prof, 28, 8)
+    assert mode.frequency == pytest.approx(170.004e9, rel=1e-4)
+    assert mode.q_diffractive == pytest.approx(1220, rel=0.15)

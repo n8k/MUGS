@@ -109,9 +109,37 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       Iatrou et al. 1995 Kern cites for the 65–70 % collector figure; find
       DOIs for `iatrou1995iterfeasibility` and `correa1993spacecharge`;
       Chapters 4–7 and appendices (English translation round 2, optional).
-- [ ] Open question from the Kern notes: his worked example (p. 28) gives
-      I_lim = 77 A, but Eq. (2.25) with the stated inputs gives about 60 A.
-      Find out which input differs (Ganguly & Chu 1984 may show it).
+- [ ] Fetch the free NRL memorandum reports by Fliflet et al. (DTIC was down
+      for maintenance on 2026-12-20; retry later) (Nate):
+      NRL MR-5881 (1987), self-consistent field model for the complex-cavity
+      gyrotron, https://apps.dtic.mil/sti/pdfs/ADA184983.pdf, and NRL MR-6746
+      (1990), time-dependent multimode simulation of gyrotron oscillators,
+      https://apps.dtic.mil/sti/pdfs/ADA229861.pdf. Free stand-ins for the
+      paywalled Fliflet et al. 1982 (Int. J. Electronics 53(6) 505–521,
+      doi 10.1080/00207218108901545), the theory behind Borie's and Kern's
+      Ch. 3; MR-6746 is for C4 (multimode). Public release; a contractor
+      co-author, so paraphrase in repo notes until the terms are checked.
+- [ ] State the pitch-factor convention in MODEL.md §2.6 (BeamState) and
+      `reference.py`: is W7-X's α = 1.3 the cavity value after voltage
+      depression or the undepressed value? It moves the W7-X limiting
+      current between about 79 A and 99 A. Iatrou et al. 1995 use the
+      depressed (cavity) value, which resolved Kern's 77 A example
+      (`research/NOTES_KERN_1996.md`, Q4).
+- [ ] Iatrou et al. 1995 (EU 170 GHz ITER design) read 2026-12-20
+      (`research/NOTES_IATROU_1995.md`): complete cavity, beam and gun data;
+      MUGS-1 reproduces its frequency (170.002 vs 170.004 GHz) and coupling
+      peak (8.28 vs 8.29 mm) but gives Q = 1345 vs 1220 (+10 %, probably the
+      4 mm parabolic smoothing MUGS does not model). Candidate second
+      benchmark alongside the TH1511; it also has a self-consistent
+      start-current plot (Fig. 11) and a start-up simulation (Fig. 12) for
+      R18 and C4. Follow-up: model the parabolic smoothing in
+      `CavityProfile` and recheck Q.
+- [ ] Gyrotron catalogue `data/gyrotrons.toml` (started 2026-12-20): make
+      `src/mugs/reference.py` read it so W7-X values live in one place; add
+      `tex.mugs_gyrotron` tags in Zotero for sources with specs; fill entries
+      as sources are read (TH1511 from leggieri2026th1511, FZK coaxial from
+      Kern Ch. 7, TCV, MIT 330 GHz). Possible later: a generated Markdown or
+      web table, and mugs-web presets from the catalogue.
 - [ ] C1 / mugs-web add-ons from Kern Ch. 2 (cheap, no new physics): Fresnel
       parameter C_F (2.13), Q_min (2.16), mean and peak wall loading (2.18)
       at a given power, limiting current (2.25) with the I_B ≤ I_lim/2 check,
@@ -152,7 +180,11 @@ bibliography), then update the item here.
 - [ ] **Second benchmark tube:** choose between the 792 GHz DNP gyrotron
       (operating point, frequency and start-up curve published; cavity profile
       only as a plot) [@pagonakis2025phaedra] and the TCV dual-frequency
-      gyrotron [@marti2024overall].
+      gyrotron [@marti2024overall]. New lead candidate (2026-12-20): the
+      WEST TH1511, a 105 GHz TE-20,8 sister of the W7-X tube with a
+      published design point (counter-rotating mode, reversed field)
+      [@delpech2023west105]; cavity profile, beam radius and alpha still
+      needed, possibly in [@leggieri2026th1511] (Nate searching).
 - [ ] Coaxial sources found 2026-12-18: Kern 1996 thesis (SELFT, coaxial
       geometry; German) [@kern1996coaxial]; ROCK's TE₂₈,₁₆ coaxial benchmark
       (Table 1) [@wu2025rock].
