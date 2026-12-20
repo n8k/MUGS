@@ -25,12 +25,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         layout is still wanted for mugs.
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
-- [ ] M3 follow-ups (not blocking M4):
-  - [ ] Pi W7-X run takes 57 s of the 90 s timeout (2026-12-20; ~8 s on x86):
-        too little margin. Get the per-stage `timings` from `/api/run` on the Pi,
-        separate the forkserver cold start from the run, then speed up the slow
-        stage or raise the timeout. Measured 2026-12-20: idle 36 MiB before the
-        first run, 210 MiB after (forkserver with mugs preloaded).
 - [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
@@ -190,6 +184,10 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-20 — Pi run time (PR #28): an uncached W7-X request takes 16 s
+      (was 57 s) against the 90 s timeout; chain stages orbit 4.2 s (was 22–24),
+      cavity 6.5 s (was 21–23), the rest about 1 s; plots and transfer about 4.5 s.
+      Memory: 36 MiB idle per tier, 210 MiB after a run.
 - [x] 2026-12-20 — `docs/PROJECT.md` (R18, M4 start currents, decision) and
       `docs/ARCHITECTURE.md` (M3 details, array-backed ensembles, compute hosts)
       approved. (Nate)
