@@ -12,7 +12,18 @@
     let
       inherit (nixpkgs) lib;
       systems = [ "aarch64-linux" "x86_64-linux" ];
-      forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      # matplotlib without its Tk backend: the app renders SVG with Agg, and dropping Tk
+      # removes tcl, tk and tkinter (~23 MB) from the image. This variant is in
+      # cache.nixos.org for both systems, so nothing is built from source.
+      noTk = _: prev: {
+        pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+          (_: pyPrev: { matplotlib = pyPrev.matplotlib.override { enableTk = false; }; })
+        ];
+      };
+      forAllSystems = f: lib.genAttrs systems (system: f (import nixpkgs {
+        inherit system;
+        overlays = [ noTk ];
+      }));
 
       # Only what the installed package needs, so doc, CI or test edits do not change the
       # package or the image.

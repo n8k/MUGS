@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Draft (re-approval needed: M3 details changed 2026-12-18 (`GET /run`, run isolation, ports, module path); compute path and array-backed electron ensembles added 2026-12-18; previously Approved 2026-12-14)
+Status: Approved 2026-12-20
 
 ## Overview
 

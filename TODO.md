@@ -8,14 +8,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
-- [ ] Re-approve `docs/PROJECT.md` (R18, M4 and a decision added 2026-12-18). (Nate)
-- [ ] Delete merged branches on GitHub (the session proxy cannot): `claude/`
-      `antonione-g2`, `bib-todo-checks`, `danly-temkin-notes`, `marti-notes`,
-      `model-avramidis-th1507u`, `model-koppenburg-confirmations`, `model-phaedra`,
-      `mugs1-cavity`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
-      `reference-verified-values`, `todo-longpulse`, `other-gyrotrons` (its
-      approval commit is carried over in the M2 close-out PR).
-- [ ] Re-approve `docs/ARCHITECTURE.md` (array-backed electron ensembles; EliteDesk GPU option and revisit triggers, 2026-12-18). (Nate)
+- [ ] Delete merged branches on GitHub (the session proxy cannot). All checked
+      merged into `main` on 2026-12-20 (`other-gyrotrons`' one extra commit is
+      superseded): `claude/` `antonione-g2`, `arch-array-ensemble`,
+      `bib-todo-checks`, `borie-notes`, `ci-elitedesk-default`, `coaxial-sources`,
+      `danly-temkin-notes`, `euridice-notes`, `m3-ci-fixes`, `m3-close`,
+      `m3-mugs-web`, `marti-notes`, `model-avramidis-th1507u`,
+      `model-koppenburg-confirmations`, `model-phaedra`, `mugs1-cavity`,
+      `other-gyrotrons`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
+      `reference-verified-values`, `rock-notes`, `todo-longpulse`. (Nate)
 
 ## Milestones (next up)
 
@@ -25,9 +26,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
 - [ ] M3 follow-ups (not blocking M4):
-  - [ ] Measure on the Pi: idle RAM per tier, W7-X run time (timeout is 90 s).
-  - [ ] Slim the image (matplotlib pulls in Tk and X11 libraries, ~835 MB
-        unpacked) without breaking cache hits.
+  - [ ] Pi W7-X run takes 57 s of the 90 s timeout (2026-12-20; ~8 s on x86):
+        too little margin. Get the per-stage `timings` from `/api/run` on the Pi,
+        separate the forkserver cold start from the run, then speed up the slow
+        stage or raise the timeout. Measured 2026-12-20: idle 36 MiB before the
+        first run, 210 MiB after (forkserver with mugs preloaded).
 - [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
       η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
       with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
@@ -168,10 +171,19 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-20 — `docs/PROJECT.md` (R18, M4 start currents, decision) and
+      `docs/ARCHITECTURE.md` (M3 details, array-backed ensembles, compute hosts)
+      approved. (Nate)
 - [x] 2026-12-19 — **M3 mugs-web v0** (PRs #18, #24; n8k/NixOS #178, #179, #181,
       #184, #188). Testing and production deployed on the Pi and probed; both
       `/healthz` return `ok` on `0.1.0`. Form and `/api/run` run the chain to
       the cavity: W7-X 140.201 GHz, Q = 854.
+- [x] 2026-12-20 — Image slimmed 835 → 811 MB: matplotlib without Tk (drops
+      tcl, tk, tkinter, libX11, wayland), a variant cache.nixos.org has for both
+      systems, so nothing builds from source. What is left is not worth a source
+      rebuild: openblas is in the image three times (`openblas`, `blas-3`,
+      `lapack-3`, ~105 MB; fixing it rebuilds NumPy and SciPy) and Pillow's AVIF
+      support pulls in glib and libaom (~27 MB; no override, rebuilds Pillow).
 - [x] 2026-12-18 — `docs/PROJECT.md` re-approved (R4/M4 Danly & Temkin target; G7 other
       gyrotrons; R17; future-capabilities non-goal; two decisions).
 - [x] 2026-12-15 — **M2 MUGS-1 cold cavity** (PR #4). Published TH1507 profile:
