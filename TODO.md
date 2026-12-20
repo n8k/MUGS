@@ -8,14 +8,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
-- [ ] Re-approve `docs/PROJECT.md` (R18, M4 and a decision added 2026-12-18). (Nate)
-- [ ] Delete merged branches on GitHub (the session proxy cannot): `claude/`
-      `antonione-g2`, `bib-todo-checks`, `danly-temkin-notes`, `marti-notes`,
-      `model-avramidis-th1507u`, `model-koppenburg-confirmations`, `model-phaedra`,
-      `mugs1-cavity`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
-      `reference-verified-values`, `todo-longpulse`, `other-gyrotrons` (its
-      approval commit is carried over in the M2 close-out PR).
-- [ ] Re-approve `docs/ARCHITECTURE.md` (array-backed electron ensembles; EliteDesk GPU option and revisit triggers, 2026-12-18). (Nate)
+- [ ] Delete merged branches on GitHub (the session proxy cannot). All checked
+      merged into `main` on 2026-12-20 (`other-gyrotrons`' one extra commit is
+      superseded): `claude/` `antonione-g2`, `arch-array-ensemble`,
+      `bib-todo-checks`, `borie-notes`, `ci-elitedesk-default`, `coaxial-sources`,
+      `danly-temkin-notes`, `euridice-notes`, `m3-ci-fixes`, `m3-close`,
+      `m3-mugs-web`, `marti-notes`, `model-avramidis-th1507u`,
+      `model-koppenburg-confirmations`, `model-phaedra`, `mugs1-cavity`,
+      `other-gyrotrons`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
+      `reference-verified-values`, `rock-notes`, `todo-longpulse`. (Nate)
 
 ## Milestones (next up)
 
@@ -24,18 +25,37 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         layout is still wanted for mugs.
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
-- [ ] M3 follow-ups (not blocking M4):
-  - [ ] Measure on the Pi: idle RAM per tier, W7-X run time (timeout is 90 s).
-  - [ ] Slim the image (matplotlib pulls in Tk and X11 libraries, ~835 MB
-        unpacked) without breaking cache hits.
-- [ ] **M4 MUGS-2 target:** reproduce the Danly & Temkin 2nd-harmonic peak,
-      η⊥ = 0.72 at F = 0.22, μ = 16.0 (Δ optimised, Gaussian profile, ±0.01),
-      with harmonics 3–5 (0.57 / 0.45 / 0.36) as extra checks
-      [@danly1986generalized]. Method and table: `research/NOTES_DANLY_TEMKIN.md`.
-- [ ] **M4 start currents (PROJECT.md R18, should):** I_ST vs
-      beam voltage or B for the operating and neighbouring modes, from C1's
-      f(z) and C0's coupling (EURIDICE's "Istart"). Check: Danly & Temkin
-      Eq. 17 and the universal curve Eq. 20 / Fig. 12. MODEL.md §3.9 E2.
+- [~] **M4 MUGS-2 fixed-field interaction:** started 2026-12-20.
+  - [x] Normalised core `src/mugs/interaction.py` (Danly & Temkin Eqs. 13–14,
+        any harmonic, Gaussian or tabulated complex f(ζ)). Peaks with Δ
+        optimised: n = 2: 0.714 at (F, μ) = (0.22, 16.0), converged peak 0.716 at
+        (0.227, 16.3), target 0.72 ± 0.01; n = 3–5: 0.568 / 0.450 / 0.362 vs
+        0.57 / 0.45 / 0.36 [@danly1986generalized]. 128 electrons by default (the
+        paper's 32 leave η⊥(Δ) jagged, error ∝ 1/N).
+  - [x] Start current: Eq. 17/18 closed form, the n/μ → 0 universal curve
+        (Eq. 20), and a numerical I_ST for any profile from the small-signal
+        limit; numeric vs Eq. 17 agree to 1e-3 (n = 1–3).
+  - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`), and the
+        I–μ map point with Δ optimised (`optimise_closure`). Check against the
+        paper's I–μ map (Fig. 5) at its worked example, μ = 18.2, I = 6.35e-3:
+        η⊥ = 0.421 vs 0.43 read from the figure (hard-excited). Full n = 2 map:
+        `research/figures/make_closure_map.py`.
+  - [x] Physical mapping (`interaction.Beam`, `couple`, `operating_point`):
+        ζ, effective length from ∫|f|²dz, total Q with ideal-copper Q_ohm, coupling,
+        normalised current (Eq. 16 checked against the paper's worked example),
+        Δ ↔ B. W7-X, cold profile, 40 A: best η_el = 0.28 at 5.61 T (0.84 MW) vs
+        design 0.35; no steady state at 5.56 T in the fixed cold field.
+        Complex-momentum integrator: no singularity at n = 1.
+  - [x] Full-orbit check (ROCK's test idea [@wu2025rock]): 63-electron probe
+        beam around one guiding centre, relativistic Boris (exact gyration) in a
+        Cartesian TE field, vs the slow-variable η⊥. Difference → 0 as β⊥²;
+        +0.004 (n = 1) and +0.012 (n = 2) at β⊥ = 0.2, +0.017 at W7-X's β⊥ (n = 1).
+        `src/mugs/fullorbit.py`, `research/NOTES_FULLORBIT.md`.
+  - [x] Start currents I_ST(B) for TE28,8 and the six Kern neighbours, both
+        rotations (`research/figures/make_start_currents.py`, table and reading in
+        `research/NOTES_KERN_1996.md`). TE28,8 is hard-excited at 5.56 T (242 A);
+        TE27,8 co can start there (27 A).
+  - [ ] Chain stage and mugs-web: efficiency vs Δ, start-current curves.
 
 ## Research
 
@@ -57,9 +77,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       in Zotero [@pagonakis2025phaedra]. (Nate)
 - [ ] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
       set its `mugs_status` to `fulltext` in Zotero [@marti2024overall]. (Nate)
-- [ ] M4 (cheap add-on): energy-balance closure F² = η⊥ I₀ in MUGS-2, giving the
-      operating point for a given current (MODEL.md §3.2b); check against a
-      Danly & Temkin I–μ map [@danly1986generalized].
+- [ ] Compare MUGS's 2nd-harmonic I–μ map
+      (`research/figures/closure_map_n2.svg`, data in `closure_map_n2.csv`) with
+      Danly & Temkin's Fig. 5 by eye; note any region that differs by more than
+      one contour (0.1) [@danly1986generalized]. (Nate: needs the paper's figure)
 - [ ] M6 / R5b: book total energy (kinetic + space-charge potential) at the
       cavity entrance and exit and in K0; add a test that the kinetic-only and
       total-energy losses differ by the potential change (MODEL.md §0.7).
@@ -74,9 +95,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Wu et al. 2025 (ROCK) read 2026-12-18 (`research/NOTES_WU_2025.md`); set
       its `mugs_status` to `fulltext` in Zotero [@wu2025rock]; import
       `kern1996coaxial` and `borie1991review` from the inbox. (Nate)
-- [ ] M4 test idea from ROCK: check the slow-variable electron equations against
-      MUGS-0's Boris pusher (Cartesian) in a fixed field, probe beam of ~63
-      electrons around one guiding centre [@wu2025rock].
 - [ ] Compute the cold resonance of ROCK's 2nd-harmonic TE₀₂ test cavity with
       MUGS-1 (≈ 96.5 GHz expected; geometry in `research/NOTES_WU_2025.md`).
 - [ ] Find literature that describes the basics of waveguide modes (TE, TM,
@@ -219,10 +237,23 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-20 — Pi run time (PR #28): an uncached W7-X request takes 16 s
+      (was 57 s) against the 90 s timeout; chain stages orbit 4.2 s (was 22–24),
+      cavity 6.5 s (was 21–23), the rest about 1 s; plots and transfer about 4.5 s.
+      Memory: 36 MiB idle per tier, 210 MiB after a run.
+- [x] 2026-12-20 — `docs/PROJECT.md` (R18, M4 start currents, decision) and
+      `docs/ARCHITECTURE.md` (M3 details, array-backed ensembles, compute hosts)
+      approved. (Nate)
 - [x] 2026-12-19 — **M3 mugs-web v0** (PRs #18, #24; n8k/NixOS #178, #179, #181,
       #184, #188). Testing and production deployed on the Pi and probed; both
       `/healthz` return `ok` on `0.1.0`. Form and `/api/run` run the chain to
       the cavity: W7-X 140.201 GHz, Q = 854.
+- [x] 2026-12-20 — Image slimmed 835 → 811 MB: matplotlib without Tk (drops
+      tcl, tk, tkinter, libX11, wayland), a variant cache.nixos.org has for both
+      systems, so nothing builds from source. What is left is not worth a source
+      rebuild: openblas is in the image three times (`openblas`, `blas-3`,
+      `lapack-3`, ~105 MB; fixing it rebuilds NumPy and SciPy) and Pillow's AVIF
+      support pulls in glib and libaom (~27 MB; no override, rebuilds Pillow).
 - [x] 2026-12-18 — `docs/PROJECT.md` re-approved (R4/M4 Danly & Temkin target; G7 other
       gyrotrons; R17; future-capabilities non-goal; two decisions).
 - [x] 2026-12-15 — **M2 MUGS-1 cold cavity** (PR #4). Published TH1507 profile:

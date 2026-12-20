@@ -22,6 +22,7 @@ elliptic-integral loop solution [@jackson_classical].
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -123,10 +124,19 @@ class Magnet:
     """A set of coaxial coils. Field and flux are sums over all filaments."""
 
     coils: list[Coil] = field(default_factory=list)
+    _cache: tuple = field(default=(None, None), init=False, repr=False, compare=False)
 
     def _filaments(self):
-        parts = [c.filaments() for c in self.coils]
-        return tuple(np.concatenate(p) for p in zip(*parts))
+        # Cached: an orbit evaluates the field ~10^4 times with the same coils.
+        # The key holds every coil parameter, so tune() or any edit invalidates it.
+        key = tuple(
+            (c.r_inner, c.r_outer, c.z_center, c.length, c.ampere_turns, c.n_r, c.n_z)
+            for c in self.coils
+        )
+        if self._cache[0] != key:
+            parts = [c.filaments() for c in self.coils]
+            self._cache = (key, tuple(np.concatenate(p) for p in zip(*parts)))
+        return self._cache[1]
 
     def field(self, r, z):
         """(B_r, B_z) [T] at points (r, z) (any matching shapes)."""
@@ -151,6 +161,11 @@ class Magnet:
     def field_xyz(self, pos):
         """Cartesian field vector [T] at a Cartesian position (3,) or (N, 3)."""
         pos = np.asarray(pos, dtype=float)
+        if pos.shape == (3,):
+            x, y, z = (float(v) for v in pos)
+            r = math.hypot(x, y)
+            if r >= _R_AXIS:
+                return self._field_point(x, y, z, r)
         x, y, z = pos[..., 0], pos[..., 1], pos[..., 2]
         r = np.hypot(x, y)
         br, bz = self.field(r, z)
@@ -158,6 +173,20 @@ class Magnet:
         bx = np.where(r > 0, br * x / safe, 0.0)
         by = np.where(r > 0, br * y / safe, 0.0)
         return np.stack([bx, by, bz], axis=-1)
+
+    def _field_point(self, x, y, z, r):
+        """``field_xyz`` at one off-axis point: ``loop_field``'s formula without
+        broadcasting, for the orbit tracker's ~10^4 single-point calls."""
+        a, z0, i = self._filaments()
+        dz = z - z0
+        q = (a + r) ** 2 + dz**2
+        m = 4.0 * a * r / q
+        K, E = ellipk(m), ellipe(m)
+        d = (a - r) ** 2 + dz**2
+        pref = MU_0 * i / (2.0 * np.pi * np.sqrt(q))
+        bz = float(np.sum(pref * (K + (a**2 - r**2 - dz**2) / d * E)))
+        br = float(np.sum(pref * dz / r * (-K + (a**2 + r**2 + dz**2) / d * E)))
+        return np.array([br * x / r, br * y / r, bz])
 
     def tune(self, targets):
         """Set coil ampere-turns so that on-axis B_z hits target values.

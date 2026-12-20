@@ -95,6 +95,28 @@ def test_vectorised_scan_matches_adaptive_shooter(w7x_mode):
     assert cv.mismatch_many(np.array([w]), prof, CHI)[0] == pytest.approx(ref, abs=1e-6)
 
 
+def test_transfer_matrix_matches_adaptive_shooter(w7x_mode):
+    # Two independent integrators (Magnus steps vs adaptive DOP853) of the same ODE.
+    prof = w7x_mode.profile
+    for w in (w7x_mode.omega, w7x_mode.omega * (1 + 2e-3), w7x_mode.omega * (1 - 5e-3)):
+        _, f, df = cv.shoot(w, prof, CHI, rtol=1e-12)
+        y = cv.transfer_matrix(w, prof, CHI) @ cv._start_state(w, prof, CHI, "outgoing")
+        scale = max(abs(f[-1]), abs(df[-1]) / abs(w / C))
+        assert abs(y[0] - f[-1]) < 1e-9 * scale
+        assert abs(y[1] - df[-1]) < 1e-9 * scale * abs(w / C)
+
+
+def test_transfer_matrix_exact_for_uniform_guide():
+    # Constant radius: f'' + k^2 f = 0 has the transfer matrix [[cos, sin/k], [-k sin, cos]].
+    prof = cv.CavityProfile(z=np.array([0.0, 0.0123]), r=np.array([0.02, 0.02]))
+    w = 2 * np.pi * 141e9 * (1 - 0.5j / 500)
+    k = cv.kz_branch(cv.kz_squared(w, 0.02, CHI))
+    kl = k * 0.0123
+    exact = np.array([[np.cos(kl), np.sin(kl) / k], [-k * np.sin(kl), np.cos(kl)]])
+    got = cv.transfer_matrix(w, prof, CHI, dz=1e-3)
+    assert np.allclose(got, exact, rtol=1e-12, atol=1e-12 * abs(k))
+
+
 def test_fundamental_is_highest_q(w7x_mode):
     lo, hi = 0.998 * cv.estimate_frequency(w7x_mode.profile, M, P, q=0), 141.6e9
     spectrum = cv.find_modes(w7x_mode.profile, M, P, lo, hi)

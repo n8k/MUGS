@@ -118,6 +118,51 @@ mode. (The counter-rotating column shows that the filter only works for one
 rotation sense; counter-rotating modes are weaker partners for other reasons,
 which the start-current calculation in M4 will show.)
 
+**Start currents (M4, PROJECT.md R18; 2026-12-20).** Danly and Temkin's
+linearised start current [@danly1986generalized] for each mode's own
+cold-cavity field profile (MUGS-1), beam held fixed (75.3 kV in the cavity
+after the 5.7 kV depression, α = 1.3, Rₑ = 10.1 mm) while the cavity field B
+varies. Script: `research/figures/make_start_currents.py`; figure:
+`w7x_start_currents.svg`.
+
+| Mode | Rotation | Coupling vs TE28,8 co | f [GHz] | Q_D | I_min [A] | at B [T] | below 40 A for B in | I_ST at 5.56 T [A] |
+|---|---|---|---|---|---|---|---|---|
+| TE28,8 | co | 1.00 | 140.201 | 854 | 10.4 | 5.740 | 5.603–5.780 T | 242 |
+| TE28,8 | counter | 0.61 | 140.201 | 854 | 17.1 | 5.740 | 5.683–5.775 T | 398 |
+| TE27,8 | co | 0.98 | 137.339 | 835 | 11.1 | 5.620 | 5.490–5.660 T | **27** |
+| TE27,8 | counter | 0.75 | 137.339 | 835 | 14.5 | 5.620 | 5.553–5.658 T | 36 |
+| TE29,8 | co | 0.96 | 143.056 | 874 | 10.4 | 5.860 | 5.720–5.900 T | no gain |
+| TE29,8 | counter | 0.48 | 143.056 | 874 | 20.8 | 5.860 | 5.812–5.893 T | no gain |
+| TE30,7 | co | 0.47 | 137.484 | 836 | 22.8 | 5.625 | 5.585–5.658 T | 62 |
+| TE30,7 | counter | 0.10 | 137.484 | 836 | 103.6 | 5.625 | never | 280 |
+| TE31,7 | co | 0.36 | 140.285 | 855 | 29.1 | 5.742 | 5.713–5.768 T | 913 |
+| TE31,7 | counter | 0.07 | 140.285 | 855 | 146.9 | 5.742 | never | 4611 |
+| TE25,9 | co | 0.01 | 139.689 | 851 | 1266 | 5.718 | never | 8882 |
+| TE25,9 | counter | 0.80 | 139.689 | 851 | 13.1 | 5.718 | 5.598–5.758 T | 92 |
+| TE26,9 | co | 0.09 | 142.605 | 871 | 107.3 | 5.840 | never | no gain |
+| TE26,9 | counter | 0.89 | 142.605 | 871 | 11.3 | 5.840 | 5.705–5.880 T | no gain |
+
+What it says (linear theory, fixed cold profiles):
+
+- **The operating mode is hard-excited at the nominal field.** At 5.56 T
+  TE28,8 needs about 240 A to start from noise; it starts by itself only
+  above 5.60 T. The fixed-field steady state at 40 A also first exists there
+  (best η_el = 0.28 at 5.61 T).
+- **TE27,8 is the start-up competitor.** Its co-rotating start current is
+  below 40 A from 5.49 to 5.66 T, nominal field included (27 A). So in this
+  model TE27,8 would start first at 5.56 T. Real tubes reach a hard-excited
+  operating point through a start-up scenario, and an established TE28,8
+  oscillation suppresses neighbours whose linear start current is below the
+  beam current; which mode wins is mode competition (MODEL.md level C4, post-v1),
+  not something a start-current curve can settle.
+- **Kern's beam-radius filter shows up as expected.** Co-rotating TE25,9 and
+  TE26,9 never start; their counter-rotating partners start easily but only
+  at higher fields (≥ 5.60 T).
+- **Caveats.** About 0.8 % in B separates the model's TE28,8 window from the
+  nominal 5.56 T. That is within this model's uncertainties: cold rather
+  than hot field profile (Q 854 vs 1100 with beam), uniform B over the
+  cavity, the depression and α values, and the uptaper shape (issue #1).
+
 **Step 2: why the azimuthal neighbours matter at high eigenvalues.** Their
 frequency spacing from the operating mode shrinks as the eigenvalue grows,
 Kern's Eq. (2.20):
