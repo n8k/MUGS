@@ -91,6 +91,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       Iatrou et al. 1995 Kern cites for the 65–70 % collector figure; find
       DOIs for `iatrou1995iterfeasibility` and `correa1993spacecharge`;
       Chapters 4–7 and appendices (English translation round 2, optional).
+- [ ] Fetch the free NRL memorandum reports by Fliflet et al. (DTIC was down
+      for maintenance on 2026-12-20; retry later) (Nate):
+      NRL MR-5881 (1987), self-consistent field model for the complex-cavity
+      gyrotron, https://apps.dtic.mil/sti/pdfs/ADA184983.pdf, and NRL MR-6746
+      (1990), time-dependent multimode simulation of gyrotron oscillators,
+      https://apps.dtic.mil/sti/pdfs/ADA229861.pdf. Free stand-ins for the
+      paywalled Fliflet et al. 1982 (Int. J. Electronics 53(6) 505–521,
+      doi 10.1080/00207218108901545), the theory behind Borie's and Kern's
+      Ch. 3; MR-6746 is for C4 (multimode). Public release; a contractor
+      co-author, so paraphrase in repo notes until the terms are checked.
 - [ ] Open question from the Kern notes: his worked example (p. 28) gives
       I_lim = 77 A, but Eq. (2.25) with the stated inputs gives about 60 A.
       Find out which input differs (Ganguly & Chu 1984 may show it).
