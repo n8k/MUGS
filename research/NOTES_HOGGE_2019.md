@@ -70,5 +70,8 @@ competition). The inputs are:
 
 It only needs start-current curves against time, not a full multimode
 time-dependent code. The missing piece is the cavity's length and tapers.
-The first place to look is Genoud et al. 2016 (TWANG, Phys. Plasmas 23,
-043101), added to the inbox.
+The first place to look is Genoud et al. 2016, *Novel linear analysis for a
+gyrotron oscillator based on a spectral approach* (Phys. Plasmas 23, 043101,
+doi:10.1063/1.4945611). It is the paper cited for TWANG, open access on MIT
+DSpace and EPFL Infoscience, and added to the inbox as `genoud2016linspec`.
+It is also directly relevant to start currents (R18).
