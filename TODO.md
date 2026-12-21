@@ -16,7 +16,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       `m3-mugs-web`, `marti-notes`, `model-avramidis-th1507u`,
       `model-koppenburg-confirmations`, `model-phaedra`, `mugs1-cavity`,
       `other-gyrotrons`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
-      `reference-verified-values`, `rock-notes`, `todo-longpulse`. (Nate)
+      `reference-verified-values`, `rock-notes`, `todo-longpulse`; and since:
+      `m3-followups`, `pi-speed`, `pi-timing-done`, `m4-interaction`,
+      `m4-physical`, `m4-rock-boris`. (Nate)
+- [ ] `docs/references.bib` has `kalaria2017phd` twice (two items in Zotero),
+      which fails `test_bib_keys_unique` on `main` since 2026-12-21: merge the
+      duplicate items in Zotero and re-export. (Nate)
 
 ## Milestones (next up)
 
@@ -25,37 +30,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         layout is still wanted for mugs.
   - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
         pipeline-factory plugin ships only SKILL.md, no renderer or templates.
-- [~] **M4 MUGS-2 fixed-field interaction:** started 2026-12-20.
-  - [x] Normalised core `src/mugs/interaction.py` (Danly & Temkin Eqs. 13–14,
-        any harmonic, Gaussian or tabulated complex f(ζ)). Peaks with Δ
-        optimised: n = 2: 0.714 at (F, μ) = (0.22, 16.0), converged peak 0.716 at
-        (0.227, 16.3), target 0.72 ± 0.01; n = 3–5: 0.568 / 0.450 / 0.362 vs
-        0.57 / 0.45 / 0.36 [@danly1986generalized]. 128 electrons by default (the
-        paper's 32 leave η⊥(Δ) jagged, error ∝ 1/N).
-  - [x] Start current: Eq. 17/18 closed form, the n/μ → 0 universal curve
-        (Eq. 20), and a numerical I_ST for any profile from the small-signal
-        limit; numeric vs Eq. 17 agree to 1e-3 (n = 1–3).
-  - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`), and the
-        I–μ map point with Δ optimised (`optimise_closure`). Check against the
-        paper's I–μ map (Fig. 5) at its worked example, μ = 18.2, I = 6.35e-3:
-        η⊥ = 0.421 vs 0.43 read from the figure (hard-excited). Full n = 2 map:
-        `research/figures/make_closure_map.py`.
-  - [x] Physical mapping (`interaction.Beam`, `couple`, `operating_point`):
-        ζ, effective length from ∫|f|²dz, total Q with ideal-copper Q_ohm, coupling,
-        normalised current (Eq. 16 checked against the paper's worked example),
-        Δ ↔ B. W7-X, cold profile, 40 A: best η_el = 0.28 at 5.61 T (0.84 MW) vs
-        design 0.35; no steady state at 5.56 T in the fixed cold field.
-        Complex-momentum integrator: no singularity at n = 1.
-  - [x] Full-orbit check (ROCK's test idea [@wu2025rock]): 63-electron probe
-        beam around one guiding centre, relativistic Boris (exact gyration) in a
-        Cartesian TE field, vs the slow-variable η⊥. Difference → 0 as β⊥²;
-        +0.004 (n = 1) and +0.012 (n = 2) at β⊥ = 0.2, +0.017 at W7-X's β⊥ (n = 1).
-        `src/mugs/fullorbit.py`, `research/NOTES_FULLORBIT.md`.
-  - [x] Start currents I_ST(B) for TE28,8 and the six Kern neighbours, both
-        rotations (`research/figures/make_start_currents.py`, table and reading in
-        `research/NOTES_KERN_1996.md`). TE28,8 is hard-excited at 5.56 T (242 A);
-        TE27,8 co can start there (27 A).
-  - [ ] Chain stage and mugs-web: efficiency vs Δ, start-current curves.
 
 ## Research
 
@@ -266,6 +240,43 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-21 — **M4 MUGS-2 fixed-field interaction** (PRs #31, #32, #33, and
+      this one). All PROJECT.md done-criteria met:
+  - [x] Normalised core `src/mugs/interaction.py` (Danly & Temkin Eqs. 13–14,
+        any harmonic, Gaussian or tabulated complex f(ζ)). Peaks with Δ
+        optimised: n = 2: 0.714 at (F, μ) = (0.22, 16.0), converged peak 0.716 at
+        (0.227, 16.3), target 0.72 ± 0.01; n = 3–5: 0.568 / 0.450 / 0.362 vs
+        0.57 / 0.45 / 0.36 [@danly1986generalized]. 128 electrons by default (the
+        paper's 32 leave η⊥(Δ) jagged, error ∝ 1/N).
+  - [x] Start current: Eq. 17/18 closed form, the n/μ → 0 universal curve
+        (Eq. 20), and a numerical I_ST for any profile from the small-signal
+        limit; numeric vs Eq. 17 agree to 1e-3 (n = 1–3).
+  - [x] Energy-balance closure F² = η⊥ I (`operating_amplitude`), and the
+        I–μ map point with Δ optimised (`optimise_closure`). Check against the
+        paper's I–μ map (Fig. 5) at its worked example, μ = 18.2, I = 6.35e-3:
+        η⊥ = 0.421 vs 0.43 read from the figure (hard-excited). Full n = 2 map:
+        `research/figures/make_closure_map.py`.
+  - [x] Physical mapping (`interaction.Beam`, `couple`, `operating_point`):
+        ζ, effective length from ∫|f|²dz, total Q with ideal-copper Q_ohm, coupling,
+        normalised current (Eq. 16 checked against the paper's worked example),
+        Δ ↔ B. W7-X, cold profile, 40 A: best η_el = 0.28 at 5.61 T (0.84 MW) vs
+        design 0.35; no steady state at 5.56 T in the fixed cold field.
+        Complex-momentum integrator: no singularity at n = 1.
+  - [x] Full-orbit check (ROCK's test idea [@wu2025rock]): 63-electron probe
+        beam around one guiding centre, relativistic Boris (exact gyration) in a
+        Cartesian TE field, vs the slow-variable η⊥. Difference → 0 as β⊥²;
+        +0.004 (n = 1) and +0.012 (n = 2) at β⊥ = 0.2, +0.017 at W7-X's β⊥ (n = 1).
+        `src/mugs/fullorbit.py`, `research/NOTES_FULLORBIT.md`.
+  - [x] Start currents I_ST(B) for TE28,8 and the six Kern neighbours, both
+        rotations (`research/figures/make_start_currents.py`, table and reading in
+        `research/NOTES_KERN_1996.md`). TE28,8 is hard-excited at 5.56 T (242 A);
+        TE27,8 co can start there (27 A).
+  - [x] Chain stages `interaction` and `competitors`, on mugs-web (0.2.0): steady
+        state at the entered B and current (η_el, power, hard/soft excitation),
+        efficiency vs B, start currents of the mode (both rotations) and of
+        TE_{m±1,p}. New form fields: beam current, space-charge depression.
+        W7-X preset: best η_el 0.28 at 5.62 T (0.84 MW); no steady state at
+        5.56 T, start current 242 A there; TE27,8 co 27 A.
 - [x] 2026-12-20 — Pi run time (PR #28): an uncached W7-X request takes 16 s
       (was 57 s) against the 90 s timeout; chain stages orbit 4.2 s (was 22–24),
       cavity 6.5 s (was 21–23), the rest about 1 s; plots and transfer about 4.5 s.

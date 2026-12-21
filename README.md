@@ -89,7 +89,9 @@ published 20.48 mm can resolve.
 
 A small web app runs the chain from a form: an invented magnet tuned to the two
 fields, beam compression, a tracked orbit, the operating mode and its coupling,
-and the cold cavity eigenmode. It shows the W7-X comparison (each row labelled
+the cold cavity eigenmode, and (M4) the beam in that fixed cold field: the steady
+state at the entered field and current, efficiency against B, and start currents of
+the mode and its azimuthal neighbours. It shows the W7-X comparison (each row labelled
 independent check, self-consistency, or depends on modelled geometry) and the
 plots as inline SVG. Inputs are numbers only, checked against physical bounds;
 one run at a time, in a child process with a timeout; repeated inputs are cached.

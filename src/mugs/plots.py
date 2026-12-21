@@ -13,6 +13,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 
 plt.rcParams.update({"svg.fonttype": "none", "font.size": 9})
 
@@ -101,6 +102,52 @@ def cavity_field(res):
     return fig
 
 
+def _finite(y):
+    y = np.asarray(y, dtype=float)
+    return np.where(np.isfinite(y), y, np.nan)
+
+
+def efficiency_vs_field(res):
+    a, p, s = res.arrays, res.params, res.scalars
+    if "int_eta_el" not in a:
+        return None
+    fig, ax = _fig(f"TE{p.mode_m},{p.mode_p} in the fixed cold field: efficiency at "
+                   f"{p.current_a:g} A", "cavity field B [T]", "electronic efficiency η_el")
+    b = a["int_b"]
+    ax.plot(b, a["int_eta_el"], label="steady state (F² = η⊥ I)")
+    soft = a["int_ist_co_on_b"] < p.current_a
+    if soft.any():
+        ax.fill_between(b, 0, 1, where=soft, transform=ax.get_xaxis_transform(), color="C2",
+                        alpha=0.12, lw=0, label="starts by itself (I_ST < I)")
+    ax.axvline(p.b_cavity_t, c="C3", ls="--", label=f"entered B = {p.b_cavity_t:g} T")
+    ax.plot([s["best_eta_el_b_t"]], [s["best_eta_el"]], "o", c="C0", ms=4)
+    ax.annotate(f"{s['best_eta_el']:.2f}, {s['best_power_w'] / 1e6:.2f} MW",
+                (s["best_eta_el_b_t"], s["best_eta_el"]), xytext=(6, 2),
+                textcoords="offset points", fontsize=8)
+    ax.set_ylim(0, max(0.05, float(np.nanmax(a["int_eta_el"])) * 1.25))
+    ax.legend(fontsize=7.5, loc="upper right")
+    return fig
+
+
+def start_currents(res):
+    a, p = res.arrays, res.params
+    if "int_ist_co" not in a:
+        return None
+    fig, ax = _fig("Start currents in the fixed cold field", "cavity field B [T]",
+                   "start current [A]")
+    b = a["ist_b"]
+    ax.plot(b, _finite(a["int_ist_co"]), lw=2, label=f"TE{p.mode_m},{p.mode_p} co")
+    ax.plot(b, _finite(a["int_ist_counter"]), lw=1.2, label=f"TE{p.mode_m},{p.mode_p} counter")
+    for key in sorted(k for k in a if k.startswith("comp_ist_")):
+        ax.plot(b, _finite(a[key]), lw=1.2, ls="-.", label=f"{key.removeprefix('comp_ist_')} co")
+    ax.axhline(p.current_a, c="grey", ls="--", label=f"beam {p.current_a:g} A")
+    ax.axvline(p.b_cavity_t, c="C3", ls=":", lw=1, label=f"entered B = {p.b_cavity_t:g} T")
+    ax.set_yscale("log")
+    ax.set_ylim(max(0.5, p.current_a / 20), p.current_a * 30)
+    ax.legend(fontsize=7, loc="upper left")
+    return fig
+
+
 FIGURES = {
     "magnet": magnet_field,
     "beam": beam_radius,
@@ -108,6 +155,8 @@ FIGURES = {
     "coupling": coupling,
     "cavity_profile": cavity_profile,
     "cavity_field": cavity_field,
+    "efficiency": efficiency_vs_field,
+    "start_currents": start_currents,
 }
 
 

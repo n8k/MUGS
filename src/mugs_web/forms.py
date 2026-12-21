@@ -14,6 +14,8 @@ from mugs.chain import GyrotronParams, w7x_params
 GROUPS = [
     ("Beam", [
         ("voltage_kv", "Accelerating voltage", "kV", "0.1"),
+        ("current_a", "Beam current", "A", "0.1"),
+        ("depression_kv", "Space-charge depression in the cavity", "kV", "0.1"),
         ("alpha", "Pitch factor α in the cavity", "", "0.01"),
         ("beam_radius_mm", "Guiding-centre radius in the cavity", "mm", "0.01"),
     ]),
@@ -43,6 +45,8 @@ class RunForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     voltage_kv: float = Field(ge=1, le=200)
+    current_a: float = Field(ge=0.1, le=200)
+    depression_kv: float = Field(ge=0, le=50)
     alpha: float = Field(gt=0, lt=3)
     beam_radius_mm: float = Field(ge=0.5, le=50)
     b_cavity_t: float = Field(ge=0.5, le=15)
@@ -61,6 +65,8 @@ class RunForm(BaseModel):
 
     @model_validator(mode="after")
     def _consistent(self):
+        if self.depression_kv >= self.voltage_kv / 2:
+            raise ValueError("the depression must be less than half the accelerating voltage")
         if self.beam_radius_mm >= self.cavity_radius_mm:
             raise ValueError("the beam radius must be smaller than the cavity radius")
         if self.b_gun_t >= self.b_cavity_t:
@@ -80,6 +86,8 @@ class RunForm(BaseModel):
         return GyrotronParams(
             name=name,
             voltage_v=float(f"{self.voltage_kv * 1e3:.12g}"),
+            current_a=self.current_a,
+            depression_v=float(f"{self.depression_kv * 1e3:.12g}"),
             alpha=self.alpha,
             beam_radius_m=mm(self.beam_radius_mm),
             b_cavity_t=self.b_cavity_t,
@@ -102,6 +110,8 @@ class RunForm(BaseModel):
         mm = 1e3
         return cls(
             voltage_kv=round(p.voltage_v / 1e3, 6),
+            current_a=p.current_a,
+            depression_kv=round(p.depression_v / 1e3, 6),
             alpha=p.alpha,
             beam_radius_mm=round(p.beam_radius_m * mm, 6),
             b_cavity_t=p.b_cavity_t,
