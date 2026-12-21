@@ -283,13 +283,22 @@ def operating_amplitude(current, delta, n, profile, n_scan=120, **kw):
     return 0.0
 
 
-def closure_roots(current, deltas, n, profile, n_F=16, n_bisect=30, **kw):
+def closure_roots(current, deltas, n, profile, n_F=16, n_refine=30, screen_electrons=None,
+                  **kw):
     """Steady-state F for each detuning at once (0 where there is none).
 
     The vectorised form of ``operating_amplitude``: a coarse scan in F from √I
     down brackets the largest root of F² = η⊥(F, Δ) I (the high-field branch),
-    and a bisection that runs all Δ together refines it. ``current`` may be a
-    scalar or broadcast with ``deltas``.
+    then Illinois (modified regula falsi) steps, run for all Δ together, refine
+    it. The bracket always shrinks, so a jagged η⊥(F) cannot throw it off; for
+    a smooth one it converges superlinearly (5 steps give ~1e-6 in F).
+    ``current`` may be a scalar or broadcast with ``deltas``.
+
+    ``screen_electrons``: first run the scan with this many electrons and keep
+    only detunings where η⊥ I/F² comes within 30 % of 1 somewhere (and their
+    neighbours); the full scan then runs on those. Over a wide B range most
+    detunings have no steady state, so this saves most of the scan, which is
+    the bulk of the cost. Same roots as without it (tested).
     """
     deltas = np.atleast_1d(np.asarray(deltas, dtype=float))
     current = np.broadcast_to(np.asarray(current, dtype=float), deltas.shape)
@@ -298,25 +307,43 @@ def closure_roots(current, deltas, n, profile, n_F=16, n_bisect=30, **kw):
     if not pos_i.any():
         return out
     cur, dl = current[pos_i], deltas[pos_i]
+    idx = np.nonzero(pos_i)[0]
+    if screen_electrons:
+        f_max = 1.01 * np.sqrt(cur)
+        Fs = np.linspace(f_max, f_max / n_F, n_F)
+        kw_s = {**kw, "n_electrons": screen_electrons}
+        ratio = efficiency(Fs, dl[None, :], n, profile, **kw_s) * cur / Fs**2
+        keep = (ratio > 0.7).any(axis=0)
+        keep = keep | np.r_[keep[1:], False] | np.r_[False, keep[:-1]]
+        if not keep.any():
+            return out
+        cur, dl, idx = cur[keep], dl[keep], idx[keep]
     f_max = 1.01 * np.sqrt(cur)
     Fs = np.linspace(f_max, f_max / n_F, n_F)                  # (n_F, k)
     bal = efficiency(Fs, dl[None, :], n, profile, **kw) * cur - Fs**2
-    lo = np.full(dl.shape, np.nan)  # F with balance > 0
-    hi = np.full(dl.shape, np.nan)  # F with balance < 0
-    for j in range(dl.size):
-        k = np.nonzero((bal[:-1, j] < 0) & (bal[1:, j] > 0))[0]
-        if k.size:
-            hi[j], lo[j] = Fs[k[0], j], Fs[k[0] + 1, j]
-    ok = np.isfinite(lo)
-    if ok.any():
-        lo_, hi_, d_, c_ = lo[ok], hi[ok], dl[ok], cur[ok]
-        for _ in range(n_bisect):
-            mid = (lo_ + hi_) / 2
-            pos = efficiency(mid, d_, n, profile, **kw) * c_ - mid**2 > 0
-            lo_, hi_ = np.where(pos, mid, lo_), np.where(pos, hi_, mid)
-        found = np.zeros(dl.shape)
-        found[ok] = (lo_ + hi_) / 2
-        out[pos_i] = found
+    cross = (bal[:-1] < 0) & (bal[1:] > 0)
+    ok = cross.any(axis=0)
+    if not ok.any():
+        return out
+    k = np.argmax(cross, axis=0)[ok]                           # first crossing from the top
+    cols = np.nonzero(ok)[0]
+    hi, g_hi = Fs[k, cols], bal[k, cols]                       # balance < 0
+    lo, g_lo = Fs[k + 1, cols], bal[k + 1, cols]               # balance > 0
+    d_, c_ = dl[ok], cur[ok]
+    side = np.zeros(lo.shape)                                  # last side kept (Illinois)
+    for _ in range(n_refine):
+        x = lo - g_lo * (hi - lo) / (g_hi - g_lo)
+        x = np.where(np.isfinite(x) & (x > lo) & (x < hi), x, (lo + hi) / 2)
+        g = efficiency(x, d_, n, profile, **kw) * c_ - x**2
+        pos = g > 0
+        lo, g_lo = np.where(pos, x, lo), np.where(pos, g, g_lo)
+        hi, g_hi = np.where(pos, hi, x), np.where(pos, g_hi, g)
+        # Illinois: halve the stale end's value when the same end moves twice
+        g_hi = np.where(pos & (side > 0), g_hi / 2, g_hi)
+        g_lo = np.where(~pos & (side < 0), g_lo / 2, g_lo)
+        side = np.where(pos, 1.0, -1.0)
+    x = lo - g_lo * (hi - lo) / (g_hi - g_lo)
+    out[idx[ok]] = np.where((x >= lo) & (x <= hi), x, (lo + hi) / 2)
     return out
 
 

@@ -36,11 +36,12 @@ STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competit
 MAX_POINTS = 1500  # arrays are thinned to this many points for plots and storage
 # Interaction stage: B scanned over this detuning range. 64 electrons and 10 RK4
 # steps per unit ζ keep the W7-X curve within 0.004 of 128 electrons / 20 steps
-# at a tenth of the cost (about 6 s on the Pi).
+# at a tenth of the cost; an 8-electron screen skips detunings with no steady
+# state, and 5 Illinois steps refine F to ~1e-6.
 DELTA_RANGE = (-0.6, 1.0)
 N_FIELD = 49
 N_FIELD_START = 241
-CURVE_KW = dict(n_F=12, n_bisect=14, n_electrons=64, steps_per_unit=10.0)
+CURVE_KW = dict(n_F=12, n_refine=5, screen_electrons=8, n_electrons=64, steps_per_unit=10.0)
 
 
 @dataclass(frozen=True)
@@ -135,6 +136,25 @@ def _thin(*arrays, n=MAX_POINTS):
     return [np.asarray(a)[idx] for a in arrays]
 
 
+def neighbour_mode(profile, mode, m):
+    """TE_{m,p} in the same cavity as the solved ``mode`` (same p).
+
+    Neighbouring modes have nearly the same axial shape, so the secant starts
+    from the solved mode's frequency scaled by χ'_{m,p}/χ'_{m0,p} and its Q
+    (one refinement, ~1/15 of ``solve_mode``'s scan). Falls back to the full
+    search if that lands on another axial mode.
+    """
+    scale = cavity.chi_prime(m, mode.p) / cavity.chi_prime(mode.m, mode.p)
+    try:
+        nb = cavity.refine_mode(profile, m, mode.p, mode.frequency * scale, mode.q_diffractive)
+        if (abs(nb.frequency / (mode.frequency * scale) - 1) < 2e-3
+                and 0.5 < nb.q_diffractive / mode.q_diffractive < 2):
+            return nb
+    except RuntimeError:
+        pass
+    return cavity.solve_mode(profile, m, mode.p)
+
+
 def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
     """Run the requested stages in order. A failing stage is recorded in
     ``errors`` and the stages that need its output are skipped."""
@@ -227,12 +247,18 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         co = interaction.couple(bm, state["mode"], rotation="co")
         counter = interaction.couple(bm, state["mode"], rotation="counter")
         b = np.linspace(co.b_field(DELTA_RANGE[1]), co.b_field(DELTA_RANGE[0]), N_FIELD)
-        curve = interaction.operating_curve(co, b, **CURVE_KW)
         b_ist = np.linspace(b[0], b[-1], N_FIELD_START)   # start currents are cheap
-        ist_co = interaction.start_current_amps(co, b_ist)
+        # One integrator call per quantity: each call costs ~1400 RK4 stages of
+        # Python overhead whatever its size, and that dominates on the Pi.
+        curve = interaction.operating_curve(co, np.r_[b, p.b_cavity_t], **CURVE_KW)
+        ist_all = interaction.start_current_amps(co, np.r_[b_ist, b, p.b_cavity_t])
+        ist_co, ist_co_on_b = ist_all[:N_FIELD_START], ist_all[N_FIELD_START:-1]
+        ist_here = float(ist_all[-1])
         ist_counter = interaction.start_current_amps(counter, b_ist)
-        op = interaction.operating_curve(co, [p.b_cavity_t], **CURVE_KW)
-        ist_here = float(interaction.start_current_amps(co, p.b_cavity_t))
+        op = interaction.OperatingCurve(*(np.asarray(x)[-1:] for x in (
+            curve.b_t, curve.delta, curve.F, curve.eta_perp, curve.eta_el, curve.power_w)))
+        curve = interaction.OperatingCurve(*(np.asarray(x)[:-1] for x in (
+            curve.b_t, curve.delta, curve.F, curve.eta_perp, curve.eta_el, curve.power_w)))
         s["beam_energy_cavity_ev"] = bm.voltage_v
         s["beta_perp"] = bm.beta_perp
         s["q_ohmic"] = co.q_ohmic
@@ -254,9 +280,9 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         s["min_start_current_a"] = float(ist_co[j])
         s["min_start_current_b_t"] = float(b_ist[j])
         a["int_b"], a["int_eta_el"], a["int_power_w"] = b, curve.eta_el, curve.power_w
-        a["int_ist_co_on_b"] = interaction.start_current_amps(co, b)
+        a["int_ist_co_on_b"] = ist_co_on_b
         a["ist_b"], a["int_ist_co"], a["int_ist_counter"] = b_ist, ist_co, ist_counter
-        state["b_grid"], state["beam"] = b_ist, bm
+        state["b_grid"], state["beam"], state["co"] = b_ist, bm, co
 
     def run_competitors():
         b, bm = state["b_grid"], state["beam"]
@@ -264,13 +290,13 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             m = p.mode_m + dm
             if m < 0:
                 continue
-            mode = cavity.solve_mode(state["profile"], m, p.mode_p)
+            mode = neighbour_mode(state["profile"], state["mode"], m)
             cp = interaction.couple(bm, mode, rotation="co")
-            ist = interaction.start_current_amps(cp, b)
+            ist = interaction.start_current_amps(cp, np.r_[b, p.b_cavity_t])
             key = f"TE{m},{p.mode_p}"
-            a[f"comp_ist_{key}"] = ist
+            a[f"comp_ist_{key}"] = ist[:-1]
             s[f"comp_{key}_frequency_hz"] = float(mode.frequency)
-            s[f"comp_{key}_start_current_a"] = float(interaction.start_current_amps(cp, p.b_cavity_t))
+            s[f"comp_{key}_start_current_a"] = float(ist[-1])
 
     needs = {"beam": "magnet", "orbit": "beam", "interaction": "cavity",
              "competitors": "interaction"}
