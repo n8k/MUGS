@@ -3,7 +3,8 @@
 Endpoints (ARCHITECTURE.md, mugs-web):
   GET /          form, filled with the W7-X preset (or ?preset=w7x)
   GET /run?...   validate, run the light stages, show plots and the W7-X comparison
-  GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs)
+  GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs;
+                 a non-finite scalar, e.g. an infinite start current, is null)
   GET /healthz   {"status": "ok", "version", "tier", "stages", "busy"}
 
 Runs use GET with query parameters: a run is a read-only computation, the URL
@@ -14,6 +15,7 @@ environment: APP_TIER, MUGS_RUN_TIMEOUT (s, default 60), MUGS_QUEUE_WAIT (s, 10)
 from __future__ import annotations
 
 import logging
+import math
 import os
 from contextlib import asynccontextmanager
 from importlib.resources import files
@@ -117,7 +119,7 @@ async def api_run(request: Request):
                             status_code=422)
     return dict(
         params=out.params.physics(), preset=out.params.name, digest=out.digest,
-        scalars=out.scalars, comparison=out.comparison, timings=out.timings,
+        scalars={k: (v if math.isfinite(v) else None) for k, v in out.scalars.items()}, comparison=out.comparison, timings=out.timings,
         errors=out.errors, seconds=out.seconds, cached=out.cached, version=chain_version,
     )
 

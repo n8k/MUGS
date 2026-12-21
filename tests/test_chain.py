@@ -48,9 +48,36 @@ def test_w7x_chain_reproduces_readme_benchmarks(w7x_result):
     assert s["cavity_q_diffractive"] == pytest.approx(854, abs=2)
 
 
+def test_w7x_interaction_stage(w7x_result):
+    # M4 in the chain: the same numbers as research/NOTES_KERN_1996.md and the
+    # physical-mapping tests (cold-cavity fixed field, 40 A, 75.3 kV in the cavity).
+    s = w7x_result.scalars
+    assert s["beam_energy_cavity_ev"] == pytest.approx(75.3e3)
+    assert s["mu_eff"] == pytest.approx(18.0, abs=0.1)
+    assert s["best_eta_el"] == pytest.approx(0.28, abs=0.01)
+    assert s["best_eta_el_b_t"] == pytest.approx(5.61, abs=0.02)
+    assert s["best_power_w"] / 1e6 == pytest.approx(0.84, abs=0.04)
+    # no steady state at the nominal 5.56 T in the fixed cold field; hard-excited there
+    assert s["field_amplitude_F"] == 0 and s["rf_power_w"] == 0 and s["self_excited"] == 0
+    assert s["start_current_a"] == pytest.approx(242, rel=0.05)
+    assert s["comp_TE27,8_start_current_a"] == pytest.approx(27.4, rel=0.05)
+    assert s["min_start_current_a"] < 40
+
+
+def test_operating_point_follows_the_entered_field_and_current():
+    res = run_chain(GyrotronParams(b_cavity_t=5.62), stages=("cavity", "interaction"))
+    s = res.scalars
+    assert not res.errors
+    assert s["eta_el"] == pytest.approx(0.28, abs=0.01)
+    assert s["rf_power_w"] == pytest.approx(s["eta_el"] * 75.3e3 * 40, rel=1e-9)
+    assert s["self_excited"] == 1
+    low = run_chain(GyrotronParams(b_cavity_t=5.62, current_a=5.0), stages=("cavity", "interaction"))
+    assert low.scalars["self_excited"] == 0  # 5 A is below the start current everywhere
+
+
 def test_comparison_rows_are_labelled(w7x_result):
     rows = w7x_comparison(w7x_result)
-    assert len(rows) == 6
+    assert len(rows) == 8
     kinds = {r["kind"] for r in rows}
     assert kinds == {"independent check", "self-consistency", "depends on modelled geometry"}
 
@@ -61,7 +88,8 @@ def test_arrays_are_thinned(w7x_result):
 
 def test_svgs(w7x_result):
     svgs = chain_svgs(w7x_result)
-    assert set(svgs) == {"magnet", "beam", "alpha", "coupling", "cavity_profile", "cavity_field"}
+    assert set(svgs) == {"magnet", "beam", "alpha", "coupling", "cavity_profile", "cavity_field",
+                         "efficiency", "start_currents"}
     assert all(s.startswith("<svg") for s in svgs.values())
 
 

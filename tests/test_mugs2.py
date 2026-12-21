@@ -221,3 +221,27 @@ def test_closure_below_minimum_start_current_gives_no_field():
         0.05 * it.min_start_current(18.2, 2).value, 2, it.gaussian(18.2), n_delta=9
     )
     assert opt.eta == 0.0 and opt.F == 0.0
+
+
+def test_closure_roots_match_operating_amplitude():
+    p, cur = it.gaussian(18.2), 6.35e-3
+    deltas = np.array([0.2, 0.4, 0.6, 2.5])
+    roots = it.closure_roots(cur, deltas, 2, p, n_F=40)
+    single = [it.operating_amplitude(cur, d, 2, p, n_scan=40) for d in deltas]
+    np.testing.assert_allclose(roots, single, atol=1e-6)
+    assert roots[-1] == 0  # far above resonance: no steady state
+
+
+def test_operating_curve_matches_operating_point():
+    from mugs import cavity as cv
+    from mugs.reference import W7X_140GHZ as W
+
+    beam = it.Beam(W["voltage_v"] - W["space_charge_depression_v"], W["alpha"],
+                   W["beam_radius_m"], W["current_a"])
+    cp = it.couple(beam, cv.solve_mode(cv.w7x_cavity(), 28, 8))
+    b = np.array([5.61, 5.68])
+    curve = it.operating_curve(cp, b, n_F=40)
+    for k, bt in enumerate(b):
+        op = it.operating_point(cp, bt, n_scan=40)
+        assert curve.F[k] == pytest.approx(op.F, abs=1e-6)
+        assert curve.eta_el[k] == pytest.approx(op.eta_el, abs=1e-3)

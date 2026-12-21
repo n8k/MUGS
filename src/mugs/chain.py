@@ -7,6 +7,10 @@ v1 stages are algebraic, steady-state maps run in sequence (ARCHITECTURE.md):
   orbit   Boris-tracked electron from the gun end -> alpha, radius at the cavity
   modes   TE_{m,p} cutoff, caustic, beam-wave coupling, cyclotron resonance
   cavity  tapered-profile cold eigenmode -> frequency, diffractive Q, f(z)
+  interaction  the beam in that fixed cold field (MUGS-2, fundamental): steady
+          state F² = η⊥ I at the entered field and current, efficiency and
+          power against B, start currents of the mode (both rotations)
+  competitors  start currents of the azimuthal neighbours TE_{m±1,p} against B
 
 ``run_chain`` returns a ``ChainResult`` of plain floats and NumPy arrays, so a
 caller (mugs-web, a batch sweep) can render, cache or store it without knowing
@@ -24,12 +28,19 @@ from dataclasses import asdict, dataclass, field, fields
 import numpy as np
 from scipy.signal import argrelmax
 
-from . import beam, cavity, magnet, modes, orbit
+from . import beam, cavity, interaction, magnet, modes, orbit
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
-STAGES = ("magnet", "beam", "orbit", "modes", "cavity")
+STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors")
 MAX_POINTS = 1500  # arrays are thinned to this many points for plots and storage
+# Interaction stage: B scanned over this detuning range. 64 electrons and 10 RK4
+# steps per unit ζ keep the W7-X curve within 0.004 of 128 electrons / 20 steps
+# at a tenth of the cost (about 6 s on the Pi).
+DELTA_RANGE = (-0.6, 1.0)
+N_FIELD = 49
+N_FIELD_START = 241
+CURVE_KW = dict(n_F=12, n_bisect=14, n_electrons=64, steps_per_unit=10.0)
 
 
 @dataclass(frozen=True)
@@ -40,6 +51,7 @@ class GyrotronParams:
     # beam
     voltage_v: float = 81e3
     current_a: float = 40.0
+    depression_v: float = 5.7e3   # space-charge depression in the cavity
     alpha: float = 1.3
     beam_radius_m: float = 10.1e-3
     # magnet (invented geometry, tuned to these two fields)
@@ -78,6 +90,7 @@ def w7x_params() -> GyrotronParams:
         name=W["name"],
         voltage_v=W["voltage_v"],
         current_a=W["current_a"],
+        depression_v=W["space_charge_depression_v"],
         alpha=W["alpha"],
         beam_radius_m=W["beam_radius_m"],
         b_cavity_t=W["b_cavity_t"],
@@ -203,10 +216,66 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         a["profile_z"], a["profile_r"] = prof.z, prof.r
         f = mode.f / np.max(np.abs(mode.f))
         a["field_z"], a["field_abs"], a["field_re"] = _thin(mode.z, np.abs(f), f.real)
+        state["profile"], state["mode"] = prof, mode
 
-    needs = {"beam": "magnet", "orbit": "beam"}
+    def interaction_beam():
+        return interaction.Beam(p.voltage_v - p.depression_v, p.alpha, p.beam_radius_m,
+                                p.current_a)
+
+    def run_interaction():
+        bm = interaction_beam()
+        co = interaction.couple(bm, state["mode"], rotation="co")
+        counter = interaction.couple(bm, state["mode"], rotation="counter")
+        b = np.linspace(co.b_field(DELTA_RANGE[1]), co.b_field(DELTA_RANGE[0]), N_FIELD)
+        curve = interaction.operating_curve(co, b, **CURVE_KW)
+        b_ist = np.linspace(b[0], b[-1], N_FIELD_START)   # start currents are cheap
+        ist_co = interaction.start_current_amps(co, b_ist)
+        ist_counter = interaction.start_current_amps(counter, b_ist)
+        op = interaction.operating_curve(co, [p.b_cavity_t], **CURVE_KW)
+        ist_here = float(interaction.start_current_amps(co, p.b_cavity_t))
+        s["beam_energy_cavity_ev"] = bm.voltage_v
+        s["beta_perp"] = bm.beta_perp
+        s["q_ohmic"] = co.q_ohmic
+        s["q_total"] = co.q_total
+        s["mu_eff"] = co.mu_eff
+        s["normalised_current"] = co.current
+        s["delta"] = float(op.delta[0])
+        s["field_amplitude_F"] = float(op.F[0])
+        s["eta_perp"] = float(op.eta_perp[0])
+        s["eta_el"] = float(op.eta_el[0])
+        s["rf_power_w"] = float(op.power_w[0])
+        s["start_current_a"] = ist_here
+        s["self_excited"] = float(op.F[0] > 0 and ist_here < p.current_a)
+        k = int(np.argmax(curve.eta_el))
+        s["best_eta_el"] = float(curve.eta_el[k])
+        s["best_eta_el_b_t"] = float(b[k])
+        s["best_power_w"] = float(curve.power_w[k])
+        j = int(np.argmin(ist_co))
+        s["min_start_current_a"] = float(ist_co[j])
+        s["min_start_current_b_t"] = float(b_ist[j])
+        a["int_b"], a["int_eta_el"], a["int_power_w"] = b, curve.eta_el, curve.power_w
+        a["int_ist_co_on_b"] = interaction.start_current_amps(co, b)
+        a["ist_b"], a["int_ist_co"], a["int_ist_counter"] = b_ist, ist_co, ist_counter
+        state["b_grid"], state["beam"] = b_ist, bm
+
+    def run_competitors():
+        b, bm = state["b_grid"], state["beam"]
+        for dm in (-1, 1):
+            m = p.mode_m + dm
+            if m < 0:
+                continue
+            mode = cavity.solve_mode(state["profile"], m, p.mode_p)
+            cp = interaction.couple(bm, mode, rotation="co")
+            ist = interaction.start_current_amps(cp, b)
+            key = f"TE{m},{p.mode_p}"
+            a[f"comp_ist_{key}"] = ist
+            s[f"comp_{key}_frequency_hz"] = float(mode.frequency)
+            s[f"comp_{key}_start_current_a"] = float(interaction.start_current_amps(cp, p.b_cavity_t))
+
+    needs = {"beam": "magnet", "orbit": "beam", "interaction": "cavity",
+             "competitors": "interaction"}
     runners = dict(magnet=run_magnet, beam=run_beam, orbit=run_orbit, modes=run_modes,
-                   cavity=run_cavity)
+                   cavity=run_cavity, interaction=run_interaction, competitors=run_competitors)
     for name in STAGES:
         if name not in stages:
             continue
@@ -258,4 +327,11 @@ def w7x_comparison(res: ChainResult) -> list:
     row("cavity_q_diffractive", "Diffractive Q (cold)", lambda v: f"{v:.0f}",
         f"{W['q_cold']} (cold-cavity calculation)", MODELLED,
         "Q depends strongly on how the corner rounding is drawn")
+    row("best_eta_el", "Best electronic efficiency over B (fixed cold field, 40 A)",
+        lambda v: f"{v:.2f} at {s['best_eta_el_b_t']:.3f} T",
+        f"{W['efficiency_electronic_design']} (design)", MODELLED,
+        "fixed cold-cavity field; the self-consistent field (C3) is the next step")
+    row("start_current_a", f"TE{m},{p} start current at {W['b_cavity_t']} T",
+        lambda v: f"{v:.0f} A", f"beam {W['current_a']:.0f} A", MODELLED,
+        "above the beam current means hard excitation: the mode needs a start-up path")
     return rows

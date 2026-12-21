@@ -283,6 +283,43 @@ def operating_amplitude(current, delta, n, profile, n_scan=120, **kw):
     return 0.0
 
 
+def closure_roots(current, deltas, n, profile, n_F=16, n_bisect=30, **kw):
+    """Steady-state F for each detuning at once (0 where there is none).
+
+    The vectorised form of ``operating_amplitude``: a coarse scan in F from √I
+    down brackets the largest root of F² = η⊥(F, Δ) I (the high-field branch),
+    and a bisection that runs all Δ together refines it. ``current`` may be a
+    scalar or broadcast with ``deltas``.
+    """
+    deltas = np.atleast_1d(np.asarray(deltas, dtype=float))
+    current = np.broadcast_to(np.asarray(current, dtype=float), deltas.shape)
+    out = np.zeros(deltas.shape)
+    pos_i = current > 0
+    if not pos_i.any():
+        return out
+    cur, dl = current[pos_i], deltas[pos_i]
+    f_max = 1.01 * np.sqrt(cur)
+    Fs = np.linspace(f_max, f_max / n_F, n_F)                  # (n_F, k)
+    bal = efficiency(Fs, dl[None, :], n, profile, **kw) * cur - Fs**2
+    lo = np.full(dl.shape, np.nan)  # F with balance > 0
+    hi = np.full(dl.shape, np.nan)  # F with balance < 0
+    for j in range(dl.size):
+        k = np.nonzero((bal[:-1, j] < 0) & (bal[1:, j] > 0))[0]
+        if k.size:
+            hi[j], lo[j] = Fs[k[0], j], Fs[k[0] + 1, j]
+    ok = np.isfinite(lo)
+    if ok.any():
+        lo_, hi_, d_, c_ = lo[ok], hi[ok], dl[ok], cur[ok]
+        for _ in range(n_bisect):
+            mid = (lo_ + hi_) / 2
+            pos = efficiency(mid, d_, n, profile, **kw) * c_ - mid**2 > 0
+            lo_, hi_ = np.where(pos, mid, lo_), np.where(pos, hi_, mid)
+        found = np.zeros(dl.shape)
+        found[ok] = (lo_ + hi_) / 2
+        out[pos_i] = found
+    return out
+
+
 @dataclass(frozen=True)
 class ClosureOptimum:
     eta: float  # η⊥ at the best detuning, with F from the energy balance
@@ -301,24 +338,11 @@ def optimise_closure(current, n, profile, delta_range=(-0.5, 1.5), n_delta=41, n
     Returns ClosureOptimum(0, nan, 0) if no Δ in range sustains a field.
     """
     deltas = np.linspace(*delta_range, n_delta)
-    f_max = 1.01 * np.sqrt(current)
-    Fs = np.linspace(f_max, f_max / n_F, n_F)
-    bal = efficiency(Fs[:, None], deltas[None, :], n, profile, **kw) * current - Fs[:, None] ** 2
-    lo = np.full(n_delta, np.nan)  # F with balance > 0
-    hi = np.full(n_delta, np.nan)  # F with balance < 0
-    for j in range(n_delta):
-        k = np.nonzero((bal[:-1, j] < 0) & (bal[1:, j] > 0))[0]
-        if k.size:
-            hi[j], lo[j] = Fs[k[0]], Fs[k[0] + 1]
-    ok = np.isfinite(lo)
+    roots = closure_roots(current, deltas, n, profile, n_F=n_F, **kw)
+    ok = roots > 0
     if not ok.any():
         return ClosureOptimum(0.0, float("nan"), 0.0)
-    lo, hi, d = lo[ok], hi[ok], deltas[ok]
-    for _ in range(30):
-        mid = (lo + hi) / 2
-        pos = efficiency(mid, d, n, profile, **kw) * current - mid**2 > 0
-        lo, hi = np.where(pos, mid, lo), np.where(pos, hi, mid)
-    roots = (lo + hi) / 2
+    roots, d = roots[ok], deltas[ok]
     j = int(np.argmax(roots))
     step = deltas[1] - deltas[0]
 
@@ -512,13 +536,35 @@ class OperatingPoint:
     power_w: float  # RF power generated in the cavity (before ohmic loss)
 
 
-def operating_point(cp: Coupled, b_t, **kw) -> OperatingPoint:
+def operating_point(cp: Coupled, b_t, n_scan=120, **kw) -> OperatingPoint:
     """Steady state of the fixed-field model at field B: F² = η⊥(F) I (Eq. 16)."""
     d = float(cp.delta(b_t))
-    F = operating_amplitude(cp.current, d, cp.n, cp.profile, **kw)
+    F = operating_amplitude(cp.current, d, cp.n, cp.profile, n_scan=n_scan, **kw)
     eta = efficiency(F, d, cp.n, cp.profile, **kw) if F > 0 else 0.0
     el = float(cp.beam.electronic_efficiency(eta))
     return OperatingPoint(float(b_t), d, F, eta, el, el * cp.beam.voltage_v * cp.beam.current_a)
+
+
+@dataclass(frozen=True)
+class OperatingCurve:
+    """Steady states of the fixed-field model over a range of B (arrays)."""
+
+    b_t: np.ndarray
+    delta: np.ndarray
+    F: np.ndarray  # 0 where the beam cannot sustain the mode
+    eta_perp: np.ndarray
+    eta_el: np.ndarray
+    power_w: np.ndarray
+
+
+def operating_curve(cp: Coupled, b_t, n_F=24, **kw) -> OperatingCurve:
+    """``operating_point`` for many fields at once (``closure_roots``)."""
+    b_t = np.atleast_1d(np.asarray(b_t, dtype=float))
+    d = cp.delta(b_t)
+    F = closure_roots(cp.current, d, cp.n, cp.profile, n_F=n_F, **kw)
+    eta = F**2 / cp.current  # at a steady state η⊥ = F²/I
+    el = cp.beam.electronic_efficiency(eta)
+    return OperatingCurve(b_t, d, F, eta, el, el * cp.beam.voltage_v * cp.beam.current_a)
 
 
 def start_current_amps(cp: Coupled, b_t, n_electrons=8, **kw):

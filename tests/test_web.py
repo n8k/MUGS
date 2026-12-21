@@ -32,7 +32,7 @@ def test_preset_round_trip():
 
 
 @pytest.mark.parametrize("field, value", [
-    ("voltage_kv", 500), ("alpha", 0), ("b_cavity_t", 40), ("mode_p", 0), ("mode_m", 1.5),
+    ("voltage_kv", 500), ("current_a", 0), ("depression_kv", -1), ("alpha", 0), ("b_cavity_t", 40), ("mode_p", 0), ("mode_m", 1.5),
     ("cavity_radius_mm", "abc"),
 ])
 def test_bounds(field, value):
@@ -45,6 +45,8 @@ def test_consistency_rules():
     assert "beam radius" in errors[0][1]
     _, errors = parse({**W7X, "b_gun_t": 1.0, "b_cavity_t": 0.9})
     assert "cathode field" in errors[0][1]
+    _, errors = parse({**W7X, "depression_kv": 45})
+    assert "depression" in errors[0][1]
 
 
 def test_unknown_field_rejected():
@@ -86,7 +88,7 @@ def test_run_w7x_html_and_json(client):
     r = client.get("/run?" + urlencode(W7X))
     assert r.status_code == 200, r.text[:500]
     assert "Comparison with the published W7-X values" in r.text
-    assert r.text.count("<svg") == 6
+    assert r.text.count("<svg") == 8
     assert "independent check" in r.text
 
     j = client.get("/api/run?" + urlencode(W7X)).json()
@@ -94,3 +96,5 @@ def test_run_w7x_html_and_json(client):
     assert j["preset"] == w7x_params().name
     assert j["scalars"]["cavity_frequency_hz"] / 1e9 == pytest.approx(140.201, abs=0.002)
     assert {r["kind"] for r in j["comparison"]} >= {"independent check"}
+    assert j["scalars"]["best_eta_el"] == pytest.approx(0.28, abs=0.01)
+    assert j["scalars"]["comp_TE29,8_start_current_a"] is None  # inf -> null
