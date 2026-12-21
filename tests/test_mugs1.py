@@ -174,3 +174,17 @@ def test_iatrou_te28_8_cavity():
     mode = cv.solve_mode(prof, 28, 8)
     assert mode.frequency == pytest.approx(170.004e9, rel=1e-4)
     assert mode.q_diffractive == pytest.approx(1220, rel=0.15)
+
+
+def test_rzesnicki_te34_19_cavity_hollow_approx():
+    """Rzesnicki 2007 (FZKA 7299) coaxial cavity, solved without the insert.
+
+    TE34,19's caustic (9.55 mm) lies outside the insert (7.86 mm), so the
+    hollow solution is close in frequency. Q is about 19 percent high (no
+    insert, no 4 mm corner smoothing in MUGS); see NOTES_RZESNICKI_2007.md.
+    """
+    prof = cv.CavityProfile.from_angles(29.55e-3, 22e-3, 3.0, 16e-3, 30e-3, 2.5, "Rzesnicki TE34,19")
+    mode = cv.solve_mode(prof, 34, 19)
+    assert mode.frequency == pytest.approx(170.024e9, rel=5e-4)
+    assert mode.q_diffractive == pytest.approx(1662, rel=0.25)
+
