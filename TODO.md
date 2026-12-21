@@ -240,6 +240,10 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-21 — Pi run time after M4 (PRs #45, #47, #48): an uncached W7-X
+      request takes 22.8 s against the 90 s timeout (58 s after #45). Stages:
+      orbit 4.3 s, cavity 7.0 s, interaction 5.8 s, competitors 2.1 s, the rest
+      0.7 s; plot rendering 2.8 s; process start and transfer about 0.1 s.
 - [x] 2026-12-21 — **M4 MUGS-2 fixed-field interaction** (PRs #31, #32, #33, and
       this one). All PROJECT.md done-criteria met:
   - [x] Normalised core `src/mugs/interaction.py` (Danly & Temkin Eqs. 13–14,
