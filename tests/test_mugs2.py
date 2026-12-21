@@ -245,3 +245,20 @@ def test_operating_curve_matches_operating_point():
         op = it.operating_point(cp, bt, n_scan=40)
         assert curve.F[k] == pytest.approx(op.F, abs=1e-6)
         assert curve.eta_el[k] == pytest.approx(op.eta_el, abs=1e-3)
+
+
+@pytest.mark.parametrize("current", [5.0, 40.0, 150.0])
+def test_closure_roots_screen_and_illinois_match_plain_scan(current):
+    # The chain's fast settings (8-electron screen, 5 Illinois steps) find the
+    # same steady states as a plain scan refined to convergence.
+    from mugs import cavity as cv
+    from mugs.reference import W7X_140GHZ as W
+
+    beam = it.Beam(W["voltage_v"] - W["space_charge_depression_v"], W["alpha"],
+                   W["beam_radius_m"], current)
+    cp = it.couple(beam, cv.solve_mode(cv.w7x_cavity(), 28, 8))
+    d = cp.delta(np.linspace(cp.b_field(1.0), cp.b_field(-0.6), 33))
+    kw = dict(n_F=12, n_electrons=64, steps_per_unit=10.0)
+    plain = it.closure_roots(cp.current, d, 1, cp.profile, n_refine=40, **kw)
+    fast = it.closure_roots(cp.current, d, 1, cp.profile, n_refine=5, screen_electrons=8, **kw)
+    np.testing.assert_allclose(fast, plain, rtol=1e-5, atol=1e-12)

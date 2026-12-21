@@ -68,7 +68,7 @@ class Runner:
         self._slot = asyncio.Semaphore(1)
         self._ctx = mp.get_context(start_method)
         if start_method == "forkserver":
-            self._ctx.set_forkserver_preload(["mugs.chain", "mugs.plots"])
+            self._ctx.set_forkserver_preload(["mugs_web.preload"])
 
     @property
     def busy(self) -> bool:

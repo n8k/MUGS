@@ -75,6 +75,17 @@ def test_operating_point_follows_the_entered_field_and_current():
     assert low.scalars["self_excited"] == 0  # 5 A is below the start current everywhere
 
 
+def test_neighbour_mode_matches_full_search():
+    from mugs.chain import neighbour_mode
+
+    prof = cv.w7x_cavity()
+    op = cv.solve_mode(prof, 28, 8)
+    for m in (27, 29):
+        fast, full = neighbour_mode(prof, op, m), cv.solve_mode(prof, m, 8)
+        assert fast.frequency == pytest.approx(full.frequency, rel=1e-9)
+        assert fast.q_diffractive == pytest.approx(full.q_diffractive, rel=1e-6)
+
+
 def test_comparison_rows_are_labelled(w7x_result):
     rows = w7x_comparison(w7x_result)
     assert len(rows) == 8
