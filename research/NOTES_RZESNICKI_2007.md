@@ -140,6 +140,15 @@ wall was solved as a hollow cavity:
 - To settle it: add corner smoothing to `CavityProfile` (already a TODO from
   Iatrou) and see how much of the gap is left.
 
+**Update 2026-12-21: settled, and a correction.** MUGS already models corner
+smoothing: `cavity.tapered_cavity` takes `rounding_in` / `rounding_out` (a
+parabola centred on each corner, as used for W7-X). The table above used
+`CavityProfile.from_angles`, which has sharp corners, and the statement that
+"MUGS has no 4 mm parabolic smoothing" was wrong (Claude). With 4 mm at both
+corners, TE34,19 gives 169.983 GHz and **Q 1673 vs 1662 (+0.7 %)**. So the
+gap was the smoothing, and the hollow approximation (no insert) is good for
+this mode. The test now uses the smoothed profile with a 2 percent tolerance.
+
 ## Competing modes (App. A.1, p. 111)
 
 45 modes from TE15,24 to TE36,19 between 162.5 and 179.9 GHz. Columns:
@@ -206,8 +215,9 @@ citation.
 
 ## Follow-ups
 
-- [ ] Add corner smoothing to `CavityProfile`. Then re-check Iatrou and this
-      cavity and see whether the Q gap closes.
+- [x] Corner smoothing: already in `tapered_cavity`; with it, Q is within
+      0.7 percent here (see the update above). Iatrou does not close the same
+      way (`NOTES_IATROU_1995.md`).
 - [ ] A coaxial eigenvalue solver (insert radius, optional surface
       impedance). Check it against App. A.1. This belongs to a later MUGS
       stage; worth a TODO, not a priority.

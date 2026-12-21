@@ -375,7 +375,7 @@ has_startup = true
 cathode_field_v_per_m = "5.1 kV/cm at alpha 1.5 (Table 2)"
 cathode_cavity_distance_m = "cathode at z = 30 mm, cavity at z = 395 mm (Fig. 1)"
 cavity_uptaper_nonlinear = "Fig. 8 shows the linear uptaper used in the simulations"
-q_diffractive = "MUGS-1 gives 1345 without the parabolic smoothing (tests/test_mugs1.py)"
+q_diffractive = "MUGS-1 gives 1345 with sharp corners and 979 with 4 mm smoothing centred on both corners; the paper's smoothing convention is unclear (NOTES_IATROU_1995.md)"
 gaussian_content = "launcher and mirrors, computed overall mode purity"
 collector_recovery = "single stage, -27 kV; about 76 percent with two stages"
 output_power_w = "in the Gaussian beam at the window"
@@ -679,7 +679,7 @@ pulse_length_s = "under 10 ms"
 alpha = "design (Tab. 3.1); gun codes give 1.31 (ESRAY) and 1.42 (EPOSR). Convention not stated"
 limiting_current_a = "worked example of Eq. 3.44 with beta0 0.28, Ra/RB 3, RB/Ri 1.2; not this tube's exact geometry"
 cavity_inner_radius_m = "at the cavity input; the insert tapers at 1 degree (radius falling towards the collector) and has 75 longitudinal grooves, 0.35 mm wide and 0.44 mm deep"
-q_diffractive = "App. A.1 (cold, with insert). MUGS-1 without the insert: 169.979 GHz, Q 1986"
+q_diffractive = "App. A.1 (cold, with insert). MUGS-1 without the insert, with 4 mm smoothing at both corners: 169.983 GHz, Q 1673 (sharp corners: Q 1986)"
 wall_loading_peak_w_per_cm2 = "outer wall, ideal room-temperature copper; about 2 kW/cm2 allowing for temperature and roughness. Insert below 0.1 kW/cm2"
 power_measured_max_w = "later EGYC/KIT experiments on this pre-prototype (Thumm 2024 Table 9: 2.2 MW, 30 percent, 1 ms, no depression; Table 5: 2.1 MW at 48 percent with SDC, 1 ms; 2.1 and 1.5 MW at 11 and 35 ms, 47 and 42 percent). In 2007 (rzesnicki2007fzka7299): 1.15 MW at 6.716 T and about 74 kV, alpha about 1.1; TE33,19 takes over above that voltage, which the simulation did not predict"
 efficiency_output_measured = "30 percent at 2.2 MW (Thumm 2024 Table 9). In 2007: about 20 percent, best near 60 A; simulations expected over 30 percent"
@@ -1173,3 +1173,53 @@ efficiency_total_measured = "not yet optimised; ITER asks for 50 percent. The ea
 collector_stages = "power balance over a 100 s pulse (Table 1): electrical input 2596 kW, collector 1550 kW, load and transmission line 990 kW, matching optics 42 kW, cavity, beam tunnel and first mirror 45 kW, launcher and mirrors 16 kW, rest 10 kW"
 mode_m = "braunmueller2024th1509ua gives no mode; TE32,9 is the EU ITER CW prototype mode in gantenbein2017euiter. The TH1509UA cavity was modified since, so the mode is assumed unchanged, not checked"
 general = "Probably the same design line as egyc-170-te32-9 (the 2016 EU ITER CW prototype), not checked. Voltage scan with 30 s pulses (Fig. 5): power rises about 64 kW per kV of accelerating voltage between 70 and 78 kV (body 20-26 kV, 40-46 A, alpha 1.13-1.27), efficiency 22-40 percent. The cathode-heater studies antonione2025control and antonione2025thermal use FALCON data from this tube family"
+
+# ---------------------------------------------------------------------------
+[kit-demo-236]
+names = ["KIT 236 GHz hollow-cavity DEMO gyrotron design", "TE43,15 DEMO gyrotron", "Kalaria 236 GHz cavity"]
+facility = "KIT (IHM), design for EU DEMO"
+status = "design only (2016); not built"
+basis = "design"
+
+[kit-demo-236.specs]
+frequency_hz = 236.1e9
+mode_m = 43
+mode_p = 15
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 0.92e6
+beam_energy_ev = 61e3
+current_a = 43.0
+alpha = 1.25
+beta_perp_spread_rms = 0.06
+beam_radius_m = 9.06e-3
+gun_type = "diode"
+b_cavity_t = 9.165
+cavity_radius_m = 20.88e-3
+cavity_length_m = 12e-3
+cavity_downtaper_deg = 2.5
+cavity_downtaper_length_m = 16e-3
+cavity_uptaper_deg = 2.0
+cavity_uptaper_length_m = 16e-3
+cavity_rounding_in_m = 4e-3
+cavity_rounding_out_m = 5e-3
+q_diffractive = 1443
+q_ohmic = 62937
+wall_loading_peak_w_per_cm2 = 2.0e3
+efficiency_electronic = 0.36
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = false
+has_startup = true
+
+[kit-demo-236.cite]
+"*" = "kalaria2016demo236"
+
+[kit-demo-236.notes]
+frequency_hz = "multi-frequency design for a 1.861 mm diamond window (Table 9): TE31,11 170.0 GHz (6.785 T, 81 keV, 59 A, Q 820, 1.55 MW with spreads), TE37,13 203.0 GHz (7.975 T, 70 keV, 48 A, Q 1171, 1.15 MW), TE43,15 236.1 GHz (9.165 T, 61 keV, 43 A, Q 1443, 0.92 MW), TE49,17 269.1 GHz (10.349 T, 55 keV, 38 A, Q 1839, 0.765 MW); beam radii 9.13/9.10/9.06/9.04 mm, all at 2 kW/cm2. Step-tuning series TE40,15 to TE45,15 and TE43,16 (227-244 GHz) for a Brewster window"
+output_power_w = "with 6 percent velocity spread and lambda/4 beam width; 960 kW at 38 percent for an ideal beam. Higher wall loading allows more: 1.07 MW at 2.18 kW/cm2, 1.2 MW at 2.43 kW/cm2"
+cavity_rounding_in_m = "parabolic smoothing over D1 = 4 mm and D2 = 5 mm, each extending equally either side of its corner (total cavity length 44 mm). MUGS-1 with tapered_cavity reproduces Q at all four modes within about 1 percent (tests/test_mugs1.py)"
+q_ohmic = "with an effective wall conductivity chosen for hot, rough Glidcop (paper's Appendix 1); Table 9 gives 1.82-2.12e7 S/m depending on frequency"
+beam_energy_ev = "nominal; the mode is stable up to 62.3 keV at 9.165 T (1.3 keV margin), 2 keV margin at 9.177 T with 905 kW and 35 percent"
+has_startup = "99-mode EURIDICE start-up with the beam energy ramped from 20 to 61 keV (Figs. 6-7); Table 4 gives power and efficiency against midsection length 10-14 mm"
