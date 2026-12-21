@@ -5,7 +5,7 @@ Usage (from the repo root):
     python3 tools/bib_todo.py            # checklist of open items
     python3 tools/bib_todo.py --summary  # counts only
 
-Reads docs/references.bib and docs/references-inbox.bib (stdlib only) and
+Reads docs/references.bib and docs/inbox/*.bib (stdlib only) and
 reports, per entry:
   - fields containing "to verify", and a missing/"n.d." year;
   - no DOI (the easiest way to complete an entry is Zotero's
@@ -32,7 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MASTER = ROOT / "docs" / "references.bib"
-INBOX = ROOT / "docs" / "references-inbox.bib"
+INBOX = ROOT / "docs" / "inbox"  # one <key>.bib per entry
 
 ENTRY_START = re.compile(r"^@(\w+)\s*\{\s*([^,\s]+)\s*,", re.MULTILINE)
 STATUS_ORDER = ["fulltext", "summary", "abstract", "secondary", "textbook", "missing"]
@@ -83,6 +83,8 @@ def parse_fields(body: str, raw: bool = False) -> dict[str, str]:
 
 
 def read_entries(path: Path) -> list[dict]:
+    if path.is_dir():  # the inbox: one <key>.bib per entry
+        return [e for f in sorted(path.glob("*.bib")) for e in read_entries(f)]
     if not path.exists():
         return []
     text = path.read_text(encoding="utf-8")
@@ -146,7 +148,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if inbox:
-        print(f"\nTo import into Zotero (File > Import {INBOX.relative_to(ROOT)}):")
+        print(f"\nTo import into Zotero (File > Import a file from {INBOX.relative_to(ROOT)}/,"
+              " then delete it):")
         for e in inbox:
             print(f"  [ ] {e['key']}: {title(e)}")
 

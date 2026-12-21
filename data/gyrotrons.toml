@@ -18,7 +18,7 @@
 #   not known: never guess, never write 0 for "unknown".
 # - `[<id>.cite]`: the citation key(s) for each spec field ("*" = the
 #   default source for fields not listed). Keys must exist in
-#   docs/references.bib or docs/references-inbox.bib.
+#   docs/references.bib or docs/inbox/<key>.bib.
 # - `[<id>.notes]`: free text per field, for caveats.
 #
 # src/mugs/reference.py still holds the W7-X values the code uses; the

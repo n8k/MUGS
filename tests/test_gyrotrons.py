@@ -64,6 +64,6 @@ def test_bibliography_gyrotron_tags_are_known_ids():
             for value in GYROTRON_FIELD.findall(text):
                 for tid in (v.strip() for v in value.split(";") if v.strip()):
                     assert tid in tubes, (
-                        f"{path.name} {key}: mugs_gyrotron {tid!r} is not an id in "
+                        f"{path.relative_to(path.parents[1]).as_posix()} {key}: mugs_gyrotron {tid!r} is not an id in "
                         f"data/gyrotrons.toml"
                     )
