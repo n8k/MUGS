@@ -1,0 +1,80 @@
+{# Results of one chain run: `out` (scalars, comparison, svgs, timings, errors),
+   `p` (the physical parameters), `is_w7x`. Shared by live runs and records. #}
+{% if out.errors %}
+<div class="errors" role="alert">
+  <b>Some stages did not finish:</b>
+  <ul>{% for stage, msg in out.errors.items() %}<li><code>{{ stage }}</code>: {{ msg }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% set s = out.scalars %}
+{% if "eta_el" in s %}
+<h2>Operating point (fixed cold-cavity field)</h2>
+<p>
+  At <b>{{ p.b_cavity_t }} T</b> and <b>{{ p.current_a }} A</b>
+  ({{ "%.1f"|format(s.beam_energy_cavity_ev / 1e3) }} kV in the cavity after the space-charge depression):
+  {% if s.field_amplitude_F > 0 %}
+    steady state with η<sub>el</sub> = <b>{{ "%.3f"|format(s.eta_el) }}</b>
+    (η⊥ = {{ "%.3f"|format(s.eta_perp) }}), RF power {{ "%.2f"|format(s.rf_power_w / 1e6) }} MW generated in the cavity.
+    {% if s.self_excited %}The mode starts by itself here (start current {{ "%.1f"|format(s.start_current_a) }} A).
+    {% else %}<b>Hard excitation:</b> the start current here is {{ "%.0f"|format(s.start_current_a) }} A, above the beam
+    current, so this state is reached only along a start-up path (e.g. from a field where the mode starts by itself).{% endif %}
+  {% else %}
+    <b>no steady state</b>: the beam cannot sustain the mode at this detuning in the fixed cold field
+    {% if s.start_current_a < 1e9 %}(start current here {{ "%.0f"|format(s.start_current_a) }} A){% endif %}.
+  {% endif %}
+  Best over B: η<sub>el</sub> = {{ "%.3f"|format(s.best_eta_el) }} at {{ "%.3f"|format(s.best_eta_el_b_t) }} T
+  ({{ "%.2f"|format(s.best_power_w / 1e6) }} MW). Lowest start current {{ "%.1f"|format(s.min_start_current_a) }} A
+  at {{ "%.3f"|format(s.min_start_current_b_t) }} T.
+</p>
+<p class="muted">
+  Danly &amp; Temkin's slow-variable equations in the cold-cavity profile, fundamental harmonic,
+  co-rotating, total Q = {{ "%.0f"|format(s.q_total) }} (diffractive and ideal-copper ohmic), μ<sub>eff</sub> =
+  {{ "%.1f"|format(s.mu_eff) }}. The field profile does not react to the beam (level C2); a self-consistent
+  field (C3) comes in M6. Start currents of the neighbours TE<sub>m±1,p</sub> are in the plot below.
+</p>
+{% endif %}
+
+<h2>Comparison with the published W7-X values</h2>
+{% if not is_w7x %}
+<p class="muted">These parameters are not the W7-X preset, so the published column describes a
+different tube; the rows are shown for orientation only.</p>
+{% endif %}
+<table>
+  <thead><tr><th>Quantity</th><th>MUGS</th><th>Published</th><th>What the row checks</th></tr></thead>
+  <tbody>
+  {% for r in out.comparison %}
+    <tr>
+      <td>{{ r.quantity }}</td>
+      <td class="num">{{ r.mugs }}</td>
+      <td>{{ r.published }}</td>
+      <td><span class="kind kind-{{ r.kind.split()[0] }}">{{ r.kind }}</span>
+        {% if r.note %}<span class="muted">{{ r.note }}</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">
+  <b>Independent check</b>: MUGS computes it from other inputs and it lands on the published value.
+  <b>Self-consistency</b>: the published value is an input and the row checks that two models agree.
+  <b>Depends on modelled geometry</b>: the paper leaves part of the input unspecified, so the match
+  supports one reading of it. Sources: <code>src/mugs/reference.py</code>.
+</p>
+
+<h2>Plots</h2>
+<div class="plots">
+  {% for name, svg in out.svgs.items() %}<figure>{{ svg | safe }}</figure>{% endfor %}
+</div>
+
+<h2>All outputs</h2>
+<table>
+  <tbody>
+  {% for k, v in out.scalars.items() %}
+    <tr><td><code>{{ k }}</code></td><td class="num">{{ "%.6g"|format(v) }}</td></tr>
+  {% endfor %}
+  {% for stage, t in out.timings.items() %}
+    <tr><td class="muted">{{ "rendering" if stage == "plots" else "stage" }} <code>{{ stage }}</code></td><td class="num muted">{{ "%.2f"|format(t) }} s</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+

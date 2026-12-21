@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) awaiting approval
 
 ## Overview
 
@@ -97,8 +97,9 @@ flowchart LR
   single-precision run must be checked against a double-precision one.
 - Key libraries (all in nixpkgs as `python3Packages.*`): numpy, scipy,
   matplotlib; pytest (dev).
-- Interfaces exposed: Python API; CLI `python -m mugs.chain --params <file.toml>
-  --out <dir>` (M5) for batch runs; `examples/` scripts.
+- Interfaces exposed: Python API; CLI `python -m mugs run|sweep|list` (M5;
+  with the flake `nix run .#mugs-cli -- …`, which stamps records with the git
+  commit) for batch runs; `examples/` scripts.
 
 ### Magnetron injection gun interface (post-v1, designed now)
 
@@ -153,9 +154,12 @@ chain (MODEL.md §1.5):
   hundreds of records (tens to hundreds of MB). Retention: keep all curated
   records; prune scratch runs manually.
 - **On the Pi:** `/opt/cicd/mugs/<tier>/results/` mounted read-only into the
-  mugs-web container. How records get there from the EliteDesk is an open
-  question (PROJECT.md) — repo commit for small curated sets, rsync/Syncthing
-  for large ones.
+  mugs-web container as `/results` (`MUGS_RESULTS_DIR`). Records get there
+  from the EliteDesk by rsync over SSH (`tools/publish_results.sh <tier> <dir>`,
+  decision 2026-12-21): the Pi's `mugs-results` user owns the two results
+  directories and its key may only run rrsync under `/opt/cicd/mugs`, so it
+  cannot touch the deploy files. `--delay-updates` keeps half-copied records
+  out of view; mugs-web re-reads a record when its `outputs.json` changes.
 - **Backups:** source in git (GitHub + Gitea). Curated result records are
   reproducible from params + commit; include `/opt/cicd/mugs/production/results`
   in the existing Borg backup if regeneration is slow.

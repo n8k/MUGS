@@ -101,7 +101,25 @@ nix develop
 python -m mugs_web          # http://127.0.0.1:8000  (HOST, PORT to change)
 ```
 
-Endpoints: `/` (form), `/run?…` (HTML), `/api/run?…` (JSON), `/healthz`.
+Endpoints: `/` (form), `/run?…` (HTML), `/api/run?…` (JSON), `/results` (precomputed
+records), `/healthz`.
+
+### Batch runs and result records (M5)
+
+Heavier work (sweeps) runs in batch, for example on the EliteDesk, and is stored as
+result records: one directory per run with the parameters, all outputs, the arrays
+and the plots (`src/mugs/results.py`). mugs-web lists and shows them at `/results`.
+
+```bash
+nix run .#mugs-cli -- run --set b_cavity_t=5.61 --out results
+nix run .#mugs-cli -- sweep sweeps/w7x_field_current.toml --out results --jobs 6
+nix run .#mugs-cli -- list results
+tools/publish_results.sh testing results      # rsync to the Pi (mugs.testing/results)
+```
+
+A sweep file (TOML) names a preset, fixed overrides and the axes to combine; see
+`src/mugs/sweep.py` and `sweeps/`. Points already recorded are skipped, so an
+interrupted sweep resumes.
 Deployed on the Pi as `mugs.testing` and `mugs.production` (LAN only) by the
 pipeline in `PIPELINE.md`; the image is `nix build .#image`.
 

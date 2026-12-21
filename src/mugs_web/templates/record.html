@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Record {{ rec.id }}{% endblock %}
+{% block body %}
+<p>
+  <a href="/results">← all results</a> ·
+  Record <code>{{ rec.id }}</code>: <b>{{ p.name }}</b>{% if o.sweep %} (sweep point){% endif %}.
+  Computed {{ o.created }} on <code>{{ o.host }}</code> with chain {{ o.chain_version }},
+  MUGS commit <code>{{ o.mugs_commit[:12] }}{% if o.mugs_commit.endswith('-dirty') %}-dirty{% endif %}</code>.
+  {% if run_url %}<a href="{{ run_url }}">Run these parameters live</a>{% else %}<span class="muted">Outside the live form's bounds (batch only).</span>{% endif %}
+</p>
+{% if o.sweep %}
+<p class="muted">Sweep values:
+  {% for a in o.sweep.axes %}<code>{{ a }}</code> = {{ p|attr(a) }}{% if not loop.last %}, {% endif %}{% endfor %}.
+</p>
+{% endif %}
+{% include "_results.html" %}
+
+<h2>Parameters</h2>
+<table><tbody>
+{% for k, v in p.physics().items() %}<tr><td><code>{{ k }}</code></td><td class="num">{{ v }}</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

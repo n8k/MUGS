@@ -12,8 +12,13 @@ services:
       - "127.0.0.1:${APP_PORT:?APP_PORT not set}:8000"
     environment:
       APP_TIER: ${APP_TIER:-testing}
-      MUGS_RUN_TIMEOUT: "90"   # the Pi is 2-4x slower than a laptop (~6 s there)
+      MUGS_RUN_TIMEOUT: "90"   # a W7-X run takes ~23 s on the Pi (2026-12-21)
+      MUGS_RESULTS_DIR: /results
     read_only: true
+    # Result records (M5): published from the EliteDesk with tools/publish_results.sh
+    # into <projectsRoot>/mugs/<tier>/results (NixOS: mugs-pipeline.nix); read-only here.
+    volumes:
+      - /opt/cicd/mugs/${APP_TIER:?APP_TIER not set}/results:/results:ro
     tmpfs:
       - /tmp
     # One live run at a time (the app's own semaphore); cap what a run can take.

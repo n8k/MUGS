@@ -353,11 +353,12 @@ def w7x_comparison(res: ChainResult) -> list:
     row("cavity_q_diffractive", "Diffractive Q (cold)", lambda v: f"{v:.0f}",
         f"{W['q_cold']} (cold-cavity calculation)", MODELLED,
         "Q depends strongly on how the corner rounding is drawn")
-    row("best_eta_el", "Best electronic efficiency over B (fixed cold field, 40 A)",
+    rp = res.params
+    row("best_eta_el", f"Best electronic efficiency over B (fixed cold field, {rp.current_a:g} A)",
         lambda v: f"{v:.2f} at {s['best_eta_el_b_t']:.3f} T",
         f"{W['efficiency_electronic_design']} (design)", MODELLED,
         "fixed cold-cavity field; the self-consistent field (C3) is the next step")
-    row("start_current_a", f"TE{m},{p} start current at {W['b_cavity_t']} T",
-        lambda v: f"{v:.0f} A", f"beam {W['current_a']:.0f} A", MODELLED,
+    row("start_current_a", f"TE{rp.mode_m},{rp.mode_p} start current at {rp.b_cavity_t:g} T",
+        lambda v: f"{v:.0f} A", f"beam {rp.current_a:g} A", MODELLED,
         "above the beam current means hard excitation: the mode needs a start-up path")
     return rows

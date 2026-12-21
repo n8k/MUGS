@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-12-20
+Status: Approved 2026-12-20; M5 transport decision (2026-12-21) awaiting approval
 
 ## Summary
 
@@ -167,9 +167,6 @@ Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
 
 - MUGS-3 tolerance: proposed ±20 % on RF power and electronic efficiency vs the
   W7-X operating point, to be agreed at M6 once the model's simplifications are known. (Nate)
-- How precomputed results move from the EliteDesk to the Pi: commit small result
-  records to the repo vs rsync/Syncthing to `/opt/cicd/mugs/<tier>/results/`.
-  (Decide at M5.)
 - Should the EliteDesk become a second Woodpecker agent (x86_64) for heavy CI
   jobs? (Post-M5.)
 - Whether to contact the PoliTo group and/or Tsukuba PRC / QST, and when. (Nate)
@@ -193,6 +190,7 @@ Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
 | 2026-12-14 | Gun geometries testable later: `MagnetronInjectionGeometry` → solver level → `MagnetronInjectionReport`, interface fixed in ARCHITECTURE.md now, `mig` module post-v1 | TH1507 electrode geometry not public; design synthetic geometries and score them against published figures | Hard-code one gun model |
 | 2026-12-14 | Positioning: MUGS is an open, multiphysics, system-level coupling — not "the first integrated gyrotron simulation" | Marti et al. (2024) already simulate the beam path gun → collector in one electron-optics model | Keep the "nothing unified exists" claim |
 | 2026-12-14 | Master bibliography `docs/references.bib`, cited by key (`[@key]`) everywhere, with a check-status field and a test that every key exists | Avoid duplicate/inconsistent citations; BibTeX feeds a future proposal/thesis; record how well each source was checked | Cite in full within each document |
+| 2026-12-21 | Result records reach the Pi by rsync over SSH into `/opt/cicd/mugs/<tier>/results/`, mounted read-only into mugs-web; a restricted `mugs-results` user may only run rrsync there | Keeps git small (a record is ~130 kB, sweeps are tens to hundreds of records); records appear without a deploy; the directory is already backed up by Borg | Commit curated records to the repo (baked into the image); both; Syncthing |
 | 2026-12-18 | Start currents added to M4 as a should requirement (R18); operating-mode selection stays post-v1 | Small linear calculation on C0 + C1; shows I_MIN, the soft/hard-excitation boundary and which neighbouring modes could start first, before C4; published check available. Mode selection only matters for new tubes (G7) | Leave both gaps; add both to v1 |
 | 2026-12-17 | M4's published target is the Danly & Temkin 2nd-harmonic peak (η⊥ = 0.72 at F = 0.22, μ = 16.0), harmonics 3–5 as extra checks | An exact, published, solver-only check independent of the W7-X data; the paper fully specifies the method (RK4, ±√3·μ/2 limits, 32 phases, Δ optimised) | An unnamed "published curve"; W7-X data only |
 | 2026-12-17 | Other gyrotrons as a post-v1 goal (G7); no tube-specific numbers in module code (R17); coaxial cavities, triode guns, multi-stage collectors and multi-mode operation tracked as future capabilities, designed when the literature covers them | The modules are already general (W7-X appears only in `reference.py` and two builder functions); cheap to keep it that way now, costly to undo later | Keep MUGS W7-X-only; design all tube types up front |

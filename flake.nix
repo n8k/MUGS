@@ -81,6 +81,25 @@
             chmod +x $out/bin/*
           '';
 
+        # Batch CLI for the EliteDesk (M5): `nix run .#mugs-cli -- sweep FILE --out DIR`.
+        # Records carry the flake's git commit (with "-dirty" for uncommitted changes).
+        # A separate package, so the commit does not change `mugs` or the image.
+        mugs-cli =
+          let
+            python = pkgs.python3.withPackages (ps: [ mugs ]);
+            commit = self.rev or (self.dirtyRev or "unknown");
+          in
+          pkgs.runCommand "mugs-cli" { meta.mainProgram = "mugs"; } ''
+            mkdir -p $out/bin
+            cat > $out/bin/mugs <<EOF
+            #!${pkgs.runtimeShell}
+            export MUGS_GIT_COMMIT="\''${MUGS_GIT_COMMIT:-${commit}}"
+            export MPLBACKEND=Agg
+            exec ${python}/bin/python -m mugs "\$@"
+            EOF
+            chmod +x $out/bin/mugs
+          '';
+
         # A script that streams the image tar to stdout (run it; do not `docker load` the
         # path). Built for the system it is evaluated on: .#image on the Pi is the aarch64
         # image both tiers run.
