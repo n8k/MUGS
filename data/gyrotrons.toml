@@ -544,3 +544,64 @@ frequency_hz = "330 GHz nominal (not stored until the thesis is read)"
 harmonic = "second harmonic per the thesis title; to verify when read"
 mode_m = "TE4,3,q; measured start currents for axial modes q = 1 to 6, minimum 21 mA"
 output_power_w = "19 W from a 13 kV, 190 mA beam"
+
+# ---------------------------------------------------------------------------
+[fzk-coax-170]
+names = ["FZK 170 GHz coaxial pre-prototype", "EU 2 MW 170 GHz coaxial gyrotron (FZK short-pulse version)", "TE34,19 coaxial gyrotron"]
+facility = "Forschungszentrum Karlsruhe (now KIT), for ITER"
+status = "built; short-pulse experiments at FZK, reported 2007"
+basis = "mixed"
+
+[fzk-coax-170.specs]
+frequency_hz = 170.0e9
+frequency_cold_hz = 170.02438e9
+mode_m = 34
+mode_p = 19
+rotation = "co"
+harmonic = 1
+cavity_type = "coaxial"
+output_power_w = 1.5e6
+pulse_length_s = 0.01
+accelerating_voltage_v = 80e3
+voltage_depression_v = 3.3e3
+current_a = 75.0
+alpha = 1.3
+beta_perp_spread_rms = 0.021
+beam_radius_m = 10e-3
+limiting_current_a = 350
+b_cavity_t = 6.67
+cavity_radius_m = 29.55e-3
+cavity_inner_radius_m = 7.86e-3
+cavity_length_m = 16e-3
+cavity_downtaper_deg = 3.0
+cavity_downtaper_length_m = 22e-3
+cavity_uptaper_deg = 2.5
+cavity_uptaper_length_m = 30e-3
+cavity_rounding_in_m = 4e-3
+cavity_rounding_out_m = 4e-3
+q_diffractive = 1662
+wall_loading_peak_w_per_cm2 = 1.0e3
+collector_stages = 0
+frequency_measured_hz = 169.9e9
+power_measured_max_w = 1.15e6
+efficiency_output_measured = 0.20
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = false
+has_startup = true
+
+[fzk-coax-170.cite]
+"*" = "rzesnicki2007fzka7299"
+
+[fzk-coax-170.notes]
+output_power_w = "1.5 MW target at FZK (magnet limited to about 6.72 T); the ITER tube: 2 MW CW, 90 kV, 6.87 T, at least 45 percent with a depressed collector"
+pulse_length_s = "under 10 ms"
+alpha = "design (Tab. 3.1); gun codes give 1.31 (ESRAY) and 1.42 (EPOSR). Convention not stated"
+limiting_current_a = "worked example of Eq. 3.44 with beta0 0.28, Ra/RB 3, RB/Ri 1.2; not this tube's exact geometry"
+cavity_inner_radius_m = "at the cavity input; the insert tapers at 1 degree (radius falling towards the collector) and has 75 longitudinal grooves, 0.35 mm wide and 0.44 mm deep"
+q_diffractive = "App. A.1 (cold, with insert). MUGS-1 without the insert: 169.979 GHz, Q 1986"
+wall_loading_peak_w_per_cm2 = "outer wall, ideal room-temperature copper; about 2 kW/cm2 allowing for temperature and roughness. Insert below 0.1 kW/cm2"
+power_measured_max_w = "at 6.716 T and about 74 kV, alpha about 1.1; TE33,19 takes over above that voltage, which the simulation did not predict"
+efficiency_output_measured = "about 20 percent, best near 60 A; simulations expected over 30 percent"
+has_startup = "simulated mode sequence at 6.667 and 6.716 T (Fig. 3.15) and measured sequences (Figs. 4.7-4.10), as figures only"
+general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised)"
