@@ -351,27 +351,65 @@ output_power_w = "in the Gaussian beam at the window"
 
 # ---------------------------------------------------------------------------
 [fzk-coax-140]
-names = ["FZK 140 GHz 1.5 MW coaxial gyrotron", "TE28,16 coaxial experiment"]
+names = ["FZK 140 GHz 1.5 MW coaxial gyrotron", "TE28,16 coaxial experiment", "FZK/IAP coaxial gyrotron (1995-96)"]
 facility = "Forschungszentrum Karlsruhe, with IAP Nizhny Novgorod"
-status = "built (short-pulse experiment, mid-1990s)"
+status = "built; phase 1 (axial output, up to 300 us pulses) end of 1995 to 1996; phase 2 (quasi-optical output, about 20 ms) planned autumn 1996"
 basis = "mixed"
 
 [fzk-coax-140.specs]
-frequency_hz = 140e9
+frequency_hz = 139.96e9
 mode_m = 28
 mode_p = 16
+rotation = "co"
 harmonic = 1
 cavity_type = "coaxial"
 output_power_w = 1.5e6
-efficiency_output = 0.27
+accelerating_voltage_v = 87.0e3
+current_a = 50.0
+alpha = 1.27
+beta_perp_spread_rms = 0.06
+voltage_depression_v = 1.6e3
+limiting_current_a = 370
+gun_type = "diode"
+b_cavity_t = 5.62
+cavity_radius_m = 29.81e-3
+cavity_inner_radius_m = 8.13e-3
+cavity_length_m = 20e-3
+cavity_downtaper_deg = 3.5
+cavity_downtaper_length_m = 20e-3
+cavity_uptaper_deg = 1.5
+cavity_uptaper_length_m = 20e-3
+cavity_rounding_in_m = 6e-3
+wall_loading_peak_w_per_cm2 = 1.3e3
+power_cavity_exit_w = 1.67e6
+efficiency_electronic = 0.38
+efficiency_output = 0.368
+frequency_measured_hz = 139.98e9
+power_measured_max_w = 1.17e6
+efficiency_output_measured = 0.272
+collector_stages = 0
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = true
+has_startup = true
 
 [fzk-coax-140.cite]
 "*" = "kern1996coaxial"
 
 [fzk-coax-140.notes]
-output_power_w = "design goal; almost 1.2 MW reached at 27 percent with axial output (Kern Ch. 8)"
-mode_m = "single-mode operation also shown up to chi about 99 (TE32,18); Kern Ch. 7 not read yet"
-general = "ROCK benchmark (wu2025rock): 1.73 MW / 139.967 GHz single-mode vs SELFT 1.72 MW"
+frequency_hz = "design operating point, non-stationary multimode simulation (Kern Table 7.2, middle column): 87 kV, 50 A, alpha 1.27, 5.62 T; stationary design was 88.4 kV, 44 A, alpha 1.4"
+accelerating_voltage_v = "Kern calls it beam voltage U_B; power supply 100 kV, 30 A CW, more current only from capacitors; tests limited to 87 kV"
+gun_type = "inverse magnetron injection gun (IMIG): ring emitter around a current-free inner conductor at anode potential"
+cavity_radius_m = "simulation model, Kern Fig. 7.2 (p. 182); real cavities in Fig. 7.3 add non-linear uptapers and a wider gun-side section"
+cavity_inner_radius_m = "at the start of the flat section; the rod tapers at -1 deg; impedance corrugation 72 slots, 0.4 mm wide, 0.48 mm deep (Fig. 7.3)"
+cavity_rounding_in_m = "6 mm parabolic smoothing at the downtaper-to-flat corner"
+wall_loading_peak_w_per_cm2 = "outer wall; inner conductor 0.3 kW/cm2; sigma = 1.42e7 S/m (hot, rough OFHC copper)"
+efficiency_output = "axial output; 32.3 percent expected with radial output (15 percent losses)"
+frequency_measured_hz = "short pulses (a few 100 us), axial output, B = 5.63 T"
+power_measured_max_w = "1.17 MW at 27.2 percent; below simulation, attributed to window reflection and up to 4 kV voltage overshoot"
+voltage_depression_v = "not used in the comparison: poor vacuum, space charge partly neutralised"
+limiting_current_a = "coaxial; the same cavity without inner conductor would have 80 A and over 10 kV depression"
+general = "Single-mode operation also in TE-25,14 (123.03 GHz), TE-27,15, TE-32,18 (158.93 GHz, 1.16 MW) and TE-33,18 by tuning B from 4.84 to 6.50 T (Kern Table 7.3). Stability regions (Figs. 7.4-7.6) and measured vs simulated power against U_B (Fig. 7.7). A 165 GHz TE-31,17 cavity was also built. ROCK benchmark (wu2025rock): 1.73 MW / 139.967 GHz single-mode vs SELFT 1.72 MW."
 
 # ---------------------------------------------------------------------------
 [tcv-dual]
