@@ -93,6 +93,7 @@ efficiency_output_measured = "best measured output efficiency without depression
 efficiency_total_measured = "best measured total efficiency with depressed collector"
 gaussian_content_measured = "measured Gaussian (TEM00) mode purity of the output beam"
 ohmic_loss_measured_w = "cavity wall losses measured calorimetrically [W]"
+pulse_length_measured_max_s = "longest measured pulse [s] (power and efficiency at that length go in notes)"
 # --- output coupling, window, collector ---
 gaussian_content = "fraction of output power in the Gaussian mode"
 stray_fraction = "stray radiation inside the tube, fraction of power"
@@ -155,6 +156,10 @@ has_cavity_profile = false
 has_gun_geometry = false
 has_start_currents = false
 has_startup = false
+frequency_measured_hz = 139.8e9
+power_measured_max_w = 1.0e6
+efficiency_total_measured = 0.50
+pulse_length_measured_max_s = 1800
 
 [th1507.cite]
 "*" = "dammertz_w7x_kit"
@@ -166,6 +171,10 @@ efficiency_electronic = "gantenbein_w7x_iaea"
 efficiency_output = "dammertz2002tps"
 efficiency_total = "dammertz2002tps"
 gun_type = "dammertz2002tps"
+frequency_measured_hz = "thummStateoftheArtHighPowerGyroDevices2024"
+power_measured_max_w = "thummStateoftheArtHighPowerGyroDevices2024"
+efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
+pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
 
 [th1507.notes]
 frequency_hz = "140.3 GHz short pulse (cold cavity); 139.8 GHz long pulse after thermal expansion"
@@ -174,6 +183,7 @@ alpha = "papers quote 1.2-1.3; whether this is the depressed cavity value is not
 q_diffractive = "cold-cavity calculation"
 efficiency_total = "45-50 percent with the depressed collector"
 has_cavity_profile = "angles, lengths and roundings published, not the non-linear uptaper shape"
+pulse_length_measured_max_s = "Thumm 2024 Tables 4-5: 1.0 MW at 50 percent (SDC) for 12 s; 0.92 MW at 44 percent for 1800 s. Table 8 also lists a two-frequency tube from the same group: 103.8 GHz TE21,6 (0.41 MW, 27 percent SDC, 10 s) and 140.0 GHz TE28,8 (0.92 MW, 44 percent, 1800 s)"
 
 # ---------------------------------------------------------------------------
 [th1507u]
@@ -236,6 +246,7 @@ power_measured_max_w = "short pulse at 60 A, on the window (1.41 MW in the load)
 efficiency_total_measured = "LC regime, 79 kV, 40 A, 964 kW; 45.9 percent at 1309 kW (HVLC: 83.5 kV, 53.2 A); 40.4 percent at 1239 kW (LVHC: 75 kV, 62.4 A)"
 ohmic_loss_measured_w = "cavity and mirror M1 together, HVLC regime; 30 kW in LC, 34 kW in LVHC (Table II)"
 status = "frequency drift under 350 MHz over 360 s pulses; automated mode recovery re-excites the nominal mode within about 1 ms"
+general = "Thumm 2024 lists 140.3 GHz TE28,10 at 1.7/1.5 MW, 43/45 percent (SDC), 1 ms in Table 4, but 1.5 MW, 45 percent in Table 5. The 1.7 MW is not in ponomarenko2024edl; source not checked"
 
 # ---------------------------------------------------------------------------
 [th1511]
@@ -429,7 +440,7 @@ frequency_measured_hz = "short pulses (a few 100 us), axial output, B = 5.63 T"
 power_measured_max_w = "1.17 MW at 27.2 percent; below simulation, attributed to window reflection and up to 4 kV voltage overshoot"
 voltage_depression_v = "not used in the comparison: poor vacuum, space charge partly neutralised"
 limiting_current_a = "coaxial; the same cavity without inner conductor would have 80 A and over 10 kV depression"
-general = "Single-mode operation also in TE-25,14 (123.03 GHz), TE-27,15, TE-32,18 (158.93 GHz, 1.16 MW) and TE-33,18 by tuning B from 4.84 to 6.50 T (Kern Table 7.3). Stability regions (Figs. 7.4-7.6) and measured vs simulated power against U_B (Fig. 7.7). A 165 GHz TE-31,17 cavity was also built. ROCK benchmark (wu2025rock): 1.73 MW / 139.967 GHz single-mode vs SELFT 1.72 MW."
+general = "Single-mode operation also in TE-25,14 (123.03 GHz), TE-27,15, TE-32,18 (158.93 GHz, 1.16 MW) and TE-33,18 by tuning B from 4.84 to 6.50 T (Kern Table 7.3). Stability regions (Figs. 7.4-7.6) and measured vs simulated power against U_B (Fig. 7.7). A 165 GHz TE-31,17 cavity was also built. ROCK benchmark (wu2025rock): 1.73 MW / 139.967 GHz single-mode vs SELFT 1.72 MW.. Thumm 2024 Table 4 agrees (139.96 GHz TE28,16, 1.17 MW, 27.2 percent, under 10 ms). The EGYC 141.3 GHz TE28,16 tube with 1.8 MW, 26 percent (Table 9) is a different tube of very similar design"
 
 # ---------------------------------------------------------------------------
 [tcv-dual]
@@ -465,6 +476,7 @@ has_cavity_profile = false
 has_gun_geometry = false
 has_start_currents = true
 has_startup = true
+pulse_length_measured_max_s = 1.2
 
 [tcv-dual.cite]
 "*" = "alberti2019tcvlong"
@@ -476,6 +488,7 @@ b_cavity_t = "hogge2019tcvmw"
 cavity_radius_m = "hogge2019tcvmw"
 has_start_currents = "hogge2019tcvmw"
 has_startup = "hogge2019tcvmw"
+pulse_length_measured_max_s = "hogge2019tcvmw; thummStateoftheArtHighPowerGyroDevices2024"
 
 [tcv-dual.notes]
 frequency_hz = "the 126 GHz (X3) setting. The 84 GHz (X2) setting: TE17,5 (hogge2019tcvmw Table 1 and abstract; alberti2019tcvlong's Table 1 says TE17,6, a typo: TE17,6 would cut off at 91.7 GHz in a 20.54 mm cavity, TE17,5 at 83.5 GHz), 3.27 T, 80 kV cathode, 78 kV beam energy, 44 kV anode, 40 A, 1.09 MW in the cavity, 35 percent electronic, 0.93 MW in the load for 1.1 s, cavity losses 32 kW, stray 60 kW, frequency shift 180 MHz"
@@ -492,6 +505,7 @@ collector_stages = "no depressed collector in these tests; over 50 percent total
 power_measured_max_w = "in the load, 1.2 s pulse; frequency shift 350 MHz during the pulse"
 has_start_currents = "time-dependent start currents during the anode-voltage ramp (Fig. 3), with the measured spectrogram: TE+25,7 (123.37 GHz) from about 10 ms, then TE+26,7 from about 15 ms. A counter-rotating TE-23,8 (125.75 GHz) appeared before the beam radius was optimised"
 status = "monomode TWANG simulations agree well with power against cathode and anode voltage; no parasitic oscillations within 20 GHz below the nominal modes"
+general = "Thumm 2024 Table 8: 84 GHz TE17,5 0.97 MW, 31 percent, 1.1 s; 126 GHz TE26,7 1.03 MW, 31 percent, 1.2 s (no depressed collector)"
 
 # ---------------------------------------------------------------------------
 [dnp-792]
@@ -642,8 +656,10 @@ q_diffractive = 1662
 wall_loading_peak_w_per_cm2 = 1.0e3
 collector_stages = 0
 frequency_measured_hz = 169.9e9
-power_measured_max_w = 1.15e6
-efficiency_output_measured = 0.20
+power_measured_max_w = 2.2e6
+efficiency_output_measured = 0.30
+efficiency_total_measured = 0.48
+pulse_length_measured_max_s = 0.035
 has_cavity_profile = true
 has_gun_geometry = false
 has_start_currents = false
@@ -651,8 +667,13 @@ has_startup = true
 
 [fzk-coax-170.cite]
 "*" = "rzesnicki2007fzka7299"
+power_measured_max_w = "thummStateoftheArtHighPowerGyroDevices2024; rzesnicki2010record"
+efficiency_output_measured = "thummStateoftheArtHighPowerGyroDevices2024"
+efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
+pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
 
 [fzk-coax-170.notes]
+collector_stages = "none in the 2007 tests (rzesnicki2007fzka7299); the later EGYC/KIT tests in Thumm 2024 Table 5 used a single-stage depressed collector"
 output_power_w = "1.5 MW target at FZK (magnet limited to about 6.72 T); the ITER tube: 2 MW CW, 90 kV, 6.87 T, at least 45 percent with a depressed collector"
 pulse_length_s = "under 10 ms"
 alpha = "design (Tab. 3.1); gun codes give 1.31 (ESRAY) and 1.42 (EPOSR). Convention not stated"
@@ -660,7 +681,323 @@ limiting_current_a = "worked example of Eq. 3.44 with beta0 0.28, Ra/RB 3, RB/Ri
 cavity_inner_radius_m = "at the cavity input; the insert tapers at 1 degree (radius falling towards the collector) and has 75 longitudinal grooves, 0.35 mm wide and 0.44 mm deep"
 q_diffractive = "App. A.1 (cold, with insert). MUGS-1 without the insert: 169.979 GHz, Q 1986"
 wall_loading_peak_w_per_cm2 = "outer wall, ideal room-temperature copper; about 2 kW/cm2 allowing for temperature and roughness. Insert below 0.1 kW/cm2"
-power_measured_max_w = "at 6.716 T and about 74 kV, alpha about 1.1; TE33,19 takes over above that voltage, which the simulation did not predict"
-efficiency_output_measured = "about 20 percent, best near 60 A; simulations expected over 30 percent"
+power_measured_max_w = "later EGYC/KIT experiments on this pre-prototype (Thumm 2024 Table 9: 2.2 MW, 30 percent, 1 ms, no depression; Table 5: 2.1 MW at 48 percent with SDC, 1 ms; 2.1 and 1.5 MW at 11 and 35 ms, 47 and 42 percent). In 2007 (rzesnicki2007fzka7299): 1.15 MW at 6.716 T and about 74 kV, alpha about 1.1; TE33,19 takes over above that voltage, which the simulation did not predict"
+efficiency_output_measured = "30 percent at 2.2 MW (Thumm 2024 Table 9). In 2007: about 20 percent, best near 60 A; simulations expected over 30 percent"
 has_startup = "simulated mode sequence at 6.667 and 6.716 T (Fig. 3.15) and measured sequences (Figs. 4.7-4.10), as figures only"
 general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised)"
+
+# ===========================================================================
+# Entries below come from the performance tables of Thumm 2024
+# (thummStateoftheArtHighPowerGyroDevices2024, KIT Scientific Reports 7765, CC BY-SA 4.0), Tables 2-9.
+# Those tables give frequency, mode, power, efficiency and pulse length only:
+# no geometry, beam or field data. The report does not say what each tube is
+# for, except where a note says so; names are by institution, frequency and
+# mode. "SDC" = single-stage depressed collector.
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+[egyc-170-te32-9]
+names = ["EGYC 170 GHz TE32,9 gyrotron", "European 1 MW 170 GHz gyrotron"]
+facility = "EGYC (SPC, KIT, HELLAS, CNR, ENEA) with Thales"
+status = "built; long-pulse tests reported"
+basis = "measured"
+
+[egyc-170-te32-9.specs]
+frequency_measured_hz = 170e9
+mode_m = 32
+mode_p = 9
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.5e6
+efficiency_output_measured = 0.33
+efficiency_total_measured = 0.50
+pulse_length_measured_max_s = 1570
+collector_stages = 1
+
+[egyc-170-te32-9.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[egyc-170-te32-9.notes]
+power_measured_max_w = "1 ms (Table 4)"
+pulse_length_measured_max_s = "Table 4: 0.96, 0.56 and 0.47 MW for 1000, 485 and 1570 s, 38/41 percent with SDC (Table 5: 0.96 MW, 37 percent, 1000 s)"
+cavity_type = "conventional cylindrical cavity (listed in Table 5, which covers non-coaxial tubes)"
+
+# ---------------------------------------------------------------------------
+[qst-170-te31-8]
+names = ["Japan 1 MW ITER gyrotron", "QST 170 GHz TE31,8 gyrotron", "JAEA 170 GHz gyrotron"]
+facility = "QST (formerly JAERI, then JAEA), Naka, with Canon (formerly Toshiba)"
+status = "built; long-pulse tests reported"
+basis = "measured"
+
+[qst-170-te31-8.specs]
+frequency_measured_hz = 170.2e9
+mode_m = 31
+mode_p = 8
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.3e6
+efficiency_output_measured = 0.32
+efficiency_total_measured = 0.57
+pulse_length_measured_max_s = 3600
+collector_stages = 1
+
+[qst-170-te31-8.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[qst-170-te31-8.notes]
+power_measured_max_w = "1.3 MW at 32 percent without depression, 1.2 MW at 57 percent with SDC, 3 ms (Table 4)"
+pulse_length_measured_max_s = "1.0 MW at 55 percent for 800 s; 0.8 MW at 57 percent for 3600 s (Tables 4-5)"
+status = "Thumm 2024 (Sec. 2, text after Table 8) calls the TE31,8 tube 'the Japan 1 MW ITER gyrotron'; it also ran at 167 GHz in TE30,8 (538 kW, 27 percent, no SDC)"
+
+# ---------------------------------------------------------------------------
+[qst-170-te31-11]
+names = ["QST 170 GHz TE31,11 gyrotron", "QST four-frequency gyrotron"]
+facility = "QST, Naka, with Canon"
+status = "built; long-pulse tests reported"
+basis = "measured"
+
+[qst-170-te31-11.specs]
+frequency_measured_hz = 170e9
+mode_m = 31
+mode_p = 11
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.23e6
+efficiency_total_measured = 0.51
+pulse_length_measured_max_s = 2000
+collector_stages = 1
+
+[qst-170-te31-11.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[qst-170-te31-11.notes]
+pulse_length_measured_max_s = "Table 4: 1.23, 1.05 and 0.6 MW for 2, 300 and 1000 s (47/51/46 percent, SDC); Table 8: 1.2, 1.0 and 0.6 MW for 5, 300 and 2000 s (47/46/46 percent). The two tables differ"
+frequency_measured_hz = "four-frequency tube (Table 8): also 104.1 GHz TE19,7 (0.9 MW, 41 percent, 300 s), 136.8 GHz TE25,9 (1.0 MW, 44 percent, 300 s), 203 GHz TE37,13 (1.0 and 0.6 MW, 50 percent, 3 and 10 s)"
+
+# ---------------------------------------------------------------------------
+[qst-3f-138]
+names = ["QST 110/138 GHz gyrotron", "QST three-frequency gyrotron (82/110/138 GHz)"]
+facility = "QST, Naka, with Canon"
+status = "built; long-pulse tests reported"
+basis = "measured"
+
+[qst-3f-138.specs]
+frequency_measured_hz = 137.6e9
+mode_m = 27
+mode_p = 10
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.9e6
+efficiency_total_measured = 0.43
+pulse_length_measured_max_s = 100
+collector_stages = 1
+
+[qst-3f-138.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[qst-3f-138.notes]
+pulse_length_measured_max_s = "137.6 GHz TE27,10: 1.9, 1.3 and 1.0 MW for 1, 1.3 and 100 s at 43 percent (SDC) (Table 8)"
+frequency_measured_hz = "three-frequency tube (Table 8): also 110 GHz TE22,8 (1.9/1.5/1.0 MW, 47/45 percent, 1/5/100 s) and 82 GHz TE17,6 (1.0/0.4 MW, 35 percent, 1/2 s). Tables 3 and 5 list 138 GHz TE27,10 at 1.0 MW, 43-44 percent, 100 s"
+
+# ---------------------------------------------------------------------------
+[gycom-170-te25-10]
+names = ["GYCOM 170 GHz TE25,10 gyrotron"]
+facility = "GYCOM and IAP, Nizhny Novgorod"
+status = "built; long-pulse tests reported"
+basis = "measured"
+
+[gycom-170-te25-10.specs]
+frequency_measured_hz = 170e9
+mode_m = 25
+mode_p = 10
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.2e6
+efficiency_total_measured = 0.58
+pulse_length_measured_max_s = 1000
+collector_stages = 1
+
+[gycom-170-te25-10.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[gycom-170-te25-10.notes]
+pulse_length_measured_max_s = "1.2 MW at 53 percent for 100 s; 0.96 MW at 57 percent for 1000 s (Tables 4-5); Table 8 lists 0.96 MW at 58 percent for 1000 s as one frequency of a two-frequency tube"
+
+# ---------------------------------------------------------------------------
+[gycom-170-te28-12]
+names = ["GYCOM 170 GHz TE28,12 gyrotron"]
+facility = "GYCOM and IAP, Nizhny Novgorod"
+status = "built; tests reported"
+basis = "measured"
+
+[gycom-170-te28-12.specs]
+frequency_measured_hz = 170e9
+mode_m = 28
+mode_p = 12
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.75e6
+efficiency_total_measured = 0.53
+pulse_length_measured_max_s = 500
+collector_stages = 1
+
+[gycom-170-te28-12.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[gycom-170-te28-12.notes]
+pulse_length_measured_max_s = "1.75, 1.5 and 1.2 MW for 0.1, 2.3 (Table 4) or 2.5 (Table 5) and 500 s; efficiency given as 53/47 percent (SDC) for the three, so which value goes with which pulse is not clear"
+
+# ---------------------------------------------------------------------------
+[gycom-140-te22-8]
+names = ["GYCOM 140 GHz TE22,8 gyrotron"]
+facility = "GYCOM and IAP, Nizhny Novgorod"
+status = "built; long-pulse tests reported"
+basis = "measured"
+
+[gycom-140-te22-8.specs]
+frequency_measured_hz = 140e9
+mode_m = 22
+mode_p = 8
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.7e6
+efficiency_output_measured = 0.42
+efficiency_total_measured = 0.68
+collector_stages = 1
+
+[gycom-140-te22-8.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[gycom-140-te22-8.notes]
+power_measured_max_w = "1.7 MW at 42 percent and 1.2 MW at 68 percent with SDC, both 0.1 ms (Table 4)"
+general = "long pulses: 1.14, 0.95 and 0.7 MW at 59/52/49 percent (SDC) for 10, 300 and 3000 s (Table 4) or 10, 300 and 1000 s (Table 5). The tables differ, so pulse_length_measured_max_s is left out. Table 8 also lists 140.1 GHz TE22,8 with 105.1 GHz TE17,6 as a two-frequency tube"
+
+# ---------------------------------------------------------------------------
+[cpi-140-te28-7]
+names = ["CPI 140 GHz gyrotron", "CPI 140.2 GHz TE28,7 gyrotron"]
+facility = "CPI (formerly Varian), Palo Alto"
+status = "built; long-pulse tests reported"
+basis = "measured"
+
+[cpi-140-te28-7.specs]
+frequency_measured_hz = 140.2e9
+mode_m = 28
+mode_p = 7
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 0.92e6
+efficiency_total_measured = 0.36
+pulse_length_measured_max_s = 1800
+collector_stages = 1
+
+[cpi-140-te28-7.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[cpi-140-te28-7.notes]
+mode_m = "Table 4 says TE28,7, Table 5 says TE27,8 for the same 140.2 GHz CPI tube; TE28,7 kept, to check in a primary source"
+pulse_length_measured_max_s = "0.92 MW at 36 percent (SDC) for 3 ms; 0.9 MW at 33 percent for 1800 s. Table 8 lists a CPI 104/140 GHz two-frequency tube with 0.81 MW at 37 percent for 600 s at 140 GHz TE28,7"
+
+# ---------------------------------------------------------------------------
+[cpi-170-te31-8]
+names = ["CPI 170 GHz TE31,8 gyrotron"]
+facility = "CPI (formerly Varian), Palo Alto"
+status = "built; tests reported"
+basis = "measured"
+
+[cpi-170-te31-8.specs]
+frequency_measured_hz = 170e9
+mode_m = 31
+mode_p = 8
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.0e6
+efficiency_total_measured = 0.35
+pulse_length_measured_max_s = 15
+collector_stages = 1
+
+[cpi-170-te31-8.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[cpi-170-te31-8.notes]
+pulse_length_measured_max_s = "1.0 MW at 35 percent (SDC) for 2 ms; 0.6 MW at 26 percent for 15 s (Table 4)"
+
+# ---------------------------------------------------------------------------
+[kit-coax-165]
+names = ["KIT 165 GHz coaxial gyrotron", "TE31,17 coaxial gyrotron"]
+facility = "KIT (formerly FZK), Karlsruhe"
+status = "built; short-pulse experiments (under 10 ms)"
+basis = "measured"
+
+[kit-coax-165.specs]
+frequency_measured_hz = 164.98e9
+mode_m = 31
+mode_p = 17
+harmonic = 1
+cavity_type = "coaxial"
+power_measured_max_w = 2.2e6
+efficiency_output_measured = 0.30
+efficiency_total_measured = 0.48
+collector_stages = 1
+
+[kit-coax-165.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[kit-coax-165.notes]
+power_measured_max_w = "2.2 MW at 28 percent with single-beam output; 1.5 MW at 30 percent, and 48 percent with SDC (Table 5). Table 9 lists 165.1 GHz at 1.24 MW, 26.3 percent (41 percent with SDC), 1 ms"
+cavity_type = "corrugated inner rod (Table 5). Step-tunable over 136-167 GHz in TE26,14 to TE32,17 (Table 9); fast frequency steps by biasing the insert"
+
+# ---------------------------------------------------------------------------
+[nifs-154-te28-8]
+names = ["NIFS 154 GHz gyrotron"]
+facility = "NIFS (Toki), University of Tsukuba, Canon"
+status = "built; long-pulse tests reported"
+basis = "measured"
+
+[nifs-154-te28-8.specs]
+frequency_measured_hz = 154e9
+mode_m = 28
+mode_p = 8
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.25e6
+efficiency_total_measured = 0.39
+pulse_length_measured_max_s = 1800
+collector_stages = 1
+
+[nifs-154-te28-8.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+
+[nifs-154-te28-8.notes]
+pulse_length_measured_max_s = "1.25 MW at 37 percent (SDC) for 4 ms; 0.35 MW at 39 percent for 1800 s (Table 4)"
+
+# ---------------------------------------------------------------------------
+[mit-110-te22-6]
+names = ["MIT 110 GHz 1.5 MW gyrotron", "MIT 110 GHz step-tunable gyrotron"]
+facility = "MIT Plasma Science and Fusion Center"
+status = "built; 3 microsecond pulses"
+basis = "measured"
+
+[mit-110-te22-6.specs]
+frequency_measured_hz = 110.1e9
+mode_m = 22
+mode_p = 6
+harmonic = 1
+cavity_type = "hollow"
+power_measured_max_w = 1.4e6
+efficiency_output_measured = 0.37
+collector_stages = 0
+beam_radius_m = 10.1e-3
+alpha = 0.7
+has_cavity_profile = false
+has_start_currents = true
+
+[mit-110-te22-6.cite]
+"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+beam_radius_m = "genoud2016linspec"
+alpha = "genoud2016linspec"
+has_start_currents = "genoud2016linspec"
+
+[mit-110-te22-6.notes]
+power_measured_max_w = "Table 7 (step tuning with a plane window): also 107.1 GHz TE21,6 1.1 MW, 113.0 GHz TE23,6 1.1 MW, 124.5 GHz TE24,7 1.0 MW. Whether this is the same tube as genoud2016linspec's '1.5 MW' MIT gyrotron is assumed, not checked"
+has_start_currents = "genoud2016linspec Table IV: TE21,6 and TE22,6 start currents at 50 kV for three field models (no cavity numbers published there)"
+alpha = "genoud2016linspec: pitch factor 0.7, 50 kV, up to 4.38 T (read through a fetch tool, not the PDF)"
