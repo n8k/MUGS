@@ -1,3 +1,20 @@
+@inproceedings{alberti2019tcvlong,
+  title = {High-Efficiency, Long-Pulse Operation of {{MW}}-Level Dual-Frequency Gyrotron, 84/{{126GHz}}, for the {{TCV Tokamak}}},
+  booktitle = {2019 44th {{International Conference}} on {{Infrared}}, {{Millimeter}}, and {{Terahertz Waves}} ({{IRMMW-THz}})},
+  author = {Alberti, S. and Hogge, J. P. and Isoz, P.-F. and Lavanchy, P. and Legrand, F. and Marletaz, B. and Masur, J. and Moro, A. and Pagonakis, I. {\relax Gr}. and Silva, M. and Siravo, U. and Avramidis, K. A. and Toussaint, M. and Bin, W. and Bertinetti, A. and Dubray, J. and Fasel, D. and Garavaglia, S. and Genoud, J. and Goodman, T.},
+  year = 2019,
+  month = sep,
+  pages = {1--2},
+  publisher = {IEEE},
+  address = {Paris, France},
+  doi = {10.1109/IRMMW-THz.2019.8874423},
+  urldate = {2026-12-21},
+  isbn = {978-1-5386-8285-2},
+  mugs_gyrotron = {tcv-dual},
+  mugs_note = {Read 2026-12-21 (2-page summary). Table 1, long pulses (at least 0.5 s): 84 GHz TE+17,6 (abstract says TE17,5) and 126 GHz TE+26,7; 40 and 42 A; cathode 80 and 81.5 kV; beam energy 78 and 79.5 kV; anode 44 and 55.5 kV (triode gun); 0.93 and 1.04 MW in the load; 1.09 and 1.2 MW in the cavity; electronic efficiency 35 and 36 percent; measured cavity losses 32 and 42 kW. Good agreement with the TWANG monomode code; no parasitics. Licence not stated, paraphrase. DOI to find.},
+  mugs_status = {fulltext}
+}
+
 @article{antonione2025control,
   title = {Control System Development and Testing for the Electron Beam Current of {{ITER European}} Gyrotrons},
   author = {Antonione, Andrea and Carannante, Giuseppe and Cindric, Katarina and Ferrari, Martino and De Tommasi, Gianmaria},
@@ -101,6 +118,22 @@
   doi = {10.1109/TED.2017.2782365},
   urldate = {2026-12-18},
   mugs_note = {Ref. [15] of avramidis\_towards15mw. Bell-shaped thermal deformation of the cavity lowers Q and efficiency. Key reference for the thermal drift loop (MODEL.md C5). Full author list and DOI to verify.},
+  mugs_status = {secondary}
+}
+
+@article{avramidis2021multifaceted,
+  title = {Multifaceted {{Simulations Reproducing Experimental Results From}} the 1.5-{{MW}} 140-{{GHz Preprototype Gyrotron}} for {{W7-X}}},
+  author = {Avramidis, Konstantinos A. and Ioannidis, Zisis C. and Illy, Stefan and Jin, Jianbo and Ruess, Tobias and Aiello, Gaetano and Thumm, Manfred and Jelonnek, John},
+  year = 2021,
+  month = jun,
+  journal = {IEEE Transactions on Electron Devices},
+  volume = {68},
+  number = {6},
+  pages = {3063--3069},
+  issn = {0018-9383, 1557-9646},
+  doi = {10.1109/TED.2021.3075653},
+  urldate = {2026-12-21},
+  mugs_note = {Ref. 6 of ponomarenko2024edl. Simulation chain (gun, cavity, multimode, spreads) compared with experiments on the 1.5 MW pre-prototype: the closest published analogue of what MUGS aims to do. High priority to read; may give cavity and beam parameters for th1507u.},
   mugs_status = {secondary}
 }
 
@@ -226,6 +259,17 @@
   mugs_status = {textbook}
 }
 
+@article{correa1993coaxspacecharge,
+  title = {Space Charge Effects of Gyrotron Electron Beams in Coaxial Cavities},
+  author = {Correa, R. A. and Barroso, J. J.},
+  year = 1993,
+  journal = {International Journal of Electronics},
+  volume = {74},
+  pages = {131--136},
+  mugs_note = {Cited as Cor93 in rzesnicki2007fzka7299: the coaxial limiting-current formula (Eq. 3.44). DOI to find.},
+  mugs_status = {secondary}
+}
+
 @article{correa1993spacecharge,
   title = {Space Charge Effects of Gyrotron Electron Beams in Coaxial Cavities},
   author = {Correa, R. A. and Barroso, J. J.},
@@ -349,6 +393,16 @@
   mugs_status = {secondary}
 }
 
+@inproceedings{dumbrajs2001coaxmode,
+  title = {Mode Selection for a 2 {{MW}}, {{CW}} 170 {{GHz}} Coaxial Cavity Gyrotron},
+  booktitle = {Proc. 26th International Conference on Infrared and Millimeter Waves, Toulouse},
+  author = {Dumbrajs, O. and others},
+  year = 2001,
+  mugs_gyrotron = {fzk-coax-170},
+  mugs_note = {Cited as Dum01 in rzesnicki2007fzka7299 for the cavity design and the multimode start-up simulations. Author list to complete; no DOI.},
+  mugs_status = {secondary}
+}
+
 @phdthesis{epfl_gyro_bwi_thesis,
   title = {Advanced Linear Models for Gyro-Backward Wave Instabilities in Gyrotrons},
   author = {{Genoud, J\'er\'emy}},
@@ -386,7 +440,7 @@
   doi = {10.5445/KSP/1000068000},
   urldate = {2026-12-21},
   langid = {english},
-  mugs_gyrotron = {kit-demo-238; tcv-dual},
+  mugs_gyrotron = {kit-demo-238; tcv-dual; fzk-coax-170},
   mugs_note = {Read 2026-12-21. Text CC BY-SA 4.0, figures excluded. Design of a 238 GHz 2 MW coaxial TE49,29 DEMO gyrotron (also 170 and 204 GHz): cavity, insert, triode gun, magnet. Annex B: coaxial TE-mode theory with surface-impedance model.},
   mugs_status = {fulltext},
   keywords = {coaxial insert,gyrotron,Gyrotron,Kernfusion,koaxialer Innenleiter,Mehrfrequenz-Gyrotron,misalignment,multifrequency gyrotron,nuclear fusion,Versatz}
@@ -473,6 +527,23 @@
   mugs_status = {secondary}
 }
 
+@article{genoud2016linspec,
+  title = {Novel Linear Analysis for a Gyrotron Oscillator Based on a Spectral Approach},
+  author = {Genoud, J. and Tran, T. M. and Alberti, S. and Braunmueller, F. and Hogge, J.-Ph. and Tran, M. Q. and Guss, W. C. and Temkin, R. J.},
+  year = 2016,
+  month = apr,
+  journal = {Physics of Plasmas},
+  volume = {23},
+  number = {4},
+  pages = {043101},
+  issn = {1070-664X, 1089-7674},
+  doi = {10.1063/1.4945611},
+  urldate = {2026-12-21},
+  langid = {english},
+  mugs_note = {Ref. 6 of hogge2019tcvmw (cited for TWANG). Linear spectral code TWANGlinspec: start currents and start-up with wall losses and cavity/field inhomogeneities, checked against experiments. Open-access manuscripts at MIT DSpace (hdl 1721.1/113067) and EPFL Infoscience. Author list may be incomplete. Relevant to R18/C4 start-current work.},
+  mugs_status = {secondary}
+}
+
 @article{genoud2019parasitic,
   title = {Parasitic {{Oscillations}} in {{Smooth-Wall Circular Symmetric Gyrotron Beam Ducts}}},
   author = {Genoud, J. and Alberti, S. and Tran, T. M. and Le Bars, G. and Kaminski, P. and Hogge, J.-Ph. and Avramidis, K. A. and Tran, M. Q.},
@@ -539,6 +610,20 @@
   mugs_status = {textbook}
 }
 
+@inproceedings{hogge2019tcvmw,
+  title = {Megawatt Power Generation of the Dual-Frequency Gyrotron for {{TCV}} at 84 and 126 {{GHz}}, in Long Pulses},
+  booktitle = {{{23RD TOPICAL CONFERENCE ON RADIOFREQUENCY POWER IN PLASMAS}}},
+  author = {Hogge, J.-P. and Alberti, S. and Avramidis, K. A. and Bruschi, A. and Bin, W. and Cau, F. and Cismondi, F. and Dubray, J. and Fasel, D. and Gantenbein, G. and Garavaglia, S. and Genoud, J. and Goodman, T. P. and Illy, S. and Jin, J. and Legrand, F. and Marchesin, R. and Marl{\'e}taz, B. and Masur, J. and Moro, A. and Moura, C. and Pagonakis, I. {\relax Gr}. and P{\'e}rial, E. and Savoldi, L. and Scherer, T. and Siravo, U. and Thumm, M. and Toussaint, M. and Tran, M.-Q.},
+  year = 2020,
+  pages = {090006},
+  address = {Hefei, China},
+  doi = {10.1063/5.0014343},
+  urldate = {2026-12-21},
+  mugs_gyrotron = {tcv-dual},
+  mugs_note = {Read 2026-12-21 (4-page preprint V6). Same Table 1 as alberti2019tcvlong but TE+17,5 at 84 GHz (settles the TE17,6 typo). '+' means co-rotating. TWANG plot labels give wall radius 20.54 mm, beam radius 10.6 mm, 3.27 and 4.96 T, 2 kV depression. Pulses 1.1 and 1.2 s. Start-up: TE+25,7 then TE+26,7, matched by time-dependent start currents. Licence not stated, paraphrase. Probably AIP Conf. Proc.; DOI to find.},
+  mugs_status = {fulltext}
+}
+
 @article{iatrou1995iterfeasibility,
   title = {Feasibility Study of the Eu Home Team on a {{170GHz 1MW CW}} Gyrotron for {{ECH}} on {{ITER}}},
   author = {Iatrou, C. T. and Whaley, D. R. and Kern, S. and Thumm, M. and Tran, M. Q. and M{\"o}bius, A. and Nickel, H. -U. and Norajitra, P. and Wien, A. and Tran, T. M. and Bon Mardion, G. and Pain, M. and Tonon, G.},
@@ -603,6 +688,22 @@
   urldate = {2026-12-16},
   mugs_note = {Stacked dielectric-loaded beam tunnel.},
   mugs_status = {abstract}
+}
+
+@article{ioannidis2021preprototype,
+  title = {Generation of 1.5 {{MW}}--140 {{GHz Pulses With}} the {{Modular Pre-Prototype Gyrotron}} for {{W7-X}}},
+  author = {Ioannidis, Zisis C. and Avramidis, Konstantinos A. and Rzesnicki, Tomasz and Chelis, Ioannis and Gantenbein, Gerd and Illy, Stefan and Jin, Jianbo and Pagonakis, Ioannis Gr. and Thumm, Manfred and Jelonnek, John},
+  year = 2021,
+  month = jun,
+  journal = {IEEE Electron Device Letters},
+  volume = {42},
+  number = {6},
+  pages = {939--942},
+  issn = {0741-3106, 1558-0563},
+  doi = {10.1109/LED.2021.3073221},
+  urldate = {2026-12-21},
+  mugs_note = {Ref. 5 of ponomarenko2024edl. Short-pulse experiments on the modular TE28,10 pre-prototype at KIT that preceded the TH1507U.},
+  mugs_status = {secondary}
 }
 
 @book{jackson_classical,
@@ -952,6 +1053,24 @@
   mugs_status = {fulltext}
 }
 
+@article{piosczyk2006cmig,
+  title = {A {{COAXIAL MAGNETRON INJECTION GUN}} ({{CMIG}}) {{FOR A}} 2 {{MW}}, 170 {{GHz COAXIAL CAVITY GYROTRON}}},
+  author = {Piosczyk, B.},
+  year = 2007,
+  month = may,
+  journal = {International Journal of Infrared and Millimeter Waves},
+  volume = {27},
+  number = {8},
+  pages = {1041--1061},
+  issn = {0195-9271, 1572-9559},
+  doi = {10.1007/s10762-006-9097-4},
+  urldate = {2026-12-21},
+  langid = {english},
+  mugs_gyrotron = {fzk-coax-170},
+  mugs_note = {Cited as Pio06 in rzesnicki2007fzka7299 for the full gun design. Likely has the gun geometry.},
+  mugs_status = {secondary}
+}
+
 @article{ponomarenko2024edl,
   title = {Experimental {{Results}} of the {{Novel}} 1.5-{{MW-Class}} 140-{{GHz Continuous-Wave Gyrotron}} for the {{Wendelstein}} 7-{{X Stellarator}}},
   author = {Ponomarenko, S. and Laqua, H. P. and Avramidis, K. A. and Gantenbein, G. and Gontard, J. and Hollmann, F. and Illy, S. and Ioannidis, Z. C. and Jelonnek, J. and Jin, J. and Kohler, S. and Krier, L. and Leggieri, A. and Legrand, F. and Lietaer, G. and Lievin, C. and Marsen, S. and Moseev, D. and Noke, F. and Rzesnicki, T. and Stange, T. and Thumm, M. and Wolf, R. C.},
@@ -998,6 +1117,19 @@
   langid = {english},
   mugs_note = {Volume-preserving property of the Boris pusher.},
   mugs_status = {secondary}
+}
+
+@article{rzesnicki2007fzka7299,
+  title = {{Analyse eines neuartigen 1.5 MW, 170 GHz Prototyp-Gyrotrons mit koaxialem Resonator}},
+  author = {Rzesnicki, Tomasz},
+  year = 2007,
+  publisher = {Karlsruhe},
+  doi = {10.5445/IR/1000006924},
+  urldate = {2026-12-21},
+  langid = {ngerman},
+  mugs_gyrotron = {fzk-coax-170},
+  mugs_note = {Read 2026-12-21. All rights reserved: paraphrase. FZK short-pulse pre-prototype of the EU 2 MW 170 GHz coaxial ITER gyrotron, TE34,19. Full cavity profile (Fig. 3.13) and a 45-mode competitor table (App. A.1). Measured 1.15 MW at about 20 percent (no depression). Measured mode sequence disagrees with the simulation. See research/NOTES\_RZESNICKI\_2007.md. No DOI.},
+  mugs_status = {fulltext}
 }
 
 @article{schmid_recent_w7x,
