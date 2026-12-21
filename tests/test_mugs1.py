@@ -180,11 +180,32 @@ def test_rzesnicki_te34_19_cavity_hollow_approx():
     """Rzesnicki 2007 (FZKA 7299) coaxial cavity, solved without the insert.
 
     TE34,19's caustic (9.55 mm) lies outside the insert (7.86 mm), so the
-    hollow solution is close in frequency. Q is about 19 percent high (no
-    insert, no 4 mm corner smoothing in MUGS); see NOTES_RZESNICKI_2007.md.
+    hollow solution is close. With the published 4 mm parabolic smoothing at
+    both corners, Q comes within 1 percent of the thesis (1673 vs 1662);
+    without it, Q is 19 percent high. See NOTES_RZESNICKI_2007.md.
     """
-    prof = cv.CavityProfile.from_angles(29.55e-3, 22e-3, 3.0, 16e-3, 30e-3, 2.5, "Rzesnicki TE34,19")
+    prof = cv.tapered_cavity(29.55e-3, 16e-3, 3.0, 22e-3, 2.5, 30e-3, 4e-3, 4e-3,
+                             name="Rzesnicki TE34,19")
     mode = cv.solve_mode(prof, 34, 19)
     assert mode.frequency == pytest.approx(170.024e9, rel=5e-4)
-    assert mode.q_diffractive == pytest.approx(1662, rel=0.25)
+    assert mode.q_diffractive == pytest.approx(1662, rel=0.02)
+
+
+@pytest.mark.parametrize(
+    "m, p, f_ghz, q_pub",
+    [(43, 15, 236.1, 1443), (31, 11, 170.0, 820), (37, 13, 203.0, 1171), (49, 17, 269.1, 1839)],
+)
+def test_kalaria_236ghz_cavity(m, p, f_ghz, q_pub):
+    """Kalaria et al. 2016 (KIT 236 GHz DEMO hollow cavity), Tables 5 and 9.
+
+    Input taper 16 mm at 2.5 deg, midsection 12 mm of radius 20.88 mm, output
+    taper 16 mm at 2.0 deg; parabolic smoothing over 4 mm and 5 mm centred on
+    the corners. The published f are operating frequencies, so allow 0.05
+    percent; Q agrees within about 1 percent.
+    """
+    prof = cv.tapered_cavity(20.88e-3, 12e-3, 2.5, 16e-3, 2.0, 16e-3, 4e-3, 5e-3,
+                             name="Kalaria 236 GHz")
+    mode = cv.solve_mode(prof, m, p)
+    assert mode.frequency == pytest.approx(f_ghz * 1e9, rel=5e-4)
+    assert mode.q_diffractive == pytest.approx(q_pub, rel=0.02)
 

@@ -128,18 +128,19 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Iatrou et al. 1995 (EU 170 GHz ITER design) read 2026-12-20
       (`research/NOTES_IATROU_1995.md`): complete cavity, beam and gun data;
       MUGS-1 reproduces its frequency (170.002 vs 170.004 GHz) and coupling
-      peak (8.28 vs 8.29 mm) but gives Q = 1345 vs 1220 (+10 %, probably the
-      4 mm parabolic smoothing MUGS does not model). Candidate second
+      peak (8.28 vs 8.29 mm) but gives Q = 1345 vs 1220 (+10 %) with sharp
+      corners, and 979 (-20 %) with 4 mm smoothing centred on both corners
+      (`tapered_cavity` already supports smoothing; the paper's convention is
+      unclear, see the notes). Candidate second
       benchmark alongside the TH1511; it also has a self-consistent
       start-current plot (Fig. 11) and a start-up simulation (Fig. 12) for
-      R18 and C4. Follow-up: model the parabolic smoothing in
-      `CavityProfile` and recheck Q.
+      R18 and C4. Follow-up: work out what Iatrou's "4 mm" smoothing means.
 - [ ] Rześnicki 2007 (FZKA 7299, 170 GHz coaxial TE34,19 pre-prototype)
       read 2026-12-21 (`research/NOTES_RZESNICKI_2007.md`). It gives a full
       coaxial cavity profile and a 45-mode competitor table. MUGS-1 without
-      the insert gives 169.979 vs 170.024 GHz, but Q 1986 vs 1662 (+19 %).
+      the insert gives 169.983 vs 170.024 GHz and, with its 4 mm corner
+      smoothing, Q 1673 vs 1662 (+0.7 %).
       Follow-ups:
-      - Use it as the second check for the smoothing fix above.
       - Later: a coaxial eigenvalue solver checked against App. A.1.
       - Add the coaxial limiting current (Eq. 3.44) to the C1 add-ons.
       - Digitise the measured and simulated mode sequences (Figs. 3.15,
@@ -152,6 +153,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       Follow-ups:
       - Read Rześnicki et al. 2010 (2.2 MW from the same 170 GHz coaxial
         pre-prototype).
+- [ ] Kalaria et al. 2016 (KIT 236 GHz DEMO hollow cavity, TE43,15) read
+      2026-12-21 (`research/NOTES_KALARIA_2016.md`). Full cavity with
+      smoothing; MUGS-1 reproduces Q at all four multi-frequency modes within
+      about 1 percent (tests). It is the best-matched published cavity so
+      far, but it is a design, not a built tube. Follow-ups:
+      - Kalaria's PhD thesis (KIT Scientific Publishing, open access) for
+        more detail, including tolerances and the MIG.
+      - Its Table 4 (power and efficiency against midsection length) is a
+        target for MUGS-2 (self-consistent interaction).
 - [ ] Gyrotron catalogue `data/gyrotrons.toml` (started 2026-12-20): make
       `src/mugs/reference.py` read it so W7-X values live in one place; add
       `tex.mugs_gyrotron` tags in Zotero for sources with specs; fill entries

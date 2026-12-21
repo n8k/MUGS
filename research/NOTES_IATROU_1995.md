@@ -54,6 +54,15 @@ measurements.
   which raises Q, so this is the likely cause (TODO). The paper also says
   the linear uptaper in Fig. 8 is the one used for its own simulations
   (the real uptaper is non-linear), so the geometry is otherwise the same.
+- **Update 2026-12-21 (Claude): smoothing does not simply close this gap.**
+  The note above wrongly said MUGS cannot model smoothing; `tapered_cavity`
+  can (`rounding_in` / `rounding_out`). With 4 mm centred on both corners
+  (the reading that matches Rześnicki 2007 and Kalaria 2016 within about
+  1 percent), this cavity gives Q 979 vs 1220 (-20 %). With 2 mm at both
+  corners it gives 1237 (+1.4 %), with 4 mm at the input corner only 1244.
+  So Iatrou's "4 mm" probably means something else (for example a smoothing
+  that does not straddle the corner, or a different definition of length).
+  Open; the test keeps the sharp-corner profile and its 15 percent tolerance.
 - The TE₂₅,₉ coupling at the peak (0.97 vs 0.84) does not match while the
   value at 8.40 mm does. The paper may normalise differently (for example
   to each mode's own maximum). Open, minor.
