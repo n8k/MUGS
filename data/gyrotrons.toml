@@ -422,6 +422,65 @@ output_power_w = "nominal 1.5 kW; about 0.5 kW at the 15.5 kV operating point, p
 has_cavity_profile = "profile only as a plot"
 
 # ---------------------------------------------------------------------------
+[kit-demo-238]
+names = ["KIT 238 GHz 2 MW coaxial DEMO gyrotron design", "TE49,29 coaxial gyrotron", "Franck DEMO coaxial design"]
+facility = "KIT (IHM), design for EU DEMO"
+status = "design only (2017 thesis), for CW operation"
+basis = "design"
+
+[kit-demo-238.specs]
+frequency_hz = 237.5e9
+mode_m = 49
+mode_p = 29
+rotation = "co"
+harmonic = 1
+cavity_type = "coaxial"
+output_power_w = 1.9e6
+cathode_voltage_v = 87.43e3
+beam_energy_ev = 85.6e3
+current_a = 69.3
+alpha = 1.22
+alpha_convention = "cavity, after depression"
+beta_perp_spread_rms = 0.06
+beam_radius_m = 10.24e-3
+gun_type = "triode"
+b_gun_t = 0.1909
+b_cavity_t = 9.58
+compression = 50.2
+cavity_radius_m = 31.78e-3
+cavity_inner_radius_m = 8.66e-3
+cavity_length_m = 15e-3
+cavity_downtaper_deg = 3.5
+cavity_downtaper_length_m = 10e-3
+cavity_uptaper_deg = 3.0
+cavity_uptaper_length_m = 20e-3
+cavity_uptaper_nonlinear = true
+cavity_rounding_in_m = 2e-3
+cavity_rounding_out_m = 4e-3
+wall_loading_peak_w_per_cm2 = 2.0e3
+efficiency_electronic = 0.33
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = false
+has_startup = true
+
+[kit-demo-238.cite]
+"*" = "franck2017coaxdemo"
+
+[kit-demo-238.notes]
+frequency_hz = "multi-frequency design: TE35,21 at 170.0 GHz, TE42,25 at 203.75 GHz, TE49,29 at 237.5 GHz (window resonances, 1.857 mm diamond disc). Alternative main mode TE49,22 (cavity radius 27.10 mm, 9.26 T, 63.8 keV, 59.3 A, alpha 1.24, about 1.5 MW)"
+output_power_w = "self-consistent multimode simulation (EURIDICE/EVRIDIKI) with 6 percent rms velocity spread. 1.8 MW at 170 GHz, 1.9 MW at 204 GHz"
+cathode_voltage_v = "modulation anode at -37.45 kV; anode and insert at ground. Voltage margin to mode loss 2 kV"
+alpha = "pitch factor at the cavity entry (Tab. 2.4); ESRAY gives 1.22 with 8.6 percent spread at the cavity (Tab. 2.7)"
+beta_perp_spread_rms = "interaction-simulation input; the gun simulation gives 3.4 percent spread in beta_perp and 5.0 percent in beta_z"
+beam_radius_m = "guiding-centre radius 10.24 plus or minus 0.143 mm (beam thickness)"
+cavity_radius_m = "0.083 percent larger than a pure standing wave (31.754 mm) for a slightly forward wave; cutoff 237.30 GHz. MUGS-1 without the insert: 237.42 GHz, Q 3608 (no Q published to compare)"
+cavity_inner_radius_m = "upstream 10 mm straight, 2 mm smoothing, then 35 mm at -1 degree; corrugation depth 0.3 mm in the surface-impedance model; about 100 corrugations recommended"
+compression = "from the fields; 40.3 from the beam radii (non-adiabatic electrons near the emitter)"
+wall_loading_peak_w_per_cm2 = "outer wall; insert 0.2 kW/cm2 at 238 GHz, rising at lower frequencies"
+b_cavity_t = "magnet specified for up to 10.5 T with a 270 mm bore; 6.82 and 8.22 T for the 170 and 204 GHz modes"
+
+# ---------------------------------------------------------------------------
 [mit-330]
 names = ["MIT 330 GHz gyrotron", "330 GHz DNP gyrotron (MIT)"]
 facility = "MIT Plasma Science and Fusion Center (DNP-NMR at 500 MHz)"

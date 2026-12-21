@@ -134,6 +134,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       start-current plot (Fig. 11) and a start-up simulation (Fig. 12) for
       R18 and C4. Follow-up: model the parabolic smoothing in
       `CavityProfile` and recheck Q.
+- [ ] Franck 2017 (KIT DEMO coaxial design, TE49,29 at 237.5 GHz) read
+      2026-12-21 (`research/NOTES_FRANCK_2017.md`, text CC BY-SA). It gives
+      a cavity, insert and gun design (catalogue `kit-demo-238`). Annex B has
+      the coaxial TE-mode theory with the surface-impedance model, the basis
+      for a later coaxial eigenvalue solver.
+      Follow-ups:
+      - Read Rześnicki et al. 2010 (2.2 MW from the same 170 GHz coaxial
+        pre-prototype).
+      - Settle TCV's 84 GHz mode (TE17,5 or TE17,6).
 - [ ] Gyrotron catalogue `data/gyrotrons.toml` (started 2026-12-20): make
       `src/mugs/reference.py` read it so W7-X values live in one place; add
       `tex.mugs_gyrotron` tags in Zotero for sources with specs; fill entries
