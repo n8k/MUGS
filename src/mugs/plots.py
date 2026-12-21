@@ -20,8 +20,15 @@ plt.rcParams.update({"svg.fonttype": "none", "font.size": 9})
 SIZE = (5.6, 3.5)
 
 
+# Fixed margins, not layout="constrained": all figures share one size and
+# similar labels, and the layout engine cost an extra measuring pass per
+# figure, about half of the rendering time (seconds per run on the Pi).
+MARGINS = dict(left=0.115, right=0.975, bottom=0.135, top=0.905)
+
+
 def _fig(title, xlabel, ylabel):
-    fig, ax = plt.subplots(figsize=SIZE, layout="constrained")
+    fig, ax = plt.subplots(figsize=SIZE)
+    fig.subplots_adjust(**MARGINS)
     ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
     ax.grid(alpha=0.3)
     return fig, ax

@@ -49,14 +49,23 @@ def _child(params, stages, conn):
         from mugs.chain import run_chain, w7x_comparison
         from mugs.plots import chain_svgs
 
+        import time
+
         res = run_chain(params, stages)
+        t0 = time.perf_counter()
+        svgs = chain_svgs(res)
+        timings = {**res.timings, "plots": time.perf_counter() - t0}  # not a stage
         out = dict(scalars=res.scalars, comparison=w7x_comparison(res),
-                   svgs=chain_svgs(res), timings=res.timings, errors=res.errors)
+                   svgs=svgs, timings=timings, errors=res.errors)
         conn.send(("ok", out))
     except BaseException as exc:  # noqa: BLE001 - sent to the parent, which reports it
         conn.send(("error", f"{type(exc).__name__}: {exc}"))
     finally:
         conn.close()
+
+
+def _noop():
+    pass
 
 
 class Runner:
@@ -69,6 +78,16 @@ class Runner:
         self._ctx = mp.get_context(start_method)
         if start_method == "forkserver":
             self._ctx.set_forkserver_preload(["mugs_web.preload"])
+
+    def warm(self) -> None:
+        """Start the forkserver (and its preload) now, by running one empty child.
+
+        Otherwise the first run after a restart pays for it: about 1 s here,
+        several seconds on the Pi. Called in the background at app start-up.
+        """
+        proc = self._ctx.Process(target=_noop, daemon=True)
+        proc.start()
+        proc.join(120)
 
     @property
     def busy(self) -> bool:
