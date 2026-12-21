@@ -7,7 +7,7 @@ How sources are recorded, cited and checked in MUGS.
 | File | What it is | Who edits it |
 |---|---|---|
 | `docs/references.bib` | The master bibliography: one entry per source | **Zotero only** (Better BibTeX auto-export). Never by hand: hand edits are overwritten on the next export. |
-| `docs/references-inbox.bib` | New sources waiting to be imported into Zotero | Anyone (you, Claude, other tools). Emptied as entries are imported. |
+| `docs/inbox/<key>.bib` | New sources waiting to be imported into Zotero, one file per entry, named by citation key | Anyone (you, Claude, other tools) adds files; a file is deleted once its entry is imported. |
 | `research/*.md` | Annotated reading lists and notes | By hand; cite entries by key |
 | `tests/test_bibliography.py` | Checks every cited key exists, keys are unique, every entry has a `mugs_status` | — |
 | `tools/bib_todo.py` | Checklist of what is still unverified | — |
@@ -119,26 +119,37 @@ The bibliography test fails if a key or a `mugs_status` is lost.
 
 ### Adding a new source
 
-1. Add the entry to `docs/references-inbox.bib` with a key and
-   `mugs_status` (it can be cited immediately).
-2. Zotero: File → Import → `docs/references-inbox.bib` into the MUGS
-   collection; check the Citation Key field and the `tex.mugs_*` lines.
+1. Add the entry as its own file, `docs/inbox/<key>.bib`, with that key and
+   a `mugs_status` (it can be cited immediately). One entry per file: the
+   test checks that the file name and the key match.
+2. Zotero: import the file into the MUGS collection (File → Import, or copy
+   its text and File → Import from Clipboard); check the Citation Key field
+   and the `tex.mugs_*` lines. If you replace the imported item with a
+   DOI-confirmed one (Add by Identifier), copy the Citation Key and Extra
+   across before deleting the imported item.
    Make sure the import does not create a second auto-export (Settings →
    Better BibTeX → Automatic export should list only the MUGS collection →
    `docs/references.bib`).
-3. Delete the imported entries from the inbox **in the same commit** that
+3. Delete the imported files from `docs/inbox/` **in the same commit** that
    brings them into `docs/references.bib` (otherwise the test reports a
    duplicate key).
+
+One file per entry is deliberate: whoever adds sources only creates files
+and whoever imports them only deletes files, so the two never edit the same
+lines and git never reports a merge conflict, however long an import
+session takes.
 
 ### Syncing to the repo
 
 Auto-export has already rewritten `docs/references.bib`; review and commit:
 
 ```bash
-git diff docs/references.bib docs/references-inbox.bib
+git status docs/inbox/
+git diff docs/references.bib
 nix develop .#ci -c pytest tests/test_bibliography.py
 python3 tools/bib_todo.py --summary
-git commit -m "Bibliography: <what changed>" docs/references.bib docs/references-inbox.bib
+git add docs/references.bib docs/inbox/
+git commit -m "Bibliography: <what changed>"
 git push
 ```
 

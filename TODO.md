@@ -251,7 +251,7 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
       over `docs/references.bib`; tests green; commit.
 - [ ] Work through `tools/bib_todo.py` (to-verify fields, `n.d.` years, DOIs).
 - [ ] Upgrade `mugs_status` as sources are actually read.
-- [ ] Import anything waiting in `docs/references-inbox.bib`.
+- [ ] Import anything waiting in `docs/inbox/` (one file per entry; delete the file once imported).
 
 ## Done
 
