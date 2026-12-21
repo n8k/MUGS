@@ -119,8 +119,74 @@ with smoothing centred on each corner, as the paper defines it:
 
 ## Follow-ups
 
-- [ ] Kalaria's PhD thesis (KIT Scientific Publishing, open access,
-      `kalaria2019phd`) for tolerances, the MIG, and the material model.
+- [x] Kalaria's PhD thesis (`kalaria2017phd`): read, see below.
 - [ ] Table 4 as a MUGS-2 validation case.
 - [ ] Use this paper's frequency-dependent conductivity in MUGS's
       wall-loading estimate (C1 add-ons).
+
+## The PhD thesis (`kalaria2017phd`)
+
+P. C. Kalaria, *Feasibility and Operational Limits for a 236 GHz
+Hollow-Cavity Gyrotron for DEMO*, KIT Scientific Publishing 2017 (Karlsruher
+Forschungsberichte aus dem IHM, vol. 12), doi:10.5445/KSP/1000073581;
+Dr.-Ing. thesis, KIT, oral exam 29 June 2017. 270 pages.
+
+**Licence:** the text is CC BY-SA 4.0; figures are excluded. Read
+2026-12-21: Chapters 2, 5 and 7 and Appendix A.1 in depth; Chapters 3, 4
+and 6 skimmed through their tables.
+
+What it adds to the paper:
+
+- **The same cavity, confirmed** (Table 2.4), with Q 1443 and the same
+  operating point (Table 2.8).
+- **The smoothing convention.** Table 2.4 and the Chapter 4 text give the
+  smoothing lengths as 4 mm and 5 mm. Tables 5.7 and 7.1 give "2 / 2.5 mm"
+  for the same cavity, which must be half-lengths (one side of the corner).
+  MUGS's centred 4 mm and 5 mm smoothing matches the published Q, so the
+  full lengths are 4 mm and 5 mm.
+- **A 1.5 MW variant** (Table 5.7):
+
+  | Quantity | Value |
+  |---|---|
+  | Mode | TE52,18 (eigenvalue 124.87) |
+  | Cavity radius | 25.26 mm |
+  | Midsection | 11.5 mm; other tapers and smoothing as before |
+  | Beam radius | 10.93 mm |
+  | Current, energy, field | 63 A, 74 keV, 9.355 T |
+  | Output (realistic beam) | 1.53 MW at 34 % |
+
+  MUGS-1 (Claude): 236.051 GHz, Q 1390. The thesis gives no Q to compare,
+  so there is no test.
+- **An eigenvalue limit of about 125 for hollow cavities** (Chapter 5).
+  Above it, multi-mode simulations lose the mode before single-mode ones
+  do, so mode competition, not detuning, sets the limit (Table 5.5). It is
+  backed by start-current plots and mode-spectrum density (Section 5.6). A
+  good rule of thumb for MUGS's mode-selection tools.
+- **Mode classes by relative caustic radius** (Table 5.1). Classic hollow
+  modes sit at about 0.47–0.48 (TE22,6 0.482, TE28,8 0.466); the
+  multi-frequency family here is about 0.417.
+- **Beam-quality effects** (Tables 2.6–2.7, at a slightly different
+  operating point):
+
+  | rms spread of v⊥ | rms spread of α | Output | Efficiency |
+  |---|---|---|---|
+  | 0 % | 0 % | 828 kW | 38.0 % |
+  | 6 % | 15.4 % | 780 kW | 36.0 % |
+  | 8 % | 20.5 % | 744 kW | 34.7 % |
+
+  These are targets for MUGS-2 once it models spreads. The conversion from
+  v⊥ spread to α spread is Eq. 1.12.
+- **Beam misalignment tolerance:** about 0.3 mm for the 1 MW design, 0.225 mm
+  for 1.5 MW (Table 7.1).
+- **Effective wall conductivity** (Appendix A.1):
+  - Glidcop's temperature dependence is a quadratic fit to Thales
+    measurements (coefficients not in the text extracted here);
+  - surface roughness uses the Hammerstad–Bekkadal factor
+    1 + (2/π)·arctan(2(h/δ)²), with h about 0.1 µm rms;
+  - the result is about 1.9e7 S/m at 236 GHz.
+
+  A model MUGS could adopt for ohmic Q and wall loading.
+- **Other chapters,** not used here: triode-type start-up for mode
+  selectivity (Ch. 6), space-charge neutralisation in long pulses
+  (Section 4.2), launcher design for step tuning (Section 3.3), and the
+  in-house VISTAR code (Appendix A.4).

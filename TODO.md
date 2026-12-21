@@ -158,8 +158,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       smoothing; MUGS-1 reproduces Q at all four multi-frequency modes within
       about 1 percent (tests). It is the best-matched published cavity so
       far, but it is a design, not a built tube. Follow-ups:
-      - Kalaria's PhD thesis (KIT Scientific Publishing, open access) for
-        more detail, including tolerances and the MIG.
+      - Kalaria's PhD thesis (`kalaria2017phd`) read: 1.5 MW TE52,18
+        variant, eigenvalue limit about 125, spread tables, wall-conductivity
+        model (notes).
       - Its Table 4 (power and efficiency against midsection length) is a
         target for MUGS-2 (self-consistent interaction).
 - [ ] Gyrotron catalogue `data/gyrotrons.toml` (started 2026-12-20): make
