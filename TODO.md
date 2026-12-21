@@ -134,6 +134,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       start-current plot (Fig. 11) and a start-up simulation (Fig. 12) for
       R18 and C4. Follow-up: model the parabolic smoothing in
       `CavityProfile` and recheck Q.
+- [ ] Rześnicki 2007 (FZKA 7299, 170 GHz coaxial TE34,19 pre-prototype)
+      read 2026-12-21 (`research/NOTES_RZESNICKI_2007.md`). It gives a full
+      coaxial cavity profile and a 45-mode competitor table. MUGS-1 without
+      the insert gives 169.979 vs 170.024 GHz, but Q 1986 vs 1662 (+19 %).
+      Follow-ups:
+      - Use it as the second check for the smoothing fix above.
+      - Later: a coaxial eigenvalue solver checked against App. A.1.
+      - Add the coaxial limiting current (Eq. 3.44) to the C1 add-ons.
+      - Digitise the measured and simulated mode sequences (Figs. 3.15,
+        4.7–4.10) for C4.
 - [ ] Franck 2017 (KIT DEMO coaxial design, TE49,29 at 237.5 GHz) read
       2026-12-21 (`research/NOTES_FRANCK_2017.md`, text CC BY-SA). It gives
       a cavity, insert and gun design (catalogue `kit-demo-238`). Annex B has

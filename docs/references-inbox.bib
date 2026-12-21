@@ -20,6 +20,7 @@
 }
 
 
+
 @article{avramidis2021multifaceted,
   author      = {Avramidis, K. A. and Ioannidis, Z. C. and Illy, S. and Jin, J. and Ruess, T. and Aiello, G. and Thumm, M. and Jelonnek, J.},
   title       = {Multifaceted simulations reproducing experimental results from the 1.5-{MW} 140-{GHz} preprototype gyrotron for {W7-X}},
@@ -32,6 +33,7 @@
   mugs_status = {secondary},
   mugs_note   = {Ref. 6 of ponomarenko2024edl. Simulation chain (gun, cavity, multimode, spreads) compared with experiments on the 1.5 MW pre-prototype: the closest published analogue of what MUGS aims to do. High priority to read; may give cavity and beam parameters for th1507u.}
 }
+
 
 
 @article{ioannidis2021preprototype,
@@ -48,6 +50,7 @@
 }
 
 
+
 @inproceedings{hogge2019tcvmw,
   author      = {Hogge, J.-P. and Alberti, S. and Avramidis, K. A. and Bruschi, A. and Bin, W. and Cau, F. and Cismondi, F. and Dubray, J. and Fasel, D. and Gantenbein, G. and Garavaglia, S. and Genoud, J. and Goodman, T. P. and Illy, S. and Jin, J. and Legrand, F. and Marchesin, R. and Marl{\'e}taz, B. and Masur, J. and Moro, A. and Moura, C. and Pagonakis, I. Gr. and P{\'e}rial, E. and Savoldi, L. and Scherer, T. and Siravo, U. and Thumm, M. and Toussaint, M. and Tran, M.-Q.},
   title       = {Megawatt power generation of the dual-frequency gyrotron for {TCV} at 84 and 126 {GHz}, in long pulses},
@@ -57,6 +60,7 @@
   mugs_gyrotron = {tcv-dual},
   mugs_note   = {Read 2026-12-21 (4-page preprint V6). Same Table 1 as alberti2019tcvlong but TE+17,5 at 84 GHz (settles the TE17,6 typo). '+' means co-rotating. TWANG plot labels give wall radius 20.54 mm, beam radius 10.6 mm, 3.27 and 4.96 T, 2 kV depression. Pulses 1.1 and 1.2 s. Start-up: TE+25,7 then TE+26,7, matched by time-dependent start currents. Licence not stated, paraphrase. Probably AIP Conf. Proc.; DOI to find.}
 }
+
 
 
 @article{genoud2016linspec,
@@ -73,6 +77,63 @@
 }
 
 
+
+@techreport{rzesnicki2007fzka7299,
+  author      = {Rze{\'s}nicki, Tomasz},
+  title       = {Analyse eines neuartigen 1,5 {MW}, 170 {GHz} {Prototyp-Gyrotrons} mit koaxialem {Resonator}},
+  institution = {Forschungszentrum Karlsruhe},
+  type        = {Wissenschaftliche Berichte},
+  number      = {FZKA 7299},
+  year        = {2007},
+  month       = jun,
+  note        = {Dr.-Ing. dissertation, Universit{\"a}t Karlsruhe (TH). urn:nbn:de:0005-072996},
+  langid      = {german},
+  mugs_status = {fulltext},
+  mugs_gyrotron = {fzk-coax-170},
+  mugs_note   = {Read 2026-12-21. All rights reserved: paraphrase. FZK short-pulse pre-prototype of the EU 2 MW 170 GHz coaxial ITER gyrotron, TE34,19. Full cavity profile (Fig. 3.13) and a 45-mode competitor table (App. A.1). Measured 1.15 MW at about 20 percent (no depression). Measured mode sequence disagrees with the simulation. See research/NOTES_RZESNICKI_2007.md. No DOI.}
+}
+
+
+
+@article{piosczyk2006cmig,
+  author      = {Piosczyk, B. and others},
+  title       = {A coaxial magnetron injection gun ({CMIG}) for a 170 {GHz} gyrotron},
+  journal     = {International Journal of Infrared and Millimeter Waves},
+  volume      = {27},
+  pages       = {1041--1061},
+  year        = {2006},
+  mugs_status = {secondary},
+  mugs_gyrotron = {fzk-coax-170},
+  mugs_note   = {Cited as Pio06 in rzesnicki2007fzka7299 for the full gun design. Likely has the gun geometry. Author list and DOI to complete.}
+}
+
+
+
+@inproceedings{dumbrajs2001coaxmode,
+  author      = {Dumbrajs, O. and others},
+  title       = {Mode selection for a 2 {MW}, {CW} 170 {GHz} coaxial cavity gyrotron},
+  booktitle   = {Proc. 26th International Conference on Infrared and Millimeter Waves, Toulouse},
+  year        = {2001},
+  mugs_status = {secondary},
+  mugs_gyrotron = {fzk-coax-170},
+  mugs_note   = {Cited as Dum01 in rzesnicki2007fzka7299 for the cavity design and the multimode start-up simulations. Author list to complete; no DOI.}
+}
+
+
+
+@article{correa1993coaxspacecharge,
+  author      = {Correa, R. A. and Barroso, J. J.},
+  title       = {Space charge effects of gyrotron electron beams in coaxial cavities},
+  journal     = {International Journal of Electronics},
+  volume      = {74},
+  pages       = {131--136},
+  year        = {1993},
+  mugs_status = {secondary},
+  mugs_note   = {Cited as Cor93 in rzesnicki2007fzka7299: the coaxial limiting-current formula (Eq. 3.44). DOI to find.}
+}
+
+
+
 @article{rzesnicki2010record,
   author      = {Rzesnicki, T. and Piosczyk, B. and Kern, S. and Illy, S. and Jin, J. and Samartsev, A. and Schlaich, A. and Thumm, M.},
   title       = {2.2-{MW} record power of the 170-{GHz} {European} preprototype coaxial-cavity gyrotron for {ITER}},
@@ -84,6 +145,7 @@
   mugs_status = {secondary},
     mugs_note   = {Cited as RPK+10 in franck2017coaxdemo. Later measurements on the same pre-prototype as rzesnicki2007fzka7299 (2.2 MW versus 1.15 MW in 2007). High priority: updates the fzk-coax-170 measured values. DOI to find.}
 }
+
 
 
 @article{franck2015modeselection,
@@ -98,4 +160,5 @@
   mugs_gyrotron = {kit-demo-238},
   mugs_note   = {Cited as FAG+15 in franck2017coaxdemo: the multi-frequency mode-series selection used for the TE35,21 / TE42,25 / TE49,29 design. DOI to find.}
 }
+
 
