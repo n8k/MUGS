@@ -404,35 +404,56 @@ basis = "mixed"
 frequency_hz = 126e9
 mode_m = 26
 mode_p = 7
+rotation = "co"
 harmonic = 1
 cavity_type = "hollow"
 output_power_w = 1.0e6
 pulse_length_s = 2
 cathode_voltage_v = 81.5e3
 beam_energy_ev = 79.5e3
+voltage_depression_v = 2e3
 current_a = 42.0
+beam_radius_m = 10.6e-3
 gun_type = "triode"
+b_cavity_t = 4.96
+cavity_radius_m = 20.54e-3
 power_cavity_exit_w = 1.2e6
 efficiency_electronic = 0.36
 stray_fraction = 0.033
 collector_stages = 0
 power_measured_max_w = 1.04e6
 ohmic_loss_measured_w = 42e3
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = true
+has_startup = true
 
 [tcv-dual.cite]
 "*" = "alberti2019tcvlong"
 frequency_hz = "marti2024overall; alberti2019tcvlong"
+rotation = "hogge2019tcvmw"
+voltage_depression_v = "hogge2019tcvmw"
+beam_radius_m = "hogge2019tcvmw"
+b_cavity_t = "hogge2019tcvmw"
+cavity_radius_m = "hogge2019tcvmw"
+has_start_currents = "hogge2019tcvmw"
+has_startup = "hogge2019tcvmw"
 
 [tcv-dual.notes]
-frequency_hz = "the 126 GHz (X3) setting. The 84 GHz (X2) setting: TE17,6 per Table 1 (the abstract says TE17,5), 80 kV cathode, 78 kV beam energy, 44 kV anode, 40 A, 1.09 MW in the cavity, 35 percent electronic, 0.93 MW in the load, cavity losses 32 kW, stray 60 kW, frequency shift 180 MHz"
-mode_m = "written TE+26,7 (and TE+17,6); which rotation '+' means in this paper is not stated"
-cathode_voltage_v = "anode voltage 55.5 kV (triode gun, used to set the pitch factor at each frequency)"
-beam_energy_ev = "Table 1 'beam energy'; electronic efficiency = cavity RF power / (beam energy x current): 1.2 MW / (79.5 kV x 42 A) = 36 percent"
+frequency_hz = "the 126 GHz (X3) setting. The 84 GHz (X2) setting: TE17,5 (hogge2019tcvmw Table 1 and abstract; alberti2019tcvlong's Table 1 says TE17,6, a typo: TE17,6 would cut off at 91.7 GHz in a 20.54 mm cavity, TE17,5 at 83.5 GHz), 3.27 T, 80 kV cathode, 78 kV beam energy, 44 kV anode, 40 A, 1.09 MW in the cavity, 35 percent electronic, 0.93 MW in the load for 1.1 s, cavity losses 32 kW, stray 60 kW, frequency shift 180 MHz"
+rotation = "written TE+26,7 and TE+17,5; hogge2019tcvmw calls TE+25,7 co-rotating and TE-23,8 counter-rotating, so '+' means co-rotating here (the opposite sign convention from Kern's TE-)"
+pulse_length_s = "design 2 s; measured 1.1 s (84 GHz) and 1.2 s (126 GHz) at nominal power, limited by stray-radiation outgassing in the matching optics (84 GHz) and anode-voltage ripple (126 GHz)"
+cathode_voltage_v = "anode voltage 55.5 kV (triode gun, used to set the pitch factor, about 1.3, at each frequency). Mode jump at 82 kV cathode (79 kV at 84 GHz), as TWANG predicts. Lowering the cathode voltage by 8-9 kV cuts power by 60-65 percent while staying in the mode"
+beam_energy_ev = "Table 1 'beam energy'; electronic efficiency = cavity RF power / (beam energy x current): 1.2 MW / (79.5 kV x 42 A) = 36 percent. The hogge2019tcvmw abstract gives 32 and 34 percent, its Table 1 35 and 36"
+beam_radius_m = "from the labels of the TWANG simulation plots (hogge2019tcvmw Fig. 2), same at both frequencies; the TE26,7 caustic is 9.87 mm, TE17,5 9.72 mm"
+cavity_radius_m = "wall radius from the TWANG plot labels; tapers and length not published"
+b_cavity_t = "126 GHz; 3.27 T at 84 GHz (TWANG plot labels)"
 power_cavity_exit_w = "inferred from load power plus estimated losses, plus or minus 5 percent"
 stray_fraction = "40 kW calculated stray radiation / 1.2 MW"
 collector_stages = "no depressed collector in these tests; over 50 percent total expected with one"
-power_measured_max_w = "in the load, long pulse (at least 0.5 s); frequency shift 350 MHz during the pulse"
-status = "simulations with the monomode code TWANG agree well; no parasitic oscillations seen"
+power_measured_max_w = "in the load, 1.2 s pulse; frequency shift 350 MHz during the pulse"
+has_start_currents = "time-dependent start currents during the anode-voltage ramp (Fig. 3), with the measured spectrogram: TE+25,7 (123.37 GHz) from about 10 ms, then TE+26,7 from about 15 ms. A counter-rotating TE-23,8 (125.75 GHz) appeared before the beam radius was optimised"
+status = "monomode TWANG simulations agree well with power against cathode and anode voltage; no parasitic oscillations within 20 GHz below the nominal modes"
 
 # ---------------------------------------------------------------------------
 [dnp-792]
