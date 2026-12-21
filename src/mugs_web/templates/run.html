@@ -79,7 +79,7 @@ different tube; the rows are shown for orientation only.</p>
     <tr><td><code>{{ k }}</code></td><td class="num">{{ "%.6g"|format(v) }}</td></tr>
   {% endfor %}
   {% for stage, t in out.timings.items() %}
-    <tr><td class="muted">stage <code>{{ stage }}</code></td><td class="num muted">{{ "%.2f"|format(t) }} s</td></tr>
+    <tr><td class="muted">{{ "rendering" if stage == "plots" else "stage" }} <code>{{ stage }}</code></td><td class="num muted">{{ "%.2f"|format(t) }} s</td></tr>
   {% endfor %}
   </tbody>
 </table>

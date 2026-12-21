@@ -14,6 +14,7 @@ environment: APP_TIER, MUGS_RUN_TIMEOUT (s, default 60), MUGS_QUEUE_WAIT (s, 10)
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import math
 import os
@@ -49,7 +50,10 @@ def make_runner() -> Runner:
 async def lifespan(app: FastAPI):
     if getattr(app.state, "runner", None) is None:
         app.state.runner = make_runner()
+    # warm the run forkserver in the background; /healthz answers meanwhile
+    warm = asyncio.create_task(asyncio.to_thread(app.state.runner.warm))
     yield
+    await warm
 
 
 app = FastAPI(title="mugs-web", version=__version__, lifespan=lifespan, docs_url=None,

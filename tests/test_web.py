@@ -93,6 +93,8 @@ def test_run_w7x_html_and_json(client):
 
     j = client.get("/api/run?" + urlencode(W7X)).json()
     assert j["cached"] is True  # same inputs as the HTML run
+    assert set(j["timings"]) == {"magnet", "beam", "orbit", "modes", "cavity", "interaction",
+                                 "competitors", "plots"}
     assert j["preset"] == w7x_params().name
     assert j["scalars"]["cavity_frequency_hz"] / 1e9 == pytest.approx(140.201, abs=0.002)
     assert {r["kind"] for r in j["comparison"]} >= {"independent check"}
