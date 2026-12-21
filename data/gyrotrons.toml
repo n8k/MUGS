@@ -92,6 +92,7 @@ power_measured_max_w = "highest measured output power [W]"
 efficiency_output_measured = "best measured output efficiency without depression"
 efficiency_total_measured = "best measured total efficiency with depressed collector"
 gaussian_content_measured = "measured Gaussian (TEM00) mode purity of the output beam"
+ohmic_loss_measured_w = "cavity wall losses measured calorimetrically [W]"
 # --- output coupling, window, collector ---
 gaussian_content = "fraction of output power in the Gaussian mode"
 stray_fraction = "stray radiation inside the tube, fraction of power"
@@ -176,10 +177,10 @@ has_cavity_profile = "angles, lengths and roundings published, not the non-linea
 
 # ---------------------------------------------------------------------------
 [th1507u]
-names = ["TH1507U", "W7-X 1.5 MW upgrade", "W7-X 140 GHz 1.5 MW"]
-facility = "Wendelstein 7-X; KIT, Thales"
-status = "design (2021); built, tests reported in 2025 (leggieri2025th1507u, not yet read)"
-basis = "design"
+names = ["TH1507U", "W7-X 1.5 MW upgrade", "W7-X 140 GHz 1.5 MW", "1.5-MW-class TH1507U prototype"]
+facility = "Wendelstein 7-X; KIT, NKUA, Thales"
+status = "built; prototype delivered to IPP Greifswald April 2024, commissioned 2024"
+basis = "mixed"
 
 [th1507u.specs]
 frequency_hz = 140.36e9
@@ -190,12 +191,14 @@ rotation = "co"
 harmonic = 1
 cavity_type = "hollow"
 output_power_w = 1.5e6
+pulse_length_s = 580
 accelerating_voltage_v = 82e3
 beam_energy_ev = 80e3
 current_a = 55.0
 alpha = 1.2
 beta_perp_spread_rms = 0.02
 beam_radius_m = 10.1e-3
+gun_type = "diode"
 b_cavity_t = 5.56
 cavity_radius_m = 22.83e-3
 power_cavity_exit_w = 1.83e6
@@ -205,6 +208,10 @@ gaussian_content = 0.99
 stray_fraction = 0.0165
 window_material = "CVD diamond"
 collector_stages = 1
+frequency_measured_hz = 140.098e9
+power_measured_max_w = 1.48e6
+efficiency_total_measured = 0.466
+ohmic_loss_measured_w = 37e3
 has_cavity_profile = false
 has_gun_geometry = false
 has_start_currents = false
@@ -212,10 +219,23 @@ has_startup = false
 
 [th1507u.cite]
 "*" = "avramidis_towards15mw"
+pulse_length_s = "ponomarenko2024edl"
+gun_type = "ponomarenko2024edl"
+frequency_measured_hz = "ponomarenko2024edl"
+power_measured_max_w = "ponomarenko2024edl"
+efficiency_total_measured = "ponomarenko2024edl"
+ohmic_loss_measured_w = "ponomarenko2024edl"
 
 [th1507u.notes]
-accelerating_voltage_v = "82 kV assumes about 70 percent space-charge neutralisation in long pulses"
+accelerating_voltage_v = "design. 82 kV assumes about 70 percent space-charge neutralisation in long pulses. Tests: TE28,10 excited at 66-80 kV (short pulses) and up to 83.5 kV (long pulses)"
 power_cavity_exit_w = "end of uptaper, with beam spreads; 1.9 MW for an ideal beam"
+alpha = "design. Tests: pitch factor 1.1 to 1.35, field 5.49 to 5.53 T (main coil 85-86 A, gun coil 2.5-3.6 A)"
+pulse_length_s = "580 s at 1.2 MW (83 kV, 46.5 A), limited by test-stand cooling; target CW"
+frequency_measured_hz = "HVLC long-pulse regime (83.5 kV, 53.2 A); 140.136 GHz at 79 kV, 40 A; frequency falls with voltage, 140.396 GHz at 66 kV to 140.123 GHz at 80 kV (Table I, t = 360 s)"
+power_measured_max_w = "short pulse at 60 A, on the window (1.41 MW in the load). Long pulses saturate at 1.2-1.3 MW above 50 A: parasitic oscillations near 122.6 and 134.9 GHz (ponomarenko2024edl Fig. 5)"
+efficiency_total_measured = "LC regime, 79 kV, 40 A, 964 kW; 45.9 percent at 1309 kW (HVLC: 83.5 kV, 53.2 A); 40.4 percent at 1239 kW (LVHC: 75 kV, 62.4 A)"
+ohmic_loss_measured_w = "cavity and mirror M1 together, HVLC regime; 30 kW in LC, 34 kW in LVHC (Table II)"
+status = "frequency drift under 350 MHz over 360 s pulses; automated mode recovery re-excites the nominal mode within about 1 ms"
 
 # ---------------------------------------------------------------------------
 [th1511]
@@ -375,10 +395,10 @@ general = "ROCK benchmark (wu2025rock): 1.73 MW / 139.967 GHz single-mode vs SEL
 
 # ---------------------------------------------------------------------------
 [tcv-dual]
-names = ["TCV dual-frequency gyrotron", "EPFL 84/126 GHz gyrotron", "SPC bi-frequency gyrotron"]
-facility = "TCV (Swiss Plasma Center, EPFL)"
-status = "built"
-basis = "design"
+names = ["TCV dual-frequency gyrotron", "EPFL 84/126 GHz gyrotron", "SPC bi-frequency gyrotron", "TCV X3 upgrade gyrotron"]
+facility = "TCV (Swiss Plasma Center, EPFL); designed by SPC and KIT, built by Thales"
+status = "built; first unit delivered Q3 2018, second 2019"
+basis = "mixed"
 
 [tcv-dual.specs]
 frequency_hz = 126e9
@@ -387,13 +407,32 @@ mode_p = 7
 harmonic = 1
 cavity_type = "hollow"
 output_power_w = 1.0e6
+pulse_length_s = 2
+cathode_voltage_v = 81.5e3
+beam_energy_ev = 79.5e3
+current_a = 42.0
+gun_type = "triode"
+power_cavity_exit_w = 1.2e6
+efficiency_electronic = 0.36
+stray_fraction = 0.033
+collector_stages = 0
+power_measured_max_w = 1.04e6
+ohmic_loss_measured_w = 42e3
 
 [tcv-dual.cite]
-"*" = "marti2024overall"
+"*" = "alberti2019tcvlong"
+frequency_hz = "marti2024overall; alberti2019tcvlong"
 
 [tcv-dual.notes]
-frequency_hz = "the 126 GHz setting only (as simulated in marti2024overall); 84 GHz is the other"
-output_power_w = "about 1 MW"
+frequency_hz = "the 126 GHz (X3) setting. The 84 GHz (X2) setting: TE17,6 per Table 1 (the abstract says TE17,5), 80 kV cathode, 78 kV beam energy, 44 kV anode, 40 A, 1.09 MW in the cavity, 35 percent electronic, 0.93 MW in the load, cavity losses 32 kW, stray 60 kW, frequency shift 180 MHz"
+mode_m = "written TE+26,7 (and TE+17,6); which rotation '+' means in this paper is not stated"
+cathode_voltage_v = "anode voltage 55.5 kV (triode gun, used to set the pitch factor at each frequency)"
+beam_energy_ev = "Table 1 'beam energy'; electronic efficiency = cavity RF power / (beam energy x current): 1.2 MW / (79.5 kV x 42 A) = 36 percent"
+power_cavity_exit_w = "inferred from load power plus estimated losses, plus or minus 5 percent"
+stray_fraction = "40 kW calculated stray radiation / 1.2 MW"
+collector_stages = "no depressed collector in these tests; over 50 percent total expected with one"
+power_measured_max_w = "in the load, long pulse (at least 0.5 s); frequency shift 350 MHz during the pulse"
+status = "simulations with the monomode code TWANG agree well; no parasitic oscillations seen"
 
 # ---------------------------------------------------------------------------
 [dnp-792]
