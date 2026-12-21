@@ -188,7 +188,7 @@ without the insert and without smoothing:
 - **TCV dual-frequency gyrotron.** Sec. 1.3.1 names its intended modes as
   TE17,5 (84 GHz) and TE26,7 (126 GHz), citing Alberti et al. 2015. That
   supports the abstract of Alberti 2019 (TE17,5) over its Table 1 (TE17,6).
-  Not settled: a design-stage source could differ from the built tube.
+  Settled by Hogge et al. 2019 (`hogge2019tcvmw`): TE17,5 in both its table and abstract.
   Franck also notes that by his selection rule the upper mode should have
   been TE25,7.
 - **FZK/EU 170 GHz coaxial pre-prototype** (`fzk-coax-170`). The thesis
@@ -207,8 +207,7 @@ without the insert and without smoothing:
       (SIM versus COMSOL eigenfrequencies of 10 modes near TE49,29).
       Later stage, not now.
 - [ ] Read `rzesnicki2010record` and update `fzk-coax-170`.
-- [ ] Settle TE17,5 versus TE17,6 for TCV at 84 GHz from a third source
-      (Alberti 2015, or a later TCV paper).
+- [x] TE17,5 versus TE17,6 for TCV at 84 GHz: TE17,5 (Hogge et al. 2019).
 - [ ] Consider the competitor rules of Tab. 1.1 and the p : m ≈ 0.57 rule
       for C1/mugs-web: "main competitors of this mode" as a quick output.
 - Not followed up: insert misalignment (Sec. 3.3), inner modes (3.4), and
