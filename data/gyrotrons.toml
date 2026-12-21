@@ -718,6 +718,7 @@ collector_stages = 1
 "*" = "thummStateoftheArtHighPowerGyroDevices2024"
 
 [egyc-170-te32-9.notes]
+general = "probably the same design line as th1509ua (Thales TH1509/TH1509U/TH1509UA, tested at FALCON), whose paper gives the operating point but not the mode; not checked. TH1509U: 0.82 MW for 1000 s at 40 percent (braunmueller2024th1509ua), compare 0.96 MW for 1000 s here"
 power_measured_max_w = "1 ms (Table 4)"
 pulse_length_measured_max_s = "Table 4: 0.96, 0.56 and 0.47 MW for 1000, 485 and 1570 s, 38/41 percent with SDC (Table 5: 0.96 MW, 37 percent, 1000 s)"
 cavity_type = "conventional cylindrical cavity (listed in Table 5, which covers non-coaxial tubes)"
@@ -1001,3 +1002,41 @@ has_start_currents = "genoud2016linspec"
 power_measured_max_w = "Table 7 (step tuning with a plane window): also 107.1 GHz TE21,6 1.1 MW, 113.0 GHz TE23,6 1.1 MW, 124.5 GHz TE24,7 1.0 MW. Whether this is the same tube as genoud2016linspec's '1.5 MW' MIT gyrotron is assumed, not checked"
 has_start_currents = "genoud2016linspec Table IV: TE21,6 and TE22,6 start currents at 50 kV for three field models (no cavity numbers published there)"
 alpha = "genoud2016linspec: pitch factor 0.7, 50 kV, up to 4.38 T (read through a fetch tool, not the PDF)"
+
+# ---------------------------------------------------------------------------
+[th1509ua]
+names = ["TH1509UA", "TH1509U", "TH1509", "EU 170 GHz 1 MW CW gyrotron (Thales)", "DTT pre-series gyrotron", "European ITER gyrotron"]
+facility = "EGYC (SPC, KIT, NKUA, ISTP-CNR) with Thales and F4E; tested at FALCON (SPC, EPFL)"
+status = "built; TH1509UA (DTT pre-series) passed 100 s pre-acceptance tests in 2024; final acceptance planned for summer 2024"
+basis = "mixed"
+
+[th1509ua.specs]
+frequency_measured_hz = 169.946e9
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.0e6
+accelerating_voltage_v = 79.5e3
+current_a = 48.0
+alpha = 1.29
+beam_radius_m = 9.55e-3
+gun_type = "diode"
+b_cavity_t = 6.69
+collector_stages = 1
+power_measured_max_w = 1.02e6
+efficiency_total_measured = 0.40
+pulse_length_measured_max_s = 100
+has_cavity_profile = false
+has_gun_geometry = false
+
+[th1509ua.cite]
+"*" = "braunmueller2024th1509ua"
+
+[th1509ua.notes]
+frequency_measured_hz = "average over a 1.03 MW, 100 s pulse; falls during the first 0.5 s (cavity heating), then within plus or minus 6 MHz after 20 s. Power varies about 3.0 kW per MHz of frequency shift"
+accelerating_voltage_v = "operating point of the 100 s pulses: body (depression) voltage 24.5 kV, so cathode about 55 kV"
+alpha = "from ARIADNE simulations, not measured"
+beam_radius_m = "electron guiding-centre radius in the cavity. The KIT short-pulse modular prototype was run with 9.35-9.65 mm, alpha 1.0-1.6 and up to 66 A, reaching 1.6 MW at 33 percent without depression and no parasitic modes"
+power_measured_max_w = "average of five consecutive 100 s pulses at the window (980 kW after the matching optics), pulse-to-pulse standard deviation 0.01 MW. Higher power shown in short pulses, not yet in long ones"
+efficiency_total_measured = "not yet optimised; ITER asks for 50 percent. The earlier TH1509U reached 0.95 MW for 100 s at 35 percent and 0.82 MW for 1000 s at 40 percent, limited by parasitic oscillations"
+collector_stages = "power balance over a 100 s pulse (Table 1): electrical input 2596 kW, collector 1550 kW, load and transmission line 990 kW, matching optics 42 kW, cavity, beam tunnel and first mirror 45 kW, launcher and mirrors 16 kW, rest 10 kW"
+general = "The paper does not give the cavity mode. Thumm 2024 lists the EGYC/Thales 170 GHz tube as TE32,9 (see egyc-170-te32-9), probably the same design line, not checked. Voltage scan with 30 s pulses (Fig. 5): power rises about 64 kW per kV of accelerating voltage between 70 and 78 kV (body 20-26 kV, 40-46 A, alpha 1.13-1.27), efficiency 22-40 percent. The cathode-heater studies antonione2025control and antonione2025thermal use FALCON data from this tube family"
