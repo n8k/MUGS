@@ -26,6 +26,7 @@ COLUMNS = [
     ("eta_el", "η_el at B", "%.3f", 1),
     ("rf_power_w", "P at B [MW]", "%.2f", 1e-6),
     ("start_current_a", "I_ST at B [A]", "%.0f", 1),
+    ("sc_start_current_a", "I_ST SC [A]", "%.0f", 1),
     ("best_eta_el", "best η_el", "%.3f", 1),
     ("best_eta_el_b_t", "at B [T]", "%.3f", 1),
 ]

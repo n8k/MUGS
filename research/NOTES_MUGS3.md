@@ -110,9 +110,48 @@ Q_min = 4π(L/λ)². The ratio falls slowly with Q/Q_min, as expected: the
 fixed-field picture needs Q ≫ Q_min. One exception: cavities with an output
 iris (Q/Q_min 4–6) gave 1.5 or more (the scan stopped at 1.6), so the trend
 isn't uniform. Kept as a
-finding, not used in any test. M4's start currents (R18), the competitor
-table included, are fixed-profile values. At W7-X they may be about 40 % low
-for the operating mode.
+finding, not used in any test.
+
+### Along B: the curve is shifted, not scaled (chain 0.4.1)
+
+The chain now follows the self-consistent start current of the operating mode
+over the whole start-current grid (`selfconsistent.start_current_curve`).
+
+**Why continuation.** At each B the linear problem has several roots (ω, I).
+A solve from the cold frequency lands on whichever is nearest, for example at
+−215 MHz near 5.35 T or −140 MHz at 5.66 T. So the root is found once, at
+MUGS-2's lowest start current, and followed up and down in B on every 8th
+grid point (about 0.012 T), extrapolating ω and ln I. The points in between
+are then filled in one batch. Steps of 0.023 T jump roots.
+
+**Cost.** 8 electrons agree with 128 to 1e-8: in the linear limit only the
+phase average counts. The curve adds about 0.8 s to the stage.
+
+W7-X, 40 A:
+
+| | Fixed cold field (MUGS-2) | Self-consistent |
+|---|---|---|
+| At 5.56 T | 20.2 A | 28.1 A, at 140.155 GHz (−46 MHz) |
+| Minimum | 19.4 A at 5.637 T | 16.2 A at 5.619 T |
+| Range below 1200 A | 5.31–5.43 and 5.50–5.68 T | 5.31–5.71 T, unbroken |
+
+The beam pulls the frequency: it rises with B, about 1.25 GHz/T near the
+minimum, from −100 MHz at 5.50 T to +100 MHz at 5.66 T. The mode thus stays
+in resonance over a wider range of B than at the fixed cold frequency.
+- **Shift.** The curve is shifted up in B by about 0.02 T, so on its
+  low-field side the self-consistent value is higher. At 5.56 T it is 1.39×
+  MUGS-2, the "40 % low" above. Near the minimum it is about 0.77×.
+- **Gap filled.** Between 5.43 and 5.50 T MUGS-2 finds no start current, but
+  the self-consistent root does (100–180 A, at −130 to −170 MHz).
+- **High field.** Above 5.66 T the root stays near 40 A while its frequency
+  runs up, to +340 MHz at 5.71 T, where the 3-bandwidth window stops it. That
+  is the region where the steady-state branch carries on with almost no
+  power; whether the tube would start there is a time-dependent question.
+
+The operating point stays soft-excited (28 A < 40 A). The counter-rotating
+mode and the neighbours TE27,8 and TE29,8 are still fixed-profile values
+(plot and competitor table). A self-consistent curve for each costs another
+~0.8 s; post-v1, with mode competition.
 
 ## Numerics
 
