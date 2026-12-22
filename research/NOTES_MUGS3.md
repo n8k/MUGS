@@ -164,6 +164,7 @@ for the operating mode.
     guesses. Same states as point-by-point continuation (test).
   - 3 RK4 steps per unit ζ instead of 5: η_el within 3e-4, Q within 5 of 10
     steps; energy balance 1.5e-4 (4e-6 at 5). 128 electrons throughout.
-  W7-X stage: 4.7 s → 1.15 s here (211 → 54 shots).
+  W7-X stage: 4.7 s → 1.15 s here (211 → 54 shots). On the EliteDesk,
+  where mugs-web now runs: 0.97 s, the whole uncached W7-X run 3.9 s.
 - Q0 converter, W1 window, K0 collector, then the whole-tube energy balance
   (R5a–R5d), and agreeing the tolerance.
