@@ -29,6 +29,22 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       needed a manual run. Check the Gitea mirror / webhook if it happens
       again. (Nate)
 
+- [~] **M6 MUGS-3 self-consistent single mode + Q0 + W1 + K0** (v1 done):
+      started 2026-12-22.
+  - [x] Doppler sign of the profile's travelling part fixed in the M4
+        slow-variable code (`interaction._integrate` conjugated f). Found by a
+        full-orbit push through a travelling Gaussian and the real W7-X cold
+        profile (`research/NOTES_FULLORBIT.md`). Chain 0.2.1; M4 numbers,
+        start-current table and figure regenerated.
+  - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.2.1 and publish to
+        both tiers with `--delete` (the 0.2.0 records are stale). (Nate)
+  - [ ] MUGS-3 core (C3): field-profile equation with the beam as source,
+        outgoing-wave ends, ohmic loss in k_z², steady state solved for real
+        frequency and amplitude; self-consistent Q, P_rf, η_el.
+  - [ ] Q0 converter, W1 window, K0 collector bookkeeping; whole-tube energy
+        balance test (R5a–R5d).
+  - [ ] Agree the MUGS-3 tolerance (proposed ±20 %). (Nate)
+
 - [ ] M1 leftovers (not blocking M2):
   - [ ] Clone the Gitea mirror to `/opt/cicd/mugs/repo`, if the pipeline-factory
         layout is still wanted for mugs.
@@ -256,11 +272,10 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
   - [x] Published with `tools/publish_results.sh` (rsync as `mugs-results`,
         rrsync-only key) and listed on `/results` in testing and production
         as one 65-row table, each row opening its record page.
-  - [x] Finding from the sweep: at the W7-X point (5.56 T, 40 A) the fixed-field
-        model gives η_el = 0, because the soft-excitation start current there is
-        242 A; the best η_el (0.279) is at 5.616 T. The real operating point is
-        reached by a start-up scenario through the hard-excitation region,
-        which MUGS-2 does not model (M6, time-dependent start-up later).
+  - [x] ~~Finding from the sweep: η_el = 0 at 5.56 T / 40 A (I_ST 242 A,
+        hard-excited).~~ Withdrawn 2026-12-22: a sign error in M4 (below). With
+        it fixed, 5.56 T / 40 A is soft-excited (I_ST 20 A), η_el 0.26. The
+        records of this sweep are chain 0.2.0 and need re-running with 0.2.1.
 
 - [x] 2026-12-21 — Pi run time after M4 (PRs #45, #47, #48): an uncached W7-X
       request takes 22.8 s against the 90 s timeout (58 s after #45). Stages:
@@ -287,6 +302,8 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
         normalised current (Eq. 16 checked against the paper's worked example),
         Δ ↔ B. W7-X, cold profile, 40 A: best η_el = 0.28 at 5.61 T (0.84 MW) vs
         design 0.35; no steady state at 5.56 T in the fixed cold field.
+        *Corrected 2026-12-22 (Doppler sign, see M6): best 0.29 at 5.53 T
+        (0.87 MW); 0.26 (0.78 MW) at 5.56 T.*
         Complex-momentum integrator: no singularity at n = 1.
   - [x] Full-orbit check (ROCK's test idea [@wu2025rock]): 63-electron probe
         beam around one guiding centre, relativistic Boris (exact gyration) in a
@@ -296,13 +313,16 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
   - [x] Start currents I_ST(B) for TE28,8 and the six Kern neighbours, both
         rotations (`research/figures/make_start_currents.py`, table and reading in
         `research/NOTES_KERN_1996.md`). TE28,8 is hard-excited at 5.56 T (242 A);
-        TE27,8 co can start there (27 A).
+        TE27,8 co can start there (27 A). *Corrected 2026-12-22: soft-excited,
+        20 A; TE25,9 counter (27 A) and TE28,8 counter (33 A) below 40 A too;
+        TE27,8 co 85 A.*
   - [x] Chain stages `interaction` and `competitors`, on mugs-web (0.2.0): steady
         state at the entered B and current (η_el, power, hard/soft excitation),
         efficiency vs B, start currents of the mode (both rotations) and of
         TE_{m±1,p}. New form fields: beam current, space-charge depression.
         W7-X preset: best η_el 0.28 at 5.62 T (0.84 MW); no steady state at
-        5.56 T, start current 242 A there; TE27,8 co 27 A.
+        5.56 T, start current 242 A there; TE27,8 co 27 A. *Corrected
+        2026-12-22 (chain 0.2.1): see above.*
 - [x] 2026-12-20 — Pi run time (PR #28): an uncached W7-X request takes 16 s
       (was 57 s) against the 90 s timeout; chain stages orbit 4.2 s (was 22–24),
       cavity 6.5 s (was 21–23), the rest about 1 s; plots and transfer about 4.5 s.

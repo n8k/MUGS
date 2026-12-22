@@ -77,15 +77,59 @@ F = 0.227, μ = 16, Δ = 0.548), with β∥ = β⊥:
 W7-X has β⊥0 ≈ 0.39 (75.3 kV, α = 1.3). There, at n = 1 and the peak, the
 full orbits give η⊥ about 0.017 (2.5 %) above the slow-variable value with
 the RF field included (β∥ = β⊥ here; W7-X's β∥ ≈ 0.30 changes little,
-0.0174 at the F = 0.12 peak). That is small next to the 0.28 vs 0.35 gap
+0.0174 at the F = 0.12 peak). That is small next to the 0.29 vs 0.35 gap
 between MUGS's cold-cavity η_el and the design value, so it does not
 explain that gap. The normalisation in `interaction.couple` uses the
 small-Larmor-radius coupling; at β⊥ = 0.39 the exact J_n'(k⊥r_L) is about
 6 % smaller for n = 1. Not changed here; worth a look if C2 accuracy at
 W7-X matters.
 
+## Travelling waves: the Doppler sign (2026-12-22)
+
+The checks above all used a real Gaussian, a pure standing wave. A real
+cavity profile is complex: towards the uptaper it carries a wave travelling
+out of the cavity. Phase conventions decide which way that part
+Doppler-shifts the resonance, and a real profile cannot tell.
+
+Test (`test_travelling_wave_doppler_sign`): f = exp(−(2ζ/μ)²) e^{iκζ} with
+μ = 10, κ = 0.8, F = 0.05, n = 1, β⊥ = β∥ = 0.12. In the e^{−iωt} convention
+(`cavity`, and the full-orbit field) this is a wave travelling to +z.
+Electrons moving with it see ω − k_z v∥, so the resonance moves to
+Δ − κ.
+
+| Δ | full orbits | slow, f as given | slow, conj f (M4 code) | standing wave at Δ − κ |
+|---|---|---|---|---|
+| 0.2 | −0.0788 | −0.0806 | 0.0002 | −0.081 (Δ − κ = −0.6) |
+| 1.0 | 0.1755 | 0.1750 | 0.0001 | 0.1750 (Δ − κ = 0.2) |
+
+The full orbits match the standing wave at Δ − κ, and the slow-variable code
+taking f as given. The M4 code conjugated f, which moved the resonance to
+Δ + κ instead.
+
+The real W7-X cold profile, F = 0.065, W7-X's β⊥ = 0.389, β∥ = 0.299:
+
+| B [T] | Δ | full orbits | slow (fixed) | slow (M4, conj) |
+|---|---|---|---|---|
+| 5.50 | 0.568 | 0.418 | 0.405 | 0.010 |
+| 5.56 | 0.430 | 0.450 | 0.445 | 0.244 |
+| 5.62 | 0.292 | 0.247 | 0.242 | 0.464 |
+
+The fixed code is within the known weakly relativistic gap (≤ 0.014); the
+M4 code was far off. Effects of the fix on the W7-X preset (chain 0.2.0 →
+0.2.1, fixed cold field, 40 A):
+
+| Quantity | before | after |
+|---|---|---|
+| Best η_el over B | 0.28 at 5.616 T | 0.29 at 5.530 T |
+| At the nominal 5.56 T | no steady state | η_el 0.26, 0.78 MW |
+| TE28,8 co start current at 5.56 T | 242 A (hard-excited) | 20 A (soft) |
+| Minimum start current | 10.4 A at 5.74 T | 19.3 A at 5.64 T |
+| TE27,8 co start current at 5.56 T | 27 A | 85 A |
+
+Start-current table for all neighbours: `research/NOTES_KERN_1996.md`.
+
 ## Cost
 
 About 1.5 s per probe-beam run at β⊥ = 0.2 on the dev container (numpy,
 63 electrons vectorised); the run time scales as 1/β⊥² (transit time in RF
-periods ≈ 1.7 μ/(π β⊥²)). Tests: 12, about 10 s.
+periods ≈ 1.7 μ/(π β⊥²)). Tests: 14, about 11 s.

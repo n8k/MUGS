@@ -54,24 +54,27 @@ def test_w7x_interaction_stage(w7x_result):
     s = w7x_result.scalars
     assert s["beam_energy_cavity_ev"] == pytest.approx(75.3e3)
     assert s["mu_eff"] == pytest.approx(18.0, abs=0.1)
-    assert s["best_eta_el"] == pytest.approx(0.28, abs=0.01)
-    assert s["best_eta_el_b_t"] == pytest.approx(5.61, abs=0.02)
-    assert s["best_power_w"] / 1e6 == pytest.approx(0.84, abs=0.04)
-    # no steady state at the nominal 5.56 T in the fixed cold field; hard-excited there
-    assert s["field_amplitude_F"] == 0 and s["rf_power_w"] == 0 and s["self_excited"] == 0
-    assert s["start_current_a"] == pytest.approx(242, rel=0.05)
-    assert s["comp_TE27,8_start_current_a"] == pytest.approx(27.4, rel=0.05)
+    # Values after the Doppler-sign fix of 2026-12-22 (research/NOTES_FULLORBIT.md).
+    assert s["best_eta_el"] == pytest.approx(0.288, abs=0.01)
+    assert s["best_eta_el_b_t"] == pytest.approx(5.53, abs=0.02)
+    assert s["best_power_w"] / 1e6 == pytest.approx(0.87, abs=0.04)
+    # the nominal 5.56 T is self-excited in the fixed cold field: I_ST 20 A < 40 A
+    assert s["self_excited"] == 1
+    assert s["eta_el"] == pytest.approx(0.258, abs=0.01)
+    assert s["rf_power_w"] / 1e6 == pytest.approx(0.78, abs=0.04)
+    assert s["start_current_a"] == pytest.approx(20.2, rel=0.05)
+    assert s["comp_TE27,8_start_current_a"] == pytest.approx(84.7, rel=0.05)
     assert s["min_start_current_a"] < 40
 
 
 def test_operating_point_follows_the_entered_field_and_current():
-    res = run_chain(GyrotronParams(b_cavity_t=5.62), stages=("cavity", "interaction"))
+    res = run_chain(GyrotronParams(b_cavity_t=5.53), stages=("cavity", "interaction"))
     s = res.scalars
     assert not res.errors
-    assert s["eta_el"] == pytest.approx(0.28, abs=0.01)
+    assert s["eta_el"] == pytest.approx(0.287, abs=0.01)
     assert s["rf_power_w"] == pytest.approx(s["eta_el"] * 75.3e3 * 40, rel=1e-9)
     assert s["self_excited"] == 1
-    low = run_chain(GyrotronParams(b_cavity_t=5.62, current_a=5.0), stages=("cavity", "interaction"))
+    low = run_chain(GyrotronParams(b_cavity_t=5.53, current_a=5.0), stages=("cavity", "interaction"))
     assert low.scalars["self_excited"] == 0  # 5 A is below the start current everywhere
 
 

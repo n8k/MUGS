@@ -108,6 +108,29 @@ def test_full_orbits_reproduce_slow_variable_efficiency(n, F, mu, delta):
     assert r.gc_drift < 0.3  # guiding centres stay put to a fraction of r_L
 
 
+def _travelling(mu, kappa):
+    g = it.gaussian(mu)
+    return it.Profile(lambda z: np.exp(-((2 * z / mu) ** 2) + 1j * kappa * z), g.start, g.end)
+
+
+@pytest.mark.parametrize("delta", [0.2, 1.0])
+def test_travelling_wave_doppler_sign(delta):
+    # A forward wave f = g e^{iκζ} (e^{−iωt} convention, as cavity.py) shifts the
+    # resonance to Δ − κ: the full orbits at Δ = 1.0, κ = 0.8 match the standing
+    # wave at Δ = 0.2. The slow model must take f as given; its conjugate
+    # (the M4 code until 2026-12-22) shifts the resonance the wrong way.
+    # Measured 2026-12-22, F = 0.05, μ = 10: full 0.1755 / −0.0788 at Δ = 1.0 / 0.2,
+    # slow 0.1750 / −0.0806, conjugated 0.0001 / 0.0002.
+    mu, kappa, F = 10.0, 0.8, 0.05
+    p = _travelling(mu, kappa)
+    full = fo.efficiency(F, delta, 1, p, beta_perp=0.12, beta_par=0.12).eta_perp
+    assert full == pytest.approx(it.efficiency(F, delta, 1, p, n_electrons=63), abs=0.005)
+    standing = it.efficiency(F, delta - kappa, 1, it.gaussian(mu), n_electrons=63)
+    assert full == pytest.approx(standing, abs=0.01)
+    conj = it.efficiency(F, delta, 1, _travelling(mu, -kappa), n_electrons=63)
+    assert abs(full - conj) > 0.05
+
+
 def test_disagreement_shrinks_as_beta_perp_squared():
     # The slow-variable equations are the β⊥ → 0 limit (n β⊥²/2 ≪ 1): halving
     # β⊥ should cut the difference about fourfold (measured 3.7).
