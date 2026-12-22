@@ -156,7 +156,12 @@ optional, units in names): `output_coupling` ("radial" or "axial"),
 `insert_corrugations`, `insert_groove_width_m`, `insert_groove_depth_m`,
 `b_gun_t`, `cathode_cavity_distance_m`. Fields stay facts from cited sources;
 defaults used by a preset live in `catalogue`, not in the TOML, so the file
-never shows an invented number as published.
+never shows an invented number as published. `catalogue.preset(id)` returns, for
+every chain input, its value and its kind (published with its citation, derived
+with its formula, or assumed), and refuses an entry whose cavity-side inputs are
+incomplete or whose pitch-factor convention is unknown (R20). Gun field and
+cathode-to-cavity distance only affect the illustrative magnet and the beam and
+orbit plots; mugs-web lists them under those plots.
 
 ## Data
 
