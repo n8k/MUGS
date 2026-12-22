@@ -29,7 +29,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       needed a manual run. Check the Gitea mirror / webhook if it happens
       again. (Nate)
 
-- [ ] **M7 (draft, awaiting approval of PROJECT.md / ARCHITECTURE.md):**
+- [ ] **M7 (approved 2026-12-22):**
       v1.1 coaxial cold cavity (R19), catalogue presets and drop-down
       (R20–R21), tube schematic (R22). Starts after M6.
   - [x] R23: the run-time sentence on mugs-web is measured on the serving
