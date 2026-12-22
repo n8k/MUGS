@@ -1,0 +1,153 @@
+# MUGS-3: self-consistent single-mode steady state (M6, level C3)
+
+**Citation keys:** `danly1986generalized`, `dammertz_w7x_kit`,
+`gantenbein_w7x_iaea`, `pagonakis2025phaedra`
+
+**Code:** `src/mugs/selfconsistent.py`, `tests/test_mugs3.py`,
+`research/figures/make_selfconsistent.py` (figure `w7x_selfconsistent.svg`).
+First results 2026-12-22.
+
+## The model in one paragraph
+
+MUGS-2 keeps the cold-cavity field profile and fits only its amplitude. MUGS-3
+lets the beam shape the profile. The cold-cavity equation of MUGS-1 gets the
+electrons' RF current as a source, A'' + κ²A = K⟨aⁿ⟩. The electrons follow
+MUGS-2's slow-variable equations in that field. The ends keep the
+outgoing-wave conditions. The frequency is real and the beam supplies the
+power that leaves. Ohmic loss enters as an imaginary part of κ². The beam
+power then equals diffracted plus ohmic power, and this follows from the form
+of the source rather than being imposed. In the W7-X run the balance closes to
+7e-10. K is fixed by MUGS-2's normalisation (Danly and Temkin Eq. 16), so
+nothing new is fitted. The solve is a shooting method: Newton on the real
+frequency and the gun-end amplitude, driving the output reflection to zero.
+Details and assumptions are in the module docstring.
+
+## W7-X result (preset, 40 A, nominal 5.56 T)
+
+| Quantity | MUGS-3 | MUGS-2 (fixed cold field) | Published |
+|---|---|---|---|
+| Frequency | 140.245 GHz | 140.201 GHz (cold) | 140.3 GHz short pulse [@dammertz_w7x_kit] |
+| Diffractive Q | 1238 | 854 (cold) | 1100 self-consistent, 855 cold [@dammertz_w7x_kit] |
+| η_el | 0.317 | 0.258 | ≈ 0.35 design [@gantenbein_w7x_iaea] |
+| P_rf (beam → wave) | 0.955 MW | 0.776 MW | slightly above the ≈ 1 MW output (MODEL.md §3.6) |
+| of which ohmic | 12.8 kW | — | — |
+| Peak field F | 0.092 | 0.065 | — |
+
+Against the proposed ±20 % tolerance (PROJECT.md open question):
+- **Q:** 13 % high.
+- **η_el:** 9 % low against 0.35 design.
+- **P_rf:** about 5–10 % below "slightly above 1 MW".
+
+The Q.O. converter and window losses (M6 Q0/W1) will put the output below
+P_rf. So the power gap after the window will be larger than the 5 % here.
+
+What MUGS-3 changes against MUGS-2 is the direction the published numbers
+point:
+- **Q rises.** The beam raises Q from the cold 854 to 1238, the direction of
+  the published 855 → 1100. The field leaks less at the output: there the
+  self-consistent profile is 0.34 of its peak, against 0.44 for the cold one
+  (figure, right panel).
+- **Frequency shifts up.** It moves up by 44 MHz, towards the 140.3 GHz
+  measured in short pulses.
+- **Efficiency rises.** η_el goes from 0.26 to 0.32.
+
+## The branch over B (figure, table)
+
+Followed from 5.56 T in 5 mT steps (each solve starts from its neighbour):
+
+| B [T] | f [GHz] | η_el | P_rf [MW] | Q_D | peak F |
+|---|---|---|---|---|---|
+| 5.540 | 140.213 | 0.350 | 1.055 | 1137 | 0.092 |
+| 5.560 | 140.245 | 0.317 | 0.955 | 1238 | 0.092 |
+| 5.580 | 140.269 | 0.276 | 0.830 | 1315 | 0.090 |
+| 5.600 | 140.288 | 0.226 | 0.682 | 1435 | 0.086 |
+| 5.620 | 140.306 | 0.178 | 0.536 | 1587 | 0.080 |
+| 5.640 | 140.324 | 0.137 | 0.411 | 1733 | 0.073 |
+| 5.660 | 140.344 | 0.101 | 0.303 | 1892 | 0.066 |
+| 5.680 | 140.369 | 0.069 | 0.207 | 2112 | 0.057 |
+| 5.700 | 140.402 | 0.042 | 0.125 | 2530 | 0.049 |
+
+- **Highest efficiency at the low-field end.** The best η_el is 0.351 at
+  5.535 T (1.06 MW, Q 1090, f 140.201 GHz), and below 5.535 T there is no
+  steady state on this branch. Efficiency rising towards the low-field edge of
+  the oscillation zone is the usual gyrotron picture. There the tube needs a
+  start-up path (hard excitation), which is why real tubes are run up in
+  voltage or field. The design point 5.56 T sits 25 mT inside the edge.
+- **A second steady state at 5.54 T.** Started from MUGS-2's amplitude instead
+  of the neighbour, the solver finds another state: 140.158 GHz, η_el 0.26,
+  Q 826. Which one a tube reaches depends on its history, which is C4
+  (time-dependent) or Phaedra's start-up as a sequence of steady states
+  [@pagonakis2025phaedra] (MODEL.md §3.8 P6).
+- **A low-power tail at high field.** Above about 5.70 T the branch continues
+  with little power. The frequency climbs far above the cold mode (140.5 to
+  140.9 GHz by 5.85 T) and Q rises to several thousand. It was followed to
+  5.855 T without an end. These states carry under 0.1 MW. Whether they are
+  stable, and whether a real tube would show them, is a time-dependent
+  question; they don't affect the operating point.
+
+## The linear limit: why it differs from MUGS-2's start current
+
+At vanishing amplitude MUGS-3 gives a start current, with the current and
+the frequency as unknowns (`selfconsistent.start_current`).
+
+- **The normalisation is consistent.** Take the self-consistent linear
+  solution's own profile and Q and put them into MUGS-2's closure,
+  1/(g I_per_amp). It reproduces the start current to 7e-4 (test).
+- **The gap from MUGS-2 is physical.** Against the *cold* profile and Q the
+  two differ, because the beam changes the profile even at threshold. The Q
+  is very sensitive to that change. The outgoing wave is a small part of the
+  field (|f_out|² ∝ 1/Q), so a percent-level change in the trapped field
+  changes it by tens of percent.
+
+| Cavity | Q cold | Q/Q_min | I_ST self-consistent / I_ST MUGS-2 |
+|---|---|---|---|
+| W7-X, 5.56 T | 854 | 1.5 | 1.39 (28 A / 20 A) |
+| 30 mm midsection, 4° uptaper | 6672 | 2.7 | 1.35 (Q at threshold 4515) |
+| 40 mm, 8° | 16762 | 3.8 | 1.23 |
+| 30 mm, 15° | 9692 | 3.9 | 1.15 |
+
+Q_min = 4π(L/λ)². The ratio falls slowly with Q/Q_min, as expected: the
+fixed-field picture needs Q ≫ Q_min. One exception: cavities with an output
+iris (Q/Q_min 4–6) gave 1.5 or more (the scan stopped at 1.6), so the trend
+isn't uniform. Kept as a
+finding, not used in any test. M4's start currents (R18), the competitor
+table included, are fixed-profile values. At W7-X they may be about 40 % low
+for the operating mode.
+
+## Numerics
+
+- **Electrons.** Converged against 512 electrons and 40 steps per unit ζ at
+  5.56 T.
+
+  | electrons | Δη_el | ΔQ |
+  |---|---|---|
+  | 16 | −0.036 | +134 |
+  | 32 | −0.015 | +57 |
+  | 64 | −0.006 | +21 |
+  | 128 | −0.002 | +6 |
+  | 256 | −0.0004 | +2 |
+
+  The error falls as 1/N, as in MUGS-2 (electrons that give up nearly all
+  their transverse energy jump in phase). Default 128.
+- **Step.** 10 and 20 steps per unit ζ agree to 1e-4 in η_el. Default 10.
+- **Gun-end amplitude.** It is about 6e-6 against a peak of 0.09 (evanescent
+  downtaper), so the solver works in ln ε.
+- **Linear limit.** At ε = 1e-10, η⊥ is below RK4 round-off (the free
+  gyration's amplitude drifts by about 1e-7). The start-current solve
+  therefore uses only the output condition. Its |r| floor is about 1e-9.
+- **Cost.**
+  - One solve from MUGS-2's start value: about 1.2 s here (7 Newton
+    iterations).
+  - A continuation step: about 0.5 s.
+  - A vectorised batch of 26 fields: 12 s.
+  - The figure script: about 1 min.
+
+  The Pi is roughly 3× slower, so in mugs-web the chain stage should solve
+  the entered B and only a coarse curve.
+
+## Next
+
+- Chain stage and mugs-web panel (selfconsistent at the entered B, a coarse
+  branch over B).
+- Q0 converter, W1 window, K0 collector, then the whole-tube energy balance
+  (R5a–R5d), and agreeing the tolerance.

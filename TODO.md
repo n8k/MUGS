@@ -38,9 +38,17 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         start-current table and figure regenerated.
   - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.2.1 and publish to
         both tiers with `--delete` (the 0.2.0 records are stale). (Nate)
-  - [ ] MUGS-3 core (C3): field-profile equation with the beam as source,
-        outgoing-wave ends, ohmic loss in k_z², steady state solved for real
-        frequency and amplitude; self-consistent Q, P_rf, η_el.
+  - [x] MUGS-3 core (C3), `src/mugs/selfconsistent.py`: field-profile equation
+        with the beam as source, outgoing-wave ends, ohmic loss in k_z², steady
+        state solved for real frequency and amplitude (vectorised Newton,
+        continuation in B), linear start current. W7-X 5.56 T / 40 A: Q 1238
+        (published 1100), 140.245 GHz, η_el 0.317, P_rf 0.955 MW; energy
+        balance to 7e-10. Notes and figure: `research/NOTES_MUGS3.md`.
+  - [ ] Chain stage `selfconsistent` and the mugs-web panel (entered B plus a
+        coarse branch; mind the Pi budget, ~3× the 1.2 s solve here).
+  - [ ] Revisit M4's fixed-profile start currents (R18): self-consistently the
+        W7-X operating mode starts at about 28 A, not 20 A
+        (`research/NOTES_MUGS3.md`, linear limit).
   - [ ] Q0 converter, W1 window, K0 collector bookkeeping; whole-tube energy
         balance test (R5a–R5d).
   - [ ] Agree the MUGS-3 tolerance (proposed ±20 %). (Nate)
