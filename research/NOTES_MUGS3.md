@@ -166,5 +166,23 @@ for the operating mode.
     steps; energy balance 1.5e-4 (4e-6 at 5). 128 electrons throughout.
   W7-X stage: 4.7 s → 1.15 s here (211 → 54 shots). On the EliteDesk,
   where mugs-web now runs: 0.97 s, the whole uncached W7-X run 3.9 s.
+- Which state at the entered B (0.3.2). The 0.3.1 sweep (13 fields × 5
+  currents) showed that one start value (cold frequency, MUGS-2's amplitude)
+  is not enough: Newton failed at fields where the branch exists, and
+  elsewhere converged on a side solution (Q ≈ 455, η_el ≈ 0.004 at 5.68 T,
+  50-60 A) or on another axial mode (141.04 GHz at 5.64 T, 60 A). 0.3.2
+  solves a batch of start values (4 amplitudes × 2 frequencies at the
+  entered B; 2 × 2 at MUGS-2's best B and 29 and 58 mT above it, since the
+  best B can lie just below the self-consistent branch), with 32 electrons
+  and at most 12 Newton steps. It keeps states within 3 cold bandwidths
+  f/Q of the cold mode, refines the most efficient with 128 electrons,
+  follows the branch from it and takes the entered B's state from the
+  branch (a direct state at the entered B only outside the branch, and only
+  with η_el ≥ 0.02). The sweep is now smooth in B and I, and the branch's
+  best η_el and lower end are the same at every entered B of a current:
+  best η_el 0.18 / 0.29 / 0.35 / 0.38 / 0.41 at 20 / 30 / 40 / 50 / 60 A,
+  branch from 5.60 / 5.56 / 5.54 / 5.53 / 5.52 T. At 20 A, below the
+  self-consistent start current (~28 A), the states (5.60-5.70 T) are hard
+  excitation. W7-X stage 1.05 s here.
 - Q0 converter, W1 window, K0 collector, then the whole-tube energy balance
   (R5a–R5d), and agreeing the tolerance.

@@ -33,7 +33,7 @@ from scipy.signal import argrelmax
 
 from . import beam, cavity, interaction, magnet, modes, orbit, selfconsistent
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent")
@@ -56,6 +56,12 @@ CURVE_KW = dict(n_F=12, n_refine=5, screen_electrons=8, n_electrons=64, steps_pe
 SC_KW = dict(n_electrons=128, steps_per_unit=3.0)
 SC_MIN_ETA = 0.02
 SC_EVERY = 2    # continuation on every 2nd point of the interaction grid, the rest batched
+SC_START_F = (0.03, 0.06, 0.1)      # start amplitudes (MUGS-2's F) besides MUGS-2's own
+SC_START_DF = (0.0, 0.1e9)          # start frequencies: cold mode, and 100 MHz above
+SC_START_ELECTRONS = 32  # start values only need the right basin; refined with 128
+SC_START_ITER = 12  # converged start values need 5-9 Newton steps to 1e-6
+SC_WINDOW = 3.0  # accepted states lie within 3 cold bandwidths f/Q of the cold mode:
+                 # further away is another axial mode (e.g. 141.04 GHz at 5.64 T, 60 A)
 
 
 @dataclass(frozen=True)
@@ -318,12 +324,65 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
     def run_selfconsistent():
         bm, mode = state["beam"], state["mode"]
         st, _ = selfconsistent.setup(bm, mode, **SC_KW)
+        st_start, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_START_ELECTRONS})
         f0 = st.omega_cold / (2 * np.pi)
-        F0 = state["F_here"] if state["F_here"] > 0 else 0.05
-        here = selfconsistent.solve_many(st, [p.b_cavity_t], [(f0, F0 * st.eps_per_F)])[0]
-        s["sc_converged"] = float(here.converged)
-        s["sc_iterations"] = float(here.iterations)
-        if here.converged:
+        window = SC_WINDOW * f0 / mode.q_diffractive
+        grid = state["int_b"]
+        step = float(grid[1] - grid[0])
+
+        def valid(x):
+            return x.converged and abs(x.frequency_hz - f0) < window
+
+        # One batch of start values (a solve's cost is its sequential shots, not
+        # its width): several amplitudes and frequencies at the entered B, and at
+        # MUGS-2's best B and 2 and 4 grid steps above it (the best B can lie just
+        # below where the self-consistent branch starts). A single start value
+        # misses states that exist and lands on other axial modes or side
+        # solutions (research/NOTES_MUGS3.md).
+        F_here = [state["F_here"]] if state["F_here"] > 0 else []
+        starts = [(p.b_cavity_t, f0 + df, F) for F in F_here + list(SC_START_F)
+                  for df in SC_START_DF]
+        k_best = int(np.argmin(abs(grid - state["best_b"])))
+        for k in sorted({min(k_best + j, grid.size - 1) for j in (0, 2, 4)}):
+            F_k = [float(state["int_F"][k])] if state["int_F"][k] > 0 else []
+            starts += [(float(grid[k]), f0 + df, F) for F in F_k + [SC_START_F[1]]
+                       for df in SC_START_DF]
+        cands = selfconsistent.solve_many(
+            st_start, [x[0] for x in starts], [(x[1], x[2] * st.eps_per_F) for x in starts],
+            max_iter=SC_START_ITER, tol=1e-6)
+        at_here = [x for x in cands if valid(x) and x.b_t == p.b_cavity_t]
+        # Several steady states can exist at one B. The stage follows the main
+        # branch, through the most efficient start value at either field, and
+        # takes the entered B's state from it; a state found only at the entered
+        # B (a side solution, or beyond the branch's ends) counts if it has
+        # η_el >= SC_MIN_ETA, the cut the branch uses too.
+        seed = max((x for x in cands if valid(x)), key=lambda x: x.eta_el, default=None)
+        if seed is not None:                     # refine with the full electron count
+            seed = selfconsistent.solve_many(st, [seed.b_t], [(seed.frequency_hz, seed.eps)],
+                                             max_iter=SC_START_ITER, tol=1e-6)[0]
+            seed = seed if valid(seed) else None
+        branch, ends_below, here = [], False, None
+        if seed is not None:
+            branch, ends_below = selfconsistent.branch(
+                st, seed, step, grid[0], grid[-1], every=SC_EVERY,
+                stop=lambda x: x.eta_el < SC_MIN_ETA, max_iter=8, tol=1e-6)
+            branch = [x for x in branch if valid(x)]
+        if seed is not None and seed.b_t == p.b_cavity_t:
+            here = seed
+        elif len(branch) >= 2 and branch[0].b_t <= p.b_cavity_t <= branch[-1].b_t:
+            kb = np.array([x.b_t for x in branch])
+            f = np.interp(p.b_cavity_t, kb, [x.frequency_hz for x in branch])
+            le = np.interp(p.b_cavity_t, kb, np.log([x.eps for x in branch]))
+            x = selfconsistent.solve_many(st, [p.b_cavity_t], [(f, np.exp(le))])[0]
+            here = x if valid(x) else None
+        if here is None:
+            here = max((x for x in at_here if x.eta_el >= SC_MIN_ETA), key=lambda x: x.eta_el,
+                       default=None)
+        if here is not None and here.residual > 1e-10:      # polish a start-batch state
+            x = selfconsistent.solve_many(st, [here.b_t], [(here.frequency_hz, here.eps)])[0]
+            here = x if valid(x) else here
+        s["sc_converged"] = float(here is not None)
+        if here is not None:
             s["sc_frequency_hz"] = here.frequency_hz
             s["sc_eta_perp"] = here.eta_perp
             s["sc_eta_el"] = here.eta_el
@@ -339,17 +398,8 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         else:
             s["sc_eta_el"] = 0.0
             s["sc_power_rf_w"] = 0.0
-        # The branch: through the entered state, else through MUGS-2's best point.
-        seed = here
-        if not here.converged:
-            seed = selfconsistent.solve_many(
-                st, [state["best_b"]], [(f0, max(state["best_F"], 0.05) * st.eps_per_F)])[0]
-        if not seed.converged:
+        if not branch:
             return
-        grid = state["int_b"]
-        branch, ends_below = selfconsistent.branch(
-            st, seed, float(grid[1] - grid[0]), grid[0], grid[-1], every=SC_EVERY,
-            stop=lambda x: x.eta_el < SC_MIN_ETA, max_iter=8, tol=1e-6)
         a["sc_b"] = np.array([x.b_t for x in branch])
         a["sc_eta_el"] = np.array([x.eta_el for x in branch])
         a["sc_power_w"] = np.array([x.power_rf_w for x in branch])

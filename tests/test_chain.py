@@ -86,6 +86,23 @@ def test_w7x_selfconsistent_stage(w7x_result):
     assert "sc_field_abs" in a
 
 
+@pytest.mark.parametrize("b_t, current_a, eta, q", [
+    (5.68, 60.0, 0.057, 2341),   # 0.3.1: a side solution, Q 455, η_el 0.004
+    (5.64, 40.0, 0.136, 1734),   # 0.3.1: no state (single start value)
+    (5.58, 60.0, 0.244, 1405),   # 0.3.1: no state
+])
+def test_selfconsistent_finds_the_main_branch(b_t, current_a, eta, q):
+    # Several steady states exist; the stage reports the main branch's (W7-X
+    # sweep, research/NOTES_MUGS3.md), the same branch at every entered B.
+    res = run_chain(GyrotronParams(b_cavity_t=b_t, current_a=current_a),
+                    stages=("cavity", "interaction", "selfconsistent"))
+    s = res.scalars
+    assert s["sc_converged"] == 1
+    assert s["sc_eta_el"] == pytest.approx(eta, abs=0.003)
+    assert s["sc_q_diffractive"] == pytest.approx(q, rel=0.01)
+    assert abs(s["sc_frequency_hz"] - s["cavity_frequency_hz"]) < 3 * 140.2e9 / 854
+
+
 def test_selfconsistent_no_state_below_start():
     res = run_chain(GyrotronParams(current_a=5.0), stages=("cavity", "interaction",
                                                            "selfconsistent"))
