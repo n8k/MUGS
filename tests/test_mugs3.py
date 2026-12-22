@@ -74,6 +74,29 @@ def test_continuation_follows_one_branch(w7x):
     assert abs(f[-1] - f[0]) < 30e6
 
 
+def test_start_current_curve_follows_one_root(w7x):
+    # Continuation keeps the root of the operating mode: the frequency rises
+    # smoothly with B (the beam pulls it), with no jump to the other roots a
+    # solve from the cold frequency lands on (e.g. -215 MHz near 5.35 T). The
+    # entered B, solved with the fill, equals a direct solve.
+    beam, mode, _ = w7x
+    st, cp = sc.setup(beam, mode, n_electrons=8, steps_per_unit=3.0)
+    b = np.linspace(5.50, 5.66, 81)
+    guess = it.start_current_amps(cp, b)
+    bw = mode.frequency / mode.q_diffractive
+    cur, freq, cx, fx = sc.start_current_curve(st, b, guess, bw, every=4, b_extra=[5.56, 6.0])
+    ok = np.isfinite(cur)
+    assert ok.all()
+    assert np.all(np.diff(freq) > 0) and np.max(np.diff(freq)) < 0.1 * bw   # jumps: > 50 MHz
+    assert np.isnan(cx[1])                                    # outside the followed range
+    c1, f1, conv = sc.start_current(st, [5.56], [(fx[0], 1.1 * cx[0])])
+    assert conv[0] and cx[0] == pytest.approx(c1[0], rel=1e-6)
+    # 8 electrons suffice in the linear limit (phase average)
+    st32, _ = sc.setup(beam, mode, n_electrons=32, steps_per_unit=3.0)
+    c32, _, _ = sc.start_current(st32, [5.56], [(fx[0], cx[0])])
+    assert c32[0] == pytest.approx(cx[0], rel=1e-6)
+
+
 def test_normalisation_matches_mugs2_for_the_same_profile():
     # MUGS-3's source constant K is derived from MUGS-2's normalised current
     # (Danly and Temkin Eq. 16). Check: the linear self-consistent start current

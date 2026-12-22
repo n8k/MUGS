@@ -29,6 +29,18 @@
   {{ "%.3f"|format(s.sc_branch_b_min) }} T the branch ends (no steady state: the tube must be brought there
   along a start-up path){% endif %}.
   {% endif %}
+  {% if "sc_start_current_a" in s %}
+  Start current here, with the beam shaping the field: <b>{{ "%.1f"|format(s.sc_start_current_a) }} A</b>
+  at {{ "%.3f"|format(s.sc_start_frequency_hz / 1e9) }} GHz
+  {% if s.sc_self_excited %}(below the beam current: the mode starts by itself)
+  {%- else %}(<b>above the beam current: hard excitation</b>){% endif %}
+  {%- if "start_current_a" in s %}, against {{ "%.1f"|format(s.start_current_a) }} A in the fixed cold field{% endif %}.
+  {% endif %}
+  {% if "sc_min_start_current_a" in s %}
+  Lowest self-consistent start current {{ "%.1f"|format(s.sc_min_start_current_a) }} A at
+  {{ "%.3f"|format(s.sc_min_start_current_b_t) }} T{% if "min_start_current_a" in s %} (fixed cold field:
+  {{ "%.1f"|format(s.min_start_current_a) }} A at {{ "%.3f"|format(s.min_start_current_b_t) }} T){% endif %}.
+  {% endif %}
 </p>
 <p class="muted">
   The beam's RF current is the source of the cavity's field-profile equation, so the profile, frequency
@@ -36,7 +48,9 @@
   {{ "%.0e"|format(s.sc_energy_error) }}{% endif %}. Several steady states can exist at one field; the one shown lies on the
   main branch, followed from the most efficient of several start values (states of other axial modes
   are discarded). Not modelled: mode competition
-  and start-up (time dependence), beam spreads. See <code>research/NOTES_MUGS3.md</code>.
+  and start-up (time dependence), beam spreads. The start current is the same problem at vanishing
+  field, with current and frequency as unknowns; the beam pulls the frequency, so the curve is shifted
+  in B against the fixed-field one, not just scaled. See <code>research/NOTES_MUGS3.md</code>.
 </p>
 {% endif %}
 {% if "out_power_beam_w" in s %}
@@ -115,8 +129,8 @@
   Danly &amp; Temkin's slow-variable equations in the cold-cavity profile, fundamental harmonic,
   co-rotating, total Q = {{ "%.0f"|format(s.q_total) }} (diffractive and ideal-copper ohmic), μ<sub>eff</sub> =
   {{ "%.1f"|format(s.mu_eff) }}. The field profile does not react to the beam (level C2). Start currents
-  (here and in the plot below, also for the neighbours TE<sub>m±1,p</sub>) are fixed-profile values; with
-  the beam shaping the field the operating mode needs about 40 % more at W7-X (NOTES_MUGS3.md).
+  here are fixed-profile values (also for the counter-rotating mode and the neighbours TE<sub>m±1,p</sub> in
+  the plot); the operating mode's self-consistent start current is in the MUGS-3 section above.
 </p>
 {% endif %}
 

@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -65,6 +65,12 @@ SC_START_F = (0.03, 0.06, 0.1)      # start amplitudes (MUGS-2's F) besides MUGS
 SC_START_DF = (0.0, 0.1e9)          # start frequencies: cold mode, and 100 MHz above
 SC_START_ELECTRONS = 32  # start values only need the right basin; refined with 128
 SC_START_ITER = 12  # converged start values need 5-9 Newton steps to 1e-6
+# Self-consistent start current (linear limit) along B: the root is followed by
+# continuation on every 8th point of the start-current grid (~0.012 T at W7-X;
+# every 16th jumps to another root), the rest batched. In the linear limit only
+# the phase average counts: 8 electrons agree with 128 to 1e-8.
+SC_IST_ELECTRONS = 8
+SC_IST_EVERY = 8
 SC_WINDOW = 3.0  # accepted states lie within 3 cold bandwidths f/Q of the cold mode:
                  # further away is another axial mode (e.g. 141.04 GHz at 5.64 T, 60 A)
 
@@ -417,6 +423,21 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         else:
             s["sc_eta_el"] = 0.0
             s["sc_power_rf_w"] = 0.0
+        # Start current with the beam shaping the field (research/NOTES_MUGS3.md)
+        st_ist, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_IST_ELECTRONS})
+        b_ist = state["b_grid"]
+        ist, ist_f, ist_x, ist_fx = selfconsistent.start_current_curve(
+            st_ist, b_ist, a["int_ist_co"], f0 / mode.q_diffractive, every=SC_IST_EVERY,
+            i_max=30 * p.current_a, window=SC_WINDOW, b_extra=[p.b_cavity_t])
+        if np.isfinite(ist).any():
+            a["sc_ist"] = ist
+            j = int(np.nanargmin(ist))
+            s["sc_min_start_current_a"] = float(ist[j])
+            s["sc_min_start_current_b_t"] = float(b_ist[j])
+        if np.isfinite(ist_x[0]):
+            s["sc_start_current_a"] = float(ist_x[0])
+            s["sc_start_frequency_hz"] = float(ist_fx[0])
+            s["sc_self_excited"] = float(ist_x[0] < p.current_a)
         if not branch:
             return
         a["sc_b"] = np.array([x.b_t for x in branch])
@@ -548,6 +569,13 @@ def w7x_comparison(res: ChainResult) -> list:
         "below the beam current: the mode starts by itself (soft excitation)"
         if ist is not None and ist < rp.current_a else
         "above the beam current means hard excitation: the mode needs a start-up path")
+    if "sc_start_current_a" in s:
+        row("sc_start_current_a",
+            f"TE{rp.mode_m},{rp.mode_p} start current at {rp.b_cavity_t:g} T, self-consistent",
+            lambda v: f"{v:.0f} A", f"beam {rp.current_a:g} A", MODELLED,
+            "the beam shapes the field even at threshold: "
+            f"{s['sc_start_current_a'] / s['start_current_a']:.2f}× the fixed-field value"
+            if "start_current_a" in s else "")
     if s.get("sc_converged") == 1:
         row("sc_q_diffractive", f"Diffractive Q, self-consistent at {rp.b_cavity_t:g} T",
             lambda v: f"{v:.0f}", f"{W['q_self_consistent']} (with beam)", MODELLED,

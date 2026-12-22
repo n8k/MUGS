@@ -67,9 +67,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         values as the reference run here (5.56 T / 40 A: 140.245 GHz, Q 1239,
         η_el 0.317). Publishing runs on the EliteDesk, which holds the
         `mugs-results` key; records made elsewhere are copied there first.
-  - [ ] Revisit M4's fixed-profile start currents (R18): self-consistently the
-        W7-X operating mode starts at about 28 A, not 20 A
-        (`research/NOTES_MUGS3.md`, linear limit).
+  - [x] Revisit M4's fixed-profile start currents (R18): the chain (0.4.1)
+        follows the operating mode's self-consistent start current over B
+        (continuation on one root). W7-X: 28.1 A at 5.56 T (MUGS-2 20.2 A);
+        minimum 16.2 A at 5.619 T (MUGS-2 19.4 A at 5.637 T): the curve is
+        shifted in B, not scaled (`research/NOTES_MUGS3.md`).
+  - [ ] Self-consistent start currents for the counter-rotating mode and the
+        neighbours TE_{m±1,p} (still fixed-profile; ~0.8 s each). Post-v1,
+        with mode competition.
   - [x] Q0 converter, W1 window, K0 collector bookkeeping; whole-tube energy
         balance test (R5a–R5d). Chain 0.4.0, stage `output`; seven new
         parameters (form group "Converter, window and collector"); three
@@ -78,8 +83,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         43.5 kV (`research/NOTES_OUTPUT.md`).
   - [x] Sweeps run by CI: `sweep` step in cd.yaml (testing) and release.yaml
         (production), `tools/ci_sweep.sh`, `mugs sweep --prune` (2026-12-22).
-  - [ ] Check the first automatic sweep (0.4.0) on mugs.testing/results, then
-        promote; production then sweeps too. (Nate)
+  - [x] First automatic sweep (0.4.0) checked on both tiers: 65 records each
+        (2026-12-22).
   - [ ] Collector depression for the series tubes: only the Maquette record's
         (25 or 26.3 kV) is in reference.py; find the TH1507 series value.
   - [ ] Agree the MUGS-3 tolerance (proposed ±20 %). (Nate)

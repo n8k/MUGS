@@ -151,10 +151,15 @@ def start_currents(res):
     a, p = res.arrays, res.params
     if "int_ist_co" not in a:
         return None
-    fig, ax = _fig("Start currents in the fixed cold field", "cavity field B [T]",
-                   "start current [A]")
+    sc = "sc_ist" in a
+    fig, ax = _fig("Start currents" + (": fixed cold field and self-consistent" if sc else
+                                       " in the fixed cold field"),
+                   "cavity field B [T]", "start current [A]")
     b = a["ist_b"]
     ax.plot(b, _finite(a["int_ist_co"]), lw=2, label=f"TE{p.mode_m},{p.mode_p} co")
+    if sc:
+        ax.plot(b, _finite(a["sc_ist"]), lw=2, c="C0", ls="--",
+                label=f"TE{p.mode_m},{p.mode_p} co, self-consistent (MUGS-3)")
     ax.plot(b, _finite(a["int_ist_counter"]), lw=1.2, label=f"TE{p.mode_m},{p.mode_p} counter")
     for key in sorted(k for k in a if k.startswith("comp_ist_")):
         ax.plot(b, _finite(a[key]), lw=1.2, ls="-.", label=f"{key.removeprefix('comp_ist_')} co")

@@ -490,3 +490,92 @@ def start_current(st: Setup, b_t, guesses, eps=1e-10, max_iter=40, tol=1e-8):
     x0 = np.stack([(2 * np.pi * g[:, 0] / w0 - 1) * 1e3, np.log(g[:, 1])], -1)
     x, res, _ = _newton(fun, x0, b_t, max_iter, tol, clip=(2.0, 0.5))
     return np.exp(x[:, 1]), w0 * (1 + x[:, 0] * 1e-3) / (2 * np.pi), res < tol
+
+
+def start_current_curve(st: Setup, b_t, i_guess, bandwidth_hz, every=8, i_max=np.inf, window=3.0,
+                        b_extra=(), **kw):
+    """Self-consistent start current along B, following one root of the linear
+    problem (``start_current``) by continuation.
+
+    At each B the linear problem has several roots (ω, I): the one belonging to
+    the operating mode, and others far from it in frequency, which a solve from
+    the cold frequency can land on. So the root is found once, at the lowest
+    fixed-profile start current ``i_guess`` (MUGS-2, same grid b_t), and then
+    followed up and down in B on every ``every``-th point, extrapolating ω and
+    ln I. It stops where the solve fails, the current exceeds ``i_max`` or the
+    frequency leaves ``window`` cold bandwidths (``bandwidth_hz`` = f/Q_cold)
+    around the cold mode. The
+    points in between, and ``b_extra`` (e.g. the entered B) if inside the
+    followed range, are then solved in one batch from interpolated guesses.
+    Steps of ~0.012 T at W7-X; twice that jumps to another root.
+
+    Returns (current, frequency) on b_t and on b_extra; NaN where not followed.
+    """
+    b = np.asarray(b_t, dtype=float)
+    bx = np.atleast_1d(np.asarray(b_extra, dtype=float))
+    n = b.size
+    f0 = st.omega_cold / (2 * np.pi)
+    bw = bandwidth_hz
+    cur, freq = np.full(n, np.nan), np.full(n, np.nan)
+    cur_x, freq_x = np.full(bx.size, np.nan), np.full(bx.size, np.nan)
+    ig = np.asarray(i_guess, dtype=float)
+    if not np.isfinite(ig).any():
+        return cur, freq, cur_x, freq_x
+
+    def ok(c, f, conv):
+        return conv & (abs(f - f0) < window * bw) & (c < i_max)
+
+    seed = int(np.nanargmin(np.where(np.isfinite(ig), ig, np.nan)))
+    df = np.array([-0.5, -0.25, 0.0, 0.25, 0.5]) * bw
+    c, f, conv = start_current(st, np.full(df.size, b[seed]),
+                               np.stack([f0 + df, np.full(df.size, ig[seed])], -1), **kw)
+    good = ok(c, f, conv)
+    if not good.any():
+        return cur, freq, cur_x, freq_x
+    k = np.nonzero(good)[0][np.argmin(c[good])]
+    cur[seed], freq[seed] = c[k], f[k]
+    tracks = {1: [seed], -1: [seed]}
+    alive = {1: True, -1: True}
+    while True:
+        steps = []
+        for d in (1, -1):
+            last = tracks[d][-1]
+            j = min(max(last + d * every, 0), n - 1)     # a last, shorter step to the end
+            if alive[d] and j != last:
+                steps.append((d, j))
+            else:
+                alive[d] = False
+        if not steps:
+            break
+        guess = []
+        for d, j in steps:
+            t = tracks[d]
+            if len(t) < 2:
+                guess.append((freq[t[-1]], cur[t[-1]]))
+                continue
+            w = (j - t[-1]) / (t[-1] - t[-2])
+            guess.append((freq[t[-1]] + w * (freq[t[-1]] - freq[t[-2]]),
+                          cur[t[-1]] * (cur[t[-1]] / cur[t[-2]]) ** w))
+        c, f, conv = start_current(st, b[[j for _, j in steps]], guess, **kw)
+        for (d, j), ci, fi, gi in zip(steps, c, f, ok(c, f, conv)):
+            if gi:
+                cur[j], freq[j] = ci, fi
+                tracks[d].append(j)
+            else:
+                alive[d] = False
+    known = np.array(sorted(set(tracks[1]) | set(tracks[-1])))
+    lo, hi = b[known[0]], b[known[-1]]
+    fill = np.setdiff1d(np.arange(known[0], known[-1] + 1), known)
+    inside = np.nonzero((bx >= min(lo, hi)) & (bx <= max(lo, hi)))[0]
+    bf = np.r_[b[fill], bx[inside]]
+    if bf.size:
+        order = np.argsort(b[known])
+        kb = b[known][order]
+        gf = np.interp(bf, kb, freq[known][order])
+        gc = np.exp(np.interp(bf, kb, np.log(cur[known][order])))
+        c, f, conv = start_current(st, bf, np.stack([gf, gc], -1), **kw)
+        good = ok(c, f, conv) & (abs(f - gf) < 0.1 * bw)   # same root as its neighbours
+        c, f = np.where(good, c, np.nan), np.where(good, f, np.nan)
+        cur[fill], freq[fill] = c[:fill.size], f[:fill.size]
+        cur_x[inside], freq_x[inside] = c[fill.size:], f[fill.size:]
+    return cur, freq, cur_x, freq_x

@@ -86,6 +86,23 @@ def test_w7x_selfconsistent_stage(w7x_result):
     assert "sc_field_abs" in a
 
 
+def test_w7x_selfconsistent_start_current(w7x_result):
+    # With the beam shaping the field the curve is shifted up in B, not scaled:
+    # 1.39x MUGS-2 at 5.56 T, but a lower minimum (research/NOTES_MUGS3.md).
+    s, a = w7x_result.scalars, w7x_result.arrays
+    assert s["sc_start_current_a"] == pytest.approx(28.1, rel=0.02)
+    assert s["sc_start_current_a"] / s["start_current_a"] == pytest.approx(1.39, abs=0.03)
+    assert s["sc_self_excited"] == 1
+    assert s["sc_start_frequency_hz"] / 1e9 == pytest.approx(140.155, abs=0.005)
+    assert s["sc_min_start_current_a"] == pytest.approx(16.2, rel=0.02)
+    assert s["sc_min_start_current_b_t"] == pytest.approx(5.619, abs=0.005)
+    assert s["sc_min_start_current_a"] < s["min_start_current_a"]
+    assert s["sc_min_start_current_b_t"] < s["min_start_current_b_t"]
+    ist = a["sc_ist"]
+    ok = np.isfinite(ist)
+    assert ok.sum() > 100 and np.all(np.diff(np.nonzero(ok)[0]) == 1)   # one unbroken stretch
+
+
 @pytest.mark.parametrize("b_t, current_a, eta, q", [
     (5.68, 60.0, 0.057, 2341),   # 0.3.1: a side solution, Q 455, η_el 0.004
     (5.64, 40.0, 0.136, 1734),   # 0.3.1: no state (single start value)
@@ -135,7 +152,7 @@ def test_neighbour_mode_matches_full_search():
 
 def test_comparison_rows_are_labelled(w7x_result):
     rows = w7x_comparison(w7x_result)
-    assert len(rows) == 17
+    assert len(rows) == 18
     kinds = {r["kind"] for r in rows}
     assert kinds == {"independent check", "self-consistency", "depends on modelled geometry"}
 
