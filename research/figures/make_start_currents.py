@@ -24,7 +24,7 @@ TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600"]
 MODES = [(28, 8), (27, 8), (29, 8), (30, 7), (31, 7), (25, 9), (26, 9)]
 HIGHLIGHT = [((28, 8), "co"), ((27, 8), "co"), ((25, 9), "counter"), ((29, 8), "co")]
-B = np.linspace(5.45, 5.95, 201)
+B = np.linspace(5.30, 5.90, 241)
 
 
 def beam():
@@ -89,16 +89,19 @@ def figure(data):
 
 
 def table(data):
-    print("| Mode | Rotation | Coupling vs TE28,8 co | f [GHz] | Q_D | I_min [A] | at B [T] | below 40 A for B in |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("| Mode | Rotation | Coupling vs TE28,8 co | f [GHz] | Q_D | I_min [A] | at B [T] "
+          "| below 40 A for B in | I_ST at 5.56 T [A] |")
+    print("|---|---|---|---|---|---|---|---|---|")
     ref = data[(28, 8), "co"][0].coupling
     for (mp, rot), (cp, ist) in data.items():
         k = int(np.argmin(ist))
         below = B[ist < W["current_a"]]
         rng = f"{below.min():.3f}–{below.max():.3f} T" if below.size else "never"
+        nominal = float(it.start_current_amps(cp, W["b_cavity_t"]))
+        nominal = f"{nominal:.0f}" if np.isfinite(nominal) else "no gain"
         print(
             f"| TE{mp[0]},{mp[1]} | {rot} | {cp.coupling / ref:.2f} | {cp.frequency_hz / 1e9:.3f} | "
-            f"{cp.q_diffractive:.0f} | {ist[k]:.1f} | {B[k]:.3f} | {rng} |"
+            f"{cp.q_diffractive:.0f} | {ist[k]:.1f} | {B[k]:.3f} | {rng} | {nominal} |"
         )
 
 

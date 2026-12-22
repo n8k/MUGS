@@ -12,8 +12,9 @@ u      normalised loss of transverse energy (0 at entry)
 θ      slow phase of the electron relative to the wave
 ζ      normalised axial coordinate (π β⊥0²/β∥0 per wavelength, as μ)
 f(ζ)   axial field profile, peak |f| = 1. For a real f this is exactly the
-       paper's form (f sin θ, f cos θ); a complex f (cold-cavity profile)
-       shifts each electron's phase by arg f.
+       paper's form (f sin θ, f cos θ); a complex f (cold-cavity profile,
+       e^{−iωt} convention) shifts each electron's phase by arg f, so a
+       travelling part e^{iκζ} acts as the Doppler shift Δ → Δ − κ.
 F      normalised field amplitude;  Δ  normalised detuning 2(1 − nω_c/ω)/β⊥0²
 μ      normalised interaction length π (β⊥0²/β∥0)(L/λ)
 
@@ -121,9 +122,13 @@ def _integrate(F, delta, n, profile, n_electrons, steps_per_unit, history=False)
     Integrated in the complex transverse momentum a = √(1 − u) e^{iθ/n}, in
     which Eqs. 13-14 become
 
-        da/dζ = i a (Δ − 1 + |a|²)/n − i F f* (a*)^(n−1)
+        da/dζ = i a (Δ − 1 + |a|²)/n − i F f (a*)^(n−1)
 
-    (substitute and separate |a| and arg a to get them back). The (u, θ) form
+    (substitute and separate |a| and arg a to get them back). f enters as
+    given, in the e^{−iωt} convention of ``cavity`` (a forward wave is
+    f ∝ e^{+iκζ}): such a wave Doppler-shifts the resonance to Δ − κ, as the
+    full-orbit push shows (``fullorbit``; tested). Conjugating f would shift it
+    the wrong way, to Δ + κ (the M4 code did, until 2026-12-22). The (u, θ) form
     has a (1 − u)^(−1/2) singularity at n = 1 when an electron gives up all its
     transverse energy; this form has none. Entry phases θ evenly spaced over
     2π are arg a evenly spaced over 2π/n.
@@ -140,8 +145,8 @@ def _integrate(F, delta, n, profile, n_electrons, steps_per_unit, history=False)
     steps = max(1, int(np.ceil(profile.length * steps_per_unit)))
     zeta = np.linspace(profile.start, profile.end, steps + 1)
     h = zeta[1] - zeta[0]
-    fz = np.conj(np.asarray(profile.f(zeta), dtype=complex))
-    fm = np.conj(np.asarray(profile.f(zeta[:-1] + h / 2), dtype=complex))
+    fz = np.asarray(profile.f(zeta), dtype=complex)
+    fm = np.asarray(profile.f(zeta[:-1] + h / 2), dtype=complex)
     iF = 1j * F
     ik = 1j * (d - 1.0) / n
 

@@ -30,7 +30,7 @@ from scipy.signal import argrelmax
 
 from . import beam, cavity, interaction, magnet, modes, orbit
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors")
 MAX_POINTS = 1500  # arrays are thinned to this many points for plots and storage
@@ -358,7 +358,10 @@ def w7x_comparison(res: ChainResult) -> list:
         lambda v: f"{v:.2f} at {s['best_eta_el_b_t']:.3f} T",
         f"{W['efficiency_electronic_design']} (design)", MODELLED,
         "fixed cold-cavity field; the self-consistent field (C3) is the next step")
+    ist = s.get("start_current_a")
     row("start_current_a", f"TE{rp.mode_m},{rp.mode_p} start current at {rp.b_cavity_t:g} T",
         lambda v: f"{v:.0f} A", f"beam {rp.current_a:g} A", MODELLED,
+        "below the beam current: the mode starts by itself (soft excitation)"
+        if ist is not None and ist < rp.current_a else
         "above the beam current means hard excitation: the mode needs a start-up path")
     return rows
