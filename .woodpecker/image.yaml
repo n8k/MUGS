@@ -1,12 +1,12 @@
-# image.yaml — build, scan and publish the aarch64 mugs-web image, after ci.yaml passes on main.
+# image.yaml — build, scan and publish the x86_64 mugs-web image, after ci.yaml passes on main.
 #
 #   image    stream the mugs-web image to image.tar
 #   scan     Trivy on image.tar, fails on fixable HIGH/CRITICAL
 #   publish  push gitea.local/nate/mugs:<sha>, move the `testing` tag
 #
-# Split from ci.yaml so the checks can run on any Woodpecker agent (the EliteDesk, x86_64, once
-# it is the default) while this runs on the Pi's agent (`labels: host: pi`): the image runs on
-# the Pi, and the Pi's own nix-daemon builds it.
+# Split from ci.yaml so the checks can run on any Woodpecker agent while this runs on the
+# EliteDesk's agent (`labels: host: elitedesk`): both tiers run on the EliteDesk (x86_64), and
+# its own nix-daemon builds the image natively.
 #
 # It runs only when a push changes something that goes into the image or its deployment (most
 # merges here are research notes). Path conditions apply to push events only, so a manual run
@@ -31,7 +31,7 @@ depends_on:
   - ci
 
 labels:
-  host: pi
+  host: elitedesk
 
 clone:
   git:

@@ -25,10 +25,11 @@ Both tiers are LAN only.
   (image, scan, publish) → `cd.yaml` (deploy testing, verify) → a human promotes
   the pipeline → `release.yaml` (check, tag, deploy production, verify).
 - Woodpecker agents: `ci.yaml` has no `labels:`, so either agent can run it.
-  `image.yaml`, `cd.yaml` and `release.yaml` say `labels: host: pi`: the image is
-  aarch64 and built by the Pi's nix-daemon, and the deploys write into the Pi's
-  `/opt/cicd`. Every clone points `gitea.local` at the Pi's LAN address
-  (192.168.1.5), which works from either agent.
+  `image.yaml`, `cd.yaml` and `release.yaml` say `labels: host: elitedesk`: both
+  tiers run on the EliteDesk (since 2026-12), so the image is x86_64 and built by
+  its nix-daemon, and the deploys write into its `/opt/cicd`. Every clone points
+  `gitea.local` at the Pi's LAN address (192.168.1.5), which works from either
+  agent; `verify` reaches `mugs.<tier>` the same way, through the Pi's nginx.
 - Pull requests stop after `smoke`: no image, no deploy.
 - Pushes to `main` that change nothing in the image or its deployment
   (`src/`, `pyproject.toml`, `flake.nix`, `flake.lock`, `deploy/`, `ci.yaml`,
@@ -52,9 +53,8 @@ NixOS flake (`8ffbc60b`), so every step is a cache hit; only mugs itself and
 the image layers are built. When the host's nixpkgs moves, update
 `flake.lock` to match, then check `nix build --dry-run .#mugs-web .#image`.
 
-Workflows carry no agent labels, so they run on the Pi's agent (the
-EliteDesk's agent takes only `host=elitedesk` workflows): `.#image` is the
-aarch64 image both tiers run.
+`ci.yaml` carries no agent labels (either agent); the other workflows run on
+the EliteDesk's agent, where `.#image` is the x86_64 image both tiers run.
 
 ## Workflows
 
@@ -68,7 +68,7 @@ aarch64 image both tiers run.
 | build | `nix flake check --print-build-logs`: suite again in the sandbox; `mugs` and `mugs-web` packages | always |
 | smoke | `examples/mugs0_chain.py` and `mugs1_cavity.py` from a temp dir | always |
 
-### `.woodpecker/image.yaml` (after `ci`, on `main` when the image changed; Pi agent)
+### `.woodpecker/image.yaml` (after `ci`, on `main` when the image changed; EliteDesk agent)
 
 | Step | Command | When |
 |---|---|---|
@@ -95,18 +95,19 @@ aarch64 image both tiers run.
 Promote: Woodpecker → the commit's pipeline → Promote → `production`, or
 `woodpecker-cli pipeline deploy nate/mugs <number> production`.
 
-## Runtime (on the Pi)
+## Runtime (on the EliteDesk)
 
 `deploy/compose.yaml`, run by `mugs-<tier>-deploy.service` (NixOS module) with
 `docker compose up --wait`:
 
 - image `gitea.local/nate/mugs:<sha>`; uvicorn, one worker, container port 8000
-  published on `127.0.0.1:${APP_PORT}`;
+  published on `127.0.0.1:${APP_PORT}`; the Pi's nginx serves `mugs.<tier>` and
+  reaches that port through the EliteDesk's LAN proxy (Pi only);
 - read-only root, `/tmp` tmpfs (matplotlib cache, forkserver socket), user 65534;
 - `cpus: 2`, `mem_limit: 1g`; one live run at a time, `MUGS_RUN_TIMEOUT=90` s;
 - result records (M5): `/opt/cicd/mugs/<tier>/results` mounted read-only at
-  `/results` (`MUGS_RESULTS_DIR`), filled from the EliteDesk by
-  `tools/publish_results.sh` as the rrsync-only `mugs-results` user;
+  `/results` (`MUGS_RESULTS_DIR`), filled by `tools/publish_results.sh` as the
+  rrsync-only `mugs-results` user (`mugs-results@elitedesk`);
 - the image's `HEALTHCHECK` (`mugs-web-health` → `/healthz`) is what `--wait`
   waits for; logs to journald (tag `mugs-<tier>`) → Loki; one JSON line per run
   (`"event": "run"`, params hash, stages, seconds, cache hit/miss, outcome).

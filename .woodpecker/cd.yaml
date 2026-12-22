@@ -1,4 +1,4 @@
-# cd.yaml — deploy the testing tier on the Pi after ci.yaml and image.yaml pass on main.
+# cd.yaml — deploy the testing tier on the EliteDesk after ci.yaml and image.yaml pass on main.
 #
 # Same contract as cv-mcp, hippo and 321fire: this workflow only writes two files into
 # /opt/cicd/mugs/testing/ and never talks to Docker itself.
@@ -31,9 +31,10 @@ when:
 depends_on:
   - image
 
-# Runs on the Pi's agent: it deploys to or builds for the Pi.
+# Runs on the EliteDesk's agent: it deploys into the EliteDesk's /opt/cicd, where both
+# tiers run (NixOS config repo: hosts/elitedesk/projects/mugs.nix).
 labels:
-  host: pi
+  host: elitedesk
 
 clone:
   git:
@@ -67,7 +68,8 @@ steps:
     volumes:
       - /nix:/nix:ro
     extra_hosts:
-      - "mugs.testing:host-gateway"
+      # The name is the Pi's nginx, which proxies to the EliteDesk.
+      - "mugs.testing:192.168.1.5"
     environment:
       <<: *nix_env
       # The host CA bundle (local CA included), mounted by trustHostCAs.
