@@ -14,6 +14,10 @@ v1 stages are algebraic, steady-state maps run in sequence (ARCHITECTURE.md):
   selfconsistent  the beam shapes the field (MUGS-3): steady state at the entered
           field (frequency, η_el, power, self-consistent Q, field profile) and
           the branch through it over B
+  output  converter (Q0, stated losses), window (W1, lossy slab) and depressed
+          collector (K0, bookkeeping of the spent ensemble) after the
+          self-consistent state: output power, efficiencies with and without
+          depression, and the whole-tube energy balance (MODEL.md §0.7)
 
 ``run_chain`` returns a ``ChainResult`` of plain floats and NumPy arrays, so a
 caller (mugs-web, a batch sweep) can render, cache or store it without knowing
@@ -31,12 +35,13 @@ from dataclasses import asdict, dataclass, field, fields
 import numpy as np
 from scipy.signal import argrelmax
 
-from . import beam, cavity, interaction, magnet, modes, orbit, selfconsistent
+from . import (beam, cavity, collector, converter, interaction, magnet, modes, orbit,
+               selfconsistent, window)
 
-__version__ = "0.3.2"
+__version__ = "0.4.0"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
-          "selfconsistent")
+          "selfconsistent", "output")
 MAX_POINTS = 1500  # arrays are thinned to this many points for plots and storage
 # Interaction stage: B scanned over this detuning range. 64 electrons and 10 RK4
 # steps per unit ζ keep the W7-X curve within 0.004 of 128 electrons / 20 steps
@@ -91,6 +96,15 @@ class GyrotronParams:
     uptaper_length_m: float = 15.0e-3
     rounding_in_m: float = 4e-3
     rounding_out_m: float = 6e-3
+    # output: converter fractions are assumptions (TH1507U design values,
+    # converter.py); window material values are assumed CVD diamond (window.py)
+    converter_loss: float = converter.LOSS
+    converter_stray: float = converter.STRAY
+    gaussian_content: float = converter.GAUSSIAN_CONTENT
+    window_thickness_m: float = 1.80e-3
+    window_eps_r: float = window.DIAMOND_EPS_R
+    window_tan_delta: float = window.DIAMOND_TAN_DELTA
+    collector_depression_v: float = 26.3e3  # body-collector voltage
 
     def digest(self) -> str:
         """Short hash of the physical inputs (not the name) and the chain version."""
@@ -127,6 +141,10 @@ def w7x_params() -> GyrotronParams:
         uptaper_length_m=W["cavity_uptaper_length_m"],
         rounding_in_m=W["cavity_rounding_in_m"],
         rounding_out_m=W["cavity_rounding_out_m"],
+        window_thickness_m=W["window_thickness_m"],
+        # 26.3 kV: the depression of the published 1.15 MW measurement in
+        # [@dammertz_w7x_kit] (25 kV in [@w7x_longpulse_osti]; unresolved)
+        collector_depression_v=W["maquette_record_depression_v"][1],
     )
 
 
@@ -381,6 +399,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         if here is not None and here.residual > 1e-10:      # polish a start-batch state
             x = selfconsistent.solve_many(st, [here.b_t], [(here.frequency_hz, here.eps)])[0]
             here = x if valid(x) else here
+        state["sc_here"] = here
         s["sc_converged"] = float(here is not None)
         if here is not None:
             s["sc_frequency_hz"] = here.frequency_hz
@@ -412,11 +431,61 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         s["sc_branch_b_min"] = float(a["sc_b"][0])
         s["sc_branch_ends_below"] = float(ends_below)
 
+    def run_output():
+        here = state.get("sc_here")
+        p_beam = p.voltage_v * p.current_a
+        s["out_power_beam_w"] = p_beam
+        wres = window.nearest_resonance(here.frequency_hz if here else s["cavity_frequency_hz"],
+                                        p.window_thickness_m, p.window_eps_r)
+        s["out_window_order"], s["out_window_resonance_hz"] = float(wres[0]), float(wres[1])
+        f = np.linspace(wres[1] - 3e9, wres[1] + 3e9, 241)
+        sl = window.slab(f, p.window_thickness_m, p.window_eps_r, p.window_tan_delta)
+        a["win_f"], a["win_r"], a["win_a"] = f, sl.reflected, sl.absorbed
+        if here is None:              # no self-consistent state: nothing leaves the tube
+            s["out_power_w"] = 0.0
+            return
+        qo = converter.convert(here.power_diffracted_w, p.converter_loss, p.converter_stray,
+                               p.gaussian_content)
+        w = window.slab(here.frequency_hz, p.window_thickness_m, p.window_eps_r,
+                        p.window_tan_delta)
+        R, T, A = float(w.reflected), float(w.transmitted), float(w.absorbed)
+        p_out = T * qo.to_window_w
+        bm = state["beam"]                          # cavity kinetic energy e(V − V_sc)
+        loss_ev = bm.electronic_efficiency(here.eta_perp_electrons) * bm.voltage_v
+        col = collector.collect(p.voltage_v, p.current_a, loss_ev, p.collector_depression_v)
+        terms = {
+            "out_power_w": p_out,
+            "out_cavity_ohmic_w": here.power_ohmic_w,
+            "out_qo_stray_w": qo.stray_w,
+            "out_qo_ohmic_w": qo.ohmic_w,
+            "out_window_absorbed_w": A * qo.to_window_w,
+            "out_window_reflected_w": R * qo.to_window_w,
+            "out_collector_heat_w": col.power_heat_w,
+            "out_collector_reflected_w": col.power_reflected_w,
+            "out_collector_recovered_w": col.power_recovered_w,
+        }
+        s.update(terms)
+        s["out_balance_error"] = abs(sum(terms.values()) - p_beam) / p_beam
+        # Kinetic-only booking at the cavity misses the beam's space-charge
+        # potential energy, V_sc I (MODEL.md §0.7): reported, not a loss.
+        s["out_cavity_potential_w"] = p.depression_v * p.current_a
+        s["out_power_rf_w"] = here.power_rf_w
+        s["out_qo_in_w"] = here.power_diffracted_w
+        s["out_gaussian_w"] = p.gaussian_content * p_out
+        s["out_window_reflectance"], s["out_window_absorptance"] = R, A
+        s["out_eta_out"] = p_out / p_beam
+        s["out_eta_total"] = p_out / (p_beam - col.power_recovered_w)
+        s["out_reflected_fraction"] = col.reflected_fraction
+        s["out_max_depression_v"] = col.max_depression_v
+        s["out_spent_min_ev"], s["out_spent_max_ev"] = col.spent_min_ev, col.spent_max_ev
+        a["out_spent_ev"] = np.sort(col.spent_energy_ev)
+
     needs = {"beam": "magnet", "orbit": "beam", "interaction": "cavity",
-             "competitors": "interaction", "selfconsistent": "interaction"}
+             "competitors": "interaction", "selfconsistent": "interaction",
+             "output": "selfconsistent"}
     runners = dict(magnet=run_magnet, beam=run_beam, orbit=run_orbit, modes=run_modes,
                    cavity=run_cavity, interaction=run_interaction, competitors=run_competitors,
-                   selfconsistent=run_selfconsistent)
+                   selfconsistent=run_selfconsistent, output=run_output)
     for name in STAGES:
         if name not in stages:
             continue
@@ -492,5 +561,26 @@ def w7x_comparison(res: ChainResult) -> list:
         row("sc_power_rf_w", "RF power generated in the cavity, self-consistent",
             lambda v: f"{v / 1e6:.2f} MW",
             f"output {W['output_power_w'] / 1e6:.0f} MW after converter and window", MODELLED,
-            "must exceed the output by the converter, stray and window losses (M6 Q0/W1)")
+            "converter, stray and window losses are booked in the output rows below")
+    if "out_window_resonance_hz" in s:
+        row("out_window_resonance_hz",
+            f"Window: transparent resonance of the {rp.window_thickness_m * 1e3:.2f} mm disc "
+            f"(ε_r = {rp.window_eps_r:g})",
+            lambda v: f"N = {s['out_window_order']:.0f} at {v / 1e9:.2f} GHz",
+            "four half wavelengths at 140 GHz", INDEPENDENT,
+            "ε_r is the textbook value for CVD diamond, not a TH1507 measurement")
+    if s.get("out_power_w", 0) > 0:
+        row("out_power_w", "Output power after the window", lambda v: f"{v / 1e6:.2f} MW",
+            f"{W['output_power_w'] / 1e6:.0f} MW (nominal CW)", MODELLED,
+            f"converter losses assumed ({rp.converter_loss:.0%}, TH1507U design values)")
+        row("out_eta_out", "Output efficiency without depression (P_out / V I)",
+            lambda v: f"{v:.1%}", f"about {W['efficiency_output_no_depression']:.0%}", MODELLED)
+        row("out_eta_total",
+            f"Total efficiency with {rp.collector_depression_v / 1e3:g} kV depression",
+            lambda v: f"{v:.1%}", "45-50 %", MODELLED,
+            "P_out / (V I − V_dep I_collected)")
+        row("out_max_depression_v", "Highest depression with no reflected electron",
+            lambda v: f"{v / 1e3:.1f} kV", f"{W['depression_max_no_power_loss_v'] / 1e3:.0f} kV "
+            "without power loss", MODELLED,
+            "upper bound: all kinetic energy counted, no velocity spreads")
     return rows

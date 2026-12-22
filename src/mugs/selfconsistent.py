@@ -204,9 +204,11 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True)
     out = dict(r=r, eta_perp=eta_perp, flux=flux, ohmic=ohmic, K=K, s=s, delta=delta)
     if history:
         out["A"] = np.array(hist)
+        with np.errstate(over="ignore", invalid="ignore"):
+            out["eta_perp_each"] = 1.0 - (a.real**2 + a.imag**2)   # per electron, S + (N_e,)
         out["zeta"] = (st.z[::2] - st.z[0]).reshape(grid) * s
-    if scalar:
-        out = {k: v[..., 0] for k, v in out.items()}
+    if scalar:      # batch axis: last for node-wise arrays, first for per-electron ones
+        out = {k: (v[0] if k == "eta_perp_each" else v[..., 0]) for k, v in out.items()}
     return out
 
 
@@ -290,6 +292,9 @@ class SteadyState:
     iterations: int
     z: np.ndarray = field(repr=False, default=None)
     field_profile: np.ndarray = field(repr=False, default=None)  # complex A on z
+    # η⊥ of each electron of the ensemble at the output (its share of the
+    # transverse energy given to the wave): the spent-beam spectrum for K0
+    eta_perp_electrons: np.ndarray = field(repr=False, default=None)
 
 
 def _states(st, b_t, omega, eps, res, iters, tol):
@@ -321,6 +326,7 @@ def _states(st, b_t, omega, eps, res, iters, tol):
             energy_error=float(abs(bal - lost) / max(abs(bal), 1e-300)),
             residual=float(res[i]), iterations=int(iters[i]),
             z=st.z[::2].copy(), field_profile=np.asarray(A).copy(),
+            eta_perp_electrons=np.asarray(d["eta_perp_each"][i]).copy(),
         ))
     return out
 

@@ -189,6 +189,75 @@ def selfconsistent_q(res):
     return fig
 
 
+def spent_beam(res):
+    a, p, s = res.arrays, res.params, res.scalars
+    if "out_spent_ev" not in a:
+        return None
+    fig, ax = _fig("Spent beam at the collector (K0, total energy, no spreads)",
+                   "energy per electron after the cavity [keV]", "fraction of the beam current")
+    e = a["out_spent_ev"] / 1e3
+    ax.step(e, np.arange(1, e.size + 1) / e.size, where="post", label="electrons below this energy")
+    ax.axvline(p.voltage_v / 1e3, c="grey", ls=":", lw=1, label=f"from the gun: {p.voltage_v / 1e3:g} keV")
+    ax.axvline(p.collector_depression_v / 1e3, c="C3", ls="--",
+               label=f"depression {p.collector_depression_v / 1e3:g} kV")
+    ax.axvline(s["out_max_depression_v"] / 1e3, c="C2", lw=1,
+               label=f"slowest electron {s['out_max_depression_v'] / 1e3:.1f} keV")
+    ax.set_xlim(0, max(e.max(), p.voltage_v / 1e3) * 1.05)
+    ax.set_ylim(0, 1.02)
+    ax.legend(fontsize=7.5, loc="upper left")
+    return fig
+
+
+BALANCE = [  # (scalar, label) in the order power flows through the tube
+    ("out_power_w", "output (after the window)"),
+    ("out_cavity_ohmic_w", "cavity wall (ohmic)"),
+    ("out_qo_stray_w", "converter: stray radiation"),
+    ("out_qo_ohmic_w", "converter: mirror losses"),
+    ("out_window_absorbed_w", "window: absorbed"),
+    ("out_window_reflected_w", "window: reflected"),
+    ("out_collector_recovered_w", "collector: recovered"),
+    ("out_collector_heat_w", "collector: heat"),
+    ("out_collector_reflected_w", "reflected electrons"),
+]
+
+
+def power_flow(res):
+    s = res.scalars
+    if "out_balance_error" not in s:
+        return None
+    labels = [lab for _, lab in BALANCE][::-1]
+    vals = np.array([s[k] for k, _ in BALANCE][::-1]) / 1e6
+    fig, ax = _fig(f"Where the {s['out_power_beam_w'] / 1e6:.2f} MW of beam power goes",
+                   f"power [MW]   (the terms sum to the beam power within "
+                   f"{max(s['out_balance_error'], 1e-16):.0e})", "")
+    fig.subplots_adjust(left=0.33)
+    y = np.arange(vals.size)
+    ax.barh(y, vals, color=["C3" if "output" in lab else "C0" for lab in labels])
+    ax.set_yticks(y, labels, fontsize=8)
+    for yi, v in zip(y, vals):
+        text = f"{v:.3g} MW" if v >= 0.01 else f"{v * 1e3:.3g} kW"
+        ax.annotate(f"{text} ({v * 1e6 / s['out_power_beam_w'] * 100:.2g} %)", (v, yi),
+                    xytext=(3, 0), textcoords="offset points", va="center", fontsize=7.5)
+    ax.set_xlim(0, vals.max() * 1.45)
+    return fig
+
+
+def window_response(res):
+    a, p, s = res.arrays, res.params, res.scalars
+    if "win_f" not in a:
+        return None
+    fig, ax = _fig(f"Window (W1): {p.window_thickness_m * 1e3:.2f} mm disc, ε_r = {p.window_eps_r:g},"
+                   f" tan δ = {p.window_tan_delta:.1e}", "frequency [GHz]", "power fraction")
+    ax.semilogy(a["win_f"] / 1e9, np.maximum(a["win_r"], 1e-9), label="reflected R")
+    ax.semilogy(a["win_f"] / 1e9, a["win_a"], label="absorbed A")
+    if "sc_frequency_hz" in s:
+        ax.axvline(s["sc_frequency_hz"] / 1e9, c="C3", ls="--",
+                   label=f"operating {s['sc_frequency_hz'] / 1e9:.3f} GHz")
+    ax.set_ylim(1e-6, 1)
+    ax.legend(fontsize=7.5, loc="lower right")
+    return fig
+
+
 FIGURES = {
     "magnet": magnet_field,
     "beam": beam_radius,
@@ -199,6 +268,9 @@ FIGURES = {
     "efficiency": efficiency_vs_field,
     "start_currents": start_currents,
     "selfconsistent_q": selfconsistent_q,
+    "power_flow": power_flow,
+    "spent_beam": spent_beam,
+    "window": window_response,
 }
 
 

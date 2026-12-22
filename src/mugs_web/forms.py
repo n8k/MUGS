@@ -38,6 +38,15 @@ GROUPS = [
         ("rounding_in_mm", "Input corner rounding", "mm", "0.1"),
         ("rounding_out_mm", "Output corner rounding", "mm", "0.1"),
     ]),
+    ("Converter, window and collector (assumed values, see the notes on each)", [
+        ("converter_loss_pct", "Converter loss, uptaper to window", "%", "0.01"),
+        ("converter_stray_pct", "… of which stray radiation", "%", "0.01"),
+        ("gaussian_content_pct", "Gaussian content of the output beam", "%", "0.1"),
+        ("window_thickness_mm", "Window disc thickness", "mm", "0.001"),
+        ("window_eps_r", "Window relative permittivity ε_r", "", "0.01"),
+        ("window_tan_delta_e5", "Window loss tangent tan δ", "×10⁻⁵", "0.01"),
+        ("collector_depression_kv", "Collector depression (body to collector)", "kV", "0.1"),
+    ]),
 ]
 
 
@@ -62,6 +71,13 @@ class RunForm(BaseModel):
     uptaper_length_mm: float = Field(ge=2, le=60)
     rounding_in_mm: float = Field(ge=0, le=20)
     rounding_out_mm: float = Field(ge=0, le=20)
+    converter_loss_pct: float = Field(ge=0, le=50)
+    converter_stray_pct: float = Field(ge=0, le=50)
+    gaussian_content_pct: float = Field(ge=0, le=100)
+    window_thickness_mm: float = Field(ge=0.1, le=10)
+    window_eps_r: float = Field(ge=1, le=20)
+    window_tan_delta_e5: float = Field(ge=0, le=1000)
+    collector_depression_kv: float = Field(ge=0, le=100)
 
     @model_validator(mode="after")
     def _consistent(self):
@@ -77,11 +93,18 @@ class RunForm(BaseModel):
             raise ValueError("the output rounding must fit in the cylinder and the uptaper")
         if self.rounding_in_mm / 2 + self.rounding_out_mm / 2 > self.cavity_length_mm:
             raise ValueError("the two roundings overlap in the cylindrical part")
+        if self.converter_stray_pct > self.converter_loss_pct:
+            raise ValueError("the stray radiation is part of the converter loss: it cannot exceed it")
+        if self.collector_depression_kv >= self.voltage_kv:
+            raise ValueError("the collector depression must be below the accelerating voltage")
         return self
 
     def to_params(self, name="custom") -> GyrotronParams:
         def mm(x):  # mm -> m without round-off noise (350 mm -> 0.35 m, not 0.35000000000000003)
             return float(f"{x * 1e-3:.12g}")
+
+        def pct(x):
+            return float(f"{x / 100:.12g}")
 
         return GyrotronParams(
             name=name,
@@ -103,6 +126,13 @@ class RunForm(BaseModel):
             uptaper_length_m=mm(self.uptaper_length_mm),
             rounding_in_m=mm(self.rounding_in_mm),
             rounding_out_m=mm(self.rounding_out_mm),
+            converter_loss=pct(self.converter_loss_pct),
+            converter_stray=pct(self.converter_stray_pct),
+            gaussian_content=pct(self.gaussian_content_pct),
+            window_thickness_m=mm(self.window_thickness_mm),
+            window_eps_r=self.window_eps_r,
+            window_tan_delta=float(f"{self.window_tan_delta_e5 * 1e-5:.12g}"),
+            collector_depression_v=float(f"{self.collector_depression_kv * 1e3:.12g}"),
         )
 
     @classmethod
@@ -127,6 +157,13 @@ class RunForm(BaseModel):
             uptaper_length_mm=round(p.uptaper_length_m * mm, 6),
             rounding_in_mm=round(p.rounding_in_m * mm, 6),
             rounding_out_mm=round(p.rounding_out_m * mm, 6),
+            converter_loss_pct=round(p.converter_loss * 100, 6),
+            converter_stray_pct=round(p.converter_stray * 100, 6),
+            gaussian_content_pct=round(p.gaussian_content * 100, 6),
+            window_thickness_mm=round(p.window_thickness_m * mm, 6),
+            window_eps_r=p.window_eps_r,
+            window_tan_delta_e5=round(p.window_tan_delta * 1e5, 6),
+            collector_depression_kv=round(p.collector_depression_v / 1e3, 6),
         )
 
 
