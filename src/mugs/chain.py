@@ -11,6 +11,9 @@ v1 stages are algebraic, steady-state maps run in sequence (ARCHITECTURE.md):
           state F² = η⊥ I at the entered field and current, efficiency and
           power against B, start currents of the mode (both rotations)
   competitors  start currents of the azimuthal neighbours TE_{m±1,p} against B
+  selfconsistent  the beam shapes the field (MUGS-3): steady state at the entered
+          field (frequency, η_el, power, self-consistent Q, field profile) and
+          the branch through it over B
 
 ``run_chain`` returns a ``ChainResult`` of plain floats and NumPy arrays, so a
 caller (mugs-web, a batch sweep) can render, cache or store it without knowing
@@ -28,11 +31,12 @@ from dataclasses import asdict, dataclass, field, fields
 import numpy as np
 from scipy.signal import argrelmax
 
-from . import beam, cavity, interaction, magnet, modes, orbit
+from . import beam, cavity, interaction, magnet, modes, orbit, selfconsistent
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 
-STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors")
+STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
+          "selfconsistent")
 MAX_POINTS = 1500  # arrays are thinned to this many points for plots and storage
 # Interaction stage: B scanned over this detuning range. 64 electrons and 10 RK4
 # steps per unit ζ keep the W7-X curve within 0.004 of 128 electrons / 20 steps
@@ -42,6 +46,15 @@ DELTA_RANGE = (-0.6, 1.0)
 N_FIELD = 49
 N_FIELD_START = 241
 CURVE_KW = dict(n_F=12, n_refine=5, screen_electrons=8, n_electrons=64, steps_per_unit=10.0)
+# Self-consistent stage (research/NOTES_MUGS3.md). 5 RK4 steps per unit ζ give
+# the same W7-X state as 10 (4 digits). The entered field gets 128 electrons
+# (η_el within 0.002 of 512); the branch over B 64 (within 0.006), a looser
+# tolerance and a cut where η_el drops below SC_MIN_ETA: above about 5.7 T at
+# W7-X the branch carries on with almost no power, at frequencies far above the
+# cold mode, and following it would double the stage's time.
+SC_KW = dict(n_electrons=128, steps_per_unit=5.0)
+SC_BRANCH_KW = dict(n_electrons=64, steps_per_unit=5.0)
+SC_MIN_ETA = 0.02
 
 
 @dataclass(frozen=True)
@@ -283,6 +296,9 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         a["int_ist_co_on_b"] = ist_co_on_b
         a["ist_b"], a["int_ist_co"], a["int_ist_counter"] = b_ist, ist_co, ist_counter
         state["b_grid"], state["beam"], state["co"] = b_ist, bm, co
+        state["int_b"], state["int_F"] = b, curve.F
+        state["F_here"] = float(op.F[0])
+        state["best_b"], state["best_F"] = float(b[k]), float(curve.F[k])
 
     def run_competitors():
         b, bm = state["b_grid"], state["beam"]
@@ -298,10 +314,63 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             s[f"comp_{key}_frequency_hz"] = float(mode.frequency)
             s[f"comp_{key}_start_current_a"] = float(ist[-1])
 
+    def run_selfconsistent():
+        bm, mode = state["beam"], state["mode"]
+        st, _ = selfconsistent.setup(bm, mode, **SC_KW)
+        f0 = st.omega_cold / (2 * np.pi)
+        F0 = state["F_here"] if state["F_here"] > 0 else 0.05
+        here = selfconsistent.solve_many(st, [p.b_cavity_t], [(f0, F0 * st.eps_per_F)])[0]
+        s["sc_converged"] = float(here.converged)
+        s["sc_iterations"] = float(here.iterations)
+        if here.converged:
+            s["sc_frequency_hz"] = here.frequency_hz
+            s["sc_eta_perp"] = here.eta_perp
+            s["sc_eta_el"] = here.eta_el
+            s["sc_power_rf_w"] = here.power_rf_w
+            s["sc_power_diffracted_w"] = here.power_diffracted_w
+            s["sc_power_ohmic_w"] = here.power_ohmic_w
+            s["sc_q_diffractive"] = here.q_diffractive
+            s["sc_q_total"] = here.q_total
+            s["sc_field_peak"] = here.field_peak
+            s["sc_energy_error"] = here.energy_error
+            prof = np.abs(here.field_profile)
+            a["sc_field_z"], a["sc_field_abs"] = _thin(here.z, prof / prof.max())
+        else:
+            s["sc_eta_el"] = 0.0
+            s["sc_power_rf_w"] = 0.0
+        # The branch: through the entered state, else through MUGS-2's best point.
+        bst, _ = selfconsistent.setup(bm, mode, **SC_BRANCH_KW)
+        if here.converged:
+            seed = selfconsistent.solve_many(bst, [here.b_t], [(here.frequency_hz, here.eps)])[0]
+        else:
+            seed = selfconsistent.solve_many(
+                bst, [state["best_b"]], [(f0, max(state["best_F"], 0.05) * bst.eps_per_F)])[0]
+        if not seed.converged:
+            return
+        grid = state["int_b"]
+        step = float(grid[1] - grid[0])
+        kw = dict(max_iter=8, tol=1e-8)
+        down = selfconsistent.follow(bst, seed, np.arange(seed.b_t - step, grid[0], -step), **kw)
+        up = selfconsistent.follow(bst, seed, np.arange(seed.b_t + step, grid[-1], step),
+                                   stop=lambda x: x.eta_el < SC_MIN_ETA, **kw)
+        branch = [x for x in down[::-1] + [seed] + up if x.converged]
+        a["sc_b"] = np.array([x.b_t for x in branch])
+        a["sc_eta_el"] = np.array([x.eta_el for x in branch])
+        a["sc_power_w"] = np.array([x.power_rf_w for x in branch])
+        a["sc_q_diffractive"] = np.array([x.q_diffractive for x in branch])
+        a["sc_frequency_hz"] = np.array([x.frequency_hz for x in branch])
+        k = int(np.argmax(a["sc_eta_el"]))
+        s["sc_best_eta_el"] = float(a["sc_eta_el"][k])
+        s["sc_best_eta_el_b_t"] = float(a["sc_b"][k])
+        s["sc_best_power_w"] = float(a["sc_power_w"][k])
+        s["sc_branch_b_min"] = float(a["sc_b"][0])
+        s["sc_branch_ends_below"] = float(not down[-1].converged) if down else 0.0
+
     needs = {"beam": "magnet", "orbit": "beam", "interaction": "cavity",
-             "competitors": "interaction"}
+             "competitors": "interaction", "selfconsistent": "interaction"}
     runners = dict(magnet=run_magnet, beam=run_beam, orbit=run_orbit, modes=run_modes,
-                   cavity=run_cavity, interaction=run_interaction, competitors=run_competitors)
+                   cavity=run_cavity, interaction=run_interaction, competitors=run_competitors,
+                   selfconsistent=run_selfconsistent)
     for name in STAGES:
         if name not in stages:
             continue
@@ -357,11 +426,25 @@ def w7x_comparison(res: ChainResult) -> list:
     row("best_eta_el", f"Best electronic efficiency over B (fixed cold field, {rp.current_a:g} A)",
         lambda v: f"{v:.2f} at {s['best_eta_el_b_t']:.3f} T",
         f"{W['efficiency_electronic_design']} (design)", MODELLED,
-        "fixed cold-cavity field; the self-consistent field (C3) is the next step")
+        "fixed cold-cavity field (MUGS-2); the self-consistent rows below let the beam shape it")
     ist = s.get("start_current_a")
     row("start_current_a", f"TE{rp.mode_m},{rp.mode_p} start current at {rp.b_cavity_t:g} T",
         lambda v: f"{v:.0f} A", f"beam {rp.current_a:g} A", MODELLED,
         "below the beam current: the mode starts by itself (soft excitation)"
         if ist is not None and ist < rp.current_a else
         "above the beam current means hard excitation: the mode needs a start-up path")
+    if s.get("sc_converged") == 1:
+        row("sc_q_diffractive", f"Diffractive Q, self-consistent at {rp.b_cavity_t:g} T",
+            lambda v: f"{v:.0f}", f"{W['q_self_consistent']} (with beam)", MODELLED,
+            "the beam raises Q above the cold value, as published")
+        row("sc_frequency_hz", f"Frequency, self-consistent at {rp.b_cavity_t:g} T",
+            lambda v: f"{v / 1e9:.3f} GHz",
+            f"{W['frequency_short_pulse_hz'] / 1e9:.1f} GHz (short pulse)", MODELLED)
+        row("sc_eta_el", f"Electronic efficiency, self-consistent at {rp.b_cavity_t:g} T, "
+            f"{rp.current_a:g} A", lambda v: f"{v:.3f}",
+            f"{W['efficiency_electronic_design']} (design)", MODELLED)
+        row("sc_power_rf_w", "RF power generated in the cavity, self-consistent",
+            lambda v: f"{v / 1e6:.2f} MW",
+            f"output {W['output_power_w'] / 1e6:.0f} MW after converter and window", MODELLED,
+            "must exceed the output by the converter, stray and window losses (M6 Q0/W1)")
     return rows

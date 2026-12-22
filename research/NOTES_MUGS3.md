@@ -147,7 +147,10 @@ for the operating mode.
 
 ## Next
 
-- Chain stage and mugs-web panel (selfconsistent at the entered B, a coarse
-  branch over B).
+- ~~Chain stage and mugs-web panel~~ done (chain 0.3.0): the entered B with
+  128 electrons and 5 steps per unit ζ (same state as 10 to 4 digits; energy
+  balance 4e-6), then the branch through it on the interaction stage's B
+  spacing (14.6 mT for W7-X) with 64 electrons, a linear predictor, at most 8
+  Newton steps, stopping where the branch ends or η_el < 0.02. 4.7 s here.
 - Q0 converter, W1 window, K0 collector, then the whole-tube energy balance
   (R5a–R5d), and agreeing the tolerance.

@@ -8,8 +8,38 @@
 {% endif %}
 
 {% set s = out.scalars %}
+{% if "sc_converged" in s %}
+<h2>Operating point (self-consistent field, MUGS-3)</h2>
+<p>
+  {% if s.sc_converged %}
+  At <b>{{ p.b_cavity_t }} T</b> and <b>{{ p.current_a }} A</b> the beam sustains a steady state at
+  <b>{{ "%.3f"|format(s.sc_frequency_hz / 1e9) }} GHz</b> with η<sub>el</sub> = <b>{{ "%.3f"|format(s.sc_eta_el) }}</b>
+  (η⊥ = {{ "%.3f"|format(s.sc_eta_perp) }}): <b>{{ "%.2f"|format(s.sc_power_rf_w / 1e6) }} MW</b> generated,
+  {{ "%.2f"|format(s.sc_power_diffracted_w / 1e6) }} MW leaving towards the launcher and
+  {{ "%.1f"|format(s.sc_power_ohmic_w / 1e3) }} kW into the wall. Self-consistent diffractive
+  Q = <b>{{ "%.0f"|format(s.sc_q_diffractive) }}</b>{% if "cavity_q_diffractive" in s %} (cold {{ "%.0f"|format(s.cavity_q_diffractive) }}){% endif %}.
+  {% else %}
+  <b>No steady state found</b> at {{ p.b_cavity_t }} T, starting from the fixed-field amplitude: either the
+  beam cannot sustain the mode here, or this field lies beyond the end of the branch.
+  {% endif %}
+  {% if "sc_best_eta_el" in s %}
+  Along the branch{% if s.sc_converged %} through this state{% endif %}: best η<sub>el</sub> =
+  {{ "%.3f"|format(s.sc_best_eta_el) }} at {{ "%.3f"|format(s.sc_best_eta_el_b_t) }} T
+  ({{ "%.2f"|format(s.sc_best_power_w / 1e6) }} MW){% if s.sc_branch_ends_below %}; below
+  {{ "%.3f"|format(s.sc_branch_b_min) }} T the branch ends (no steady state: the tube must be brought there
+  along a start-up path){% endif %}.
+  {% endif %}
+</p>
+<p class="muted">
+  The beam's RF current is the source of the cavity's field-profile equation, so the profile, frequency
+  and Q follow from the beam (level C3){% if s.sc_converged %}; beam power = diffracted + ohmic power to
+  {{ "%.0e"|format(s.sc_energy_error) }}{% endif %}. Several steady states can exist at one field; the one shown is
+  reached from the fixed-field amplitude, and the branch is followed from it. Not modelled: mode competition
+  and start-up (time dependence), beam spreads. See <code>research/NOTES_MUGS3.md</code>.
+</p>
+{% endif %}
 {% if "eta_el" in s %}
-<h2>Operating point (fixed cold-cavity field)</h2>
+<h2>Operating point (fixed cold-cavity field, MUGS-2)</h2>
 <p>
   At <b>{{ p.b_cavity_t }} T</b> and <b>{{ p.current_a }} A</b>
   ({{ "%.1f"|format(s.beam_energy_cavity_ev / 1e3) }} kV in the cavity after the space-charge depression):
@@ -30,8 +60,9 @@
 <p class="muted">
   Danly &amp; Temkin's slow-variable equations in the cold-cavity profile, fundamental harmonic,
   co-rotating, total Q = {{ "%.0f"|format(s.q_total) }} (diffractive and ideal-copper ohmic), μ<sub>eff</sub> =
-  {{ "%.1f"|format(s.mu_eff) }}. The field profile does not react to the beam (level C2); a self-consistent
-  field (C3) comes in M6. Start currents of the neighbours TE<sub>m±1,p</sub> are in the plot below.
+  {{ "%.1f"|format(s.mu_eff) }}. The field profile does not react to the beam (level C2). Start currents
+  (here and in the plot below, also for the neighbours TE<sub>m±1,p</sub>) are fixed-profile values; with
+  the beam shaping the field the operating mode needs about 40 % more at W7-X (NOTES_MUGS3.md).
 </p>
 {% endif %}
 
