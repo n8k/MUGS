@@ -1,6 +1,7 @@
 # Validation against measured W7-X operating points (M6)
 
-**Citation keys:** `dammertz_w7x_kit`, `w7x_longpulse_osti`, `thummStateoftheArtHighPowerGyroDevices2024`
+**Citation keys:** `dammertz_w7x_kit`, `w7x_longpulse_osti`, `thummStateoftheArtHighPowerGyroDevices2024`,
+`kalaria2017phd`
 
 Chain 0.4.2. Code: `src/mugs/validate.py` (`python -m mugs validate`),
 reference data `reference.W7X_MEASURED`, `W7X_PROTOTYPE_BUDGET`,
@@ -118,10 +119,60 @@ the physics has to be a code benchmark with every input given (next step). A
 W7-X test needs either α per point, or α treated as a fitted parameter: fit
 it on one point, test on the others.
 
+## Code benchmark: KIT's 236 GHz design (step 4)
+
+**The case.** Kalaria's thesis [@kalaria2017phd] states every input of a
+self-consistent calculation with KIT's codes (EURIDICE). Read in full
+2026-12-22, KITopen PDF, CC BY-SA text.
+- **Cavity** (Table 2.4): radius 20.88 mm, 16 / 12 / 16 mm at 2.5° / 2°.
+  Smoothing 4 / 5 mm centred on the corners (Table 5.7 gives the half-widths,
+  2 / 2.5 mm). MUGS-1's cold Q is 1428 against 1443.
+- **Mode:** TE−43,15. The thesis's negative sign means co-rotating, and
+  MUGS's co-rotating coupling peaks at 9.069 mm, against the 9.06 mm beam.
+- **Beam:** α 1.25; constant field along the cavity; "beam energy" is the
+  energy in the cavity; ideal beam.
+- **MUGS-3 runs at the stated field.** The most efficient steady state is
+  taken; nothing is tuned.
+
+| Point | Inputs | KIT | MUGS-3 | Deviation |
+|---|---|---|---|---|
+| Table 2.8 | σ 1.9e7 S/m, 9.165 T, 61 keV, 43 A | 960 kW, 38 % | 960.3 kW, 37.7 % | +0.0 %, −0.3 points |
+| Fig. 2.6 | σ 1.4e7 S/m, 9.130 T, 58 keV, 39 A | 828 kW, 38.0 % | 812.5 kW, 37.2 % | −1.9 %, −0.8 points |
+
+- **Converged.** 128 electrons at 3 RK4 steps per unit ζ agree with 256 at
+  10 within 0.3 % (963.0 / 811.1 kW). The energy balance closes to 2e-4
+  (7e-7 at 10 steps).
+- **Field sensitivity:** about −3.6 kW per mT at both points. B is quoted to
+  1 mT, which is ±0.2 % in power; the published rounding is ±0.5 % in power
+  and ±0.5 points in efficiency (Table 2.8).
+- **Table 2.8 agrees within the published rounding.** It is a single-mode
+  steady state in a table.
+- **Fig. 2.6 is 1.9 % low**, about 4–5 mT of field. It is the final state of
+  a 99-mode, time-dependent start-up run, whose power may be read from a
+  trace. Open; a candidate cause is the cold-frequency offset (MUGS-1's Q is
+  1 % lower and the frequency 0.03 % lower than KIT's CAVITY).
+- **Not usable yet:** the thesis's 1.5 MW TE−52,18 design (Table 5.7, 1530 kW)
+  is quoted with a realistic beam (6 % velocity spread, λ/4 width), which
+  MUGS can't model.
+
+**Conclusion.** Where every input is stated, MUGS-3 reproduces KIT's
+self-consistent result to 0.0–1.9 % in power. The physics is implemented
+correctly to about the 2 % level, so the 10 % W7-X gaps come from inputs,
+above all α.
+
+**α for W7-X.** The same thesis (Sec. 4.2.2, p. 93) puts the W7-X
+gyrotron's α before space-charge neutralisation at about **1.45**
+(α₀ + 0.2, for about 5 kV depression), and after it at α₀. Short pulses
+(ms) are not neutralised. That fits α = 1.4 reproducing the Maquette's
+short-pulse 1.15 MW above. The prototype's 11.7 s pulse would be partly
+neutralised: a lower α, and a cavity energy closer to the cathode voltage.
+
 ## Next
 
 - Sensitivity sweep over α, beam radius and the cavity's unpublished shape
-  (step 3 of the plan).
-- A self-consistent code benchmark with every input stated (step 4).
+  (step 3 of the plan), now with α ≈ 1.45 (short pulse) and the
+  neutralisation as the first candidates.
+- The Fig. 2.6 gap (1.9 %): check the cold-cavity frequency against KIT's
+  CAVITY, and the field it implies.
 - α per operating point: from a gun simulation (needs the MIG geometry, not
   published) or a source that states it.

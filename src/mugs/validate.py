@@ -8,6 +8,9 @@ branch maximum over B: the field an operator tunes to (``out_best_*``).
 
     python -m mugs validate [--jobs N]
 
+``benchmark_kalaria`` is the code benchmark: KIT's 236 GHz design with every
+input stated [@kalaria2017phd], MUGS-3 at the stated field (no tuning).
+
 Deviations are given in percent and in units of the measurement uncertainty
 (calorimetric power, ±5 % [@dammertz_w7x_kit]).
 """
@@ -20,7 +23,8 @@ import multiprocessing as mp
 
 from .beam import space_charge_depression
 from .chain import run_chain, w7x_params
-from .reference import (W7X_CALCULATED_POWER_VS_CURRENT, W7X_MEASURED, W7X_PROTOTYPE_BUDGET)
+from .reference import (KALARIA_236GHZ, W7X_CALCULATED_POWER_VS_CURRENT, W7X_MEASURED,
+                        W7X_PROTOTYPE_BUDGET)
 
 STAGES = ("cavity", "interaction", "selfconsistent", "output")
 KIT_CURVE_VOLTAGE_V = 80e3   # assumed for KIT's calculated curve (design voltage; not stated)
@@ -106,3 +110,42 @@ def format_rows(rows) -> str:
         lines.append(f"{r.point:24s} {r.quantity:17s} {r.mugs:7.3f} {r.reference:7.3f} {unc} "
                      f"{r.deviation:+7.1%} {sig}  {r.b_t:8.4f}")
     return "\n".join(lines)
+
+
+def benchmark_kalaria(n_electrons=128, steps_per_unit=3.0) -> list[Row]:
+    """MUGS-3 against KIT's self-consistent results for its 236 GHz design.
+
+    The most efficient steady state at the stated field (several exist; a batch
+    of start values as in the chain). Output power = power leaving the cavity;
+    interaction efficiency = (diffracted + ohmic) / (beam energy · current).
+    Uncertainty: the published rounding (power 0.5 %, efficiency half the last
+    digit) and the field's (±0.5 mT, about 0.2 % in power).
+    """
+    from . import cavity as cv
+    from . import selfconsistent as sc
+    from .interaction import Beam
+
+    k = KALARIA_236GHZ
+    prof = cv.tapered_cavity(k["cavity_radius_m"], k["cavity_length_m"], k["downtaper_deg"],
+                             k["downtaper_length_m"], k["uptaper_deg"], k["uptaper_length_m"],
+                             k["rounding_in_m"], k["rounding_out_m"])
+    mode = cv.solve_mode(prof, *k["mode"])
+    f0, window = mode.frequency, 3 * mode.frequency / mode.q_diffractive
+    rows = []
+    for pt in k["points"]:
+        beam = Beam(pt["energy_ev"], k["alpha"], k["beam_radius_m"], pt["current_a"])
+        st, _ = sc.setup(beam, mode, rotation=k["rotation"], conductivity=pt["conductivity_s_per_m"],
+                         n_electrons=n_electrons, steps_per_unit=steps_per_unit)
+        b = pt["b_cavity_t"]
+        starts = [(f0 + df, F * st.eps_per_F) for F in (0.06, 0.1, 0.15, 0.2) for df in (0.0, 0.1e9)]
+        got = [x for x in sc.solve_many(st, [b] * len(starts), starts)
+               if x.converged and abs(x.frequency_hz - f0) < window]
+        if not got:
+            raise RuntimeError(f"Kalaria {pt['id']}: no steady state")
+        x = max(got, key=lambda s: s.eta_el)
+        p_ref, e_ref = pt["output_power_w"] / 1e3, pt["efficiency_interaction"]
+        e_round = 0.0005 if pt["id"] == "fig-2.6" else 0.005
+        rows.append(Row(f"Kalaria {pt['id']}", "output power", x.power_diffracted_w / 1e3, p_ref,
+                        p_ref * (0.005 ** 2 + 0.002 ** 2) ** 0.5, "kW", b))
+        rows.append(Row(f"Kalaria {pt['id']}", "interaction eff.", x.eta_el, e_ref, e_round, "", b))
+    return rows

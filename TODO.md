@@ -104,10 +104,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         at 30 / 35 / 45 / 49 A. α dominates: ±0.1 moves P_out 13–20 %, and
         α = 1.4 reproduces the Maquette (`research/NOTES_VALIDATION.md`).
   - [ ] (3) Sensitivity sweep: α, beam radius, cavity rounding and uptaper.
-  - [ ] (4) A self-consistent benchmark with every input stated (start from
-        `research/NOTES_AVRAMIDES_2012.md`).
-  - [ ] α per W7-X operating point: find a source (KIT/EPFL theses, gun
-        simulations) or treat α as fitted on one point and tested on others.
+  - [x] (4) Code benchmark: KIT's 236 GHz design [@kalaria2017phd], every
+        input stated. MUGS-3 960.3 kW / 37.7 % against 960 kW / 38 %
+        (Table 2.8); 812.5 kW / 37.2 % against 828 kW / 38.0 % (Fig. 2.6,
+        −1.9 %, open). `mugs validate` prints both
+        (`research/NOTES_VALIDATION.md`).
+  - [ ] W7-X α: Kalaria's thesis gives about 1.45 before space-charge
+        neutralisation (short pulses), α₀ after. Use it in the sensitivity
+        sweep; model partial neutralisation for long pulses.
   - [ ] Conditions (V, α, B) of KIT's calculated P(I) curve (Fig. 4 of
         [@dammertz_w7x_kit]): MUGS is −7.5 % at 49 A.
 

@@ -102,6 +102,13 @@ with smoothing centred on each corner, as the paper defines it:
 - New tests: `test_kalaria_236ghz_cavity` (four modes, Q within 2 %), and a
   tightened `test_rzesnicki_te34_19_cavity_hollow_approx`.
 
+## Used as MUGS-3's code benchmark (2026-12-22)
+
+The thesis's Table 2.8 (σ 1.9e7 S/m, 9.165 T, 61 keV, 43 A, α 1.25: 960 kW,
+38 %) and Fig. 2.6 (σ 1.4e7, 9.130 T, 58 keV, 39 A: 828 kW, 38.0 %) are the
+code benchmark in `reference.KALARIA_236GHZ` and `mugs validate`:
+MUGS-3 gives 960.3 kW and 812.5 kW. Details in `research/NOTES_VALIDATION.md`.
+
 ## Other useful material
 
 - **Table 4: power and efficiency against midsection length**, 10–14 mm, at

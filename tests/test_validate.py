@@ -32,3 +32,16 @@ def test_maquette_record_at_the_branch_maximum():
     assert not err
     assert s["out_best_power_w"] / 1e6 == pytest.approx(1.030, abs=0.01)
     assert s["out_best_eta_total"] == pytest.approx(0.436, abs=0.005)
+
+
+def test_code_benchmark_kalaria_236ghz():
+    # KIT's 236 GHz design, every input stated [@kalaria2017phd]; MUGS-3 at the
+    # stated field, nothing tuned (research/NOTES_VALIDATION.md).
+    rows = {(r.point, r.quantity): r for r in va.benchmark_kalaria()}
+    p, e = rows["Kalaria table-2.8", "output power"], rows["Kalaria table-2.8", "interaction eff."]
+    assert abs(p.deviation) < 0.01            # 960.3 kW against 960 kW
+    assert abs(e.mugs - e.reference) <= 0.005  # 0.377 against "38 %" (rounded)
+    # The time-dependent multi-mode run's final state: 1.9 % low in power,
+    # 0.8 points in efficiency; open (about 4-5 mT of field).
+    p2 = rows["Kalaria fig-2.6", "output power"]
+    assert p2.deviation == pytest.approx(-0.019, abs=0.004)

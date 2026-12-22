@@ -80,8 +80,11 @@ def _cmd_list(args) -> int:
 
 
 def _cmd_validate(args) -> int:
-    from .validate import budget_ratio, format_rows, validate_w7x
+    from .validate import benchmark_kalaria, budget_ratio, format_rows, validate_w7x
 
+    print("Code benchmark: KIT's 236 GHz design, every input stated (kalaria2017phd)")
+    print(format_rows(benchmark_kalaria()))
+    print("\nW7-X measured points, MUGS at its branch maximum")
     print(format_rows(validate_w7x(jobs=args.jobs)))
     ratio, err = budget_ratio()
     print(f"\nmeasured output / generated power (prototype, 922 kW pulse): {ratio:.3f} ± {err:.3f}")

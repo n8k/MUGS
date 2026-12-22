@@ -201,3 +201,33 @@ W7X_TH1507U = dict(
     supply_dc_power_max_w=3.3e6,
     efficiency_total_required=0.46,       # to reach 1.5 MW within the supply limits
 )
+
+
+# --------------------------------------------------------------------------- #
+# Code benchmark: KIT's 236 GHz DEMO hollow-cavity design, every input stated
+# [@kalaria2017phd] (read in full 2026-12-22; CC BY-SA text). Results of KIT's
+# self-consistent codes (EURIDICE), ideal beam (no spreads), constant field
+# along the cavity. TE-43,15 is co-rotating in the thesis's sign convention.
+# "Beam energy" is the electrons' energy in the cavity. The smoothing D1 / D2 is
+# 4 / 5 mm centred on each corner (Table 2.4; Table 5.7 gives the half-widths).
+# Results are rounded as published: power to 1 kW (960) or so, efficiency to
+# a percent point (38) or a tenth (38.0); B to 1 mT.
+# --------------------------------------------------------------------------- #
+KALARIA_236GHZ = dict(
+    mode=(43, 15), rotation="co",
+    cavity_radius_m=20.88e-3, cavity_length_m=12e-3,
+    downtaper_deg=2.5, downtaper_length_m=16e-3,
+    uptaper_deg=2.0, uptaper_length_m=16e-3,
+    rounding_in_m=4e-3, rounding_out_m=5e-3,
+    q_diffractive=1443,                    # cold, Table 2.4 text (MUGS-1: 1428)
+    alpha=1.25, beam_radius_m=9.06e-3,
+    points=(
+        dict(id="table-2.8", conductivity_s_per_m=1.9e7, b_cavity_t=9.165, energy_ev=61e3,
+             current_a=43.0, output_power_w=960e3, efficiency_interaction=0.38,
+             source="Table 2.8: single-mode steady state, effective Glidcop conductivity"),
+        dict(id="fig-2.6", conductivity_s_per_m=1.4e7, b_cavity_t=9.130, energy_ev=58e3,
+             current_a=39.0, output_power_w=828e3, efficiency_interaction=0.380,
+             source="Fig. 2.6 / Table 2.6 (no spread): steady state at the end of a "
+                    "99-mode time-dependent start-up"),
+    ),
+)
