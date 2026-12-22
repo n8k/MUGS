@@ -579,3 +579,36 @@ def start_current_curve(st: Setup, b_t, i_guess, bandwidth_hz, every=8, i_max=np
         cur[fill], freq[fill] = c[:fill.size], f[:fill.size]
         cur_x[inside], freq_x[inside] = c[fill.size:], f[fill.size:]
     return cur, freq, cur_x, freq_x
+
+
+def refine_lower_end(st: Setup, states, below, n=8, accept=None, **kw):
+    """Resolve the branch near its lower end (a fold: no steady state below).
+
+    ``branch`` works on a grid (0.015 T at W7-X) and stops at the first
+    failure, so its lowest state can lie up to a step above the fold, and the
+    efficiency peaks just above the fold, between grid points. One batched
+    solve at n points in the ``below`` [T] under the lowest state and n points
+    between it and the next state, from guesses inter- or extrapolated along the
+    two lowest states, resolves that region to (step)/n. Points below are kept
+    down to the first failure. ``accept`` (state -> bool) filters further (e.g.
+    the frequency window). Returns all states, sorted by B.
+    """
+    s = sorted(states, key=lambda x: x.b_t)
+    if len(s) < 2:
+        return s
+    s0, s1 = s[0], s[1]
+    down = s0.b_t - below * np.arange(1, n + 1) / n
+    up = s0.b_t + (s1.b_t - s0.b_t) * np.arange(1, n) / n
+    bs = np.r_[down, up]
+    w = (bs - s0.b_t) / (s1.b_t - s0.b_t)
+    guess = np.stack([s0.frequency_hz + w * (s1.frequency_hz - s0.frequency_hz),
+                      np.exp(np.log(s0.eps) + w * (np.log(s1.eps) - np.log(s0.eps)))], -1)
+    got = solve_many(st, bs, guess, **kw)
+    ok = [x.converged and (accept is None or accept(x)) for x in got]
+    new = []
+    for x, good in zip(got[:n], ok[:n]):       # below: contiguous from the lowest state
+        if not good:
+            break
+        new.append(x)
+    new += [x for x, good in zip(got[n:], ok[n:]) if good]
+    return sorted(new + s, key=lambda x: x.b_t)

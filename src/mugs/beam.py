@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .constants import C, E_CHARGE, M_E, MC2_EV
+from .constants import C, E_CHARGE, EPS_0, M_E, MC2_EV
 
 
 def gamma_from_kinetic(t_ev):
@@ -98,3 +98,21 @@ def paraxial_beam_radius(r_ref, b_ref, b):
     B * r^2 = const. (magnet.Magnet.field_line_radius gives the exact version.)
     """
     return r_ref * np.sqrt(b_ref / np.asarray(b, dtype=float))
+
+
+def space_charge_depression(voltage_v, current_a, alpha, beam_radius_m, wall_radius_m, iters=40):
+    """Potential depression V_sc [V] of a thin annular beam in a round pipe.
+
+    The beam's own charge lowers the potential on its radius by
+    V_sc = I / (2 π ε0 v_par) · ln(R_wall / R_beam); the electrons' kinetic
+    energy in the cavity is e(V − V_sc). v_par itself depends on V − V_sc, so
+    the relation is iterated (a few steps: V_sc is ~7 % of V). Thin beam,
+    no neutralisation by ions (short pulses); alpha is taken in the cavity.
+    W7-X (81 kV, 40 A, alpha 1.3, 10.1 / 20.48 mm): 5.67 kV, against 5.7 kV
+    in the published design table [@gantenbein_w7x_iaea].
+    """
+    vs = 0.0
+    for _ in range(iters):
+        b_par = beta_from_kinetic(voltage_v - vs) / np.sqrt(1 + alpha**2)
+        vs = current_a / (2 * np.pi * EPS_0 * b_par * C) * np.log(wall_radius_m / beam_radius_m)
+    return float(vs)

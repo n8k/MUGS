@@ -49,10 +49,23 @@ def test_kit_worst_case_absorption():
 # ---- Q0: converter (R5c) -------------------------------------------------------
 
 def test_converter_books_every_watt():
-    q = converter.convert(1e6)
+    q = converter.convert(1e6, loss=0.05, stray=0.0165)
     assert q.to_window_w + q.stray_w + q.ohmic_w == pytest.approx(1e6)
     assert q.stray_w == pytest.approx(16.5e3) and q.to_window_w == pytest.approx(0.95e6)
     assert q.gaussian_w == pytest.approx(0.99 * 0.95e6)
+
+
+def test_converter_defaults_reproduce_the_measured_budget():
+    # TH1507 prototype, 922 kW pulse [@dammertz_w7x_kit]: everything lost
+    # between the cavity and the output (ohmic, internal stray, window) is
+    # 5.2 ± 0.7 % of the generated power. MUGS: its cavity wall loss (1.3 %)
+    # plus the converter defaults plus the window.
+    from mugs.validate import budget_ratio
+    ratio, err = budget_ratio()
+    cavity_ohmic = 0.0134                       # MUGS at W7-X, ideal copper
+    after = (1 - cavity_ohmic) * (1 - converter.LOSS) * (1 - 1.3e-3)   # window R + A
+    assert after == pytest.approx(ratio, abs=err)
+    assert converter.STRAY == pytest.approx(13 / 972, rel=0.02)
     with pytest.raises(ValueError):
         converter.convert(1e6, loss=0.01, stray=0.02)
 
@@ -103,13 +116,14 @@ def test_w7x_output(w7x_out):
     # 5.56 T, 40 A, 26.3 kV (research/NOTES_OUTPUT.md); published: 1 MW,
     # about 30 % without and 45-50 % with depression, 33 kV without power loss.
     s = w7x_out.scalars
-    assert s["out_power_w"] / 1e6 == pytest.approx(0.894, abs=0.02)
-    assert s["out_eta_out"] == pytest.approx(0.276, abs=0.006)
-    assert s["out_eta_total"] == pytest.approx(0.408, abs=0.01)
+    assert s["out_power_w"] / 1e6 == pytest.approx(0.905, abs=0.01)
+    assert s["out_eta_out"] == pytest.approx(0.279, abs=0.004)
+    assert s["out_eta_total"] == pytest.approx(0.4135, abs=0.005)
     assert s["out_reflected_fraction"] == 0
     assert 38e3 < s["out_max_depression_v"] < 48e3
     assert s["out_window_order"] == 4
-    assert s["out_window_absorbed_w"] == pytest.approx(3.5e-4 * 0.95 * s["out_qo_in_w"], rel=0.03)
+    assert s["out_window_absorbed_w"] == pytest.approx(
+        3.5e-4 * (1 - converter.LOSS) * s["out_qo_in_w"], rel=0.03)
 
 
 def test_too_deep_depression_reflects_electrons_and_still_balances():

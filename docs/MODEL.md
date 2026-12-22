@@ -1554,7 +1554,7 @@ P_heat  = P_spent − P_rec                     deposited in the collector wall
 ```
 
 Worked check for W7-X (P_out ≈ 1 MW, 81 kV × 40 A = 3.24 MW, depression
-26.3 kV as in the published 1.15 MW measurement): η_out ≈ 31 %, η_total ≈
+26.3 kV as in the prototype's 970 kW measurement): η_out ≈ 31 %, η_total ≈
 **46 %**; at 33 kV, η_total ≈ 52 %. This reproduces the published "~30 %
 without, ~45–50 % with depression" — a useful consistency check on §0.7 and
 on the corrected efficiency target in §3.6. With P_rf ≈ 1.1 MW: spent beam ≈
@@ -1563,9 +1563,9 @@ on the corrected efficiency target in §3.6. With P_rf ≈ 1.1 MW: spent beam �
 Second check, on the Maquette short-pulse record (1.15 MW at 84 kV, 40 A,
 49 percent total efficiency [@w7x_longpulse_osti]): P_beam = 3.36 MW, so
 η_out ≈ 34 percent and, with **25 kV** depression, η_total = 1.15 /
-(3.36 − 1.00) ≈ 49 percent — exactly the published value. The same result is
-quoted at **26.3 kV** in [@dammertz_w7x_kit], which would give about 50
-percent; which voltage is right is unresolved (§6.6).
+(3.36 − 1.00) ≈ 49 percent — exactly the published value. The **26.3 kV**
+in [@dammertz_w7x_kit] belongs to a different point, the prototype's 970 kW
+at 41 A and 44 percent (resolved 2026-12-22, read in full; §6.6).
 
 **(c) Where the beam lands [std].** In the collector the magnetic field falls
 steeply; the guiding centres follow their flux surfaces ψ = const outward
@@ -1652,7 +1652,8 @@ Sources:
 - [@novarese2025integrated] — §3.6, Eq. 7, Fig. 9.
 - [@dammertz2002tps] — single-stage depressed collector; depression up to
   33 kV; ~30 % → ~50 % efficiency.
-- [@dammertz_w7x_kit] — 1.15 MW at 26.3 kV depression (pre-prototype "Maquette").
+- [@dammertz_w7x_kit] — Maquette 1.15 MW at 84 kV, 40 A; prototype 970 kW at 41 A,
+  44 percent with 26.3 kV depression; measured prototype power budget (Table 3).
 - [@w7x_longpulse_osti] — Maquette: 1.15 MW at 84 kV with 25 kV depression, 49 percent;
   7 Hz axial sweep; depression voltage applied to cavity and first two mirrors (body).
 - [@kit_gyrotron_simulation_overview] — conventional and rotating-field sweeping.
@@ -1660,9 +1661,8 @@ Sources:
 - [@w7x_longpulse_osti] — W7-X collector at ground potential.
 
 Open questions:
-- **25 kV or 26.3 kV** for the Maquette's 1.15 MW record? The two sources
-  disagree; 25 kV reproduces the published 49 percent exactly. Check the
-  full text of [@w7x_longpulse_osti].
+- (Resolved 2026-12-22: the Maquette record is at 25 kV; the 26.3 kV of
+  [@dammertz_w7x_kit] is the prototype's 970 kW point.)
 - TH1507 collector geometry (radius, length, wall thickness) and sweep system
   parameters (add to the TH1507 research task).
 - The spent-beam energy distribution's minimum energy at the W7-X operating

@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -71,6 +71,7 @@ SC_START_ITER = 12  # converged start values need 5-9 Newton steps to 1e-6
 # the phase average counts: 8 electrons agree with 128 to 1e-8.
 SC_IST_ELECTRONS = 8
 SC_IST_EVERY = 8
+SC_END_POINTS = 8   # the branch's lower end (efficiency peak) resolved to step/8 ≈ 2 mT
 SC_WINDOW = 3.0  # accepted states lie within 3 cold bandwidths f/Q of the cold mode:
                  # further away is another axial mode (e.g. 141.04 GHz at 5.64 T, 60 A)
 
@@ -102,8 +103,8 @@ class GyrotronParams:
     uptaper_length_m: float = 15.0e-3
     rounding_in_m: float = 4e-3
     rounding_out_m: float = 6e-3
-    # output: converter fractions are assumptions (TH1507U design values,
-    # converter.py); window material values are assumed CVD diamond (window.py)
+    # output: converter fractions from the TH1507 prototype's measured power
+    # budget (converter.py); window material values are assumed CVD diamond (window.py)
     converter_loss: float = converter.LOSS
     converter_stray: float = converter.STRAY
     gaussian_content: float = converter.GAUSSIAN_CONTENT
@@ -148,9 +149,8 @@ def w7x_params() -> GyrotronParams:
         rounding_in_m=W["cavity_rounding_in_m"],
         rounding_out_m=W["cavity_rounding_out_m"],
         window_thickness_m=W["window_thickness_m"],
-        # 26.3 kV: the depression of the published 1.15 MW measurement in
-        # [@dammertz_w7x_kit] (25 kV in [@w7x_longpulse_osti]; unresolved)
-        collector_depression_v=W["maquette_record_depression_v"][1],
+        # 26.3 kV: the prototype's depression at 970 kW, 41 A [@dammertz_w7x_kit]
+        collector_depression_v=W["prototype_depression_v"],
     )
 
 
@@ -391,6 +391,9 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                 st, seed, step, grid[0], grid[-1], every=SC_EVERY,
                 stop=lambda x: x.eta_el < SC_MIN_ETA, max_iter=8, tol=1e-6)
             branch = [x for x in branch if valid(x)]
+            if ends_below:                 # the efficiency peaks just above the lower end
+                branch = selfconsistent.refine_lower_end(st, branch, step, n=SC_END_POINTS,
+                                                         accept=valid, max_iter=10, tol=1e-6)
         if seed is not None and seed.b_t == p.b_cavity_t:
             here = seed
         elif len(branch) >= 2 and branch[0].b_t <= p.b_cavity_t <= branch[-1].b_t:
@@ -406,6 +409,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             x = selfconsistent.solve_many(st, [here.b_t], [(here.frequency_hz, here.eps)])[0]
             here = x if valid(x) else here
         state["sc_here"] = here
+        state["sc_best"] = max(branch, key=lambda x: x.eta_el, default=None)
         s["sc_converged"] = float(here is not None)
         if here is not None:
             s["sc_frequency_hz"] = here.frequency_hz
@@ -452,6 +456,16 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         s["sc_branch_b_min"] = float(a["sc_b"][0])
         s["sc_branch_ends_below"] = float(ends_below)
 
+    def book(x):
+        """Converter, window and collector after the steady state x."""
+        qo = converter.convert(x.power_diffracted_w, p.converter_loss, p.converter_stray,
+                               p.gaussian_content)
+        w = window.slab(x.frequency_hz, p.window_thickness_m, p.window_eps_r, p.window_tan_delta)
+        bm = state["beam"]                          # cavity kinetic energy e(V − V_sc)
+        loss_ev = bm.electronic_efficiency(x.eta_perp_electrons) * bm.voltage_v
+        col = collector.collect(p.voltage_v, p.current_a, loss_ev, p.collector_depression_v)
+        return x, qo, float(w.reflected), float(w.transmitted), float(w.absorbed), col
+
     def run_output():
         here = state.get("sc_here")
         p_beam = p.voltage_v * p.current_a
@@ -462,18 +476,20 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         f = np.linspace(wres[1] - 3e9, wres[1] + 3e9, 241)
         sl = window.slab(f, p.window_thickness_m, p.window_eps_r, p.window_tan_delta)
         a["win_f"], a["win_r"], a["win_a"] = f, sl.reflected, sl.absorbed
+        best = state.get("sc_best")
+        if best is not None:     # at the branch maximum: the field an operator would tune to
+            _, qo, R, T, A, col = book(best)
+            p_out = T * qo.to_window_w
+            s["out_best_b_t"] = best.b_t
+            s["out_best_power_w"] = p_out
+            s["out_best_eta_out"] = p_out / p_beam
+            s["out_best_eta_total"] = p_out / (p_beam - col.power_recovered_w)
+            s["out_best_max_depression_v"] = col.max_depression_v
         if here is None:              # no self-consistent state: nothing leaves the tube
             s["out_power_w"] = 0.0
             return
-        qo = converter.convert(here.power_diffracted_w, p.converter_loss, p.converter_stray,
-                               p.gaussian_content)
-        w = window.slab(here.frequency_hz, p.window_thickness_m, p.window_eps_r,
-                        p.window_tan_delta)
-        R, T, A = float(w.reflected), float(w.transmitted), float(w.absorbed)
+        _, qo, R, T, A, col = book(here)
         p_out = T * qo.to_window_w
-        bm = state["beam"]                          # cavity kinetic energy e(V − V_sc)
-        loss_ev = bm.electronic_efficiency(here.eta_perp_electrons) * bm.voltage_v
-        col = collector.collect(p.voltage_v, p.current_a, loss_ev, p.collector_depression_v)
         terms = {
             "out_power_w": p_out,
             "out_cavity_ohmic_w": here.power_ohmic_w,
@@ -598,15 +614,26 @@ def w7x_comparison(res: ChainResult) -> list:
             "four half wavelengths at 140 GHz", INDEPENDENT,
             "ε_r is the textbook value for CVD diamond, not a TH1507 measurement")
     if s.get("out_power_w", 0) > 0:
-        row("out_power_w", "Output power after the window", lambda v: f"{v / 1e6:.2f} MW",
+        row("out_power_w", f"Output power after the window at {rp.b_cavity_t:g} T",
+            lambda v: f"{v / 1e6:.2f} MW",
             f"{W['output_power_w'] / 1e6:.0f} MW (nominal CW)", MODELLED,
-            f"converter losses assumed ({rp.converter_loss:.0%}, TH1507U design values)")
+            f"converter loss {rp.converter_loss:.1%} (TH1507 prototype's measured power budget)")
         row("out_eta_out", "Output efficiency without depression (P_out / V I)",
             lambda v: f"{v:.1%}", f"about {W['efficiency_output_no_depression']:.0%}", MODELLED)
         row("out_eta_total",
             f"Total efficiency with {rp.collector_depression_v / 1e3:g} kV depression",
             lambda v: f"{v:.1%}", "45-50 %", MODELLED,
             "P_out / (V I − V_dep I_collected)")
+    if "out_best_power_w" in s:
+        at = f"at the branch maximum ({s['out_best_b_t']:.3f} T)"
+        row("out_best_power_w", f"Output power {at}", lambda v: f"{v / 1e6:.2f} MW",
+            f"{W['output_power_w'] / 1e6:.0f} MW (nominal CW)", MODELLED,
+            "the field an operator tunes to; measured points: python -m mugs validate")
+        row("out_best_eta_out", f"Output efficiency without depression {at}",
+            lambda v: f"{v:.1%}", f"about {W['efficiency_output_no_depression']:.0%}", MODELLED)
+        row("out_best_eta_total", f"Total efficiency with depression {at}",
+            lambda v: f"{v:.1%}", "45-50 %", MODELLED)
+    if s.get("out_power_w", 0) > 0:
         row("out_max_depression_v", "Highest depression with no reflected electron",
             lambda v: f"{v / 1e3:.1f} kV", f"{W['depression_max_no_power_loss_v'] / 1e3:.0f} kV "
             "without power loss", MODELLED,

@@ -1,7 +1,7 @@
 # W7-X: steady state against cavity field and beam current, in the fixed
 # cold-cavity field (MUGS-2) and self-consistent (MUGS-3), with the output power
 # and efficiencies after converter, window and collector. 13 x 5 = 65 points,
-# about 4-5 s each, so about a minute with --jobs 6 on the EliteDesk (chain 0.4.1).
+# about 4-5 s each, so about a minute with --jobs 6 on the EliteDesk (chain 0.4.2).
 #   nix run .#mugs-cli -- sweep sweeps/w7x_field_current.toml --out results --jobs 6
 name = "W7-X: cavity field and beam current"
 preset = "w7x"

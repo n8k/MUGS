@@ -86,6 +86,22 @@ def test_w7x_selfconsistent_stage(w7x_result):
     assert "sc_field_abs" in a
 
 
+def test_branch_maximum_does_not_depend_on_the_entered_field(w7x_result):
+    # The efficiency peaks just above the branch's lower end (a fold); the end is
+    # resolved to ~2 mT (selfconsistent.refine_lower_end), so the branch maximum,
+    # the field an operator tunes to, is the same from any entered B.
+    s = w7x_result.scalars
+    assert s["out_best_b_t"] == pytest.approx(5.537, abs=0.003)
+    assert s["out_best_power_w"] / 1e6 == pytest.approx(1.006, abs=0.01)
+    assert s["out_best_eta_out"] == pytest.approx(0.310, abs=0.004)
+    assert s["out_best_eta_total"] == pytest.approx(0.460, abs=0.005)
+    for b in (5.52, 5.60):
+        o = run_chain(GyrotronParams(b_cavity_t=b),
+                      stages=("cavity", "interaction", "selfconsistent", "output")).scalars
+        assert o["sc_best_eta_el"] == pytest.approx(s["sc_best_eta_el"], abs=0.002)
+        assert o["out_best_power_w"] == pytest.approx(s["out_best_power_w"], rel=0.005)
+
+
 def test_w7x_selfconsistent_start_current(w7x_result):
     # With the beam shaping the field the curve is shifted up in B, not scaled:
     # 1.39x MUGS-2 at 5.56 T, but a lower minimum (research/NOTES_MUGS3.md).
@@ -152,7 +168,7 @@ def test_neighbour_mode_matches_full_search():
 
 def test_comparison_rows_are_labelled(w7x_result):
     rows = w7x_comparison(w7x_result)
-    assert len(rows) == 18
+    assert len(rows) == 21
     kinds = {r["kind"] for r in rows}
     assert kinds == {"independent check", "self-consistency", "depends on modelled geometry"}
 

@@ -3,12 +3,14 @@
     python -m mugs run   [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
     python -m mugs sweep SWEEP.toml [...] --out DIR [--jobs N] [--force] [--prune] [--dry-run]
     python -m mugs list  DIR
+    python -m mugs validate [--jobs N]
 
 `run` starts from the W7-X preset, applies the TOML file and then each --set,
 runs the chain and writes one result record (``mugs.results``). `sweep` runs a
 sweep file (``mugs.sweep``) or several; --prune then removes that sweep's
 records that are no longer among its points (an older chain version). `list`
-prints the records in a directory.
+prints the records in a directory. `validate` runs the measured W7-X operating
+points (``mugs.validate``) and prints MUGS against them.
 With the flake: ``nix run .#mugs-cli -- sweep ...`` (records the git commit).
 """
 
@@ -77,6 +79,18 @@ def _cmd_list(args) -> int:
     return 0
 
 
+def _cmd_validate(args) -> int:
+    from .validate import benchmark_kalaria, budget_ratio, format_rows, validate_w7x
+
+    print("Code benchmark: KIT's 236 GHz design, every input stated (kalaria2017phd)")
+    print(format_rows(benchmark_kalaria()))
+    print("\nW7-X measured points, MUGS at its branch maximum")
+    print(format_rows(validate_w7x(jobs=args.jobs)))
+    ratio, err = budget_ratio()
+    print(f"\nmeasured output / generated power (prototype, 922 kW pulse): {ratio:.3f} ± {err:.3f}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="mugs", description="MUGS batch runs and result records")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -98,6 +112,9 @@ def main(argv=None) -> int:
     li = sub.add_parser("list", help="list the records in a directory")
     li.add_argument("dir")
     li.set_defaults(fn=_cmd_list)
+    v = sub.add_parser("validate", help="compare with the measured W7-X operating points")
+    v.add_argument("--jobs", type=int, default=1, help="parallel processes")
+    v.set_defaults(fn=_cmd_validate)
     args = ap.parse_args(argv)
     try:
         return args.fn(args)
