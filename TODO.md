@@ -18,27 +18,21 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       `other-gyrotrons`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
       `reference-verified-values`, `rock-notes`, `todo-longpulse`; and since:
       `m3-followups`, `pi-speed`, `pi-timing-done`, `m4-interaction`,
-      `m4-physical`, `m4-rock-boris`. (Nate)
-- [ ] `docs/references.bib` has `kalaria2017phd` twice (two items in Zotero),
-      which fails `test_bib_keys_unique` on `main` since 2026-12-21: merge the
-      duplicate items in Zotero and re-export. (Nate)
+      `m4-physical`, `m4-rock-boris`, `m4-chain-web`, `m4-pi-speed`,
+      `plot-speed`, `pi-timing-m4`, `kajiwara-fec2025`, `m5-records`; NixOS
+      `claude/mugs-results-rsync`. (Nate)
 
 ## Milestones (next up)
 
-- [~] **M5 result records + EliteDesk batch:** started 2026-12-21. Transport:
-      rsync to the Pi (decision 2026-12-21, PROJECT.md).
-  - [x] Result records (`src/mugs/results.py`), sweep files and runner
-        (`src/mugs/sweep.py`), CLI `python -m mugs run|sweep|list`, flake
-        `mugs-cli` (stamps the git commit), `tools/publish_results.sh`.
-  - [x] mugs-web `/results` (sweeps as tables, single runs) and
-        `/results/{id}` (the live-run page from disk); results mounted
-        read-only in `deploy/compose.yaml`.
-  - [ ] NixOS: `mugs-results` user with an rrsync-only key, owning the two
-        results directories (n8k/NixOS PR). Needs the EliteDesk's public key. (Nate)
-  - [ ] First sweep on the EliteDesk (`sweeps/w7x_field_current.toml`,
-        `--jobs 6`), published to testing, checked on mugs.testing/results,
-        then production. (Nate + Claude)
+- [~] **M5 result records + EliteDesk batch:** done on testing 2026-12-22;
+      production left.
+  - [ ] Promote `main` to production, then publish the records there:
+        `tools/publish_results.sh production ~/mugs-results` on the EliteDesk,
+        and check mugs.production/results. (Nate)
   - [ ] Approve the M5 changes to `docs/PROJECT.md` and `docs/ARCHITECTURE.md`. (Nate)
+  - [ ] The #50 merge (9af0199) started no Woodpecker pipeline (the NixOS
+        merge a minute earlier did); testing needed a manual run. Check the
+        Gitea mirror / webhook if it happens again. (Nate)
 
 - [ ] M1 leftovers (not blocking M2):
   - [ ] Clone the Gitea mirror to `/opt/cicd/mugs/repo`, if the pipeline-factory
@@ -254,6 +248,24 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 - [ ] Import anything waiting in `docs/inbox/` (one file per entry; delete the file once imported).
 
 ## Done
+
+- [x] 2026-12-22 — **M5 result records + EliteDesk batch** (MUGS #50, NixOS
+      #194). PROJECT.md done-criteria met on testing:
+  - [x] The chain runner writes result records (`src/mugs/results.py`:
+        `params.toml`, `outputs.json`, `arrays.npz`, SVGs; id = input digest
+        including the chain version); CLI `python -m mugs run|sweep|list`;
+        flake `mugs-cli` stamps the git commit.
+  - [x] A sweep runs in batch on the EliteDesk: `sweeps/w7x_field_current.toml`,
+        65 points (B 5.54–5.78 T × I 20–60 A), `--jobs 6`, 25.0 s (about 2.1 s a
+        point), no stage errors.
+  - [x] Published with `tools/publish_results.sh` (rsync as `mugs-results`,
+        rrsync-only key) and listed on mugs.testing/results as one 65-row table,
+        each row opening its record page.
+  - [x] Finding from the sweep: at the W7-X point (5.56 T, 40 A) the fixed-field
+        model gives η_el = 0, because the soft-excitation start current there is
+        242 A; the best η_el (0.279) is at 5.616 T. The real operating point is
+        reached by a start-up scenario through the hard-excitation region,
+        which MUGS-2 does not model (M6, time-dependent start-up later).
 
 - [x] 2026-12-21 — Pi run time after M4 (PRs #45, #47, #48): an uncached W7-X
       request takes 22.8 s against the 90 s timeout (58 s after #45). Stages:
