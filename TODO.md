@@ -54,8 +54,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         Uncached W7-X run on mugs.testing with 0.3.1: 3.9 s, of which
         selfconsistent 0.97 s, cavity 0.78, orbit 0.66, plots 0.55,
         interaction 0.53 (0.3.0 there: 7.5 s, stage 4.6 s).
-  - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.3.1 and publish to
-        both tiers with `--delete` (older records are stale). (Nate)
+  - [x] 0.3.1 sweep (EliteDesk, 34 s): the self-consistent columns were
+        ragged. One start value at the entered B missed states that exist
+        (40 A from 5.64 T up, most of 30 A) and landed on side solutions
+        (Q 455) and another axial mode (141.04 GHz). 0.3.2: a batch of start
+        values at the entered B and near MUGS-2's best B, states kept only
+        within 3 cold bandwidths of the cold mode, the main branch followed
+        from the most efficient, the entered B's state taken from it. Same
+        branch at every B of a current; stage 1.05 s here (NOTES_MUGS3.md).
+  - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.3.2 into a fresh
+        directory and publish to both tiers with `--delete`. (Nate)
   - [ ] Revisit M4's fixed-profile start currents (R18): self-consistently the
         W7-X operating mode starts at about 28 A, not 20 A
         (`research/NOTES_MUGS3.md`, linear limit).

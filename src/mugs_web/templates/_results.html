@@ -19,8 +19,8 @@
   {{ "%.1f"|format(s.sc_power_ohmic_w / 1e3) }} kW into the wall. Self-consistent diffractive
   Q = <b>{{ "%.0f"|format(s.sc_q_diffractive) }}</b>{% if "cavity_q_diffractive" in s %} (cold {{ "%.0f"|format(s.cavity_q_diffractive) }}){% endif %}.
   {% else %}
-  <b>No steady state found</b> at {{ p.b_cavity_t }} T, starting from the fixed-field amplitude: either the
-  beam cannot sustain the mode here, or this field lies beyond the end of the branch.
+  <b>No steady state found</b> at {{ p.b_cavity_t }} T: either the beam cannot sustain the mode here, or
+  this field lies beyond the end of the branch, or the state here has η<sub>el</sub> below 2 % (not followed).
   {% endif %}
   {% if "sc_best_eta_el" in s %}
   Along the branch{% if s.sc_converged %} through this state{% endif %}: best η<sub>el</sub> =
@@ -33,8 +33,9 @@
 <p class="muted">
   The beam's RF current is the source of the cavity's field-profile equation, so the profile, frequency
   and Q follow from the beam (level C3){% if s.sc_converged %}; beam power = diffracted + ohmic power to
-  {{ "%.0e"|format(s.sc_energy_error) }}{% endif %}. Several steady states can exist at one field; the one shown is
-  reached from the fixed-field amplitude, and the branch is followed from it. Not modelled: mode competition
+  {{ "%.0e"|format(s.sc_energy_error) }}{% endif %}. Several steady states can exist at one field; the one shown lies on the
+  main branch, followed from the most efficient of several start values (states of other axial modes
+  are discarded). Not modelled: mode competition
   and start-up (time dependence), beam spreads. See <code>research/NOTES_MUGS3.md</code>.
 </p>
 {% endif %}

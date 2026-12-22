@@ -197,13 +197,11 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True)
                 hist.append(A)
         kout = _kz_branch(kap2[-1])
         r = (P - 1j * kout * A) / (P + 1j * kout * A)
+        # a diverging trial shot overflows here too; it is rejected by its r
+        eta_perp = 1.0 - (a.real**2 + a.imag**2).mean(axis=-1)
+        flux = (np.conj(A) * P).imag - (eps * (-1j * kin * eps)).imag  # Im(A*A'), out − in
     r = np.where(np.isfinite(r), r, 10.0)
-    out = dict(
-        r=r,
-        eta_perp=1.0 - (a.real**2 + a.imag**2).mean(axis=-1),
-        flux=(np.conj(A) * P).imag - (eps * (-1j * kin * eps)).imag,  # Im(A*A'), out − in
-        ohmic=ohmic, K=K, s=s, delta=delta,
-    )
+    out = dict(r=r, eta_perp=eta_perp, flux=flux, ohmic=ohmic, K=K, s=s, delta=delta)
     if history:
         out["A"] = np.array(hist)
         out["zeta"] = (st.z[::2] - st.z[0]).reshape(grid) * s
