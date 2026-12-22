@@ -7,7 +7,7 @@
 #   smoke    the W7-X benchmark scripts
 #
 # No labels, so it can run on either Woodpecker agent. On main, image.yaml then builds,
-# scans and publishes the aarch64 image on the Pi, when the push changes the image or its
+# scans and publishes the x86_64 image on the EliteDesk, when the push changes the image or its
 # deployment; cd.yaml deploys that SHA to testing; release.yaml promotes it to production.
 
 when:

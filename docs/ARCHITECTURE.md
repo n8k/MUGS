@@ -153,10 +153,10 @@ chain (MODEL.md §1.5):
 - **Volume:** a record is typically kilobytes to a few MB; sweeps may produce
   hundreds of records (tens to hundreds of MB). Retention: keep all curated
   records; prune scratch runs manually.
-- **On the Pi:** `/opt/cicd/mugs/<tier>/results/` mounted read-only into the
-  mugs-web container as `/results` (`MUGS_RESULTS_DIR`). Records get there
-  from the EliteDesk by rsync over SSH (`tools/publish_results.sh <tier> <dir>`,
-  decision 2026-12-21): the Pi's `mugs-results` user owns the two results
+- **On the EliteDesk** (on the Pi until 2026-12-22): `/opt/cicd/mugs/<tier>/results/`
+  mounted read-only into the mugs-web container as `/results` (`MUGS_RESULTS_DIR`).
+  Records get there by rsync over SSH (`tools/publish_results.sh <tier> <dir>`,
+  decision 2026-12-21): the `mugs-results` user owns the two results
   directories and its key may only run rrsync under `/opt/cicd/mugs`, so it
   cannot touch the deploy files. `--delay-updates` keeps half-copied records
   out of view; mugs-web re-reads a record when its `outputs.json` changes.
@@ -180,9 +180,10 @@ chain (MODEL.md §1.5):
   - `devShells.ci`: same minus interactive tools
   - `packages.mugs`: `buildPythonPackage` from `pyproject.toml`
   - `packages.mugs-web` and `packages.image`
-    (`dockerTools.streamLayeredImage`, aarch64 for the Pi)
+    (`dockerTools.streamLayeredImage`, x86_64 for the EliteDesk)
   - systems: `aarch64-linux` (Pi), `x86_64-linux` (EliteDesk, NixyBookPro)
-- **CI (Woodpecker on the Pi, from the Gitea mirror):** `nix develop .#ci -c
+- **CI (Woodpecker, server on the Pi, from the Gitea mirror; image and deploys on the
+  EliteDesk's agent):** `nix develop .#ci -c
   pytest` (including the whole-tube energy-balance test once M6 stages exist);
   lint; run `examples/mugs0_chain.py` as a smoke test; build the
   mugs-web image; deploy to testing on green `main`; production on manual
@@ -192,8 +193,10 @@ chain (MODEL.md §1.5):
 - **Ports and hostnames:** ports from the project's reserved block 8270–8279
   (testing 8270, production 8271); nginx hostnames `mugs.testing` and
   `mugs.production` with the shared certificate (SAN list and
-  `modules/etc-hosts.nix` updated per the usual workflow). NixOS module at
-  `hosts/nixos/projects/mugs-pipeline.nix`; deploy contract in `PIPELINE.md`.
+  `modules/etc-hosts.nix` updated per the usual workflow), on the Pi's nginx,
+  which proxies to the EliteDesk. NixOS modules: `hosts/elitedesk/projects/mugs.nix`
+  (the tiers) and `hosts/nixos/projects/mugs-pipeline.nix` (names, probes); deploy
+  contract in `PIPELINE.md`.
 - **Resource expectations on the Pi:** idle ~150–250 MB RAM per tier
   (Python + NumPy/SciPy/matplotlib; estimate, to be measured); a live MUGS-0
   chain takes ~4 s of one core on a laptop, likely 2–4× longer on the Pi

@@ -1,4 +1,4 @@
-# release.yaml — promote a commit to production (on the Pi, LAN only: https://mugs.production).
+# release.yaml — promote a commit to production (on the EliteDesk, LAN only: https://mugs.production).
 #
 # Runs only on a Woodpecker deployment event to `production`: a human opens the
 # pipeline of a commit that passed ci.yaml and cd.yaml and chooses Promote →
@@ -11,7 +11,7 @@
 #   check    the commit is on main and its image exists in the registry
 #   tag      move the `production` tag to that digest (a label; deploys use the SHA)
 #   deploy   write compose.yaml and release.env into /opt/cicd/mugs/production/;
-#            mugs-production-deploy.path (NixOS config) runs `docker compose up --wait`
+#            mugs-production-deploy.path (NixOS config, on the EliteDesk) runs `docker compose up --wait`
 #   verify   https://mugs.production/healthz through nginx, twice in a row
 #
 # Rollback: promote the older commit's pipeline to production. Nothing is rebuilt.
@@ -22,9 +22,10 @@ when:
   - event: deployment
     evaluate: 'CI_PIPELINE_DEPLOY_TARGET == "production"'
 
-# Runs on the Pi's agent: it deploys to or builds for the Pi.
+# Runs on the EliteDesk's agent: it deploys into the EliteDesk's /opt/cicd, where both
+# tiers run (NixOS config repo: hosts/elitedesk/projects/mugs.nix).
 labels:
-  host: pi
+  host: elitedesk
 
 clone:
   git:
@@ -95,7 +96,8 @@ steps:
     volumes:
       - /nix:/nix:ro
     extra_hosts:
-      - "mugs.production:host-gateway"
+      # The name is the Pi's nginx, which proxies to the EliteDesk.
+      - "mugs.production:192.168.1.5"
     environment:
       <<: *nix_env
       CURL_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt

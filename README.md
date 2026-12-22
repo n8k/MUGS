@@ -114,13 +114,13 @@ and the plots (`src/mugs/results.py`). mugs-web lists and shows them at `/result
 nix run .#mugs-cli -- run --set b_cavity_t=5.61 --out results
 nix run .#mugs-cli -- sweep sweeps/w7x_field_current.toml --out results --jobs 6
 nix run .#mugs-cli -- list results
-tools/publish_results.sh testing results      # rsync to the Pi (mugs.testing/results)
+tools/publish_results.sh testing results      # rsync to the EliteDesk (mugs.testing/results)
 ```
 
 A sweep file (TOML) names a preset, fixed overrides and the axes to combine; see
 `src/mugs/sweep.py` and `sweeps/`. Points already recorded are skipped, so an
 interrupted sweep resumes.
-Deployed on the Pi as `mugs.testing` and `mugs.production` (LAN only) by the
+Deployed on the EliteDesk as `mugs.testing` and `mugs.production` (LAN only) by the
 pipeline in `PIPELINE.md`; the image is `nix build .#image`.
 
 ## Layout
@@ -129,7 +129,7 @@ pipeline in `PIPELINE.md`; the image is `nix build .#image`.
 src/mugs/    package (constants, reference, magnet, beam, orbit, modes, cavity,
              chain, plots)
 src/mugs_web/ web app (FastAPI + Jinja2 templates)
-deploy/      compose.yaml run by the Pi for each tier
+deploy/      compose.yaml run by the EliteDesk for each tier
 examples/    runnable scripts
 tests/       pytest validation — run `pytest`
 LEARNING.md  study roadmap: physics topic -> MUGS module it unlocks
