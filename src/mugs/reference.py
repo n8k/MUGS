@@ -84,14 +84,15 @@ W7X_140GHZ = dict(
     efficiency_electronic_design=0.35,   # cavity electronic efficiency, series design table
                                          # [@gantenbein_w7x_iaea] (full text)
     space_charge_depression_v=5.7e3,     # in the cavity, series design table [@gantenbein_w7x_iaea]
-    # Maquette short-pulse record: 1.15 MW at 84 kV, 40 A, 49 % total efficiency.
-    # The depression for it is 25 kV in [@w7x_longpulse_osti] but 26.3 kV in
-    # [@dammertz_w7x_kit]; unresolved. 25 kV reproduces 49 % exactly
-    # (1.15 / (3.36 - 1.00) MW), 26.3 kV gives 50 %.
+    # Maquette short-pulse record: 1.15 MW at 84 kV, 40 A, 49 % total efficiency,
+    # 25 kV depression [@w7x_longpulse_osti] (1.15 / (3.36 - 1.00) MW = 0.487).
+    # The 26.3 kV in [@dammertz_w7x_kit] belongs to the prototype's 970 kW point
+    # (W7X_MEASURED below), not to this record: read in full 2026-12-22.
     maquette_record_power_w=1.15e6,
     maquette_record_voltage_v=84e3,
-    maquette_record_depression_v=(25e3, 26.3e3),
+    maquette_record_depression_v=25e3,
     maquette_record_efficiency_total=0.49,  # [@w7x_longpulse_osti; @dammertz2001frequenz]
+    prototype_depression_v=26.3e3,          # 970 kW, 41 A, 44 %, 11.7 s [@dammertz_w7x_kit]
     depression_max_no_power_loss_v=33e3,    # [@dammertz2002tps; @w7x_longpulse_osti]
     # --- collector ------------------------------------------------------------
     collector_grounded=True,             # depression voltage sits on the body [@w7x_longpulse_osti]
@@ -101,7 +102,55 @@ W7X_140GHZ = dict(
     window_disk_diameter_m=106e-3,       # edge-cooled single-disk CVD diamond [@dammertz_w7x_kit; @dammertz2001frequenz]
     window_aperture_m=88e-3,
     window_thickness_m=1.80e-3,
+    window_loss_tangent_design=4e-5,     # thermal design; "potential option" 2e-5 [@dammertz_w7x_kit]
 )
+
+
+# --------------------------------------------------------------------------- #
+# W7-X measured operating points: what MUGS is validated against (TODO M6).
+# Each point gives what the source states; "inferred" values are derived from
+# the stated ones and marked. Power is calorimetric; the source quotes electric
+# and calorimetric values within ±5 % [@dammertz_w7x_kit]. Not stated in any
+# source read so far: the cavity field, alpha and the gun-coil setting of each
+# point. MUGS compares at its branch maximum over B (the field an operator would
+# tune to), with V_sc from beam.space_charge_depression.
+# --------------------------------------------------------------------------- #
+W7X_MEASURED = (
+    dict(id="maquette-record", tube="Maquette (pre-prototype)", pulse_s=3e-3,
+         voltage_v=84e3, current_a=40.0, collector_depression_v=25e3,
+         output_power_w=1.15e6, efficiency_total=0.49,
+         uncertainty=0.05,
+         note="short pulse (few ms): cold cavity. Depression from [@w7x_longpulse_osti].",
+         cite=("dammertz_w7x_kit", "w7x_longpulse_osti")),
+    dict(id="prototype-970kw", tube="prototype", pulse_s=11.7,
+         voltage_v=80.1e3, voltage_inferred=True, current_a=41.0, collector_depression_v=26.3e3,
+         output_power_w=0.97e6, efficiency_total=0.44,
+         uncertainty=0.05,
+         note="voltage inferred: P / (eta I) + V_dep = 80.1 kV (design 80 kV). The prototype's "
+              "power saturated with current (azimuthally inhomogeneous emission, Fig. 4): "
+              "below the calculation above about 35 A.",
+         cite=("dammertz_w7x_kit",)),
+)
+
+# Power budget of two prototype pulses, calorimetric, in kW (Table 3 of
+# [@dammertz_w7x_kit]). "Generated" is the sum of everything measured, i.e. the
+# power the cavity gives the wave. Stray radiation: internal (inside the tube)
+# and external (outside the window, part of the output power).
+W7X_PROTOTYPE_BUDGET = {
+    "922kw-55s": dict(generated=(972, 48), ohmic=(37, 5), stray_internal=(13, 4), window=(0.4, None),
+                      output=(922, 46), stray_external=(16, 4), directed=(907, 45),
+                      efficiency_total=0.422),
+    "892kw-180s": dict(generated=(941, 47), ohmic=(37, 5), stray_internal=(12, 4), window=(0.4, None),
+                       output=(892, 45), stray_external=(16, 4), directed=(876, 44),
+                       efficiency_total=0.409),
+}
+
+# KIT's calculated output power against beam current for the prototype (Fig. 4
+# of [@dammertz_w7x_kit], read off the figure: ±0.03 MW). Voltage and field not
+# stated. The measured points agree with it up to about 35 A.
+W7X_CALCULATED_POWER_VS_CURRENT = dict(current_a=(30.0, 35.0, 45.0, 49.0),
+                                       output_power_w=(0.62e6, 0.80e6, 1.22e6, 1.44e6),
+                                       read_error_w=0.03e6)
 
 
 # --------------------------------------------------------------------------- #
@@ -151,4 +200,34 @@ W7X_TH1507U = dict(
     supply_body_voltage_max_v=35e3,
     supply_dc_power_max_w=3.3e6,
     efficiency_total_required=0.46,       # to reach 1.5 MW within the supply limits
+)
+
+
+# --------------------------------------------------------------------------- #
+# Code benchmark: KIT's 236 GHz DEMO hollow-cavity design, every input stated
+# [@kalaria2017phd] (read in full 2026-12-22; CC BY-SA text). Results of KIT's
+# self-consistent codes (EURIDICE), ideal beam (no spreads), constant field
+# along the cavity. TE-43,15 is co-rotating in the thesis's sign convention.
+# "Beam energy" is the electrons' energy in the cavity. The smoothing D1 / D2 is
+# 4 / 5 mm centred on each corner (Table 2.4; Table 5.7 gives the half-widths).
+# Results are rounded as published: power to 1 kW (960) or so, efficiency to
+# a percent point (38) or a tenth (38.0); B to 1 mT.
+# --------------------------------------------------------------------------- #
+KALARIA_236GHZ = dict(
+    mode=(43, 15), rotation="co",
+    cavity_radius_m=20.88e-3, cavity_length_m=12e-3,
+    downtaper_deg=2.5, downtaper_length_m=16e-3,
+    uptaper_deg=2.0, uptaper_length_m=16e-3,
+    rounding_in_m=4e-3, rounding_out_m=5e-3,
+    q_diffractive=1443,                    # cold, Table 2.4 text (MUGS-1: 1428)
+    alpha=1.25, beam_radius_m=9.06e-3,
+    points=(
+        dict(id="table-2.8", conductivity_s_per_m=1.9e7, b_cavity_t=9.165, energy_ev=61e3,
+             current_a=43.0, output_power_w=960e3, efficiency_interaction=0.38,
+             source="Table 2.8: single-mode steady state, effective Glidcop conductivity"),
+        dict(id="fig-2.6", conductivity_s_per_m=1.4e7, b_cavity_t=9.130, energy_ev=58e3,
+             current_a=39.0, output_power_w=828e3, efficiency_interaction=0.380,
+             source="Fig. 2.6 / Table 2.6 (no spread): steady state at the end of a "
+                    "99-mode time-dependent start-up"),
+    ),
 )

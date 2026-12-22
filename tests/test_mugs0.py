@@ -159,12 +159,35 @@ def test_beam_radius_at_first_coupling_maximum():
 def test_maquette_record_efficiency_bookkeeping():
     # eta_total = P_out / (P_beam - P_recovered), MODEL.md 0.7 / 6.2b.
     p_beam = W["maquette_record_voltage_v"] * W["current_a"]
-    low, high = W["maquette_record_depression_v"]
-    eta = [W["maquette_record_power_w"] / (p_beam - v * W["current_a"]) for v in (low, high)]
-    # 25 kV reproduces the published 49 % to within a percent point; 26.3 kV is
-    # about one point higher (the two sources disagree, MODEL.md 6.6).
-    assert eta[0] == pytest.approx(W["maquette_record_efficiency_total"], abs=0.005)
-    assert eta[1] == pytest.approx(W["maquette_record_efficiency_total"], abs=0.015)
+    v_dep = W["maquette_record_depression_v"]
+    eta = W["maquette_record_power_w"] / (p_beam - v_dep * W["current_a"])
+    assert eta == pytest.approx(W["maquette_record_efficiency_total"], abs=0.005)
+
+
+def test_measured_points_are_self_consistent():
+    # Each point's total efficiency follows from its own V, I, V_dep and power
+    # (the prototype's voltage is inferred that way, so it closes exactly).
+    from mugs.reference import W7X_MEASURED
+    for pt in W7X_MEASURED:
+        eta = pt["output_power_w"] / ((pt["voltage_v"] - pt["collector_depression_v"])
+                                      * pt["current_a"])
+        assert eta == pytest.approx(pt["efficiency_total"], abs=0.005), pt["id"]
+
+
+def test_prototype_budget_adds_up():
+    # Table 3 of [@dammertz_w7x_kit]: generated = ohmic + internal stray +
+    # window + output, within the stated ±5 %.
+    from mugs.reference import W7X_PROTOTYPE_BUDGET
+    for name, b in W7X_PROTOTYPE_BUDGET.items():
+        parts = b["ohmic"][0] + b["stray_internal"][0] + b["window"][0] + b["output"][0]
+        assert parts == pytest.approx(b["generated"][0], abs=2), name
+        assert b["output"][0] - b["stray_external"][0] == pytest.approx(b["directed"][0], abs=2)
+
+
+def test_space_charge_depression_matches_the_design_table():
+    from mugs.beam import space_charge_depression
+    v = space_charge_depression(81e3, 40.0, W["alpha"], W["beam_radius_m"], W["cavity_radius_m"])
+    assert v == pytest.approx(W["space_charge_depression_v"], rel=0.02)
 
 
 def test_output_efficiency_below_electronic():

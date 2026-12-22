@@ -70,6 +70,12 @@ not a loss (`out_cavity_potential_w`, test).
 
 ## W7-X (5.56 T, 40 A, 81 kV, V_dep = 26.3 kV)
 
+*Chain 0.4.0, with the TH1507U converter values (5 %, 1.65 % stray). From
+0.4.2 the converter defaults come from the TH1507 prototype's measured budget
+(3.8 %, 1.35 % stray): 0.905 MW out, η_out 27.9 %, η_total 41.4 % at 5.56 T;
+at the branch maximum (5.537 T) 1.006 MW, 31.0 %, 46.0 %. The comparison
+with measured points is in `research/NOTES_VALIDATION.md`.*
+
 | Term | MW | % of 3.24 MW |
 |---|---|---|
 | Output after the window | 0.894 | 27.6 |

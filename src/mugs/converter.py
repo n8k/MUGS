@@ -10,20 +10,25 @@ the uptaper and applies stated fractions,
     P_qo_ohmic = (loss − stray) P_in           launcher and mirror wall losses
     P_gaussian = gaussian_content · P_window   the useful (Gaussian) part
 
-The fractions are ASSUMPTIONS: no converter data are published for the
-TH1507, so the defaults are the TH1507U design values of [@avramidis_towards15mw]
-(Table 2 and text): about 5 percent loss between uptaper and window, of which
-1.65 percent stray radiation, and 99 percent Gaussian content. The Gaussian
-content is reported, not booked as a loss: the non-Gaussian part still passes
-the window and counts in the output power.
+Defaults from the TH1507 prototype's calorimetric power budget (Table 3 of
+[@dammertz_w7x_kit], 922 kW pulse): of 972 ± 48 kW generated, 37 ± 5 kW ohmic
+(cavity, launcher and mirrors together), 13 ± 4 kW internal stray radiation,
+0.4 kW in the window. The ohmic share of the cavity alone is not given; with
+MUGS's ideal-copper cavity loss (1.3 % of the generated power at W7-X) the
+converter takes the rest: 3.8 percent of what leaves the uptaper, of which
+1.35 percent stray. With a real-copper cavity (about 1.8x ideal) the split
+moves, the sum does not. Gaussian content 99 percent is the TH1507U design value
+[@avramidis_towards15mw]; it is reported, not booked as a loss: the
+non-Gaussian part still passes the window and counts in the output power.
+(Before chain 0.4.2: the TH1507U design values, 5 and 1.65 percent.)
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-LOSS = 0.05
-STRAY = 0.0165
+LOSS = 0.038
+STRAY = 0.0135
 GAUSSIAN_CONTENT = 0.99
 
 
