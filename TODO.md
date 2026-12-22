@@ -62,8 +62,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         within 3 cold bandwidths of the cold mode, the main branch followed
         from the most efficient, the entered B's state taken from it. Same
         branch at every B of a current; stage 1.05 s here (NOTES_MUGS3.md).
-  - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.3.2 into a fresh
-        directory and publish to both tiers with `--delete`. (Nate)
+  - [x] 2026-12-22 — 0.3.2 sweep (65 points, 50 s with 6 jobs, 0 stage
+        errors) published to testing and production with `--delete`; same
+        values as the reference run here (5.56 T / 40 A: 140.245 GHz, Q 1239,
+        η_el 0.317). Publishing runs on the EliteDesk, which holds the
+        `mugs-results` key; records made elsewhere are copied there first.
   - [ ] Revisit M4's fixed-profile start currents (R18): self-consistently the
         W7-X operating mode starts at about 28 A, not 20 A
         (`research/NOTES_MUGS3.md`, linear limit).
