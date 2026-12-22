@@ -137,13 +137,14 @@ def _kz_branch(k2):
     return np.where(k2.real >= 0, k, 1j * np.sqrt(-k2 + 0j))
 
 
-def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False):
+def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True):
     """Integrate field and electrons from the gun end; all inputs broadcast (shape S).
 
     Returns a dict: ``r`` the reflection coefficient at the output (0 for a
     steady state), ``eta_perp``, ``flux`` (diffracted, both ends) and ``ohmic``
     (normalised powers), ``K``, ``s``, ``delta``; with history also ``A`` (the
-    field on the grid nodes, leading axis) and ``zeta``.
+    field on the grid nodes, leading axis) and ``zeta``. ``ohmic=False`` skips
+    the wall-loss integral (about a tenth of the cost; Newton needs only ``r``).
     """
     cur = st.beam.current_a if current_a is None else current_a
     scalar = all(np.ndim(v) == 0 for v in (omega, eps, b_t, cur))
@@ -168,6 +169,7 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False):
     th0 = 2 * np.pi * np.arange(st.n_electrons) / st.n_electrons
     a = np.broadcast_to(np.exp(1j * th0 / n), omega.shape + (st.n_electrons,)).astype(complex)
     ik = (1j * (delta - 1.0) / n)[..., None]
+    with_ohmic = ohmic
     ohmic = np.zeros(omega.shape)
     hist = [A] if history else None
 
@@ -184,9 +186,10 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False):
             p3, q3, c3 = rhs(A + h / 2 * p2, P + h / 2 * q2, a + he / 2 * c2, k2m)
             p4, q4, c4 = rhs(A + h * p3, P + h * q3, a + he * c3, k2b)
             A_new = A + h / 6 * (p1 + 2 * p2 + 2 * p3 + p4)
-            Am = A + h / 2 * p1 + h**2 / 8 * q1               # midpoint, for Simpson
-            ohmic = ohmic + h / 6 * (k2a.imag * abs(A) ** 2 + 4 * k2m.imag * abs(Am) ** 2
-                                     + k2b.imag * abs(A_new) ** 2)
+            if with_ohmic:
+                Am = A + h / 2 * p1 + h**2 / 8 * q1           # midpoint, for Simpson
+                ohmic = ohmic + h / 6 * (k2a.imag * abs(A) ** 2 + 4 * k2m.imag * abs(Am) ** 2
+                                         + k2b.imag * abs(A_new) ** 2)
             P = P + h / 6 * (q1 + 2 * q2 + 2 * q3 + q4)
             a = a + he / 6 * (c1 + 2 * c2 + 2 * c3 + c4)
             A = A_new
@@ -214,52 +217,53 @@ def _newton(fun, x, aux, max_iter=40, tol=1e-10, clip=(2.0, 1.0)):
 
     fun(x, aux) with x of shape (N, 2) and aux (N,) (passive per-problem data,
     here B) returns complex residuals (N,). The two Jacobian columns are finite
-    differences, shot together with x itself. Returns x, |residual| and the
-    iteration count per problem.
+    differences, shot together with the point itself, and every trial point is
+    shot with its columns: an accepted step already carries the next Jacobian,
+    so a Newton step costs one (batched) shot. What a run costs is the number
+    of sequential shots (each is ~170 RK4 steps of small-array NumPy calls), not
+    their batch size. Returns x, |residual| and the shot count per problem.
     """
     x = np.array(x, dtype=float)
     aux = np.asarray(aux)
     N = x.shape[0]
-    res = np.full(N, np.inf)
-    iters = np.zeros(N, dtype=int)
-    active = np.ones(N, dtype=bool)
     lim = np.asarray(clip)
-    for it_ in range(1, max_iter + 1):
-        idx = np.nonzero(active)[0]
-        if idx.size == 0:
-            break
-        xa, ba = x[idx], aux[idx]
+
+    def with_jacobian(xa, ba):
         xs = np.concatenate([xa, xa + [JAC_STEP, 0.0], xa + [0.0, JAC_STEP]])
-        rr = fun(xs, np.concatenate([ba, ba, ba])).reshape(3, idx.size)
-        r0 = rr[0]
-        res[idx] = abs(r0)
-        iters[idx] = it_
-        done = res[idx] < tol
-        active[idx[done]] = False
-        go = ~done
-        if not go.any():
-            break
-        idx, xa, ba, r0 = idx[go], xa[go], ba[go], r0[go]
-        d1, d2 = (rr[1][go] - r0) / JAC_STEP, (rr[2][go] - r0) / JAC_STEP
+        rr = fun(xs, np.concatenate([ba, ba, ba])).reshape(3, xa.shape[0])
+        d1, d2 = (rr[1] - rr[0]) / JAC_STEP, (rr[2] - rr[0]) / JAC_STEP
         J = np.stack([np.stack([d1.real, d2.real], -1), np.stack([d1.imag, d2.imag], -1)], -2)
-        rhs = -np.stack([r0.real, r0.imag], -1)
-        ok = np.abs(np.linalg.det(J)) > 1e-300
-        dx = np.zeros_like(xa)
-        dx[ok] = np.linalg.solve(J[ok], rhs[ok][..., None])[..., 0]
-        dx = np.clip(dx, -lim, lim)
-        lam = np.ones(idx.size)
-        accepted = np.zeros(idx.size, dtype=bool)
-        for _ in range(10):                      # backtracking, all problems at once
-            sel = np.nonzero(~accepted)[0]
-            if sel.size == 0:
-                break
-            trial = xa[sel] + lam[sel, None] * dx[sel]
-            better = abs(fun(trial, ba[sel])) < abs(r0[sel])
-            accepted[sel[better]] = True
-            xa[sel[better]] = trial[better]
-            lam[sel[~better]] /= 2
-        x[idx] = xa
-        active[idx[~accepted]] = False           # no descent: give up on these
+        return rr[0], J
+
+    r0, J = with_jacobian(x, aux)
+    res = abs(r0)
+    iters = np.ones(N, dtype=int)
+    active = res >= tol
+    lam = np.ones(N)
+    dx = np.zeros_like(x)
+    fresh = np.ones(N, dtype=bool)        # dx is still to be computed from J at x
+    while active.any() and iters.max() < max_iter:
+        idx = np.nonzero(active)[0]
+        new = idx[fresh[idx]]
+        if new.size:
+            rhs = -np.stack([r0[new].real, r0[new].imag], -1)
+            ok = np.abs(np.linalg.det(J[new])) > 1e-300
+            step = np.zeros((new.size, 2))
+            step[ok] = np.linalg.solve(J[new][ok], rhs[ok][..., None])[..., 0]
+            dx[new] = np.clip(step, -lim, lim)
+            lam[new] = 1.0
+            fresh[new] = False
+        trial = x[idx] + lam[idx, None] * dx[idx]
+        rt, Jt = with_jacobian(trial, aux[idx])
+        iters[idx] += 1
+        better = abs(rt) < res[idx]
+        acc = idx[better]
+        x[acc], r0[acc], J[acc], res[acc] = trial[better], rt[better], Jt[better], abs(rt[better])
+        fresh[acc] = True
+        active[acc[res[acc] < tol]] = False
+        rej = idx[~better]
+        lam[rej] /= 2                                # backtracking
+        active[rej[lam[rej] < 2.0**-10]] = False     # no descent: give up on these
     return x, res, iters
 
 
@@ -290,32 +294,37 @@ class SteadyState:
     field_profile: np.ndarray = field(repr=False, default=None)  # complex A on z
 
 
-def _state(st, b_t, omega, eps, res, iters, tol):
+def _states(st, b_t, omega, eps, res, iters, tol):
+    """SteadyStates for solved (B, ω, ε): one batched shot with history for all."""
     d = shoot(st, omega, eps, b_t, history=True)
     beam = st.beam
-    eta = float(d["eta_perp"])
-    el = float(beam.electronic_efficiency(eta))
-    p_rf = el * beam.voltage_v * beam.current_a
-    flux, ohm = float(d["flux"]), float(d["ohmic"])
-    lost = flux + ohm
-    A = d["A"]
-    stored = float(np.trapezoid(abs(A) ** 2, d["zeta"]))   # ∫|A|²dζ
-    k0s = (omega / C / float(d["s"])) ** 2                  # Q = (ω/(c s))² ∫|A|²dζ / P
-    bal = float(d["K"]) / 2 * eta
-    ok = bool(res < tol and eps > 0 and eta > 0 and lost > 0)
-    return SteadyState(
-        m=st.m, p=st.p, n=st.n, b_t=float(b_t), converged=ok,
-        frequency_hz=float(omega) / (2 * np.pi), eps=float(eps), delta=float(d["delta"]),
-        eta_perp=eta, eta_el=el if ok else 0.0, power_rf_w=p_rf if ok else 0.0,
-        power_diffracted_w=p_rf * flux / lost if ok else 0.0,
-        power_ohmic_w=p_rf * ohm / lost if ok else 0.0,
-        q_diffractive=float(k0s * stored / flux) if ok and flux > 0 else np.inf,
-        q_total=float(k0s * stored / lost) if ok else np.inf,
-        field_peak=float(abs(A).max()),
-        energy_error=float(abs(bal - lost) / max(abs(bal), 1e-300)),
-        residual=float(res), iterations=int(iters),
-        z=st.z[::2].copy(), field_profile=np.asarray(A).copy(),
-    )
+    out = []
+    for i in range(np.size(b_t)):
+        eta = float(d["eta_perp"][i])
+        el = float(beam.electronic_efficiency(eta))
+        p_rf = el * beam.voltage_v * beam.current_a
+        flux, ohm = float(d["flux"][i]), float(d["ohmic"][i])
+        lost = flux + ohm
+        A = d["A"][:, i]
+        stored = float(np.trapezoid(abs(A) ** 2, d["zeta"][:, i]))   # ∫|A|²dζ
+        k0s = (omega[i] / C / float(d["s"][i])) ** 2               # Q = (ω/(c s))² ∫|A|²dζ / P
+        bal = float(d["K"][i]) / 2 * eta
+        ok = bool(res[i] < tol and eps[i] > 0 and eta > 0 and lost > 0)
+        out.append(SteadyState(
+            m=st.m, p=st.p, n=st.n, b_t=float(b_t[i]), converged=ok,
+            frequency_hz=float(omega[i]) / (2 * np.pi), eps=float(eps[i]),
+            delta=float(d["delta"][i]),
+            eta_perp=eta, eta_el=el if ok else 0.0, power_rf_w=p_rf if ok else 0.0,
+            power_diffracted_w=p_rf * flux / lost if ok else 0.0,
+            power_ohmic_w=p_rf * ohm / lost if ok else 0.0,
+            q_diffractive=float(k0s * stored / flux) if ok and flux > 0 else np.inf,
+            q_total=float(k0s * stored / lost) if ok else np.inf,
+            field_peak=float(abs(A).max()),
+            energy_error=float(abs(bal - lost) / max(abs(bal), 1e-300)),
+            residual=float(res[i]), iterations=int(iters[i]),
+            z=st.z[::2].copy(), field_profile=np.asarray(A).copy(),
+        ))
+    return out
 
 
 def solve_many(st: Setup, b_t, guesses, max_iter=40, tol=1e-10) -> list[SteadyState]:
@@ -331,12 +340,12 @@ def solve_many(st: Setup, b_t, guesses, max_iter=40, tol=1e-10) -> list[SteadySt
         return w0 * (1 + x[:, 0] * 1e-3), np.exp(x[:, 1])
 
     def fun(x, b):
-        return shoot(st, *unpack(x), b)["r"]
+        return shoot(st, *unpack(x), b, ohmic=False)["r"]
 
     x0 = np.stack([(2 * np.pi * g[:, 0] / w0 - 1) * 1e3, np.log(g[:, 1])], -1)
     x, res, iters = _newton(fun, x0, b_t, max_iter, tol)
     w, e = unpack(x)
-    return [_state(st, b_t[i], w[i], e[i], res[i], iters[i], tol) for i in range(b_t.size)]
+    return _states(st, b_t, w, e, res, iters, tol)
 
 
 def fixed_field_guesses(st: Setup, cp, b_t):
@@ -368,22 +377,93 @@ def follow(st: Setup, start: SteadyState, b_values, stop=None, **kw) -> list[Ste
     failed attempt is the last entry, or after a state for which ``stop(state)``
     is true (e.g. η_el too small to matter).
     """
-    out, prev = [], [(start.b_t, start.frequency_hz, np.log(start.eps))]
-    for b in b_values:
-        if len(prev) >= 2:
+    return follow_many(st, start, [b_values], stop=stop, **kw)[0]
+
+
+def follow_many(st: Setup, start: SteadyState, sequences, stop=None, **kw):
+    """``follow`` along several sequences of B at once (e.g. down and up from
+    ``start``), one batched solve per step: as long as the longest, not their sum."""
+    seqs = [list(np.atleast_1d(np.asarray(b, dtype=float))) for b in sequences]
+    outs = [[] for _ in seqs]
+    prevs = [[(start.b_t, start.frequency_hz, np.log(start.eps))] for _ in seqs]
+    live = [i for i, b in enumerate(seqs) if b]
+
+    def guess(prev, b, extrapolate):
+        if extrapolate and len(prev) >= 2:
             (b1, f1, l1), (b2, f2, l2) = prev[-2], prev[-1]
             w = (b - b2) / (b2 - b1)
-            g = (f2 + w * (f2 - f1), np.exp(l2 + w * (l2 - l1)))
-        else:
-            g = (prev[-1][1], np.exp(prev[-1][2]))
-        s = solve_many(st, [b], [g], **kw)[0]
-        if not s.converged and len(prev) >= 2:           # extrapolation overshot: plain retry
-            s = solve_many(st, [b], [(prev[-1][1], np.exp(prev[-1][2]))], **kw)[0]
-        out.append(s)
-        if not s.converged or (stop is not None and stop(s)):
-            break
-        prev.append((s.b_t, s.frequency_hz, np.log(s.eps)))
-    return out
+            return f2 + w * (f2 - f1), np.exp(l2 + w * (l2 - l1))
+        return prev[-1][1], np.exp(prev[-1][2])
+
+    while live:
+        bs = [seqs[i][len(outs[i])] for i in live]
+        # extrapolated and plain guess in one batch: the plain one rescues an
+        # overshoot without a second, serial solve
+        two = [i for i in live if len(prevs[i]) >= 2]
+        got = solve_many(st, bs + [seqs[i][len(outs[i])] for i in two],
+                         [guess(prevs[i], b, True) for i, b in zip(live, bs)]
+                         + [guess(prevs[i], seqs[i][len(outs[i])], False) for i in two], **kw)
+        alt = dict(zip(two, got[len(live):]))
+        still = []
+        for i, s in zip(live, got):
+            if not s.converged and i in alt:
+                s = alt[i]
+            outs[i].append(s)
+            if not s.converged or (stop is not None and stop(s)):
+                continue
+            prevs[i].append((s.b_t, s.frequency_hz, np.log(s.eps)))
+            if len(outs[i]) < len(seqs[i]):
+                still.append(i)
+        live = still
+    return outs
+
+
+def _linear(x, xp, fp):
+    """np.interp, but extrapolating linearly from the two end points."""
+    y = np.interp(x, xp, fp)
+    if len(xp) >= 2:
+        lo, hi = x < xp[0], x > xp[-1]
+        y[lo] = fp[0] + (x[lo] - xp[0]) * (fp[1] - fp[0]) / (xp[1] - xp[0])
+        y[hi] = fp[-1] + (x[hi] - xp[-1]) * (fp[-1] - fp[-2]) / (xp[-1] - xp[-2])
+    return y
+
+
+def branch(st: Setup, seed: SteadyState, step, b_lo, b_hi, every=2, stop=None, **kw):
+    """The branch through ``seed`` on the grid seed.b_t + k·step within [b_lo, b_hi].
+
+    Continuation (``follow_many``, down and up together) on every ``every``-th
+    grid point, then one batched solve for the points in between, from guesses
+    interpolated along the coarse branch (extrapolated towards a coarse
+    failure, so the last points before the branch ends are found too).
+    Continuation is serial, the fill is not: ``every`` = 2 halves the serial
+    part. ``stop`` applies to the upward direction. Returns the converged
+    states sorted by B and whether the branch ends (no steady state) below.
+    """
+    k_lo = int(np.ceil((b_lo - seed.b_t) / step - 1e-9))
+    k_hi = int(np.floor((b_hi - seed.b_t) / step + 1e-9))
+    down_k = np.arange(-every, k_lo - 1, -every)
+    up_k = np.arange(every, k_hi + 1, every)
+    down, up = follow_many(st, seed, [seed.b_t + step * down_k, seed.b_t + step * up_k],
+                           stop=None if stop is None else (lambda s: s.b_t > seed.b_t and stop(s)),
+                           **kw)
+    known = sorted([seed] + [s for s in down + up if s.converged], key=lambda s: s.b_t)
+    ends_below = bool(down) and not down[-1].converged
+    states = known
+    if every > 1:
+        k_first = int(round((down[-1].b_t - seed.b_t) / step)) if down else 0
+        k_last = int(round((up[-1].b_t - seed.b_t) / step)) if up else 0
+        k = np.arange(k_first, k_last + 1)
+        k = k[(k % every != 0)]
+        if not (up and up[-1].converged):          # nothing to fill beyond an upper failure
+            k = k[k < k_last]
+        if k.size:
+            bf = seed.b_t + step * k
+            kb = np.array([s.b_t for s in known])
+            f = _linear(bf, kb, np.array([s.frequency_hz for s in known]))
+            le = _linear(bf, kb, np.log([s.eps for s in known]))
+            fill = solve_many(st, bf, np.stack([f, np.exp(le)], -1), **kw)
+            states = sorted(known + [s for s in fill if s.converged], key=lambda s: s.b_t)
+    return states, ends_below
 
 
 def start_current(st: Setup, b_t, guesses, eps=1e-10, max_iter=40, tol=1e-8):
@@ -401,7 +481,7 @@ def start_current(st: Setup, b_t, guesses, eps=1e-10, max_iter=40, tol=1e-8):
     w0 = st.omega_cold
 
     def fun(x, b):
-        return shoot(st, w0 * (1 + x[:, 0] * 1e-3), eps, b, current_a=np.exp(x[:, 1]))["r"]
+        return shoot(st, w0 * (1 + x[:, 0] * 1e-3), eps, b, current_a=np.exp(x[:, 1]), ohmic=False)["r"]
 
     x0 = np.stack([(2 * np.pi * g[:, 0] / w0 - 1) * 1e3, np.log(g[:, 1])], -1)
     x, res, _ = _newton(fun, x0, b_t, max_iter, tol, clip=(2.0, 0.5))

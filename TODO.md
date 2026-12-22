@@ -43,13 +43,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         (published 1100), 140.245 GHz, η_el 0.317, P_rf 0.955 MW; energy
         balance to 7e-10. Notes and figure: `research/NOTES_MUGS3.md`.
   - [x] Chain stage `selfconsistent` (chain 0.3.0): state at the entered B
-        (128 electrons), branch through it over B (64 electrons, stops below
-        η_el 0.02), four comparison rows, Q/frequency plot, self-consistent
-        profile and branch on the existing plots; mugs-web section; record
-        table columns; sweep file includes the stage. 4.7 s here.
-  - [ ] Time an uncached W7-X run on the Pi with chain 0.3.0 (budget: the
-        run timeout). (Nate)
-  - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.3.0 and publish to
+        and the branch through it over B (stops below η_el 0.02), four
+        comparison rows, Q/frequency plot, self-consistent profile and branch
+        on the existing plots; mugs-web section; record table columns; sweep
+        file includes the stage.
+  - [x] 0.3.0 on the Pi: stage 36 s, run 98 s. 0.3.1 cuts the stage from
+        4.7 s to 1.15 s here (one shot per Newton step, batched fill of the
+        branch, 3 RK4 steps per unit ζ; NOTES_MUGS3.md).
+  - [ ] Time an uncached W7-X run on the Pi with chain 0.3.1, Pi idle (no CI
+        build), a minute after the deploy. Expect the stage at 6-9 s. (Nate)
+  - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.3.1 and publish to
         both tiers with `--delete` (older records are stale). (Nate)
   - [ ] Revisit M4's fixed-profile start currents (R18): self-consistently the
         W7-X operating mode starts at about 28 A, not 20 A

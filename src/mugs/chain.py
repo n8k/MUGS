@@ -33,7 +33,7 @@ from scipy.signal import argrelmax
 
 from . import beam, cavity, interaction, magnet, modes, orbit, selfconsistent
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent")
@@ -46,15 +46,16 @@ DELTA_RANGE = (-0.6, 1.0)
 N_FIELD = 49
 N_FIELD_START = 241
 CURVE_KW = dict(n_F=12, n_refine=5, screen_electrons=8, n_electrons=64, steps_per_unit=10.0)
-# Self-consistent stage (research/NOTES_MUGS3.md). 5 RK4 steps per unit ζ give
-# the same W7-X state as 10 (4 digits). The entered field gets 128 electrons
-# (η_el within 0.002 of 512); the branch over B 64 (within 0.006), a looser
-# tolerance and a cut where η_el drops below SC_MIN_ETA: above about 5.7 T at
-# W7-X the branch carries on with almost no power, at frequencies far above the
-# cold mode, and following it would double the stage's time.
-SC_KW = dict(n_electrons=128, steps_per_unit=5.0)
-SC_BRANCH_KW = dict(n_electrons=64, steps_per_unit=5.0)
+# Self-consistent stage (research/NOTES_MUGS3.md). Its cost is the number of
+# sequential shots (each a ~100-step RK4 sweep of small-array NumPy calls), not
+# their batch size or the electron count. 3 RK4 steps per unit ζ put η_el within
+# 3e-4 and Q within 5 of 10 steps (energy balance 1.5e-4); 128 electrons η_el within 0.002 of 512. The
+# branch over B gets a looser tolerance and is cut where η_el drops below
+# SC_MIN_ETA: above about 5.7 T at W7-X it carries on with almost no power, at
+# frequencies far above the cold mode, and following it would double the time.
+SC_KW = dict(n_electrons=128, steps_per_unit=3.0)
 SC_MIN_ETA = 0.02
+SC_EVERY = 2    # continuation on every 2nd point of the interaction grid, the rest batched
 
 
 @dataclass(frozen=True)
@@ -339,21 +340,16 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             s["sc_eta_el"] = 0.0
             s["sc_power_rf_w"] = 0.0
         # The branch: through the entered state, else through MUGS-2's best point.
-        bst, _ = selfconsistent.setup(bm, mode, **SC_BRANCH_KW)
-        if here.converged:
-            seed = selfconsistent.solve_many(bst, [here.b_t], [(here.frequency_hz, here.eps)])[0]
-        else:
+        seed = here
+        if not here.converged:
             seed = selfconsistent.solve_many(
-                bst, [state["best_b"]], [(f0, max(state["best_F"], 0.05) * bst.eps_per_F)])[0]
+                st, [state["best_b"]], [(f0, max(state["best_F"], 0.05) * st.eps_per_F)])[0]
         if not seed.converged:
             return
         grid = state["int_b"]
-        step = float(grid[1] - grid[0])
-        kw = dict(max_iter=8, tol=1e-8)
-        down = selfconsistent.follow(bst, seed, np.arange(seed.b_t - step, grid[0], -step), **kw)
-        up = selfconsistent.follow(bst, seed, np.arange(seed.b_t + step, grid[-1], step),
-                                   stop=lambda x: x.eta_el < SC_MIN_ETA, **kw)
-        branch = [x for x in down[::-1] + [seed] + up if x.converged]
+        branch, ends_below = selfconsistent.branch(
+            st, seed, float(grid[1] - grid[0]), grid[0], grid[-1], every=SC_EVERY,
+            stop=lambda x: x.eta_el < SC_MIN_ETA, max_iter=8, tol=1e-6)
         a["sc_b"] = np.array([x.b_t for x in branch])
         a["sc_eta_el"] = np.array([x.eta_el for x in branch])
         a["sc_power_w"] = np.array([x.power_rf_w for x in branch])
@@ -364,7 +360,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         s["sc_best_eta_el_b_t"] = float(a["sc_b"][k])
         s["sc_best_power_w"] = float(a["sc_power_w"][k])
         s["sc_branch_b_min"] = float(a["sc_b"][0])
-        s["sc_branch_ends_below"] = float(not down[-1].converged) if down else 0.0
+        s["sc_branch_ends_below"] = float(ends_below)
 
     needs = {"beam": "magnet", "orbit": "beam", "interaction": "cavity",
              "competitors": "interaction", "selfconsistent": "interaction"}
