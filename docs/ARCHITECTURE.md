@@ -155,8 +155,9 @@ chain (MODEL.md §1.5):
   records; prune scratch runs manually.
 - **On the EliteDesk** (on the Pi until 2026-12-22): `/opt/cicd/mugs/<tier>/results/`
   mounted read-only into the mugs-web container as `/results` (`MUGS_RESULTS_DIR`).
-  Records get there by rsync over SSH (`tools/publish_results.sh <tier> <dir>`,
-  decision 2026-12-21): the `mugs-results` user owns the two results
+  The sweeps in `sweeps/` are run into each tier by CI after its deploy
+  (`tools/ci_sweep.sh`, decision 2026-12-22). Other records get there by rsync
+  over SSH (`tools/publish_results.sh <tier> <dir>`, decision 2026-12-21): the `mugs-results` user owns the two results
   directories and its key may only run rrsync under `/opt/cicd/mugs`, so it
   cannot touch the deploy files. `--delay-updates` keeps half-copied records
   out of view; mugs-web re-reads a record when its `outputs.json` changes.

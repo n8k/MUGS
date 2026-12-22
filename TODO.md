@@ -70,8 +70,18 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Revisit M4's fixed-profile start currents (R18): self-consistently the
         W7-X operating mode starts at about 28 A, not 20 A
         (`research/NOTES_MUGS3.md`, linear limit).
-  - [ ] Q0 converter, W1 window, K0 collector bookkeeping; whole-tube energy
-        balance test (R5a–R5d).
+  - [x] Q0 converter, W1 window, K0 collector bookkeeping; whole-tube energy
+        balance test (R5a–R5d). Chain 0.4.0, stage `output`; seven new
+        parameters (form group "Converter, window and collector"); three
+        plots; four comparison rows. W7-X 5.56 T / 40 A / 26.3 kV: 0.89 MW
+        out, η_out 27.6 %, η_total 40.8 %, no reflected electron up to
+        43.5 kV (`research/NOTES_OUTPUT.md`).
+  - [x] Sweeps run by CI: `sweep` step in cd.yaml (testing) and release.yaml
+        (production), `tools/ci_sweep.sh`, `mugs sweep --prune` (2026-12-22).
+  - [ ] Check the first automatic sweep (0.4.0) on mugs.testing/results, then
+        promote; production then sweeps too. (Nate)
+  - [ ] Collector depression for the series tubes: only the Maquette record's
+        (25 or 26.3 kV) is in reference.py; find the TH1507 series value.
   - [ ] Agree the MUGS-3 tolerance (proposed ±20 %). (Nate)
 
 - [ ] M1 leftovers (not blocking M2):
@@ -104,9 +114,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (`research/figures/closure_map_n2.svg`, data in `closure_map_n2.csv`) with
       Danly & Temkin's Fig. 5 by eye; note any region that differs by more than
       one contour (0.1) [@danly1986generalized]. (Nate: needs the paper's figure)
-- [ ] M6 / R5b: book total energy (kinetic + space-charge potential) at the
-      cavity entrance and exit and in K0; add a test that the kinetic-only and
-      total-energy losses differ by the potential change (MODEL.md §0.7).
+- [x] M6 / R5b: total energy booked in K0 (cavity space-charge potential
+      V_sc I reported as `out_cavity_potential_w`; test that a kinetic-only
+      booking misses exactly that). The entrance/exit potential change of
+      Marti et al. needs a space-charge model along z: post-v1.
 - [ ] Read Badodi et al. 2021 in full (open access) [@badodi2021lumped]; find
       the parameter table for G2.
 - [ ] Danly & Temkin follow-ups (`research/NOTES_DANLY_TEMKIN.md`): set

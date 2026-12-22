@@ -19,6 +19,8 @@ COLUMNS = [
     ("sc_q_diffractive", "Q SC", "%.0f", 1),
     ("sc_eta_el", "η_el SC", "%.3f", 1),
     ("sc_power_rf_w", "P SC [MW]", "%.2f", 1e-6),
+    ("out_power_w", "P out [MW]", "%.2f", 1e-6),
+    ("out_eta_total", "η total", "%.3f", 1),
     ("cavity_frequency_hz", "f [GHz]", "%.3f", 1e-9),
     ("cavity_q_diffractive", "Q_D", "%.0f", 1),
     ("eta_el", "η_el at B", "%.3f", 1),

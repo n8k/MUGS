@@ -135,7 +135,7 @@ def test_neighbour_mode_matches_full_search():
 
 def test_comparison_rows_are_labelled(w7x_result):
     rows = w7x_comparison(w7x_result)
-    assert len(rows) == 12
+    assert len(rows) == 17
     kinds = {r["kind"] for r in rows}
     assert kinds == {"independent check", "self-consistency", "depends on modelled geometry"}
 
@@ -147,7 +147,8 @@ def test_arrays_are_thinned(w7x_result):
 def test_svgs(w7x_result):
     svgs = chain_svgs(w7x_result)
     assert set(svgs) == {"magnet", "beam", "alpha", "coupling", "cavity_profile", "cavity_field",
-                         "efficiency", "start_currents", "selfconsistent_q"}
+                         "efficiency", "start_currents", "selfconsistent_q",
+                         "power_flow", "spent_beam", "window"}
     assert all(s.startswith("<svg") for s in svgs.values())
 
 

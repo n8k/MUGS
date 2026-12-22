@@ -88,14 +88,15 @@ def test_run_w7x_html_and_json(client):
     r = client.get("/run?" + urlencode(W7X))
     assert r.status_code == 200, r.text[:500]
     assert "Comparison with the published W7-X values" in r.text
-    assert r.text.count("<svg") == 9
+    assert r.text.count("<svg") == 12
+    assert "Output and energy balance" in r.text
     assert "self-consistent field, MUGS-3" in r.text
     assert "independent check" in r.text
 
     j = client.get("/api/run?" + urlencode(W7X)).json()
     assert j["cached"] is True  # same inputs as the HTML run
     assert set(j["timings"]) == {"magnet", "beam", "orbit", "modes", "cavity", "interaction",
-                                 "competitors", "selfconsistent", "plots"}
+                                 "competitors", "selfconsistent", "output", "plots"}
     assert j["preset"] == w7x_params().name
     assert j["scalars"]["cavity_frequency_hz"] / 1e9 == pytest.approx(140.201, abs=0.002)
     assert {r["kind"] for r in j["comparison"]} >= {"independent check"}

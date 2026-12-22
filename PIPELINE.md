@@ -106,8 +106,11 @@ Promote: Woodpecker → the commit's pipeline → Promote → `production`, or
 - read-only root, `/tmp` tmpfs (matplotlib cache, forkserver socket), user 65534;
 - `cpus: 2`, `mem_limit: 1g`; one live run at a time, `MUGS_RUN_TIMEOUT=90` s;
 - result records (M5): `/opt/cicd/mugs/<tier>/results` mounted read-only at
-  `/results` (`MUGS_RESULTS_DIR`), filled by `tools/publish_results.sh` as the
-  rrsync-only `mugs-results` user (`mugs-results@elitedesk`);
+  `/results` (`MUGS_RESULTS_DIR`), filled by the `sweep` step of cd.yaml /
+  release.yaml (`tools/ci_sweep.sh`: every `sweeps/*.toml`, recorded points
+  skipped, stale ones pruned, records handed to `mugs-results`) and by hand with
+  `tools/publish_results.sh` as the rrsync-only `mugs-results` user
+  (`mugs-results@elitedesk`);
 - the image's `HEALTHCHECK` (`mugs-web-health` → `/healthz`) is what `--wait`
   waits for; logs to journald (tag `mugs-<tier>`) → Loki; one JSON line per run
   (`"event": "run"`, params hash, stages, seconds, cache hit/miss, outcome).

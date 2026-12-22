@@ -15,13 +15,17 @@ A sweep file is TOML::
 
 Points run in parallel processes (``jobs``). A point whose record already
 exists (same inputs, same chain version) is skipped unless ``force``, so an
-interrupted sweep resumes where it stopped.
+interrupted sweep resumes where it stopped. ``prune_sweep`` removes the records
+of the same sweep (by name) that are no longer among its points, e.g. those of
+an older chain version; records of other sweeps and single runs are kept.
 """
 
 from __future__ import annotations
 
 import itertools
+import json
 import multiprocessing as mp
+import shutil
 import time
 import tomllib
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -31,7 +35,7 @@ from pathlib import Path
 import numpy as np
 
 from .chain import STAGES, GyrotronParams, w7x_params
-from .results import params_from_dict, record_path
+from .results import RECORD_ID, params_from_dict, record_path
 
 PRESETS = {"w7x": w7x_params}
 MAX_POINTS = 10_000
@@ -134,3 +138,32 @@ def run_sweep(sweep: Sweep, out, jobs=1, force=False, log=print, commit=None) ->
                     f"{' ERRORS ' + str(errs) if errs else ''}")
     log(f"done in {time.perf_counter() - t0:.1f} s; {len(failed)} point(s) with stage errors")
     return dict(points=len(points), ran=done, skipped=len(points) - len(todo), failed=failed)
+
+
+def prune_sweep(sweep: Sweep, out, log=print) -> list[str]:
+    """Remove the records under ``out`` that belong to ``sweep`` (same name) but
+    are not among its current points. Returns the removed ids.
+
+    Each record is first renamed to a hidden name, so mugs-web never lists half
+    of one, then deleted."""
+    out = Path(out)
+    keep = {p.digest() for p in sweep.points()}
+    removed = []
+    if not out.is_dir():
+        return removed
+    for entry in sorted(out.iterdir()):
+        if not (entry.is_dir() and RECORD_ID.match(entry.name)) or entry.name in keep:
+            continue
+        try:
+            meta = json.loads((entry / "outputs.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if (meta.get("sweep") or {}).get("name") != sweep.name:
+            continue
+        gone = out / f".{entry.name}.pruned"
+        shutil.rmtree(gone, ignore_errors=True)
+        entry.rename(gone)
+        shutil.rmtree(gone)
+        removed.append(entry.name)
+    log(f"sweep {sweep.name!r}: pruned {len(removed)} record(s) no longer in the sweep")
+    return removed

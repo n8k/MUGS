@@ -1,7 +1,10 @@
 # cd.yaml — deploy the testing tier on the EliteDesk after ci.yaml and image.yaml pass on main.
 #
 # Same contract as cv-mcp, hippo and 321fire: this workflow only writes two files into
-# /opt/cicd/mugs/testing/ and never talks to Docker itself.
+# /opt/cicd/mugs/testing/ and never talks to Docker itself. After the deploy, `sweep`
+# re-runs sweeps/*.toml into /opt/cicd/mugs/testing/results (tools/ci_sweep.sh).
+# A change to a sweep file alone does not trigger this workflow: run the pipeline
+# manually on main (it rebuilds the image for that commit, deploys it and sweeps).
 #   compose.yaml   copied from deploy/compose.yaml
 #   release.env    APP_IMAGE=gitea.local/nate/mugs:<commit sha>
 # mugs-testing-deploy.path (NixOS config repo, hosts/nixos/projects/mugs-pipeline.nix)
@@ -97,3 +100,18 @@ steps:
           echo "--- curl -v:" >&2
           curl -sv --max-time 5 -o /dev/null https://mugs.testing/healthz 2>&1 | grep "^\*" >&2
           exit 1'
+
+  # Re-run the sweeps (sweeps/*.toml) into this tier's results with this commit's
+  # chain: new points and a new chain version are computed, the rest skipped; stale
+  # records of each sweep are pruned (tools/ci_sweep.sh). mugs-web picks the records
+  # up on the next page load.
+  - name: sweep
+    image: alpine:3.22
+    volumes:
+      - /nix:/nix:ro
+      - /opt/cicd/mugs/testing/results:/results
+    environment:
+      <<: *nix_env
+      MUGS_JOBS: "6"
+    commands:
+      - tools/ci_sweep.sh /results

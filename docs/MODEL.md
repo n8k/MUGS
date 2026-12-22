@@ -278,9 +278,9 @@ with reduced models whose fidelity can be raised component by component.
 | 1 | MIG | Eq. 2 | G0 prescribed beam (G1/G2 planned) | — |
 | 2 | Beam tunnel | Eq. 3 | T0 adiabatic transport (done); T1 spreads + space charge planned | M0 |
 | 3 | Cavity | Eq. 4 | cold cavity → fixed-field → self-consistent single mode | M2, M4, M6 |
-| 4 | Q.O. system | Eq. 5 | Q0 ideal converter (stated loss parameters) | M6 |
-| 5 | C.V.D.W. (window) | Eq. 6 | W1 lossy-slab transmission / reflection / absorption | M6 |
-| 6 | Depressed collector | Eq. 7 | not in v1 (MUGS-5); K0 bookkeeping proposed for v1 | post-v1 |
+| 4 | Q.O. system | Eq. 5 | Q0 ideal converter (stated loss parameters) | M6 — done (chain 0.4.0, `converter.py`) |
+| 5 | C.V.D.W. (window) | Eq. 6 | W1 lossy-slab transmission / reflection / absorption | M6 — done (chain 0.4.0, `window.py`) |
+| 6 | Depressed collector | Eq. 7 | K0 bookkeeping in v1 (chain 0.4.0, `collector.py`); K1–K3 post-v1 | K0 done; rest post-v1 |
 | – | Magnet | – | coil fields, flux, field lines | M0 |
 
 ---
@@ -1294,7 +1294,7 @@ with stated (assumed) conversion-efficiency and stray-fraction parameters.
 
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
-| Q0 | Ideal converter | WaveState (mode, f, P) → Gaussian WaveState with fixed conversion efficiency and stray fraction (parameters); spent beam passed through with adiabatic decompression | **v1** (M6; needed for output power and the energy balance). Default parameters from the TH1507U design: about 5 percent losses between uptaper and window, stray radiation 1.65 percent, Gaussian content 99 percent (measured at low power: above 97 percent) [@avramidis_towards15mw] |
+| Q0 | Ideal converter | WaveState (mode, f, P) → Gaussian WaveState with fixed conversion efficiency and stray fraction (parameters); spent beam passed through with adiabatic decompression | **done** (M6, chain 0.4.0, `converter.py`; `research/NOTES_OUTPUT.md`). Default parameters from the TH1507U design: about 5 percent losses between uptaper and window, stray radiation 1.65 percent, Gaussian content 99 percent (measured at low power: above 97 percent) [@avramidis_towards15mw] |
 | Q1 | Geometric-optics launcher | mode, launcher radius → Brillouin angle and length, caustic, cut geometry, beam direction | post-v1 (good learning step; small) |
 | Q2 | Gaussian-beam optics through mirrors | launcher beam estimate, mirror curvatures and distances → waist size and position at the window; ohmic loading estimates | post-v1 |
 | Q3 | Physical-optics launcher + mirrors | wall perturbation and mirror surfaces → full field, Gaussian content, stray fraction | post-v1, heavy (EliteDesk); possibly never |
@@ -1472,7 +1472,7 @@ absorption); its temperature and stresses (W2) come later.
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
 | W0 | Ideal window | WaveState → same WaveState (T = 1) | post-v1 placeholder |
-| W1 | Lossy dielectric slab (transfer matrix) | f, P, d, ε_r, tan δ → R, T, A; P_abs; reflected WaveState | **v1** (M6); small, can be built any time (good learning step) |
+| W1 | Lossy dielectric slab (transfer matrix) | f, P, d, ε_r, tan δ → R, T, A; P_abs; reflected WaveState | **done** (M6, chain 0.4.0, `window.py`): reproduces §5.2a's worked numbers and KIT's 0.1 % worst case (`research/NOTES_OUTPUT.md`) |
 | W2 | W1 + radial thermal model + analytic stresses | + coolant, beam radius, κ(T), tan δ(T) → T(r, t), ΔT, σ_thermal, σ_pressure | post-v1 |
 | W3 | Finite-element thermo-mechanics, oblique / non-Gaussian beam | full geometry → detailed stress | post-v1, likely external tools; probably never |
 
@@ -1641,7 +1641,7 @@ Notes:
 
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
-| K0 | Energy bookkeeping | spent-beam energy distribution (from the cavity ensemble), V_dep → P_rec, P_heat, reflected fraction, η_total; energies booked as **total** (kinetic + space-charge potential at each reference plane, §0.7) | small; **recommended alongside MUGS-3**, because the published W7-X efficiencies include depression |
+| K0 | Energy bookkeeping | spent-beam energy distribution (from the cavity ensemble), V_dep → P_rec, P_heat, reflected fraction, η_total; energies booked as **total** (kinetic + space-charge potential at each reference plane, §0.7) | **done** (M6, chain 0.4.0, `collector.py`): W7-X 5.56 T, 40 A, 26.3 kV: η_total 40.8 % (published 45–50 %), no reflected electron up to 43.5 kV (upper bound; published 33 kV) (`research/NOTES_OUTPUT.md`) |
 | K1 | Flux-surface footprint | spent BeamState, magnet field, collector wall shape, sweep coil currents → impact positions, time-averaged heat-flux profile | post-v1 (reuses MUGS-0 `magnet`) |
 | K2 | Trajectory tracking with depression field | + electrostatic solve (Laplace) → reflections, accurate footprint (Boris pusher from MUGS-0) | post-v1 |
 | K3 | Thermal / fatigue model | + coolant → wall T(t), stress, fatigue estimate under sweeping | post-v1 |
