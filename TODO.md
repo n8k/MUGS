@@ -24,15 +24,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Milestones (next up)
 
-- [~] **M5 result records + EliteDesk batch:** done on testing 2026-12-22;
-      production left.
-  - [ ] Promote `main` to production, then publish the records there:
-        `tools/publish_results.sh production ~/mugs-results` on the EliteDesk,
-        and check mugs.production/results. (Nate)
-  - [ ] Approve the M5 changes to `docs/PROJECT.md` and `docs/ARCHITECTURE.md`. (Nate)
-  - [ ] The #50 merge (9af0199) started no Woodpecker pipeline (the NixOS
-        merge a minute earlier did); testing needed a manual run. Check the
-        Gitea mirror / webhook if it happens again. (Nate)
+- [ ] Watch for missed pipelines: the #50 merge (9af0199) started no
+      Woodpecker pipeline (the NixOS merge a minute earlier did) and testing
+      needed a manual run. Check the Gitea mirror / webhook if it happens
+      again. (Nate)
 
 - [ ] M1 leftovers (not blocking M2):
   - [ ] Clone the Gitea mirror to `/opt/cicd/mugs/repo`, if the pipeline-factory
@@ -249,8 +244,8 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
-- [x] 2026-12-22 — **M5 result records + EliteDesk batch** (MUGS #50, NixOS
-      #194). PROJECT.md done-criteria met on testing:
+- [x] 2026-12-22 — **M5 result records + EliteDesk batch** (MUGS #50, #51,
+      NixOS #194). All PROJECT.md done-criteria met; docs approved 2026-12-22:
   - [x] The chain runner writes result records (`src/mugs/results.py`:
         `params.toml`, `outputs.json`, `arrays.npz`, SVGs; id = input digest
         including the chain version); CLI `python -m mugs run|sweep|list`;
@@ -259,8 +254,8 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
         65 points (B 5.54–5.78 T × I 20–60 A), `--jobs 6`, 25.0 s (about 2.1 s a
         point), no stage errors.
   - [x] Published with `tools/publish_results.sh` (rsync as `mugs-results`,
-        rrsync-only key) and listed on mugs.testing/results as one 65-row table,
-        each row opening its record page.
+        rrsync-only key) and listed on `/results` in testing and production
+        as one 65-row table, each row opening its record page.
   - [x] Finding from the sweep: at the W7-X point (5.56 T, 40 A) the fixed-field
         model gives η_el = 0, because the soft-excitation start current there is
         242 A; the best η_el (0.279) is at 5.616 T. The real operating point is

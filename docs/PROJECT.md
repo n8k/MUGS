@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-12-20; M5 transport decision (2026-12-21) awaiting approval
+Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22
 
 ## Summary
 
@@ -117,8 +117,8 @@ mugs-web | python | yes | imports the mugs library directly
 | M1 | Foundations | Done 2026-12-15: flake devShells (`default`, `ci`) work; Woodpecker CI runs `pytest` green from the Gitea mirror (PR #2); docs/ and research/ in repo |
 | M2 | MUGS-1 cold cavity | Done 2026-12-15: tapered-profile eigenmode solver (PR #4), 12 tests incl. uniform-waveguide and closed-cavity limits; published TH1507 profile gives 140.201 GHz, Q = 854 vs published 140.3 GHz, 855; sensitivity to uptaper shape, corner rounding and radius in README |
 | M3 | mugs-web v0 | Done 2026-12-19: deployed to testing and production on the Pi; runs MUGS-0 + MUGS-1 live from a form; health endpoint probed by Prometheus; inputs validated with bounds |
-| M4 | MUGS-2 fixed-field interaction | Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces the Danly & Temkin 2nd-harmonic peak: η⊥ = 0.72 at F = 0.22, μ = 16.0 after optimising over Δ, within ±0.01 (tolerance an assumption) [@danly1986generalized]; their 3rd–5th-harmonic peaks pass as extra checks; W7-X field profile from M2 gives a plausible efficiency; start-current curves (R18) for the W7-X mode and neighbours reproduce Danly & Temkin's Eq. 20 curve for a Gaussian profile; added to mugs-web |
-| M5 | Result records + EliteDesk batch | Chain runner writes result records; a sweep runs in batch on the EliteDesk; mugs-web lists and displays precomputed results |
+| M4 | MUGS-2 fixed-field interaction | Done 2026-12-21 (PRs #31–#33, #45): n = 2 peak η⊥ 0.714 vs 0.72, n = 3–5 within 0.01; numeric I_ST matches Eq. 17 to 1e-3; interaction and competitors stages in the chain and on mugs-web. Criteria: Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces the Danly & Temkin 2nd-harmonic peak: η⊥ = 0.72 at F = 0.22, μ = 16.0 after optimising over Δ, within ±0.01 (tolerance an assumption) [@danly1986generalized]; their 3rd–5th-harmonic peaks pass as extra checks; W7-X field profile from M2 gives a plausible efficiency; start-current curves (R18) for the W7-X mode and neighbours reproduce Danly & Temkin's Eq. 20 curve for a Gaussian profile; added to mugs-web |
+| M5 | Result records + EliteDesk batch | Done 2026-12-22 (MUGS #50, NixOS #194): `python -m mugs sweep` writes result records; a 65-point field × current sweep ran on the EliteDesk in 25 s (6 jobs); rsync-published and listed on mugs-web `/results` in testing and production |
 | M6 | MUGS-3 self-consistent single mode + Q0 converter + W1 window + K0 collector bookkeeping (v1 done) | W7-X run within the agreed tolerance (see Open questions) on self-consistent Q (1100), RF power and electronic efficiency; output power after Q0 + W1 ≈ 1 MW; K0 gives total efficiency ≈ 45–50 % at 26.3–33 kV depression from MUGS's own output power; energy balance closes; gap explained in docs; added to mugs-web |
 
 Post-v1 candidates (not committed), with MODEL.md levels: MUGS-4 multimode/mode
