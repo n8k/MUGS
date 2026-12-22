@@ -147,10 +147,23 @@ for the operating mode.
 
 ## Next
 
-- ~~Chain stage and mugs-web panel~~ done (chain 0.3.0): the entered B with
-  128 electrons and 5 steps per unit ζ (same state as 10 to 4 digits; energy
-  balance 4e-6), then the branch through it on the interaction stage's B
-  spacing (14.6 mT for W7-X) with 64 electrons, a linear predictor, at most 8
-  Newton steps, stopping where the branch ends or η_el < 0.02. 4.7 s here.
+- ~~Chain stage and mugs-web panel~~ done (chain 0.3.0, sped up in 0.3.1).
+  First Pi run of 0.3.0: the stage took 36 s, 7.6× its 4.7 s here, not 3×.
+  What a solve costs is the number of *sequential* shots: a shot is ~100-300
+  RK4 steps of NumPy calls on arrays of a few hundred elements, so its time is
+  per-call overhead, nearly independent of the batch size and the electron
+  count, and the Pi's per-call overhead is relatively worse. 0.3.1 cuts the
+  shots and their length:
+  - Newton shoots each trial point together with its two Jacobian columns,
+    so an accepted step carries the next Jacobian: one shot per step, not two.
+  - The diagnostic shot for the solved states is batched, and the wall-loss
+    integral is skipped in Newton shots.
+  - `branch()`: continuation on every 2nd point of the interaction grid
+    (down and up in one batch, extrapolated and plain guesses in one batch),
+    then the points in between in one batched solve from interpolated
+    guesses. Same states as point-by-point continuation (test).
+  - 3 RK4 steps per unit ζ instead of 5: η_el within 3e-4, Q within 5 of 10
+    steps; energy balance 1.5e-4 (4e-6 at 5). 128 electrons throughout.
+  W7-X stage: 4.7 s → 1.15 s here (211 → 54 shots).
 - Q0 converter, W1 window, K0 collector, then the whole-tube energy balance
   (R5a–R5d), and agreeing the tolerance.

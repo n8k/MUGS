@@ -68,15 +68,15 @@ def test_w7x_interaction_stage(w7x_result):
 
 
 def test_w7x_selfconsistent_stage(w7x_result):
-    # MUGS-3 in the chain: same state as tests/test_mugs3.py (5 RK4 steps per
-    # unit ζ here, 10 there: identical to 4 digits).
+    # MUGS-3 in the chain: same state as tests/test_mugs3.py (3 RK4 steps per
+    # unit ζ here, 10 there: η_el within 3e-4, Q within 5).
     s, a = w7x_result.scalars, w7x_result.arrays
     assert s["sc_converged"] == 1
     assert s["sc_frequency_hz"] / 1e9 == pytest.approx(140.245, abs=0.005)
     assert s["sc_eta_el"] == pytest.approx(0.317, abs=0.01)
     assert s["sc_power_rf_w"] / 1e6 == pytest.approx(0.955, abs=0.04)
     assert s["sc_q_diffractive"] == pytest.approx(1238, abs=40)
-    assert s["sc_energy_error"] < 1e-4
+    assert s["sc_energy_error"] < 1e-3   # 1.5e-4 at 3 steps per unit ζ, 4e-6 at 5
     # the branch: ends below ~5.54 T (best η_el there), followed up until η_el < 0.02
     assert s["sc_branch_ends_below"] == 1
     assert 5.53 <= s["sc_branch_b_min"] <= 5.56

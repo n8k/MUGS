@@ -97,3 +97,19 @@ def test_normalisation_matches_mugs2_for_the_same_profile():
     per_amp = it.normalised_current(1.0, q_t, beam.gamma, beam.beta_perp, 2 * np.pi / k0,
                                     l_eff, 1, cp.coupling)
     assert cur[0] == pytest.approx(1 / (g * per_amp), rel=0.01)  # measured 7e-4
+
+
+def test_branch_fill_matches_continuation(w7x):
+    # branch(): continuation on every 2nd point, the rest in one batch, gives
+    # the same states as continuation on every point.
+    beam, mode, s = w7x
+    st, _ = sc.setup(beam, mode)
+    step = 0.01
+    full = sc.follow(st, s, s.b_t + step * np.arange(1, 7), tol=1e-9)
+    states, ends_below = sc.branch(st, s, step, s.b_t - 0.005, s.b_t + 6 * step + 1e-9,
+                                   every=2, tol=1e-9)
+    assert not ends_below and len(states) == 7
+    for a, b in zip(full, states[1:]):
+        assert b.b_t == pytest.approx(a.b_t)
+        assert b.frequency_hz == pytest.approx(a.frequency_hz, rel=1e-9)
+        assert b.eta_el == pytest.approx(a.eta_el, abs=1e-6)
