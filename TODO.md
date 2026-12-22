@@ -47,11 +47,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         comparison rows, Q/frequency plot, self-consistent profile and branch
         on the existing plots; mugs-web section; record table columns; sweep
         file includes the stage.
-  - [x] 0.3.0 on the Pi: stage 36 s, run 98 s. 0.3.1 cuts the stage from
-        4.7 s to 1.15 s here (one shot per Newton step, batched fill of the
-        branch, 3 RK4 steps per unit ζ; NOTES_MUGS3.md).
-  - [ ] Time an uncached W7-X run on the Pi with chain 0.3.1, Pi idle (no CI
-        build), a minute after the deploy. Expect the stage at 6-9 s. (Nate)
+  - [x] 0.3.0 on the Pi (under heavy load): stage 36 s, run 98 s. 0.3.1
+        cuts the stage from 4.7 s to 1.15 s here (one shot per Newton step,
+        batched fill of the branch, 3 RK4 steps per unit ζ; NOTES_MUGS3.md).
+  - [x] 2026-12-22 — mugs-web moved to the EliteDesk (x86_64, PR #57).
+        Uncached W7-X run on mugs.testing with 0.3.1: 3.9 s, of which
+        selfconsistent 0.97 s, cavity 0.78, orbit 0.66, plots 0.55,
+        interaction 0.53 (0.3.0 there: 7.5 s, stage 4.6 s).
   - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.3.1 and publish to
         both tiers with `--delete` (older records are stale). (Nate)
   - [ ] Revisit M4's fixed-profile start currents (R18): self-consistently the
