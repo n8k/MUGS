@@ -167,11 +167,113 @@ gyrotron's α before space-charge neutralisation at about **1.45**
 short-pulse 1.15 MW above. The prototype's 11.7 s pulse would be partly
 neutralised: a lower α, and a cavity energy closer to the cathode voltage.
 
+## Input sensitivity (step 3)
+
+`mugs validate --sensitivity` (about 3 min on 4 cores): one input at a time
+at each reference point, MUGS at its branch maximum. Percent change in
+P_out per step, (P₊ − P₋) / 2P₀:
+
+| Point | α ±0.05 | r_beam ±0.1 mm | L ±0.5 mm | input taper ±0.5° | output taper ±0.5° | input rounding ±2 mm | output rounding ±2 mm | 60 % neutr. | 100 % neutr. |
+|---|---|---|---|---|---|---|---|---|---|
+| Maquette | +7.9 | −1.1 | +5.4 | −4.1 | −1.7 | −4.9 | −8.5 | −10.7 | −17.9 |
+| Prototype | +7.7 | −0.8 | +5.0 | −4.0 | −1.7 | −2.3 | −7.9 | −10.8 | −18.5 |
+| KIT 30 A | +10.6 | −1.6 | +7.9 | −6.3 | −1.8 | −4.0 | −13.0 | −11.7 | −19.8 |
+| KIT 35 A | +8.8 | −1.1 | +6.4 | −4.9 | −1.6 | −3.2 | −10.3 | −11.3 | −19.0 |
+| KIT 45 A | +6.3 | −0.7 | +4.2 | −3.2 | −1.4 | −2.0 | −8.1 | −10.5 | −18.5 |
+| KIT 49 A | +6.7 | −0.6 | +4.2 | −3.0 | −1.9 | −1.8 | −6.7 | −11.0 | −18.6 |
+
+Neutralisation removes that fraction of V_sc and keeps p⊥ (the gun fixes
+it), so α falls ([@kalaria2017phd] Sec. 4.2.1).
+
+- **The cavity shape matters as much as α** at the branch maximum. The
+  midsection length and the output rounding each move P_out 5–13 % per
+  step, and the W7-X profile is not published (MUGS's is a reconstruction).
+- **Every input is nearly common-mode.** Each moves all points in the same
+  direction, larger at low current. So none of them explains the Maquette
+  and the prototype pulling in opposite directions, or KIT's curve being
+  steeper than MUGS's.
+- **Neutralisation lowers P_out a lot** (−11 % at 60 %), because α falls
+  faster than the energy rises.
+
+**α that reproduces each point** (V_sc follows α; `fit_alpha_w7x`):
+
+| Point | Maquette (84 kV) | Prototype (80.1 kV) | KIT 30 A | 35 A | 45 A | 49 A |
+|---|---|---|---|---|---|---|
+| α | 1.388 | 1.255 | 1.298 | 1.294 | 1.324 | 1.371 |
+
+- **KIT's curve is a calculation at fixed α ≈ 1.30** at 30–35 A, the value
+  KIT's own W7-X test case uses (App. A.5, below). Its high-current points
+  would need α rising with current, which a gun doesn't do (gun space charge
+  lowers α at higher current). Its conditions stay open.
+- **The measured points differ by 0.13 in α, in the direction a diode gun
+  predicts.**
+
+### The reconstructed cavity against four codes on the real one
+
+Kalaria's thesis, App. A.5 (Table A.4, Fig. A.10a), compares velocity-spread
+models on a W7-X test case. KIT's EURIDICE and SPC's TWANG codes run on KIT's
+real cavity:
+- TE₋28,8 (co-rotating), constant 5.59 T;
+- 80 keV, 40 A, α 1.3, beam radius 10.1 mm, σ 1.4e7 S/m.
+
+At zero spread the codes give (read from the figure, ±5 kW):
+- EURIDICE and EURIDICE quasi-PIC 1020 kW;
+- TWANG-PIC 1012 kW;
+- TWANG 1005 kW.
+
+Their own spread is 1.5 %.
+
+- **MUGS-3 on its reconstructed cavity gives 1027 kW**: +0.7 % against
+  EURIDICE, +2.2 % against TWANG. "80 keV" has to be the cavity energy:
+  with 5.7 kV less MUGS gives 0.66 MW, far from all four codes.
+- At this fixed field, the same shape steps as above move P_out by
+  −3.7 to +1.4 % (L ±0.5 mm), and −7.8 to +2.0 % (output rounding ±2 mm).
+  So the reconstruction is consistent with the real cavity, to within about
+  one step of either parameter.
+- ±5 mT of field moves it ±2.3 %.
+
+**So the W7-X model is not where the 10 % comes from.** With the inputs
+stated, MUGS's W7-X chain agrees with the established codes to 1–2 %.
+
+### α from the diode gun, not fitted
+
+The TH1507 has a diode gun. With fixed coils the cathode field scales with
+the voltage, and so does p⊥ at the cathode. The adiabatic invariant carries
+that into the cavity. Pinning α 1.3 at the design point (81 kV, 40 A), with
+V_sc iterated (`validate.diode_alpha`):
+
+| Point | α | V_sc | P_out MUGS | measured | dev | σ |
+|---|---|---|---|---|---|---|
+| Maquette (84 kV, 40 A) | 1.359 | 5.74 kV | 1.113 MW | 1.15 ± 0.06 | −3.2 % | −0.6 |
+| Prototype (80.1 kV, 41 A) | 1.287 | 5.81 kV | 1.015 MW | 0.97 ± 0.05 | +4.6 % | +0.9 |
+
+- **Both measured points are within 1σ** with no fitted parameter, against
+  −10.5 % and +6.6 % at fixed α. The spread between them shrinks from 17
+  points to 8.
+- The remaining 8 points between them are inside the two measurements'
+  combined ±7 %. The prototype's 11.7 s pulse is partly neutralised, which
+  at 60 % would move it to about −7 %. The neutralised fraction isn't
+  published.
+- This is an input model, not a change to the chain: `mugs validate` prints
+  both. Whether the chain should switch is in TODO.md.
+
+## Where validation stands
+
+| Test | Inputs stated | Deviation |
+|---|---|---|
+| KIT 236 GHz design, Table 2.8 | all | +0.0 % |
+| KIT 236 GHz design, Fig. 2.6 | all | −1.9 % |
+| W7-X test case, 4 codes | all but the cavity shape | +0.7 to +2.2 % |
+| W7-X measured, diode-gun α | V, I, V_dep; α scaled from the design point | −3.2 %, +4.6 % (< 1σ) |
+| KIT W7-X P(I) curve | I only | +0.2 to −7.5 % (open) |
+
+The physics agrees with established codes to 2 % wherever every input is
+stated. The measurements are reproduced within their ±5 % once α follows
+the gun. The measurement uncertainty is now the limit, not MUGS.
+
 ## Next
 
-- Sensitivity sweep over α, beam radius and the cavity's unpublished shape
-  (step 3 of the plan), now with α ≈ 1.45 (short pulse) and the
-  neutralisation as the first candidates.
+- KIT's P(I) curve at 45–49 A: its conditions (B, α, V) are not stated.
 - The Fig. 2.6 gap (1.9 %): check the cold-cavity frequency against KIT's
   CAVITY, and the field it implies.
 - α per operating point: from a gun simulation (needs the MIG geometry, not
