@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22; **M7 (R19–R23, 2026-12-22): Draft, awaiting approval**
+Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22; M7 (R19–R23, 2026-12-22) approved 2026-12-22
 
 ## Summary
 
@@ -103,9 +103,9 @@ building.
 | R16 | Every cited source is an entry in `docs/references.bib` with a `mugs_status`; documents and code cite by key; a test fails on unknown keys | must | Decision 2026-12-14 |
 | R17 | Module code holds no tube-specific numbers: a tube is a parameter set in `reference.py` plus clearly named builder functions (e.g. the W7-X cavity builder); modules take geometry, mode, field and beam values as inputs | must | Decision 2026-12-17 (G7: other gyrotrons) |
 | R19 | M7 coaxial cold cavity (C1-coax): TE modes of a coaxial cavity with a tapered, optionally corrugated insert (surface-impedance model) → eigenvalue, frequency, diffractive and ohmic Q, coupling; coaxial limiting current and voltage depression. Checked against Rześnicki 2007 App. A.1 (insert-sensitive modes) and Franck 2017 Table 3.1 [@rzesnicki2007fzka7299; @franck2017coaxdemo] | must (M7) | Chat 2026-12-22 |
-| R20 | Catalogue presets: tube parameter sets are read from `data/gyrotrons.toml`; an entry is offered as a preset only when every chain input is either published or a stated default, and each defaulted input is listed as assumed wherever the preset is shown | must (M7) | Chat 2026-12-22 |
+| R20 | Catalogue presets: tube parameter sets are read from `data/gyrotrons.toml`. A tube is offered only if everything at the cavity is published (voltage, current, pitch factor with a known convention, converted to MUGS's, beam radius, cavity field, mode, full cavity profile). Every input is shown as **published** (cited), **derived** (stated formula from published inputs: space-charge depression from the voltage-depression formula, coaxial form for coaxial tubes; window thickness as the nearest half-wavelength multiple for diamond at the operating frequency; gun field from a magnetic compression of 24 when unpublished) or **assumed** (cathode-to-cavity distance 350 mm, converter loss and stray fractions), with the outputs each one affects. An unpublished collector depression is not invented: the run uses no depression and reports the highest depression without reflected electrons | must (M7) | Chat 2026-12-22, decisions 2026-12-23 |
 | R21 | mugs-web: a drop-down of the catalogue presets replaces "Reset to W7-X", labelled measured / design / mixed, with the assumed inputs and sources shown | must (M7) | Chat 2026-12-22 |
-| R22 | mugs-web: every run shows a schematic of the tube drawn from its parameters: gun type (diode/triode), magnet field profile, beam, cavity profile with tapers and smoothing to scale (hollow or coaxial insert, insert offset when given), output coupling (radial with internal mirrors, or axial), window, collector (number of depressed stages), annotated with the run's key values and stage losses. Drawn generically from numbers, never traced from or styled after published figures | should (M7) | Chat 2026-12-22 |
+| R22 | mugs-web: every run shows a schematic of the tube drawn from its parameters: gun type (diode/triode), magnet field profile, beam, cavity profile with tapers and smoothing to scale, asymmetric tapers included (hollow or coaxial insert; insert offset or tilt and beam offset drawn when a source gives them [@dumbrajs1997insert; @mondal2023insert]), output coupling (radial with internal mirrors, or axial), window, collector (number of depressed stages), annotated with the run's key values and stage losses. Drawn generically from numbers, never traced from or styled after published figures | should (M7) | Chat 2026-12-22 |
 | R23 | Run-time statements on mugs-web are measured on the serving host (median of recent runs), not fixed text | must | Chat 2026-12-22 |
 | R18 | Start currents: I_ST vs beam voltage or magnetic field for the operating mode and its neighbours, from the C1 field profile and C0 coupling (as EURIDICE's Istart) [@avramides2012euridice]; checked against Danly & Temkin Eq. 17 and the universal curve Eq. 20 / Fig. 12 [@danly1986generalized] | should | Decision 2026-12-18 |
 
@@ -126,13 +126,17 @@ mugs-web | python | yes | imports the mugs library directly
 | M5 | Result records + EliteDesk batch | Done 2026-12-22 (MUGS #50, NixOS #194): `python -m mugs sweep` writes result records; a 65-point field × current sweep ran on the EliteDesk in 25 s (6 jobs); rsync-published and listed on mugs-web `/results` in testing and production |
 | M6 | MUGS-3 self-consistent single mode + Q0 converter + W1 window + K0 collector bookkeeping (v1 done) | W7-X run within the agreed tolerance (see Open questions) on self-consistent Q (1100), RF power and electronic efficiency; output power after Q0 + W1 ≈ 1 MW; K0 gives total efficiency ≈ 45–50 % at 26.3–33 kV depression from MUGS's own output power; energy balance closes; gap explained in docs; added to mugs-web |
 
-| M7 | v1.1: coaxial cavity, catalogue presets, tube schematic (draft, after M6) | (1) R19: the coaxial solver reproduces the eigenvalues of Rześnicki App. A.1 for modes whose caustic lies within about 2 mm of the insert to 0.1 % and their diffractive Q to 5 %, and Franck Table 3.1 (SIM column) to 0.1 % (tolerances proposed, to be agreed); the two published coaxial operating points (`fzk-coax-170`, `kit-demo-238`) run through the chain. (2) R20–R21: mugs-web lists every complete catalogue entry (today W7-X TH1507, Iatrou EU 170 GHz, Kalaria 236 GHz; plus the two coaxial tubes with R19), each run page names its assumed inputs. (3) R22: every run page shows the schematic, and tests check it for one hollow and one coaxial tube. (4) R23: the run-time sentence is measured (done in the M7-draft PR) |
+| M7 | v1.1: coaxial cavity, catalogue presets, tube schematic (after M6) | (1) R19: the coaxial solver reproduces the eigenvalues of Rześnicki App. A.1 for modes whose caustic lies within about 2 mm of the insert to 0.1 % and their diffractive Q to 5 %, and Franck Table 3.1 (SIM column) to 0.1 % (tolerances agreed 2026-12-22); the two published coaxial operating points (`fzk-coax-170`, `kit-demo-238`) run through the chain. (2) R20–R21: mugs-web lists every complete catalogue entry (today W7-X TH1507, Iatrou EU 170 GHz, Kalaria 236 GHz; plus the two coaxial tubes with R19), each run page names its assumed inputs. (3) R22: every run page shows the schematic, and tests check it for one hollow and one coaxial tube. (4) R23: the run-time sentence is measured (done in the M7-draft PR) |
 
 Post-v1 candidates (not committed), with MODEL.md levels: MUGS-4 multimode/mode
 competition (C4); thermal drift loop (C5); gun models (G1–G2); beam-tunnel
 spreads and space charge (T1); collector footprint and thermal (K1–K3);
 Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
-`mig` module (G1–G3, sweeps); ML surrogates.
+`mig` module (G1–G3, sweeps); ML surrogates; effects of beam and insert
+misalignment on frequency, losses and voltage depression [@dumbrajs1994eccentricity;
+@dumbrajs1997insert; @mondal2023insert; @franck2017coaxdemo]; non-circular
+cavities (azimuthally asymmetric or rippled walls, coupled azimuthal harmonics),
+after M7.
 
 ## Delivery
 
@@ -177,11 +181,6 @@ Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
 - Should the EliteDesk become a second Woodpecker agent (x86_64) for heavy CI
   jobs? (Post-M5.)
 - Whether to contact the PoliTo group and/or Tsukuba PRC / QST, and when. (Nate)
-- M7 tolerances for the coaxial solver (proposed: eigenvalue 0.1 %, Q 5 %), and
-  which defaults are acceptable for missing gun-side inputs (gun field,
-  cathode-to-cavity distance) in presets. (Nate)
-- What "asymmetric" should cover in the schematic: an offset (misaligned)
-  insert only, or also non-circular cavities. (Nate)
 
 ## Decisions
 
@@ -205,7 +204,10 @@ Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
 | 2026-12-21 | Result records reach the Pi by rsync over SSH into `/opt/cicd/mugs/<tier>/results/`, mounted read-only into mugs-web; a restricted `mugs-results` user may only run rrsync there | Keeps git small (a record is ~130 kB, sweeps are tens to hundreds of records); records appear without a deploy; the directory is already backed up by Borg | Commit curated records to the repo (baked into the image); both; Syncthing |
 | 2026-12-22 | CI runs the sweeps in `sweeps/` into each tier's results after its deploy or promotion (`sweep` step, `tools/ci_sweep.sh`), pruning each sweep's stale records | Records follow the deployed chain version without a manual run and publish; recorded points are skipped, so a deploy that keeps the chain costs seconds | Manual sweep and `publish_results.sh` (kept for other sweeps); a scheduled job |
 | 2026-12-22 | mugs-web (both tiers) moves from the Pi to the EliteDesk; names stay on the Pi's nginx; image becomes x86_64; results publish to `mugs-results@elitedesk` | Pi offload (NixOS repo plan); live runs get faster; results are produced on the EliteDesk anyway | Stay on the Pi |
-| 2026-12-22 | (Draft) M7 after v1: coaxial cold cavity, catalogue-driven presets and a generated tube schematic; the run-time sentence becomes a measured value now | The literature read 2026-12-21 gives the coaxial theory (Franck Annex B, open licence) and check data (Rześnicki App. A.1, Franck Table 3.1), and five catalogue entries with complete cavity data; mugs-web moved to the EliteDesk, so the fixed "10–30 s on the Pi" became wrong | Coaxial interaction (self-consistent) in M7 too: only if MUGS-3 extends cheaply; drawings traced from papers: copyright, and not generic |
+| 2026-12-22 | M7 after v1: coaxial cold cavity, catalogue-driven presets and a generated tube schematic; the run-time sentence becomes a measured value now | The literature read 2026-12-21 gives the coaxial theory (Franck Annex B, open licence) and check data (Rześnicki App. A.1, Franck Table 3.1), and five catalogue entries with complete cavity data; mugs-web moved to the EliteDesk, so the fixed "10–30 s on the Pi" became wrong | Coaxial interaction (self-consistent) in M7 too: only if MUGS-3 extends cheaply; drawings traced from papers: copyright, and not generic |
+| 2026-12-23 | Preset inputs: published / derived / assumed, as in R20; only tubes with everything at the cavity published are presets | Gun field and cathode distance only feed the illustrative magnet and the gun-to-cavity beam plots, not the cavity, interaction or output results; space-charge depression does affect results, so it is computed, not defaulted; published compressions cluster at 23.5-25.7 (W7-X, QST at four frequencies) | Defaulting depression; inventing collector voltages; offering tubes with guessed cavity data |
+| 2026-12-22 | M7 coaxial-solver tolerances: eigenvalue 0.1 %, diffractive Q 5 % | Proposed with the M7 draft; accepted by Nate | – |
+| 2026-12-22 | "Asymmetric" in M7 means misalignment (offset or tilted insert, offset beam), drawn when a source gives it; asymmetric tapers are already drawn to scale; non-circular cavities come after M7 | A literature check found misalignment is the practical, well-studied case and applies to catalogue tubes (Dumbrajs & Pavelyev 1997 treat `fzk-coax-140`); non-circular cavities need a coupled-azimuthal-harmonics solver and no catalogue tube uses one | Non-circular cavities in M7 |
 | 2026-12-18 | Start currents added to M4 as a should requirement (R18); operating-mode selection stays post-v1 | Small linear calculation on C0 + C1; shows I_MIN, the soft/hard-excitation boundary and which neighbouring modes could start first, before C4; published check available. Mode selection only matters for new tubes (G7) | Leave both gaps; add both to v1 |
 | 2026-12-17 | M4's published target is the Danly & Temkin 2nd-harmonic peak (η⊥ = 0.72 at F = 0.22, μ = 16.0), harmonics 3–5 as extra checks | An exact, published, solver-only check independent of the W7-X data; the paper fully specifies the method (RK4, ±√3·μ/2 limits, 32 phases, Δ optimised) | An unnamed "published curve"; W7-X data only |
 | 2026-12-17 | Other gyrotrons as a post-v1 goal (G7); no tube-specific numbers in module code (R17); coaxial cavities, triode guns, multi-stage collectors and multi-mode operation tracked as future capabilities, designed when the literature covers them | The modules are already general (W7-X appears only in `reference.py` and two builder functions); cheap to keep it that way now, costly to undo later | Keep MUGS W7-X-only; design all tube types up front |
