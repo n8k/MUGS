@@ -309,8 +309,8 @@ def _state(st, b_t, omega, eps, res, iters, tol):
         eta_perp=eta, eta_el=el if ok else 0.0, power_rf_w=p_rf if ok else 0.0,
         power_diffracted_w=p_rf * flux / lost if ok else 0.0,
         power_ohmic_w=p_rf * ohm / lost if ok else 0.0,
-        q_diffractive=k0s * stored / flux if ok and flux > 0 else np.inf,
-        q_total=k0s * stored / lost if ok else np.inf,
+        q_diffractive=float(k0s * stored / flux) if ok and flux > 0 else np.inf,
+        q_total=float(k0s * stored / lost) if ok else np.inf,
         field_peak=float(abs(A).max()),
         energy_error=float(abs(bal - lost) / max(abs(bal), 1e-300)),
         residual=float(res), iterations=int(iters),
@@ -360,19 +360,29 @@ def solve(beam: Beam, mode, b_t, n=1, rotation="co", guess=None, **kw) -> Steady
     return solve_many(st, [b_t], g, **kw)[0]
 
 
-def follow(st: Setup, start: SteadyState, b_values, **kw) -> list[SteadyState]:
-    """Continuation in B from a converged state: each solve starts from the last.
+def follow(st: Setup, start: SteadyState, b_values, stop=None, **kw) -> list[SteadyState]:
+    """Continuation in B from a converged state: each solve starts from a linear
+    extrapolation of the last two (frequency, ln ε), or from the last one.
 
     Stops at the first B without a steady state (the end of the branch), whose
-    failed attempt is the last entry.
+    failed attempt is the last entry, or after a state for which ``stop(state)``
+    is true (e.g. η_el too small to matter).
     """
-    out, g = [], (start.frequency_hz, start.eps)
+    out, prev = [], [(start.b_t, start.frequency_hz, np.log(start.eps))]
     for b in b_values:
+        if len(prev) >= 2:
+            (b1, f1, l1), (b2, f2, l2) = prev[-2], prev[-1]
+            w = (b - b2) / (b2 - b1)
+            g = (f2 + w * (f2 - f1), np.exp(l2 + w * (l2 - l1)))
+        else:
+            g = (prev[-1][1], np.exp(prev[-1][2]))
         s = solve_many(st, [b], [g], **kw)[0]
+        if not s.converged and len(prev) >= 2:           # extrapolation overshot: plain retry
+            s = solve_many(st, [b], [(prev[-1][1], np.exp(prev[-1][2]))], **kw)[0]
         out.append(s)
-        if not s.converged:
+        if not s.converged or (stop is not None and stop(s)):
             break
-        g = (s.frequency_hz, s.eps)
+        prev.append((s.b_t, s.frequency_hz, np.log(s.eps)))
     return out
 
 

@@ -7,7 +7,7 @@ cache, text layout) and NumPy's first-call costs once instead of per run.
 
 import numpy as np
 
-from mugs import chain, interaction, plots  # noqa: F401
+from mugs import chain, interaction, plots, selfconsistent  # noqa: F401
 
 _fig = plots.plt.figure(figsize=(1, 1))
 _fig.gca().plot([0, 1], [0, 1])

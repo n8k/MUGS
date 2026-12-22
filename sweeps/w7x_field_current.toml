@@ -4,7 +4,7 @@
 #   nix run .#mugs-cli -- sweep sweeps/w7x_field_current.toml --out results --jobs 6
 name = "W7-X: cavity field and beam current"
 preset = "w7x"
-stages = ["modes", "cavity", "interaction", "competitors"]
+stages = ["modes", "cavity", "interaction", "competitors", "selfconsistent"]
 
 [axes]
 b_cavity_t = { start = 5.54, stop = 5.78, num = 13 }

@@ -15,6 +15,10 @@ from mugs.results import RECORD_ID, Record, read_record
 
 # Key outputs shown in the tables, in this order: (scalar, heading, format, scale)
 COLUMNS = [
+    ("sc_frequency_hz", "f SC [GHz]", "%.3f", 1e-9),
+    ("sc_q_diffractive", "Q SC", "%.0f", 1),
+    ("sc_eta_el", "η_el SC", "%.3f", 1),
+    ("sc_power_rf_w", "P SC [MW]", "%.2f", 1e-6),
     ("cavity_frequency_hz", "f [GHz]", "%.3f", 1e-9),
     ("cavity_q_diffractive", "Q_D", "%.0f", 1),
     ("eta_el", "η_el at B", "%.3f", 1),

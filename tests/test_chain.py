@@ -67,6 +67,33 @@ def test_w7x_interaction_stage(w7x_result):
     assert s["min_start_current_a"] < 40
 
 
+def test_w7x_selfconsistent_stage(w7x_result):
+    # MUGS-3 in the chain: same state as tests/test_mugs3.py (5 RK4 steps per
+    # unit ζ here, 10 there: identical to 4 digits).
+    s, a = w7x_result.scalars, w7x_result.arrays
+    assert s["sc_converged"] == 1
+    assert s["sc_frequency_hz"] / 1e9 == pytest.approx(140.245, abs=0.005)
+    assert s["sc_eta_el"] == pytest.approx(0.317, abs=0.01)
+    assert s["sc_power_rf_w"] / 1e6 == pytest.approx(0.955, abs=0.04)
+    assert s["sc_q_diffractive"] == pytest.approx(1238, abs=40)
+    assert s["sc_energy_error"] < 1e-4
+    # the branch: ends below ~5.54 T (best η_el there), followed up until η_el < 0.02
+    assert s["sc_branch_ends_below"] == 1
+    assert 5.53 <= s["sc_branch_b_min"] <= 5.56
+    assert s["sc_best_eta_el"] == pytest.approx(0.35, abs=0.01)
+    assert np.all(np.diff(a["sc_b"]) > 0) and np.all(np.diff(a["sc_frequency_hz"]) > 0)
+    assert a["sc_eta_el"][-2] >= 0.02 and len(a["sc_b"]) >= 10
+    assert "sc_field_abs" in a
+
+
+def test_selfconsistent_no_state_below_start():
+    res = run_chain(GyrotronParams(current_a=5.0), stages=("cavity", "interaction",
+                                                           "selfconsistent"))
+    assert not res.errors
+    assert res.scalars["sc_converged"] == 0 and res.scalars["sc_power_rf_w"] == 0
+    assert "sc_b" not in res.arrays
+
+
 def test_operating_point_follows_the_entered_field_and_current():
     res = run_chain(GyrotronParams(b_cavity_t=5.53), stages=("cavity", "interaction"))
     s = res.scalars
@@ -91,7 +118,7 @@ def test_neighbour_mode_matches_full_search():
 
 def test_comparison_rows_are_labelled(w7x_result):
     rows = w7x_comparison(w7x_result)
-    assert len(rows) == 8
+    assert len(rows) == 12
     kinds = {r["kind"] for r in rows}
     assert kinds == {"independent check", "self-consistency", "depends on modelled geometry"}
 
@@ -103,7 +130,7 @@ def test_arrays_are_thinned(w7x_result):
 def test_svgs(w7x_result):
     svgs = chain_svgs(w7x_result)
     assert set(svgs) == {"magnet", "beam", "alpha", "coupling", "cavity_profile", "cavity_field",
-                         "efficiency", "start_currents"}
+                         "efficiency", "start_currents", "selfconsistent_q"}
     assert all(s.startswith("<svg") for s in svgs.values())
 
 

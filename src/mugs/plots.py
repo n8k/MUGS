@@ -104,8 +104,11 @@ def cavity_field(res):
              f" Q = {s['cavity_q_diffractive']:.0f}")
     fig, ax = _fig(title, "z [mm]", "normalised field")
     ax.plot(a["field_z"] * 1e3, a["field_abs"], label="|f(z)|")
-    ax.plot(a["field_z"] * 1e3, a["field_re"], lw=0.8, alpha=0.6, label="Re f")
-    ax.legend()
+    ax.plot(a["field_z"] * 1e3, a["field_re"], lw=0.8, c="grey", alpha=0.6, label="Re f")
+    if "sc_field_abs" in a:
+        ax.plot(a["sc_field_z"] * 1e3, a["sc_field_abs"], lw=1.6, c="C1",
+                label=f"|A(z)| self-consistent, {p.b_cavity_t:g} T")
+    ax.legend(fontsize=7.5)
     return fig
 
 
@@ -118,10 +121,18 @@ def efficiency_vs_field(res):
     a, p, s = res.arrays, res.params, res.scalars
     if "int_eta_el" not in a:
         return None
-    fig, ax = _fig(f"TE{p.mode_m},{p.mode_p} in the fixed cold field: efficiency at "
-                   f"{p.current_a:g} A", "cavity field B [T]", "electronic efficiency η_el")
+    sc = "sc_eta_el" in a
+    title = (f"TE{p.mode_m},{p.mode_p} efficiency at {p.current_a:g} A" if sc else
+             f"TE{p.mode_m},{p.mode_p} in the fixed cold field: efficiency at {p.current_a:g} A")
+    fig, ax = _fig(title, "cavity field B [T]", "electronic efficiency η_el")
     b = a["int_b"]
-    ax.plot(b, a["int_eta_el"], label="steady state (F² = η⊥ I)")
+    ax.plot(b, a["int_eta_el"], label="fixed cold field (F² = η⊥ I)")
+    top = float(np.nanmax(a["int_eta_el"]))
+    if sc:
+        ax.plot(a["sc_b"], a["sc_eta_el"], lw=2, c="C1", label="self-consistent branch")
+        if s.get("sc_converged") == 1:
+            ax.plot([p.b_cavity_t], [s["sc_eta_el"]], "o", c="C1", ms=4)
+        top = max(top, float(np.nanmax(a["sc_eta_el"])))
     soft = a["int_ist_co_on_b"] < p.current_a
     if soft.any():
         ax.fill_between(b, 0, 1, where=soft, transform=ax.get_xaxis_transform(), color="C2",
@@ -131,7 +142,7 @@ def efficiency_vs_field(res):
     ax.annotate(f"{s['best_eta_el']:.2f}, {s['best_power_w'] / 1e6:.2f} MW",
                 (s["best_eta_el_b_t"], s["best_eta_el"]), xytext=(6, 2),
                 textcoords="offset points", fontsize=8)
-    ax.set_ylim(0, max(0.05, float(np.nanmax(a["int_eta_el"])) * 1.25))
+    ax.set_ylim(0, max(0.05, top * 1.25))
     ax.legend(fontsize=7.5, loc="upper right")
     return fig
 
@@ -155,6 +166,29 @@ def start_currents(res):
     return fig
 
 
+def selfconsistent_q(res):
+    a, p, s = res.arrays, res.params, res.scalars
+    if "sc_q_diffractive" not in a:
+        return None
+    fig, ax = _fig("Self-consistent branch: diffractive Q and frequency", "cavity field B [T]",
+                   "diffractive Q")
+    ax.plot(a["sc_b"], a["sc_q_diffractive"], c="C1", lw=2, label="self-consistent Q")
+    if "cavity_q_diffractive" in s:
+        ax.axhline(s["cavity_q_diffractive"], c="C0", ls="--", lw=1,
+                   label=f"cold Q {s['cavity_q_diffractive']:.0f}")
+    ax.axvline(p.b_cavity_t, c="C3", ls=":", lw=1, label=f"entered B = {p.b_cavity_t:g} T")
+    ax.set_ylim(0, float(np.nanmax(a["sc_q_diffractive"])) * 1.15)
+    ax2 = ax.twinx()
+    ax2.plot(a["sc_b"], a["sc_frequency_hz"] / 1e9, c="C2", lw=1.2, ls="-.")
+    ax2.set_ylabel("frequency [GHz]", color="C2")
+    ax2.tick_params(axis="y", colors="C2")
+    ax2.ticklabel_format(useOffset=False)
+    ax.plot([], [], c="C2", ls="-.", label="frequency (right axis)")
+    ax.legend(fontsize=7.5, loc="lower right")
+    fig.subplots_adjust(right=0.88)
+    return fig
+
+
 FIGURES = {
     "magnet": magnet_field,
     "beam": beam_radius,
@@ -164,6 +198,7 @@ FIGURES = {
     "cavity_field": cavity_field,
     "efficiency": efficiency_vs_field,
     "start_currents": start_currents,
+    "selfconsistent_q": selfconsistent_q,
 }
 
 
