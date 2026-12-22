@@ -12,6 +12,8 @@
 # --delay-updates puts each file in place only at the end of the transfer, so the
 # app never lists half a record. --delete also removes records on the host that are
 # not in <results-dir> (pruning); without it, publishing only adds and updates.
+# CI also writes the sweeps/*.toml records into both tiers (tools/ci_sweep.sh), so
+# --delete from a directory without them removes them until the next deploy.
 #
 # Environment: MUGS_PI (default "mugs-results@elitedesk"), MUGS_SSH_KEY (default
 # ~/.ssh/mugs-results).

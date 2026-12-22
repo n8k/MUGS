@@ -1,12 +1,14 @@
 """Command line for batch runs (M5).
 
     python -m mugs run   [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
-    python -m mugs sweep SWEEP.toml --out DIR [--jobs N] [--force] [--dry-run]
+    python -m mugs sweep SWEEP.toml [...] --out DIR [--jobs N] [--force] [--prune] [--dry-run]
     python -m mugs list  DIR
 
 `run` starts from the W7-X preset, applies the TOML file and then each --set,
 runs the chain and writes one result record (``mugs.results``). `sweep` runs a
-sweep file (``mugs.sweep``). `list` prints the records in a directory.
+sweep file (``mugs.sweep``) or several; --prune then removes that sweep's
+records that are no longer among its points (an older chain version). `list`
+prints the records in a directory.
 With the flake: ``nix run .#mugs-cli -- sweep ...`` (records the git commit).
 """
 
@@ -43,20 +45,25 @@ def _cmd_run(args) -> int:
 
 
 def _cmd_sweep(args) -> int:
-    from .sweep import load_sweep, run_sweep
+    from .sweep import load_sweep, prune_sweep, run_sweep
 
-    sweep = load_sweep(args.file)
-    if args.dry_run:
-        pts = sweep.points()
-        print(f"{sweep.name!r}: {len(pts)} points over {', '.join(sweep.axes)}; "
-              f"stages {', '.join(sweep.stages)}")
-        for p in pts[:10]:
-            print("  ", p.digest(), {k: getattr(p, k) for k in sweep.axes})
-        if len(pts) > 10:
-            print(f"   ... {len(pts) - 10} more")
-        return 0
-    summary = run_sweep(sweep, args.out, jobs=args.jobs, force=args.force)
-    return 1 if summary["failed"] else 0
+    sweeps = [load_sweep(f) for f in args.file]   # all parsed before anything runs
+    failed = False
+    for sweep in sweeps:
+        if args.dry_run:
+            pts = sweep.points()
+            print(f"{sweep.name!r}: {len(pts)} points over {', '.join(sweep.axes)}; "
+                  f"stages {', '.join(sweep.stages)}")
+            for p in pts[:10]:
+                print("  ", p.digest(), {k: getattr(p, k) for k in sweep.axes})
+            if len(pts) > 10:
+                print(f"   ... {len(pts) - 10} more")
+            continue
+        summary = run_sweep(sweep, args.out, jobs=args.jobs, force=args.force)
+        failed |= bool(summary["failed"])
+        if args.prune:
+            prune_sweep(sweep, args.out)
+    return 1 if failed else 0
 
 
 def _cmd_list(args) -> int:
@@ -80,10 +87,12 @@ def main(argv=None) -> int:
     r.add_argument("--out", required=True, help="results directory")
     r.set_defaults(fn=_cmd_run)
     s = sub.add_parser("sweep", help="run a sweep file, one record per point")
-    s.add_argument("file")
+    s.add_argument("file", nargs="+", help="sweep file(s)")
     s.add_argument("--out", required=True, help="results directory")
     s.add_argument("--jobs", type=int, default=1, help="parallel processes (EliteDesk: 6)")
     s.add_argument("--force", action="store_true", help="rerun points already recorded")
+    s.add_argument("--prune", action="store_true",
+                   help="then remove this sweep's records that are no longer among its points")
     s.add_argument("--dry-run", action="store_true", help="list the points, run nothing")
     s.set_defaults(fn=_cmd_sweep)
     li = sub.add_parser("list", help="list the records in a directory")

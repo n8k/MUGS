@@ -13,6 +13,8 @@
 #   deploy   write compose.yaml and release.env into /opt/cicd/mugs/production/;
 #            mugs-production-deploy.path (NixOS config, on the EliteDesk) runs `docker compose up --wait`
 #   verify   https://mugs.production/healthz through nginx, twice in a row
+#   sweep    re-run sweeps/*.toml into /opt/cicd/mugs/production/results with this
+#            commit's chain (tools/ci_sweep.sh): the records match the promoted code
 #
 # Rollback: promote the older commit's pipeline to production. Nothing is rebuilt.
 # Uses only the global registry secrets (ci_registry_user, ci_registry_password).
@@ -121,3 +123,18 @@ steps:
           echo "--- curl -v:" >&2
           curl -sv --max-time 5 -o /dev/null https://mugs.production/healthz 2>&1 | grep "^\*" >&2
           exit 1'
+
+  # Re-run the sweeps (sweeps/*.toml) into this tier's results with this commit's
+  # chain: new points and a new chain version are computed, the rest skipped; stale
+  # records of each sweep are pruned (tools/ci_sweep.sh). mugs-web picks the records
+  # up on the next page load.
+  - name: sweep
+    image: alpine:3.22
+    volumes:
+      - /nix:/nix:ro
+      - /opt/cicd/mugs/production/results:/results
+    environment:
+      <<: *nix_env
+      MUGS_JOBS: "6"
+    commands:
+      - tools/ci_sweep.sh /results

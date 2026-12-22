@@ -76,8 +76,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         plots; four comparison rows. W7-X 5.56 T / 40 A / 26.3 kV: 0.89 MW
         out, η_out 27.6 %, η_total 40.8 %, no reflected electron up to
         43.5 kV (`research/NOTES_OUTPUT.md`).
-  - [ ] Re-run `sweeps/w7x_field_current.toml` with chain 0.4.0 (it now
-        includes `output`) and publish both tiers with `--delete`. (Nate)
+  - [x] Sweeps run by CI: `sweep` step in cd.yaml (testing) and release.yaml
+        (production), `tools/ci_sweep.sh`, `mugs sweep --prune` (2026-12-22).
+  - [ ] Check the first automatic sweep (0.4.0) on mugs.testing/results, then
+        promote; production then sweeps too. (Nate)
   - [ ] Collector depression for the series tubes: only the Maquette record's
         (25 or 26.3 kV) is in reference.py; find the TH1507 series value.
   - [ ] Agree the MUGS-3 tolerance (proposed ±20 %). (Nate)

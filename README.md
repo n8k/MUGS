@@ -119,7 +119,15 @@ tools/publish_results.sh testing results      # rsync to the EliteDesk (mugs.tes
 
 A sweep file (TOML) names a preset, fixed overrides and the axes to combine; see
 `src/mugs/sweep.py` and `sweeps/`. Points already recorded are skipped, so an
-interrupted sweep resumes.
+interrupted sweep resumes; `--prune` removes the sweep's records that are no
+longer among its points (an older chain version).
+
+The sweeps in `sweeps/` run automatically: after each deploy to testing
+(`.woodpecker/cd.yaml`) and each promotion to production (`release.yaml`), CI runs
+them into that tier's results with the deployed commit (`tools/ci_sweep.sh`).
+The manual commands above are for other sweeps and single runs. Don't publish
+these with `--delete` from a directory that lacks the automatic sweeps' records:
+that would remove them until the next deploy.
 Deployed on the EliteDesk as `mugs.testing` and `mugs.production` (LAN only) by the
 pipeline in `PIPELINE.md`; the image is `nix build .#image`.
 

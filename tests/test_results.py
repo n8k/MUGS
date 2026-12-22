@@ -128,6 +128,23 @@ def test_run_sweep_writes_records_and_resumes(tmp_path):
     assert again["ran"] == 0 and again["skipped"] == 2
 
 
+def test_prune_removes_only_this_sweeps_stale_records(tmp_path):
+    out = tmp_path / "out"
+    old = sw.Sweep("demo", replace(w7x_params(), name="demo"), {"mode_m": [26, 27]}, ("modes",))
+    other = sw.Sweep("other", replace(w7x_params(), name="other"), {"mode_m": [29]}, ("modes",))
+    for s in (old, other):
+        sw.run_sweep(s, out, log=lambda *_: None, commit="c")
+    rs.write_record(run_chain(replace(w7x_params(), mode_m=25), ("modes",)), out, {}, commit="c")
+    new = replace(old, axes={"mode_m": [27, 28]})      # 26 left the sweep (or the chain version moved)
+    sw.run_sweep(new, out, log=lambda *_: None, commit="c")
+    removed = sw.prune_sweep(new, out, log=lambda *_: None)
+    assert removed == [replace(old.base, mode_m=26).digest()]
+    left = {(r.params.name, r.params.mode_m) for r in rs.list_records(out)}
+    assert left == {("demo", 27), ("demo", 28), ("other", 29), (w7x_params().name, 25)}
+    assert not [e for e in out.iterdir() if e.name.startswith(".")]
+    assert sw.prune_sweep(new, out, log=lambda *_: None) == []
+
+
 def test_cli_run_sweep_list(tmp_path, capsys):
     out = tmp_path / "out"
     assert cli(["run", "--set", "b_cavity_t=5.6", "--stages", "modes", "--out", str(out)]) == 0
@@ -141,6 +158,10 @@ def test_cli_run_sweep_list(tmp_path, capsys):
     assert cli(["list", str(out)]) == 0
     assert capsys.readouterr().out.count("\n") == 3
     assert cli(["run", "--set", "nonsense=1", "--out", str(out)]) == 2
+    g = _sweep_file(tmp_path / "out", 'name = "cli"\nstages = ["modes"]\n[axes]\nmode_p = [8]\n')
+    assert cli(["sweep", str(f), str(g), "--out", str(tmp_path / "two"), "--dry-run"]) == 0
+    assert cli(["sweep", str(g), "--out", str(out), "--prune"]) == 0
+    assert "pruned 1 record" in capsys.readouterr().out
 
 
 def test_example_sweep_file_loads():
