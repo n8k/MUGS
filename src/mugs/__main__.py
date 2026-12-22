@@ -1,0 +1,101 @@
+"""Command line for batch runs (M5).
+
+    python -m mugs run   [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
+    python -m mugs sweep SWEEP.toml --out DIR [--jobs N] [--force] [--dry-run]
+    python -m mugs list  DIR
+
+`run` starts from the W7-X preset, applies the TOML file and then each --set,
+runs the chain and writes one result record (``mugs.results``). `sweep` runs a
+sweep file (``mugs.sweep``). `list` prints the records in a directory.
+With the flake: ``nix run .#mugs-cli -- sweep ...`` (records the git commit).
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+
+def _cmd_run(args) -> int:
+    from .chain import STAGES, run_chain, w7x_params
+    from .plots import chain_svgs
+    from .results import params_from_dict, params_from_toml, write_record
+
+    p = w7x_params()
+    if args.params:
+        p = params_from_toml(Path(args.params).read_text(encoding="utf-8"), p)
+    sets = {}
+    for item in args.set or []:
+        k, sep, v = item.partition("=")
+        if not sep:
+            raise SystemExit(f"--set expects NAME=VALUE, got {item!r}")
+        sets[k.strip()] = v.strip() if k.strip() == "name" else float(v)
+    if sets:
+        p = params_from_dict(sets, p)
+    stages = tuple(args.stages.split(",")) if args.stages else STAGES
+    res = run_chain(p, stages)
+    path = write_record(res, args.out, chain_svgs(res))
+    print(path)
+    for stage, err in res.errors.items():
+        print(f"  {stage}: {err}", file=sys.stderr)
+    return 1 if res.errors else 0
+
+
+def _cmd_sweep(args) -> int:
+    from .sweep import load_sweep, run_sweep
+
+    sweep = load_sweep(args.file)
+    if args.dry_run:
+        pts = sweep.points()
+        print(f"{sweep.name!r}: {len(pts)} points over {', '.join(sweep.axes)}; "
+              f"stages {', '.join(sweep.stages)}")
+        for p in pts[:10]:
+            print("  ", p.digest(), {k: getattr(p, k) for k in sweep.axes})
+        if len(pts) > 10:
+            print(f"   ... {len(pts) - 10} more")
+        return 0
+    summary = run_sweep(sweep, args.out, jobs=args.jobs, force=args.force)
+    return 1 if summary["failed"] else 0
+
+
+def _cmd_list(args) -> int:
+    from .results import list_records
+
+    for r in list_records(args.dir):
+        o = r.outputs
+        sweep = (o.get("sweep") or {}).get("name", "")
+        print(f"{r.id}  {o.get('created', '')}  {o.get('chain_version', '')}  "
+              f"{r.params.name}{'  [' + sweep + ']' if sweep else ''}")
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="mugs", description="MUGS batch runs and result records")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run", help="run the chain once and write a result record")
+    r.add_argument("--params", help="TOML file of GyrotronParams overrides")
+    r.add_argument("--set", action="append", metavar="NAME=VALUE", help="override one parameter")
+    r.add_argument("--stages", help="comma-separated subset of the stages")
+    r.add_argument("--out", required=True, help="results directory")
+    r.set_defaults(fn=_cmd_run)
+    s = sub.add_parser("sweep", help="run a sweep file, one record per point")
+    s.add_argument("file")
+    s.add_argument("--out", required=True, help="results directory")
+    s.add_argument("--jobs", type=int, default=1, help="parallel processes (EliteDesk: 6)")
+    s.add_argument("--force", action="store_true", help="rerun points already recorded")
+    s.add_argument("--dry-run", action="store_true", help="list the points, run nothing")
+    s.set_defaults(fn=_cmd_sweep)
+    li = sub.add_parser("list", help="list the records in a directory")
+    li.add_argument("dir")
+    li.set_defaults(fn=_cmd_list)
+    args = ap.parse_args(argv)
+    try:
+        return args.fn(args)
+    except (ValueError, OSError) as exc:
+        print(f"mugs: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

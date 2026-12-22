@@ -25,6 +25,21 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Milestones (next up)
 
+- [~] **M5 result records + EliteDesk batch:** started 2026-12-21. Transport:
+      rsync to the Pi (decision 2026-12-21, PROJECT.md).
+  - [x] Result records (`src/mugs/results.py`), sweep files and runner
+        (`src/mugs/sweep.py`), CLI `python -m mugs run|sweep|list`, flake
+        `mugs-cli` (stamps the git commit), `tools/publish_results.sh`.
+  - [x] mugs-web `/results` (sweeps as tables, single runs) and
+        `/results/{id}` (the live-run page from disk); results mounted
+        read-only in `deploy/compose.yaml`.
+  - [ ] NixOS: `mugs-results` user with an rrsync-only key, owning the two
+        results directories (n8k/NixOS PR). Needs the EliteDesk's public key. (Nate)
+  - [ ] First sweep on the EliteDesk (`sweeps/w7x_field_current.toml`,
+        `--jobs 6`), published to testing, checked on mugs.testing/results,
+        then production. (Nate + Claude)
+  - [ ] Approve the M5 changes to `docs/PROJECT.md` and `docs/ARCHITECTURE.md`. (Nate)
+
 - [ ] M1 leftovers (not blocking M2):
   - [ ] Clone the Gitea mirror to `/opt/cicd/mugs/repo`, if the pipeline-factory
         layout is still wanted for mugs.

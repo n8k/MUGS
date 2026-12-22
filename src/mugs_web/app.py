@@ -6,10 +6,13 @@ Endpoints (ARCHITECTURE.md, mugs-web):
   GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs;
                  a non-finite scalar, e.g. an infinite start current, is null)
   GET /healthz   {"status": "ok", "version", "tier", "stages", "busy"}
+  GET /results   precomputed result records (M5), grouped by sweep
+  GET /results/{id}  one record: the same page as a live run, from disk
 
 Runs use GET with query parameters: a run is a read-only computation, the URL
 can be shared, and no form-body parser is needed. Configuration from the
-environment: APP_TIER, MUGS_RUN_TIMEOUT (s, default 60), MUGS_QUEUE_WAIT (s, 10).
+environment: APP_TIER, MUGS_RUN_TIMEOUT (s, default 60), MUGS_QUEUE_WAIT (s, 10),
+MUGS_RESULTS_DIR (read-only directory of result records; unset: none listed).
 """
 
 from __future__ import annotations
@@ -30,7 +33,8 @@ from mugs.chain import STAGES, __version__ as chain_version
 from mugs.reference import W7X_140GHZ
 
 from . import __version__
-from .forms import GROUPS, PRESETS, parse, params_for, preset_form
+from .forms import GROUPS, PRESETS, RunForm, parse, params_for, preset_form
+from .records import RecordIndex
 from .runner import Busy, Runner, RunTimeout
 
 TIER = os.environ.get("APP_TIER", "dev")
@@ -103,7 +107,7 @@ async def run(request: Request):
     values = form.model_dump()
     return templates.TemplateResponse(
         request, "run.html",
-        dict(values=values, out=out, is_w7x=out.params.name == W7X_140GHZ["name"],
+        dict(values=values, out=out, p=out.params, is_w7x=out.params.name == W7X_140GHZ["name"],
              api_url="/api/run?" + urlencode(values)),
     )
 
@@ -126,6 +130,43 @@ async def api_run(request: Request):
         scalars={k: (v if math.isfinite(v) else None) for k, v in out.scalars.items()}, comparison=out.comparison, timings=out.timings,
         errors=out.errors, seconds=out.seconds, cached=out.cached, version=chain_version,
     )
+
+
+def _records(request: Request) -> RecordIndex:
+    idx = getattr(request.app.state, "records", None)
+    if idx is None:
+        idx = request.app.state.records = RecordIndex(os.environ.get("MUGS_RESULTS_DIR"))
+    return idx
+
+
+@app.get("/results", response_class=HTMLResponse)
+async def results(request: Request):
+    idx = _records(request)
+    groups = await asyncio.to_thread(idx.groups)
+    return templates.TemplateResponse(request, "results.html",
+                                      dict(groups=groups, configured=idx.root is not None))
+
+
+@app.get("/results/{rid}", response_class=HTMLResponse)
+async def result_record(request: Request, rid: str):
+    idx = _records(request)
+    rec = await asyncio.to_thread(idx.get, rid)
+    if rec is None:
+        return templates.TemplateResponse(request, "results.html",
+                                          dict(groups=[], configured=idx.root is not None,
+                                               missing=rid), status_code=404)
+    o = rec.outputs
+    out = dict(scalars={k: (math.inf if v is None else v) for k, v in rec.scalars.items()},
+               comparison=o.get("comparison", []), svgs=await asyncio.to_thread(rec.svgs),
+               timings=o.get("timings", {}), errors=o.get("errors", {}))
+    try:
+        run_url = "/run?" + urlencode(RunForm.from_params(rec.params).model_dump())
+    except ValueError:  # outside the form's bounds: batch only
+        run_url = None
+    return templates.TemplateResponse(
+        request, "record.html",
+        dict(rec=rec, o=o, out=out, p=rec.params, run_url=run_url,
+             is_w7x=rec.params.name == W7X_140GHZ["name"]))
 
 
 @app.get("/healthz")

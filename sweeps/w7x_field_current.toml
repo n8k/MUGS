@@ -1,0 +1,11 @@
+# W7-X in the fixed cold-cavity field: steady state against cavity field and
+# beam current (M5 example sweep). 13 x 5 = 65 points, about 2.5 s each on a
+# laptop core, so about 30 s with --jobs 6 on the EliteDesk.
+#   nix run .#mugs-cli -- sweep sweeps/w7x_field_current.toml --out results --jobs 6
+name = "W7-X: cavity field and beam current"
+preset = "w7x"
+stages = ["modes", "cavity", "interaction", "competitors"]
+
+[axes]
+b_cavity_t = { start = 5.54, stop = 5.78, num = 13 }
+current_a = [20.0, 30.0, 40.0, 50.0, 60.0]
