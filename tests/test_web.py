@@ -102,3 +102,22 @@ def test_run_w7x_html_and_json(client):
     assert {r["kind"] for r in j["comparison"]} >= {"independent check"}
     assert j["scalars"]["best_eta_el"] == pytest.approx(0.28, abs=0.01)
     assert j["scalars"]["comp_TE29,8_start_current_a"] is None  # inf -> null
+
+
+def test_run_hint_wording():
+    from mugs_web.app import run_hint
+
+    tail = ", and results of previous runs are cached."
+    assert run_hint(None) == "Results of previous runs are cached."
+    assert run_hint(0.4) == "A run takes about a second" + tail
+    assert run_hint(3.4) == "A run takes about 3 seconds" + tail
+    assert run_hint(17.0) == "A run takes about 15–25 seconds" + tail
+
+
+def test_run_hint_uses_measured_runs(client):
+    runner = client.app.state.runner
+    client.get("/run?" + urlencode(W7X))
+    assert runner.typical_seconds is not None
+    page = client.get("/").text
+    assert "A run takes about" in page and "results of previous runs are cached" in page
+    assert "on the Pi" not in page

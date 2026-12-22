@@ -13,7 +13,8 @@ import json
 import logging
 import multiprocessing as mp
 import time
-from collections import OrderedDict
+from collections import OrderedDict, deque
+from statistics import median
 from dataclasses import dataclass, field
 
 from mugs.chain import STAGES, GyrotronParams
@@ -75,6 +76,7 @@ class Runner:
         self.cache_size = cache_size
         self._cache: OrderedDict[str, RunOutput] = OrderedDict()
         self._slot = asyncio.Semaphore(1)
+        self._recent: deque[float] = deque(maxlen=20)  # seconds of recent fresh, successful runs
         self._ctx = mp.get_context(start_method)
         if start_method == "forkserver":
             self._ctx.set_forkserver_preload(["mugs_web.preload"])
@@ -83,11 +85,21 @@ class Runner:
         """Start the forkserver (and its preload) now, by running one empty child.
 
         Otherwise the first run after a restart pays for it: about 1 s here,
-        several seconds on the Pi. Called in the background at app start-up.
+        several seconds on a slow host such as the Pi. Called in the background at app start-up.
         """
         proc = self._ctx.Process(target=_noop, daemon=True)
         proc.start()
         proc.join(120)
+
+    @property
+    def typical_seconds(self) -> float | None:
+        """Median duration of the recent fresh, successful runs on this server.
+
+        None until a run has completed, so the page never states a time that
+        was not measured here (runs got much faster when mugs-web moved from
+        the Pi to the EliteDesk).
+        """
+        return median(self._recent) if self._recent else None
 
     @property
     def busy(self) -> bool:
@@ -142,6 +154,8 @@ class Runner:
             self._log(params, stages, time.perf_counter() - t0, "miss", outcome)
         out = RunOutput(params=params, digest=params.digest(), seconds=time.perf_counter() - t0,
                         stages=list(stages), **payload)
+        if outcome == "ok":
+            self._recent.append(out.seconds)
         self._cache[key] = out
         while len(self._cache) > self.cache_size:
             self._cache.popitem(last=False)

@@ -68,10 +68,23 @@ def _query(request: Request) -> dict:
     return {k: v for k, v in request.query_params.items() if k != "preset"}
 
 
+def run_hint(typical: float | None) -> str:
+    """The sentence under the Run button, with a time measured on this server."""
+    if typical is None:
+        return "Results of previous runs are cached."
+    if typical < 1.5:
+        return "A run takes about a second, and results of previous runs are cached."
+    if typical < 10:
+        return f"A run takes about {round(typical)} seconds, and results of previous runs are cached."
+    low, high = 5 * int(typical // 5), 5 * int(typical // 5) + 10
+    return f"A run takes about {low}–{high} seconds, and results of previous runs are cached."
+
+
 def _form_page(request, form_values, errors=(), status=200):
     return templates.TemplateResponse(
         request, "index.html",
-        dict(values=form_values, errors=list(errors), presets=list(PRESETS)),
+        dict(values=form_values, errors=list(errors), presets=list(PRESETS),
+             run_hint=run_hint(request.app.state.runner.typical_seconds)),
         status_code=status,
     )
 
@@ -108,7 +121,8 @@ async def run(request: Request):
     return templates.TemplateResponse(
         request, "run.html",
         dict(values=values, out=out, p=out.params, is_w7x=out.params.name == W7X_140GHZ["name"],
-             api_url="/api/run?" + urlencode(values)),
+             api_url="/api/run?" + urlencode(values),
+             run_hint=run_hint(request.app.state.runner.typical_seconds)),
     )
 
 

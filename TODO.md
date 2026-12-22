@@ -29,6 +29,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       needed a manual run. Check the Gitea mirror / webhook if it happens
       again. (Nate)
 
+- [ ] **M7 (draft, awaiting approval of PROJECT.md / ARCHITECTURE.md):**
+      v1.1 coaxial cold cavity (R19), catalogue presets and drop-down
+      (R20–R21), tube schematic (R22). Starts after M6.
+  - [x] R23: the run-time sentence on mugs-web is measured on the serving
+        host (M7 draft PR).
 - [~] **M6 MUGS-3 self-consistent single mode + Q0 + W1 + K0** (v1 done):
       started 2026-12-22.
   - [x] Doppler sign of the profile's travelling part fixed in the M4

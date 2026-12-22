@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; **M7 changes (2026-12-22): Draft, awaiting approval**
 
 ## Overview
 
@@ -72,6 +72,9 @@ flowchart LR
   | `chain` | MUGS-1+ | `GyrotronParams` → runs available stages → `ChainResult` |
   | `results` | M5 | `ChainResult` ↔ result record on disk |
   | `plots` | M3 | `ChainResult` → matplotlib figures / SVG strings |
+  | `coax` | M7 (draft) | outer profile R(z), insert profile R_i(z) (+ optional corrugation: groove count, width, depth → surface impedance), mode → coaxial eigenvalue χ(z), axial profile, frequency, Q_diff, Q_ohm, coupling; limiting current and depression for a coaxial beam (MODEL.md §3, C1-coax). Same `CavityMode` result as `cavity`, so later stages do not change |
+  | `catalogue` | M7 (draft) | `data/gyrotrons.toml` → validated entries; `preset(id)` → `GyrotronParams` plus the list of inputs that were defaulted (`assumed`) and their sources; `complete_presets()` for mugs-web. Replaces the tube parameters now held in `reference.py` for chain presets (R17 unchanged: modules stay tube-free) |
+  | `schematic` | M7 (draft) | `GyrotronParams` + `ChainResult` → one SVG of the tube (R22). Generic shapes from numbers only; cavity drawn to scale, other parts schematic and labelled "not to scale" |
 
 - Stage interfaces: each stage takes and returns the shared state objects of
   `mugs.state` (`BeamState`, `FieldMap`, `WaveState`, `CoolantState`, `Losses`,
@@ -122,7 +125,8 @@ chain (MODEL.md §1.5):
 
 ### mugs-web
 
-- Responsibility: form for parameters (preset: W7-X), run light stages live,
+- Responsibility: form for parameters (presets: W7-X; from M7 a drop-down of
+  complete catalogue entries, `GET /?tube=<id>`, with assumed inputs listed), run light stages live,
   render plots as inline SVG, show the benchmark comparison table, list and show
   precomputed result records.
 - Language and tier: Python, Tier 2 (reason: imports the mugs library directly).
@@ -140,7 +144,19 @@ chain (MODEL.md §1.5):
   the Pi), in-memory LRU cache keyed by a hash of the validated parameters.
   Each run is a child process (forkserver with mugs preloaded) that computes
   and renders the SVGs, so a timed-out run is killed and `/healthz` stays
-  responsive while a run is in progress.
+  responsive while a run is in progress. The sentence under the Run button
+  reports the median time of the last 20 fresh, successful runs on the serving
+  host (R23); before the first run it only says that results are cached.
+
+### Catalogue fields added for M7 (draft)
+
+For the schematic and coaxial presets, `data/gyrotrons.toml` gains (all
+optional, units in names): `output_coupling` ("radial" or "axial"),
+`internal_mirrors` (count), `insert_taper_deg`, `insert_offset_m`,
+`insert_corrugations`, `insert_groove_width_m`, `insert_groove_depth_m`,
+`b_gun_t`, `cathode_cavity_distance_m`. Fields stay facts from cited sources;
+defaults used by a preset live in `catalogue`, not in the TOML, so the file
+never shows an invented number as published.
 
 ## Data
 
@@ -200,8 +216,11 @@ chain (MODEL.md §1.5):
   contract in `PIPELINE.md`.
 - **Resource expectations on the Pi:** idle ~150–250 MB RAM per tier
   (Python + NumPy/SciPy/matplotlib; estimate, to be measured); a live MUGS-0
-  chain takes ~4 s of one core on a laptop, likely 2–4× longer on the Pi
-  (estimate); disk: image ~0.5–1 GB (estimate), results as above.
+  chain took ~4 s of one core on a laptop at M3, likely 2–4× longer on the Pi
+  (estimate); the full M6 chain with plots takes about 3 s on an x86_64
+  workspace core (measured 2026-12-22). mugs-web now runs on the EliteDesk, and
+  the page reports the time measured there (R23). Disk: image ~0.5–1 GB
+  (estimate), results as above.
 - **EliteDesk (batch host, not a deploy target in v1):** `nix run .#mugs --
   chain …` or `nix develop` + CLI; x86_64; 32 GB RAM for sweeps and later
   MUGS-3/4 runs.
