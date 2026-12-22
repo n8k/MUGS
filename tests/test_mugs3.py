@@ -1,0 +1,99 @@
+"""MUGS-3: self-consistent single-mode steady state (src/mugs/selfconsistent.py).
+
+Numbers measured 2026-12-22; see research/NOTES_MUGS3.md.
+"""
+
+import numpy as np
+import pytest
+
+from mugs import cavity as cv
+from mugs import interaction as it
+from mugs import selfconsistent as sc
+from mugs.chain import w7x_params
+
+
+@pytest.fixture(scope="module")
+def w7x():
+    p = w7x_params()
+    mode = cv.solve_mode(cv.w7x_cavity(), p.mode_m, p.mode_p)
+    beam = it.Beam(p.voltage_v - p.depression_v, p.alpha, p.beam_radius_m, p.current_a)
+    return beam, mode, sc.solve(beam, mode, p.b_cavity_t)
+
+
+def test_w7x_operating_point(w7x):
+    # The benchmark (MODEL.md §3.6): self-consistent Q ≈ 1100 (cold 855),
+    # P_rf slightly above 1 MW, η_el in the low-to-mid 30 %s, f 140.3 GHz short pulse.
+    _, mode, s = w7x
+    assert s.converged and s.residual < 1e-10
+    assert s.frequency_hz / 1e9 == pytest.approx(140.245, abs=0.005)
+    assert s.eta_el == pytest.approx(0.317, abs=0.01)
+    assert s.power_rf_w / 1e6 == pytest.approx(0.955, abs=0.04)
+    assert s.q_diffractive == pytest.approx(1238, abs=40)
+    assert s.q_diffractive > mode.q_diffractive  # the beam raises Q, as published (855 → 1100)
+    # ohmic share = Q_T/Q_ohm-like small fraction; diffracted + ohmic = P_rf
+    assert s.power_diffracted_w + s.power_ohmic_w == pytest.approx(s.power_rf_w, rel=1e-12)
+    assert 0 < s.power_ohmic_w / s.power_rf_w < 0.03
+
+
+def test_energy_balance_closes(w7x):
+    # (K/2) η⊥ = diffracted + ohmic is not imposed; it holds by the form of the
+    # source, so its numerical error measures the integration (MODEL.md §0.7, R5b).
+    assert w7x[2].energy_error < 1e-6
+
+
+def test_power_leaves_through_the_output(w7x):
+    s = w7x[2]
+    A = s.field_profile
+    assert abs(A[-1]) > 100 * abs(A[0])  # evanescent at the gun end, travelling at the output
+    assert np.argmax(abs(A)) not in (0, A.size - 1)
+
+
+def test_solve_many_matches_solve(w7x):
+    beam, mode, s = w7x
+    st, cp = sc.setup(beam, mode)
+    b = [5.56, 5.60]
+    many = sc.solve_many(st, b, sc.fixed_field_guesses(st, cp, b))
+    assert many[0].frequency_hz == pytest.approx(s.frequency_hz, rel=1e-9)
+    assert many[0].eta_el == pytest.approx(s.eta_el, rel=1e-6)
+    assert many[1].converged and many[1].eta_el < s.eta_el  # η falls above the nominal B
+
+
+def test_no_steady_state_below_the_start_current(w7x):
+    beam, mode, _ = w7x
+    weak = it.Beam(beam.voltage_v, beam.alpha, beam.radius_m, 5.0)  # I_ST ≈ 20-30 A here
+    assert not sc.solve(weak, mode, 5.56).converged
+
+
+def test_continuation_follows_one_branch(w7x):
+    beam, mode, s = w7x
+    st, _ = sc.setup(beam, mode)
+    branch = sc.follow(st, s, [5.565, 5.57, 5.575])
+    assert all(b.converged for b in branch)
+    f = [s.frequency_hz] + [b.frequency_hz for b in branch]
+    assert np.all(np.diff(f) > 0)  # frequency rises with B along the branch
+    assert abs(f[-1] - f[0]) < 30e6
+
+
+def test_normalisation_matches_mugs2_for_the_same_profile():
+    # MUGS-3's source constant K is derived from MUGS-2's normalised current
+    # (Danly and Temkin Eq. 16). Check: the linear self-consistent start current
+    # equals MUGS-2's closure 1/(g I_per_amp) evaluated on the self-consistent
+    # profile and with its own Q. (Against the *cold* profile the two differ:
+    # the beam changes the profile and Q even at threshold; NOTES_MUGS3.md.)
+    beam = it.Beam(75.3e3, 1.3, 10.1e-3, 40.0)
+    prof = cv.CavityProfile.from_angles(20.48e-3, 10e-3, 2.5, 30e-3, 12e-3, 4.0)
+    mode = cv.solve_mode(prof, 28, 8)
+    st, cp = sc.setup(beam, mode, n_electrons=8, steps_per_unit=20.0)
+    b = 5.672
+    i_fixed = float(it.start_current_amps(cp, b))
+    cur, freq, ok = sc.start_current(st, [b], [(cp.frequency_hz, 1.35 * i_fixed)])
+    assert ok[0]
+    d = sc.shoot(st, 2 * np.pi * freq[0], 1e-10, b, current_a=cur[0], history=True)
+    A, zeta, s = d["A"], d["zeta"], float(d["s"])
+    k0 = 2 * np.pi * freq[0] / 2.99792458e8
+    q_t = (k0 / s) ** 2 * np.trapezoid(abs(A) ** 2, zeta) / float(d["flux"] + d["ohmic"])
+    g = float(it.small_signal_gain(float(d["delta"]), 1, it.tabulated(zeta, A), n_electrons=8))
+    l_eff = it.effective_length(st.z[::2], A)
+    per_amp = it.normalised_current(1.0, q_t, beam.gamma, beam.beta_perp, 2 * np.pi / k0,
+                                    l_eff, 1, cp.coupling)
+    assert cur[0] == pytest.approx(1 / (g * per_amp), rel=0.01)  # measured 7e-4
