@@ -209,3 +209,18 @@ def test_kalaria_236ghz_cavity(m, p, f_ghz, q_pub):
     assert mode.frequency == pytest.approx(f_ghz * 1e9, rel=5e-4)
     assert mode.q_diffractive == pytest.approx(q_pub, rel=0.02)
 
+
+
+@pytest.mark.parametrize("m,p,f_ghz", [(22, 6, 110.09), (24, 7, 124.57)])
+def test_tax_dual_cavity_frequency(m, p, f_ghz):
+    """Tax 2013 thesis, Table 5-1 (MIT dual-frequency cavity).
+
+    R 19.8 mm, straight 17 mm, 2.5 deg in, 1.0 deg out over the published
+    10 mm linear section (the cubic spline after it is not published).
+    Only the frequency is checked: Q depends on the unknown spline by
+    5 to 8 percent (research/NOTES_TAX_2013.md).
+    """
+    prof = cv.tapered_cavity(19.8e-3, 17e-3, 2.5, 15e-3, 1.0, 10e-3,
+                             name="Tax dual-frequency")
+    mode = cv.solve_mode(prof, m, p)
+    assert mode.frequency == pytest.approx(f_ghz * 1e9, rel=1e-3)
