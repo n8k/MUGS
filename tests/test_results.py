@@ -235,3 +235,10 @@ def test_results_without_directory(monkeypatch):
     with TestClient(app) as c:
         assert "No results directory" in c.get("/results").text
     app.state.records = None
+
+
+def test_params_toml_round_trip_with_profile_and_spread():
+    p = replace(w7x_params(), velocity_spread=0.05,
+                cavity_profile_m=((0.0, 0.0194), (0.01, 0.0198), (0.03, 0.021)))
+    q = rs.params_from_toml(rs.params_to_toml(p))
+    assert q == p and q.digest() == p.digest()

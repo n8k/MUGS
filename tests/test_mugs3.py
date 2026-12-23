@@ -136,3 +136,22 @@ def test_branch_fill_matches_continuation(w7x):
         assert b.b_t == pytest.approx(a.b_t)
         assert b.frequency_hz == pytest.approx(a.frequency_hz, rel=1e-9)
         assert b.eta_el == pytest.approx(a.eta_el, abs=1e-6)
+
+
+def test_velocity_spread_limits_and_balance(w7x):
+    """Perpendicular velocity spread (equal-probability classes, module docstring):
+    a vanishing spread reproduces the cold beam, a 5 percent spread lowers the
+    efficiency a little, and the energy balance still closes."""
+    beam, mode, cold = w7x
+    tiny = sc.solve(beam, mode, cold.b_t, velocity_spread=1e-6, n_electrons=32)
+    assert tiny.eta_el == pytest.approx(sc.solve(beam, mode, cold.b_t, n_electrons=32).eta_el,
+                                        abs=1e-6)
+    warm = sc.solve(beam, mode, cold.b_t, velocity_spread=0.05, n_electrons=32)
+    assert warm.converged and warm.energy_error < 1e-6
+    assert 0.9 * cold.eta_el < warm.eta_el < cold.eta_el
+
+
+def test_velocity_spread_refuses_reflected_electrons(w7x):
+    beam, mode, _ = w7x
+    with pytest.raises(ValueError, match="reflected"):
+        sc.setup(beam, mode, velocity_spread=0.4)

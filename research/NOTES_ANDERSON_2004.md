@@ -166,8 +166,38 @@ PSFC/JA-03-1, preprint of the IEEE Trans. Plasma Sci. 2002 paper (30(6),
 - Background: emission nonuniformity causes mode competition and collector
   hot spots (Nusinovich et al. 2001, Advani et al.).
 
+## In the chain (2026-12-23, chain 0.5.0)
+
+`GyrotronParams.cavity_profile_m` now takes the digitised wall directly
+(`reference.ANDERSON_2004_FIG2`), and `velocity_spread` adds a perpendicular
+velocity spread to MUGS-3. Results through `run_chain` (stages cavity,
+interaction, selfconsistent; 96 kV, 40 A, R scaled to 19.80 mm):
+
+| Alpha | Spread (rms) | Best MUGS-3 power | eta_el |
+|---|---|---|---|
+| 1.40 | 0 | 1.640 MW | 0.451 |
+| 1.40 | 2.5 percent | 1.622 MW | |
+| 1.40 | 5 percent | 1.605 MW | |
+| 1.33 | 0 | 1.565 MW | 0.430 |
+| 1.33 | 5 percent | 1.526 MW | |
+
+- A 5 percent spread costs only 2–3 percent of power here. So spread
+  alone does not close the gap to the measured 1.4 MW (still 9 percent);
+  alpha (probe accuracy ±10 percent), emission nonuniformity, the beam radius
+  and the field offset remain.
+- First attempt: following the branch directly with the spread lost the
+  efficient lower end of the branch (1.19 MW at 5 percent). Fixed-field
+  continuation in the spread showed the efficient states still exist
+  (eta_el 0.41–0.43 at 4.405–4.42 T with 5–6 percent spread), so the chain
+  now finds the branch for the cold beam and carries it to the spread in three
+  batched solves.
+- Tests: `test_cavity_from_points_anderson_power_against_magy`,
+  `test_velocity_spread_lowers_anderson_power` (test_chain.py),
+  `test_velocity_spread_limits_and_balance` (test_mugs3.py).
+
 ## Next
 
-- Optional cavity-from-points input in the chain, then an Anderson power test.
-- Velocity spread in MUGS-3 (5 percent here) would close most of the gap to
-  the measurement; the TH1507U spreads (Avramidis) are a second case.
+- Which of the remaining causes explains the 9 percent: try alpha within the
+  probe's ±10 percent, beam radius 10.1 vs 10.24 mm, and an azimuthally
+  nonuniform current (not modelled).
+- The 0.9 percent field offset (TODO).

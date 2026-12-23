@@ -263,6 +263,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       row 1 gave 140.224 GHz / Q 831 vs 140.23 / 851 (inputs only approximate
       in the report).
 
+- [x] 2026-12-23 — **Cavity from points and perpendicular velocity spread** (chain
+      0.5.0): `cavity_profile_m` and `velocity_spread` in `GyrotronParams`;
+      spread in MUGS-3 only, continued from the cold-beam branch. Tested on the
+      MIT 110 GHz tube (anderson2004psfc). Open: spread in MUGS-2 and in the
+      start current shown by MUGS-2; energy spread; spread values for the W7-X
+      preset (TH1507U gun: 2 percent rms, Avramidis) — preset unchanged so far.
+- [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
+      at the same operating point (research/NOTES_ANDERSON_2004.md). Cause unknown.
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns

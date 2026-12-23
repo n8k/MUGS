@@ -48,7 +48,12 @@ def params_to_toml(p: GyrotronParams) -> str:
     lines = ["# MUGS GyrotronParams (SI units)"]
     for f in fields(p):
         v = getattr(p, f.name)
-        if isinstance(v, str):
+        if v is None:
+            continue                      # optional input left unset
+        if f.name == "cavity_profile_m":
+            pts = ", ".join(f"[{float(z)!r}, {float(r)!r}]" for z, r in v)
+            lines.append(f"{f.name} = [{pts}]")
+        elif isinstance(v, str):
             lines.append(f"{f.name} = {json.dumps(v)}")
         elif isinstance(v, bool):
             raise TypeError(f"{f.name}: booleans are not parameters")
@@ -69,7 +74,9 @@ def params_from_dict(data: dict, base: GyrotronParams | None = None) -> Gyrotron
     values = {}
     for k, v in data.items():
         current = getattr(base, k)
-        if isinstance(current, str):
+        if k == "cavity_profile_m":
+            values[k] = None if v is None else tuple((float(z), float(r)) for z, r in v)
+        elif isinstance(current, str):
             values[k] = str(v)
         elif isinstance(current, int):
             if float(v) != int(v):
