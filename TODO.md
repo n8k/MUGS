@@ -34,6 +34,27 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (R20–R21), tube schematic (R22). M6 done 2026-12-23: started.
   - [x] R23: the run-time sentence on mugs-web is measured on the serving
         host (M7 draft PR).
+  - [x] R19 reference tables: Rześnicki App. A.1 (46 modes) and Franck
+        Table 3.1 in `data/reference/` (2026-12-23).
+  - [~] R19 coaxial solver, `src/mugs/coax.py` (2026-12-23): eigenvalues
+        with smooth or corrugated (SIM) insert, surface waves separated,
+        coaxial cold cavity via an equivalent hollow profile. A.1
+        eigenvalues within 2e-4, Franck SIM within 6e-7; Rześnicki cavity Q
+        within 1.5 % for TE34,19 and its four competitors, 32 of 46 modes
+        within 5 % (`research/NOTES_COAX.md`). Open: the Q criterion for the
+        other modes (Nate), then `fzk-coax-170` and `kit-demo-238` through
+        the chain.
+  - [x] R19 Q criterion amended 2026-12-23 (PROJECT.md decision): 5 % for
+        TE34,19 and its four design competitors; band statistics reported
+        and held by `test_rzesnicki_band_statistics` (median 2.5 %, 24/33).
+  - [ ] Insert-induced mode conversion (suspected missing physics): MUGS's
+        coaxial cavity is single-mode on an equivalent hollow profile, so the
+        tapered insert cannot convert TE_{m,p} into neighbours. Suspected cause
+        of Q running 6–17 % high for modes with the caustic near or inside
+        the insert, and of the TE25,22 / TE25,23 mixing. Check with a
+        coupled-mode (multimode) cold-cavity calculation, e.g. with M8's
+        multimode machinery; compare the band statistics
+        (`research/NOTES_COAX.md`).
 - [ ] **After M6** (v1 leftovers; none blocks M7):
   - [ ] Self-consistent start currents for the counter-rotating mode and the
         neighbours TE_{m±1,p} (still fixed-profile; ~0.8 s each). Post-v1,
