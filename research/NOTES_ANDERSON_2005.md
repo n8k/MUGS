@@ -1,0 +1,90 @@
+# Anderson 2005 — PhD thesis, MIT 1.5 MW 110 GHz gyrotron
+
+**Citation key:** `anderson2005phd` (also `choi2004magy`, cited, not opened)
+
+Source: J. P. Anderson, *Experimental Study of a 1.5-MW, 110-GHz Gyrotron
+Oscillator*, PhD thesis, MIT EECS, 2005, https://hdl.handle.net/1721.1/30158.
+MIT thesis, all rights reserved: paraphrased; figures described, not copied.
+Chapters 3–4 contain `anderson2002gun` and `anderson2004psfc` almost word
+for word; only what is new is listed here. Catalogue: `mit-110-te22-6`.
+
+## What the thesis adds
+
+### Start-oscillation currents against magnetic field (Figs. 4-4, 4-5)
+
+Both plots: 96 kV, alpha 1.435, beam radius 10.5 mm, starting currents of
+the TE22,6 neighbours versus cavity field. Fig. 4-4 from the single-mode
+linear theory (their Eq. 2.19, Gaussian profile); Fig. 4-5 from MAGY
+(courtesy of S. Cauffman, CPI). Minima read by eye from the plots (about
+±0.01 T, ±1 A):
+
+| Mode | Single-mode theory (Fig. 4-4) | MAGY (Fig. 4-5) | MUGS-2, no depression | MUGS-2, depression 5.0 kV |
+|---|---|---|---|---|
+| TE21,6 (co) | about 4.49 T, 6 A | about 4.41 T, 6 A | at or below 4.415 T (edge of scan), 7.5 A | at or below 4.40 T |
+| TE22,6 (co) | about 4.62 T, 5 A | about 4.52 T, 6 A | **4.533 T, 5.7 A** | 4.498 T, 5.6 A |
+| TE23,6 (co) | about 4.74 T, 4 A | about 4.62 T, 6 A | 4.651 T, 5.0 A | 4.616 T, 4.9 A |
+
+MUGS-2 here: the digitised Anderson cavity (R 19.80 mm), the same inputs,
+`interaction.start_current_amps`, B from 4.40 to 4.80 T.
+
+- **MUGS agrees with MAGY on the field scale**: TE22,6 within 0.01–0.02 T
+  (0.3 percent) and the minimum start current within 0.3 A; TE23,6 within
+  0.03 T. The authors' own single-mode theory sits about 0.1 T (2 percent)
+  above MAGY.
+- Which depression MAGY used is not stated; MUGS brackets MAGY with and
+  without it.
+- **Consequence for the 0.9 percent offset** (TODO): the linear (start-up)
+  physics puts MUGS and MAGY at the same field. The offset seen in the power
+  curve is therefore at the **lower end of the high-efficiency branch**: MAGY
+  (time-dependent) carries the oscillation down to about 4.37 T, MUGS-3's
+  steady-state branch ends higher (4.40 T with depression, 4.44 T without).
+  Candidates: where a steady state stops existing versus where the
+  continuation gives up, or physics left out of the slow-variable equations
+  (RF magnetic force, axial momentum change) that matters at large
+  amplitude, not in the linear limit.
+- **Checked 2026-12-23**: alpha 1.4, depression 5.15 kV, 64 electrons.
+  Continuing from 4.41 T downwards in 2.5 mT steps: efficiency 0.451, 0.456,
+  0.452 at 4.41, 4.405, 4.4025 T, then no solution at 4.400 T. Brute-force
+  starts (7 frequencies × 5 amplitudes) at 4.395, 4.385, 4.375 T find only
+  near-zero states. So the MUGS-3 steady branch really ends at about
+  4.401 T (a fold, efficiency peaking just above it): not a continuation
+  failure. MAGY's curve goes on to about 4.37 T.
+- That leaves the physics of the equations. The likeliest suspect is the
+  weakly relativistic slow-variable model: at 45 percent efficiency the
+  electrons lose about 10 percent of their energy (gamma 1.18), where the
+  expansion in beta-perp squared and the neglect of axial-momentum change and
+  the RF magnetic force are least accurate. MAGY solves the full equations.
+  A fully relativistic electron pusher (orbit-level, like MUGS's own
+  `orbit` module) for the steady state would test this; a post-v1 item.
+
+### Other new points
+
+- **Alpha probe accuracy**: the thesis gives a measurement error of about
+  20 percent (citing Guss et al. 1991), against ±10 percent in the 2004
+  paper. Either way the alpha of about 1.24 that reproduces 1.4 MW in MUGS
+  lies inside it.
+- **Best point** given at 4.35 T (4.36 T in the paper).
+- **Coupling coefficient against beam radius** (Fig. 4-3, Eq. 4.1), beam at
+  10.24 mm for maximum TE22,6 coupling; TE21,6 and TE23,6 couple almost
+  equally there, so start-up order decides. Matches MUGS's flat power near
+  10.1–10.24 mm.
+- **Start-up scenario** (Figs. 4-6 to 4-9): start-current maps in
+  (energy, alpha) for TE22,6 with Gaussian and cold-cavity profiles (nearly
+  the same), neighbours' 20 A contours for B 4.50–4.56 T and beam radius
+  10.1–10.9 mm, and a MAGY start-up run. Candidate data for MUGS's future
+  start-up / mode-competition model.
+- **Alpha probe method** (Eqs. 4.5–4.9): alpha from the probe's induced
+  voltage, using the space-charge depression of Eq. 4.8 (same form as MUGS).
+- **Window reflections** in the axial tube shift frequencies (Table 4.3,
+  Eq. 4.11); the axial output waveguide radius at the window is 22.23 mm.
+- **Cathodes**: work function 1.76 eV (spread 0.04 eV) for the first
+  cathode and 1.88 eV (0.03 eV) for the second; global spreads 0.03 and
+  0.02 eV. These differ from the 2002 paper's 1.6 / 0.07 eV (later analysis).
+- **Internal-converter tube, first results (ch. 6)**: same gun and cavity,
+  mode map like the axial tube but counter-rotating TE19,7 and TE20,7 nearly
+  absent (the helical launcher radiates co-rotating modes only); only 460 kW
+  (12 percent) in TE22,6 and 530 kW in TE21,6, because mirrors 1 and 2 were
+  out of position. Fixed by 2010 (`tax2010imc`).
+- **Emission nonuniformity**: see research/NOTES_NUSINOVICH_2001.md (MAGY: 2–3 points of efficiency). The MAGY study with measured beam parameters,
+  spreads and nonuniform emission is Choi et al., IVEC 2004 (`choi2004magy`),
+  not in the thesis.
