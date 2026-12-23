@@ -270,7 +270,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       start current shown by MUGS-2; energy spread; spread values for the W7-X
       preset (TH1507U gun: 2 percent rms, Avramidis) — preset unchanged so far.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
-      at the same operating point (research/NOTES_ANDERSON_2004.md). Cause unknown.
+      at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
+      2026-12-23 (research/NOTES_ANDERSON_2005.md): MUGS-2 start currents match
+      MAGY's field scale within 0.3 percent, so the offset is at the lower end of
+      the high-efficiency branch (MAGY reaches 4.37 T, MUGS-3's branch ends at
+      4.40 T). Fixed-field solves below it find no efficient state: the steady
+      branch really folds at 4.401 T. Suspect: the weakly relativistic
+      slow-variable equations at high efficiency. Test with a fully relativistic
+      electron model (post-v1).
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 
