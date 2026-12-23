@@ -195,9 +195,48 @@ interaction, selfconsistent; 96 kV, 40 A, R scaled to 19.80 mm):
   `test_velocity_spread_lowers_anderson_power` (test_chain.py),
   `test_velocity_spread_limits_and_balance` (test_mugs3.py).
 
+## Sensitivity to the remaining suspects (2026-12-23, chain 0.5.0)
+
+All at 96 kV, 40 A, 5 percent spread unless stated; best MUGS-3 power.
+
+| Pitch factor | 1.20 | 1.25 | 1.30 | 1.33 | 1.40 | 1.46 |
+|---|---|---|---|---|---|---|
+| Power [MW] | 1.338 | 1.419 | 1.483 | 1.526 | 1.605 | 1.670 |
+
+| Beam radius [mm] (alpha 1.33) | 9.6 | 9.9 | 10.1 | 10.24 | 10.4 | 10.6 |
+|---|---|---|---|---|---|---|
+| Power [MW] | 1.018 (*) | 1.519 | 1.543 | 1.526 | 1.469 | 1.388 |
+
+(*) A jump this large between 9.6 and 9.9 mm looks like the branch losing its
+lower end again, not physics; not checked.
+
+- **Pitch factor:** the measured 1.4 MW needs alpha about 1.24, 7 percent
+  below the probe's 1.33 and inside its stated ±10 percent. Alpha alone can
+  explain the whole gap.
+- **Beam radius:** the power is flat near 10.1–10.24 mm (the coupling
+  maximum); ±0.2 mm changes it by up to 4 percent. To reach 1.4 MW by radius
+  alone needs about 10.6 mm. A minor contributor at most.
+- **Cavity position in the magnet (field offset):** with the Tax magnet shape
+  through a scratch B(z) patch, cold beam, alpha 1.4: field peak at the
+  cavity centre 4.409 T (uniform 4.411 T); cavity 20 mm downstream of the peak
+  4.430 T; 20 mm upstream 4.448 T. Moving the cavity off the peak raises the
+  peak field MUGS needs, so it makes the 0.9 percent offset worse. Cavity
+  placement is ruled out.
+- **Field offset, what is left:** (a) the experiment's field axis comes from
+  a current calibration (Tax 2013: 0.095276 T/A); a 1 percent calibration
+  error is plausible (D-Mag found its maker's T/A off by up to 25 percent at
+  mid currents); but MAGY's curve sits at the same field as the experiment,
+  which points to (b) a model difference: MUGS's weakly relativistic
+  equations without the RF magnetic force or a Doppler term. Needs the MAGY
+  inputs to settle.
+- **Uneven emission:** cannot be modelled in a single-mode, axisymmetric
+  MUGS-3. Its main effect in the literature cited by both MIT papers
+  (Nusinovich et al. 2001) is to excite competing modes; not read yet.
+
 ## Next
 
-- Which of the remaining causes explains the 9 percent: try alpha within the
-  probe's ±10 percent, beam radius 10.1 vs 10.24 mm, and an azimuthally
-  nonuniform current (not modelled).
+- Anderson's PhD thesis (MIT 2005, https://hdl.handle.net/1721.1/30158,
+  open) should hold the promised MAGY runs with measured beam parameters and
+  MAGY's field convention: the best source for the field offset.
+- Nusinovich et al. 2001 (Phys. Plasmas 8, 3473) for emission nonuniformity.
 - The 0.9 percent field offset (TODO).
