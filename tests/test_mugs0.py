@@ -219,3 +219,27 @@ def test_th1507u_cutoff_near_frequency():
 
     f = modes.cutoff_frequency(*U["mode"], U["cavity_radius_m"])
     assert f == pytest.approx(U["frequency_cold_hz"], rel=0.003)
+
+
+def test_magnet_reconstructs_korean_170ghz_design():
+    """Nam, Lee & Jang 2021 (MT-27 poster, nam2021gyromagnet), Table II.
+
+    One solenoid (r 100–147.7 mm, 53 x 174 turns) and two end coils
+    (r 100.7–133.3 mm, 37 x 50 turns) 5.3 mm from it, 257.2 mm overall, 150 A.
+    The layout follows from the table (0.9 mm turn pitch fits every
+    dimension); axial positions are not printed. Published: centre field
+    7.2 T, uniformity 0.07 percent on a 10 mm diameter sphere.
+    """
+    amps, l1, l2, gap = 150.0, 174 * 0.9e-3, 50 * 0.9e-3, 5.3e-3
+    z2 = l1 / 2 + gap + l2 / 2
+    assert l1 + 2 * (gap + l2) == pytest.approx(257.2e-3, abs=1e-6)
+    m = magnet.Magnet([
+        magnet.Coil("solenoid", 0.100, 0.1477, 0.0, l1, 53 * 174 * amps, n_r=12, n_z=30),
+        magnet.Coil("end+", 0.1007, 0.1333, z2, l2, 37 * 50 * amps, n_r=8, n_z=10),
+        magnet.Coil("end-", 0.1007, 0.1333, -z2, l2, 37 * 50 * amps, n_r=8, n_z=10),
+    ])
+    b0 = m.on_axis(np.array([0.0]))[0]
+    assert b0 == pytest.approx(7.2, rel=0.01)
+    th = np.linspace(0.0, np.pi, 19)
+    br, bz = m.field(5e-3 * np.sin(th), 5e-3 * np.cos(th))
+    assert np.abs(np.hypot(br, bz) / b0 - 1).max() == pytest.approx(7e-4, abs=2e-4)
