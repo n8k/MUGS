@@ -439,7 +439,7 @@ as an option. It would be wrong for triode guns, and `mig` replaces it.
   the cathode–anode gap:
   - **Diode, anode at body potential:** the gap voltage is the full
     accelerating voltage V_cathode + V_body, so p⊥ ∝ V_acc. α then rises
-    with the beam voltage at fixed coils.
+    with the beam voltage at fixed coils. The TH1507 is this case (§1.6).
   - **Triode:** the gap voltage is the modulation-anode voltage V_mod, set
     independently. α can be changed without changing the beam energy.
 - **Acceptance test for G1 (W7-X, diode).** Pinned at α 1.3 at the design
@@ -499,13 +499,22 @@ Open questions:
   radius and length, B at cathode, emitter temperature, work function (a
   diode gun has no modulation anode). Needed for G1/G2 benchmarking. (MUGS-0's
   invented magnet puts the emitter near 50 mm radius; not a real value.)
-- **Is the TH1507's anode at body potential?** G1's diode case assumes the
-  cathode–anode gap carries the full accelerating voltage. With a grounded
-  anode it would carry V_cathode only (V_acc − V_body). The measurements
-  favour body potential: a grounded anode gives the Maquette record
-  (59 kV cathode, 25 kV body) α 1.55, well above the 1.39 that reproduces
-  it, while body potential gives 1.36. Not yet confirmed from a source
-  (candidates: [@dammertz_w7x_kit; @dammertz2002tps]).
+- **The TH1507's anode is at body potential (confirmed 2026-12-23).** The
+  gun is "a diode type gun (without intermediate anode)"
+  [@gantenbein_w7x_iaea], and it "operates at V_acc = 81 kV with respect to
+  the body (beam tunnel, cavity, quasi-optical launcher and the first two
+  mirrors)" [@fzk_ecrh_w7x_10mw]. Their circuit:
+  - the collector, mirror box, window and third mirror are grounded;
+  - the cathode is at about −50 to −54 kV;
+  - the body is at +25 to +30 kV.
+
+  So the cathode–anode gap carries the full accelerating voltage, as G1's
+  diode case assumes. The measurements agreed: a grounded anode would have
+  given the Maquette record (59 kV cathode, 25 kV body) α 1.55, well above
+  the 1.39 that reproduces it; body potential gives 1.36.
+  Gantenbein et al. also define U_acc as the voltage "between cavity and
+  electron emitter corresponding to the energy of electrons in the cavity".
+  That is the accelerating voltage MUGS's `voltage_v` uses.
 - **The TH1507 electrode geometry is probably not public.** The annotated
   reading list `research/MIG_REFERENCES.md` (2026-12-14) found no source with
   cathode/anode contours or emitter radius and slant angle, and suggests Thales

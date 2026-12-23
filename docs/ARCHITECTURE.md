@@ -125,9 +125,9 @@ chain (MODEL.md §1.5):
   then; no voltage rule for α goes into the chain (MODEL.md §1.5, decision
   2026-12-23).
 - G1 takes the cathode–anode gap voltage from the gun type: the accelerating
-  voltage for a diode (anode at body potential), V_mod for a triode. Its
-  acceptance test is W7-X's diode α: 1.359 at 84 kV and 1.287 at 80.1 kV,
-  pinned at 1.3 at 81 kV and 40 A (`validate.diode_alpha`).
+  voltage for a diode (anode at body potential, as in the TH1507), V_mod for
+  a triode. Its acceptance test is W7-X's diode α: 1.359 at 84 kV and 1.287
+  at 80.1 kV, pinned at 1.3 at 81 kV and 40 A (`validate.diode_alpha`).
 
 ### mugs-web
 

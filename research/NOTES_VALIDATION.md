@@ -256,6 +256,10 @@ V_sc iterated (`validate.diode_alpha`):
   published.
 - This is an input model, not a change to the chain: `mugs validate` prints
   both.
+- **The gun's gap carries the full accelerating voltage.** The anode is at
+  body potential ([@fzk_ecrh_w7x_10mw; @gantenbein_w7x_iaea]; MODEL.md
+  §1.6), so p⊥ ∝ V_acc is the right scaling. A grounded anode would have
+  needed p⊥ ∝ V_cathode, giving the Maquette α 1.55.
 - **Decision 2026-12-23: the chain keeps α as an input.** The planned `mig`
   stage will compute α for diode and triode guns, and this scaling is its
   diode special case. Its two values are G1's acceptance test

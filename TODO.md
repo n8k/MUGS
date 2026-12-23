@@ -122,8 +122,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         2026-12-23): α stays an input until the `mig` stage computes it,
         since triode guns are planned and a diode rule would be wrong for
         them. The diode values become G1's acceptance test (MODEL.md §1.5).
-  - [ ] Confirm from a source that the TH1507's anode is at body potential
-        (the measurements favour it; MODEL.md §1.6).
+  - [x] The TH1507's anode is at body potential: confirmed 2026-12-23 from
+        [@fzk_ecrh_w7x_10mw] (circuit, Fig. 2) and [@gantenbein_w7x_iaea]
+        (MODEL.md §1.6).
   - [ ] Conditions (V, α, B) of KIT's calculated P(I) curve (Fig. 4 of
         [@dammertz_w7x_kit]): MUGS is −7.5 % at 49 A.
 
@@ -153,6 +154,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       in Zotero [@pagonakis2025phaedra]. (Nate)
 - [ ] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
       set its `mugs_status` to `fulltext` in Zotero [@marti2024overall]. (Nate)
+- [ ] Erckmann et al. 2003 (*The 10 MW ECRH and CD System for W7-X*) read in
+      full 2026-12-23 from the FZK PDF (`fzk.bibliothek.kit.edu/zb/veroeff/55639.pdf`);
+      set its `mugs_status` to `fulltext` in Zotero [@fzk_ecrh_w7x_10mw]. Its
+      Fig. 2 gives the gyrotron's electrode potentials (MODEL.md §1.6). (Nate)
 - [ ] Compare MUGS's 2nd-harmonic I–μ map
       (`research/figures/closure_map_n2.svg`, data in `closure_map_n2.csv`) with
       Danly & Temkin's Fig. 5 by eye; note any region that differs by more than
