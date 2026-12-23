@@ -118,8 +118,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Neutralisation for long pulses: with p⊥ kept, 60 % neutralisation
         lowers P_out 11 %, which would put the prototype (11.7 s) at −7 %.
         Needs the neutralised fraction and how the operator re-tuned.
-  - [ ] Should the chain use the diode-gun α(V) instead of a fixed α?
-        Decide after (5); a chain change re-sweeps everything.
+  - [x] Should the chain use the diode-gun α(V)? **No** (decided
+        2026-12-23): α stays an input until the `mig` stage computes it,
+        since triode guns are planned and a diode rule would be wrong for
+        them. The diode values become G1's acceptance test (MODEL.md §1.5).
+  - [ ] Confirm from a source that the TH1507's anode is at body potential
+        (the measurements favour it; MODEL.md §1.6).
   - [ ] Conditions (V, α, B) of KIT's calculated P(I) curve (Fig. 4 of
         [@dammertz_w7x_kit]): MUGS is −7.5 % at 49 A.
 
@@ -264,7 +268,8 @@ bibliography), then update the item here.
       inserts (its refs. 6–7) [@avramides2012euridice].
 - [ ] **Triode guns** (modulation anode): the `MagnetronInjectionGeometry`
       interface already has V_mod (MODEL.md §1); needs the electrode and
-      supply model. Sources so far: a 140 GHz triode MIG design
+      supply model. G1 takes the cathode–anode gap voltage from the gun type
+      (V_mod here, the accelerating voltage for a diode; MODEL.md §1.5). Sources so far: a 140 GHz triode MIG design
       [@mig140ghz_jfe2010]; a 2 MW TE28,12 study comparing diode and triode
       guns [@w7x_2mw_te28_12_fed2025].
 - [ ] **Multi-stage depressed collectors:** K0 bookkeeping per stage, then
