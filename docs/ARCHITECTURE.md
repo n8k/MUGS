@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) awaiting approval
 
 ## Overview
 
@@ -172,7 +172,10 @@ orbit plots; mugs-web lists them under those plots.
 ## Data
 
 - **Parameters:** `GyrotronParams` dataclass; presets in `reference.py`; files as
-  TOML for batch runs.
+  TOML for batch runs. Two optional inputs (2026-12-23): `cavity_profile_m`, a
+  cavity wall as (z, R) points that replaces the tapered parameters (digitised
+  or published profiles), and `velocity_spread`, the rms perpendicular velocity
+  spread used by MUGS-3 (0 = cold beam, the default; MUGS-2 stays cold).
 - **Result record:** a directory `results/<id>/` with `params.toml`,
   `outputs.json` (scalar outputs, stage versions, MUGS git commit, timestamp,
   host), `arrays.npz` (profiles), and `*.svg` plots. `<id>` = short hash of

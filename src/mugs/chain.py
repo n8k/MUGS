@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.4.3"
+__version__ = "0.5.0"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -74,6 +74,8 @@ SC_SEED_REFINE = 4  # distinct start states refined with the full electron count
 SC_IST_ELECTRONS = 8
 SC_IST_EVERY = 8
 SC_END_POINTS = 8   # the branch's lower end (efficiency peak) resolved to step/8 ≈ 2 mT
+SC_SPREAD_STEPS = 3      # continuation steps from the cold beam to the entered spread
+SC_SPREAD_ELECTRONS = 16  # phases per spread class in the intermediate steps
 SC_WINDOW = 3.0  # accepted states lie within 3 cold bandwidths f/Q of the cold mode:
                  # further away is another axial mode (e.g. 141.04 GHz at 5.64 T, 60 A)
 
@@ -89,6 +91,7 @@ class GyrotronParams:
     depression_v: float = 5.7e3   # space-charge depression in the cavity
     alpha: float = 1.3
     beam_radius_m: float = 10.1e-3
+    velocity_spread: float = 0.0  # rms perpendicular velocity spread δv⊥/v⊥ (MUGS-3 only)
     # magnet (invented geometry, tuned to these two fields)
     b_cavity_t: float = 5.56
     b_gun_t: float = 0.237
@@ -105,6 +108,9 @@ class GyrotronParams:
     uptaper_length_m: float = 15.0e-3
     rounding_in_m: float = 4e-3
     rounding_out_m: float = 6e-3
+    # cavity wall from points ((z, R) pairs in metres, z increasing); when set it
+    # replaces the tapered profile above, which is then not used
+    cavity_profile_m: tuple | None = None
     # output: converter fractions from the TH1507 prototype's measured power
     # budget (converter.py); window material values are assumed CVD diamond (window.py)
     converter_loss: float = converter.LOSS
@@ -264,7 +270,22 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         a["coupling_rb"], a["coupling"] = _thin(rb, coupling / coupling.max())
 
     def run_cavity():
-        prof = cavity.tapered_cavity(
+        if p.cavity_profile_m is not None:
+            z, r = np.asarray(p.cavity_profile_m, dtype=float).T
+            prof = cavity.CavityProfile(z, r, name=p.name)
+        else:
+            prof = tapered()
+        mode = cavity.solve_mode(prof, p.mode_m, p.mode_p)
+        s["cavity_frequency_hz"] = float(mode.frequency)
+        s["cavity_q_diffractive"] = float(mode.q_diffractive)
+        s["cavity_q_energy"] = float(mode.q_energy())
+        a["profile_z"], a["profile_r"] = prof.z, prof.r
+        f = mode.f / np.max(np.abs(mode.f))
+        a["field_z"], a["field_abs"], a["field_re"] = _thin(mode.z, np.abs(f), f.real)
+        state["profile"], state["mode"] = prof, mode
+
+    def tapered():
+        return cavity.tapered_cavity(
             radius=p.cavity_radius_m,
             length=p.cavity_length_m,
             downtaper_deg=p.downtaper_deg,
@@ -275,14 +296,6 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             rounding_out=p.rounding_out_m,
             name=p.name,
         )
-        mode = cavity.solve_mode(prof, p.mode_m, p.mode_p)
-        s["cavity_frequency_hz"] = float(mode.frequency)
-        s["cavity_q_diffractive"] = float(mode.q_diffractive)
-        s["cavity_q_energy"] = float(mode.q_energy())
-        a["profile_z"], a["profile_r"] = prof.z, prof.r
-        f = mode.f / np.max(np.abs(mode.f))
-        a["field_z"], a["field_abs"], a["field_re"] = _thin(mode.z, np.abs(f), f.real)
-        state["profile"], state["mode"] = prof, mode
 
     def interaction_beam():
         return interaction.Beam(p.voltage_v - p.depression_v, p.alpha, p.beam_radius_m,
@@ -349,7 +362,13 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
     def run_selfconsistent():
         bm, mode = state["beam"], state["mode"]
-        st, _ = selfconsistent.setup(bm, mode, **SC_KW)
+        spread = dict(velocity_spread=p.velocity_spread)
+        st, _ = selfconsistent.setup(bm, mode, **SC_KW, **spread)
+        # With a velocity spread the branch is found for the cold beam first and
+        # then carried to the spread in SC_SPREAD_STEPS batched solves
+        # (continuation in the spread): followed directly, the branch loses its
+        # efficient lower end (research/NOTES_ANDERSON_2004.md).
+        st_b = selfconsistent.setup(bm, mode, **SC_KW)[0] if p.velocity_spread > 0 else st
         st_start, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_START_ELECTRONS})
         f0 = st.omega_cold / (2 * np.pi)
         window = SC_WINDOW * f0 / mode.q_diffractive
@@ -358,6 +377,23 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
         def valid(x):
             return x.converged and abs(x.frequency_hz - f0) < window
+
+        def to_spread(states):
+            """Carry cold-beam states to the entered spread (None where lost)."""
+            out = list(states)
+            for sigma in np.linspace(0, p.velocity_spread, SC_SPREAD_STEPS + 1)[1:]:
+                k = [i for i, x in enumerate(out) if x is not None and x.converged]
+                if not k:
+                    break
+                st_k = st if sigma == p.velocity_spread else selfconsistent.setup(
+                    bm, mode, **{**SC_KW, "n_electrons": SC_SPREAD_ELECTRONS},
+                    velocity_spread=float(sigma))[0]
+                new = selfconsistent.solve_many(st_k, [out[i].b_t for i in k],
+                                                [(out[i].frequency_hz, out[i].eps) for i in k],
+                                                max_iter=SC_START_ITER, tol=1e-6)
+                for i, x in zip(k, new):
+                    out[i] = x if x.converged else None
+            return [x for x in out if x is not None]
 
         # One batch of start values (a solve's cost is its sequential shots, not
         # its width): several amplitudes and frequencies at the entered B, and at
@@ -399,7 +435,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         top = top[:SC_SEED_REFINE]
         seed = None
         if top:
-            refined = selfconsistent.solve_many(st, [x.b_t for x in top],
+            refined = selfconsistent.solve_many(st_b, [x.b_t for x in top],
                                                 [(x.frequency_hz, x.eps) for x in top],
                                                 max_iter=SC_START_ITER, tol=1e-6)
             seed = max((x for x in refined if valid(x) and x.eta_el >= SC_MIN_ETA),
@@ -407,12 +443,17 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         branch, ends_below, here = [], False, None
         if seed is not None:
             branch, ends_below = selfconsistent.branch(
-                st, seed, step, grid[0], grid[-1], every=SC_EVERY,
+                st_b, seed, step, grid[0], grid[-1], every=SC_EVERY,
                 stop=lambda x: x.eta_el < SC_MIN_ETA, max_iter=8, tol=1e-6)
             branch = [x for x in branch if valid(x)]
             if ends_below:                 # the efficiency peaks just above the lower end
-                branch = selfconsistent.refine_lower_end(st, branch, step, n=SC_END_POINTS,
+                branch = selfconsistent.refine_lower_end(st_b, branch, step, n=SC_END_POINTS,
                                                          accept=valid, max_iter=10, tol=1e-6)
+        if p.velocity_spread > 0:
+            seed = next(iter(to_spread([seed])), None) if seed is not None else None
+            seed = seed if seed is not None and valid(seed) else None
+            branch = [x for x in to_spread(branch) if valid(x) and x.eta_el >= SC_MIN_ETA]
+            at_here = [x for x in to_spread(at_here) if valid(x)]
         if seed is not None and seed.b_t == p.b_cavity_t:
             here = seed
         elif len(branch) >= 2 and branch[0].b_t <= p.b_cavity_t <= branch[-1].b_t:
@@ -447,7 +488,8 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             s["sc_eta_el"] = 0.0
             s["sc_power_rf_w"] = 0.0
         # Start current with the beam shaping the field (research/NOTES_MUGS3.md)
-        st_ist, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_IST_ELECTRONS})
+        st_ist, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_IST_ELECTRONS},
+                                         **spread)
         b_ist = state["b_grid"]
         ist, ist_f, ist_x, ist_fx = selfconsistent.start_current_curve(
             st_ist, b_ist, a["int_ist_co"], f0 / mode.q_diffractive, every=SC_IST_EVERY,
