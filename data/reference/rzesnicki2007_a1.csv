@@ -3,6 +3,8 @@
 # image of the table supplied by Nate. chi = coaxial eigenvalue chi_mn; f = cold
 # frequency; q = diffractive Q ("Guete"); coupling factors relative to TE-34,19 = 1,
 # "rechtsdrehend (-)" = co-rotating with the electrons (Kern's convention).
+# chi is the smooth-insert eigenvalue at R_O 29.55 mm, R_I about 7.855 mm; f and q
+# are those of the cavity with the corrugated, tapered insert (MUGS check, 2026-12-23).
 # role: operating = highlighted row; competitor = bold rows.
 m,p,chi,f_ghz,q,coupling_minus,coupling_plus,role
 15,24,102.71532,169.40377,229.18,0.602,0.046,
