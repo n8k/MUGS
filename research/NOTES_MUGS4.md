@@ -1,5 +1,7 @@
 # MUGS-4 (M8) — working notes
 
+**Citation keys:** `anderson2004psfc`, `anderson2005phd`, `avramides2012euridice`, `wu2025rock`
+
 Plan and requirements: docs/PROJECT.md M8, R24–R27; physics: docs/MODEL.md
 §3.5 C3r and C4; modules: docs/ARCHITECTURE.md `relativistic`, `timedep`.
 
