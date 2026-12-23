@@ -113,6 +113,63 @@ about 10 percent.
 Other open causes: the pitch-factor convention, and beam spreads (MAGY may
 have included the 2.5 percent velocity spread; MUGS has none).
 
+## Magnet field profile (Fig. 3-3), digitised 2026-12-23
+
+Section 3.1.2: Cryomagnetics superconducting magnet, 0.095276 T/A, field
+homogeneity 0.7 percent over 2.5 cm at the centre; room-temperature gun coil
+(0.000676 T/A, 0–55 A) at the cathode, z = −48.3 cm, compression 20–25.
+Fig. 3-3 plots B on axis for a 4.3 T peak, with the cavity at the peak.
+
+Digitised by Claude from a 300 dpi render (the scan is rotated by about
+0.9 deg; an affine fit to the ten tick marks leaves under 2 px residual),
+then a degree-6 fit over −12 to +14 cm around the peak. The digitised peak
+is 4.25 T, 1.3 percent under the caption's 4.3 T; only the shape g = B/B_peak
+is used. Relative to the peak:
+
+| z from peak [cm] | B / B_peak |
+|---|---|
+| -10.0 | 0.8139 |
+| -7.5 | 0.8957 |
+| -5.0 | 0.9543 |
+| -2.5 | 0.9887 |
+| -1.2 | 0.9972 |
+| +0.0 | 1.0000 |
+| +1.2 | 0.9971 |
+| +2.5 | 0.9885 |
+| +5.0 | 0.9530 |
+| +7.5 | 0.8919 |
+| +10.0 | 0.8058 |
+| +12.0 | 0.7239 |
+
+Check: g(±1.25 cm) = 0.997, i.e. 0.6 percent over 2.5 cm, matching the
+stated 0.7 percent homogeneity. Accuracy is that of reading a plot (about
+0.01 in g); fine for the shape near the cavity, not for the gun region.
+
+### Prototype: MUGS-3 with this B(z) (scratch code, not in the repo)
+
+The detuning in `selfconsistent.shoot` was made z-dependent, B_peak · g(z),
+with the field peak at the centre of the straight section (and shifted
+±10 mm to test placement). The adiabatic change of the velocities with B was
+ignored (g stays above 0.98 over the cavity).
+
+| Case | TE22,6 (thesis 1.5 MW) | TE24,7 (thesis 1.68 MW) |
+|---|---|---|
+| uniform B, uptaper 10 mm | 1.60 MW | 1.44 MW |
+| uniform B, uptaper 40 mm | 1.33 MW | 0.97 MW |
+| B(z), uptaper 10 mm, peak centred / ±10 mm | 1.59 / 1.56–1.58 MW | 1.44 / 1.41 MW |
+| B(z), uptaper 40 mm, peak +10 / −10 mm | 1.56 / 1.59 MW | 1.38 / 1.41 MW |
+
+- With B(z) the result no longer depends on how much uptaper is modelled
+  (within 2–3 percent instead of 30), so the fix works as expected.
+- TE22,6 is 4–6 percent above the MAGY value: a benchmark at the agreed
+  10 percent once B(z) is in the code.
+- TE24,7 stays 15–18 percent low. B(z) is not the reason; candidates are the
+  pitch-factor convention, beam spreads, and MAGY's own field profile at 5 T
+  (the same magnet shape is assumed here).
+- One run (peak centred, uptaper 40 mm, TE22,6) landed on a weak branch
+  (0.29 MW, eta 0.08): the branch follower's start values, not the physics.
+  Worth checking when B(z) is implemented.
+
 ## Open points
 
 - The pitch factor's convention (before or after depression) is not stated.

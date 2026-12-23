@@ -258,6 +258,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (`research/NOTES_TAX_2013.md`). Use the magnet model's B(z) (or a
       published profile) in the detuning; then re-run the Tax and W7-X checks.
       Changes MODEL.md and probably ARCHITECTURE (needs approval).
+      Prototype 2026-12-23 with Tax's digitised Fig. 3-3 (scratch, see the
+      notes): removes the uptaper-length dependence; TE22,6 within 6 percent.
+      W7-X profile: D-Mag paper (jagielski2023dmag) Figs. 4–5 if Nate gets the PDF.
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 
