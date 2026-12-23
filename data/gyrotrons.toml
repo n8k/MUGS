@@ -1101,6 +1101,64 @@ collector_stages = 1
 pulse_length_measured_max_s = "1.25 MW at 37 percent (SDC) for 4 ms; 0.35 MW at 39 percent for 1800 s (Table 4)"
 
 # ---------------------------------------------------------------------------
+[mit-dual-110-124]
+names = ["MIT 110/124.5 GHz dual-frequency gyrotron", "MIT step-tunable MW gyrotron (dual-frequency cavity)"]
+facility = "MIT Plasma Science and Fusion Center"
+status = "built; short-pulse experiment"
+basis = "mixed"
+
+[mit-dual-110-124.specs]
+frequency_hz = 110.09e9
+mode_m = 22
+mode_p = 6
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.5e6
+accelerating_voltage_v = 96e3
+current_a = 40.0
+alpha = 1.4
+alpha_convention = "unknown"
+beam_radius_m = 10.24e-3
+emitter_radius_m = 48e-3
+emitter_width_m = 3.6e-3
+cathode_angle_deg = 36
+cathode_anode_distance_m = 15e-3
+compression = 22.13
+cavity_radius_m = 19.8e-3
+cavity_length_m = 17e-3
+cavity_downtaper_deg = 2.5
+cavity_uptaper_deg = 1.0
+cavity_uptaper_length_m = 10e-3
+cavity_uptaper_nonlinear = true
+q_diffractive = 830
+window_material = "fused quartz"
+window_thickness_m = 5.56e-3
+collector_stages = 0
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = false
+has_startup = false
+power_measured_max_w = 1.4e6
+gaussian_content_measured = 0.977
+
+[mit-dual-110-124.cite]
+"*" = "tax2013phd"
+
+[mit-dual-110-124.notes]
+general = "Tax 2013 PhD thesis, ch. 5: new cavity and internal mode converter in the MIT 1.5 MW experiment, designed for both TE22,6 at 110 GHz and TE24,7 at 124.5 GHz. Probably the step-tunable configuration listed under mit-110-te22-6 from Thumm's tables; not checked against Thumm"
+frequency_hz = "Table 5-1 design value. Second mode TE24,7: 124.57 GHz, Q 1060, normalized length 16.4, singlet power 1.68 MW (design). Measured at 96 kV, 40 A: 1.1 MW at 110 GHz, 850 kW at 124.5 GHz"
+output_power_w = "Table 5-1 single-mode (singlet) MAGY design power"
+alpha = "Table 3-1 gun design 'cavity pitch factor'; whether before or after space-charge depression is not stated, so the convention is unknown and the entry cannot be a preset under R20 as it stands"
+beam_radius_m = "Table 3-1 gun design; velocity spread 2.5 percent (Table 3-1 does not say which velocity), beam thickness 0.9 mm"
+cavity_downtaper_deg = "downtaper length not published"
+cavity_uptaper_length_m = "linear uptaper is 10 mm long, then a cubic spline to the launcher entrance (spline not published)"
+q_diffractive = "Table 5-1, MAGY. MUGS-1 with sharp corners and the spline replaced by an outgoing boundary at the end of the 10 mm linear section: f 110.078 GHz / Q 827 (TE22,6) and 124.567 GHz / Q 998 (TE24,7). Q moves by 5 to 8 percent with the assumed uptaper end, see research/NOTES_TAX_2013.md"
+power_measured_max_w = "'nearly 1.4 MW' at 98 kV, 45 A, Fig. 5-15; about 30 percent efficiency at 40 A"
+gaussian_content_measured = "TE22,6 at 110 GHz, phase retrieval including phase (99.0 percent scalar); beam waist 26.5 mm"
+window_thickness_m = "single fused-quartz disc chosen for full transmission at both frequencies (n 1.9562); 4.25 inch window"
+collector_stages = "the depressed collector was not used in this work (ch. 3)"
+
+# ---------------------------------------------------------------------------
 [mit-110-te22-6]
 names = ["MIT 110 GHz 1.5 MW gyrotron", "MIT 110 GHz step-tunable gyrotron"]
 facility = "MIT Plasma Science and Fusion Center"
