@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22; M7 (R19–R23, 2026-12-22) approved 2026-12-22
+Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22; M7 (R19–R23, 2026-12-22) approved 2026-12-22; M8 (R24–R27, 2026-12-23) draft, awaiting approval
 
 ## Summary
 
@@ -51,7 +51,7 @@ building.
 
 ## Non-goals
 
-- Time-dependent multimode simulation and mode competition (MUGS-4; post-v1).
+- Time-dependent multimode simulation and mode competition in v1 and v1.1 (MUGS-4 is M8, after M7).
 - Collector trajectories, heat-flux footprint, sweeping and thermal load
   (MUGS-5, K1–K3; post-v1). Only K0 energy bookkeeping is in v1.
 - Electron-gun physics beyond adiabatic theory; launcher and mirror optics
@@ -107,6 +107,10 @@ building.
 | R21 | mugs-web: a drop-down of the catalogue presets replaces "Reset to W7-X", labelled measured / design / mixed, with the assumed inputs and sources shown | must (M7) | Chat 2026-12-22 |
 | R22 | mugs-web: every run shows a schematic of the tube drawn from its parameters: gun type (diode/triode), magnet field profile, beam, cavity profile with tapers and smoothing to scale, asymmetric tapers included (hollow or coaxial insert; insert offset or tilt and beam offset drawn when a source gives them [@dumbrajs1997insert; @mondal2023insert]), output coupling (radial with internal mirrors, or axial), window, collector (number of depressed stages), annotated with the run's key values and stage losses. Drawn generically from numbers, never traced from or styled after published figures | should (M7) | Chat 2026-12-22 |
 | R23 | Run-time statements on mugs-web are measured on the serving host (median of recent runs), not fixed text | must | Chat 2026-12-22 |
+| R24 | MUGS-4 P1: a relativistic, gyro-averaged electron model (perpendicular and axial momentum and phase, RF magnetic force kept, no expansion in β⊥²) as an option in MUGS-3 next to the slow-variable equations; checked against the full-orbit pusher (`fullorbit`) | must (M8) | Chat 2026-12-23 |
+| R25 | MUGS-4 P2: time-dependent single-mode solver: the field profile evolves in time, electrons cross a frozen field each step; voltage, current and field ramps; settles on the MUGS-3 steady state | must (M8) | Chat 2026-12-23 |
+| R26 | MUGS-4 P3: time-dependent multimode: several modes at once (operating mode and neighbours, co- and counter-rotating), mode competition and start-up scenarios | must (M8) | Chat 2026-12-23 |
+| R27 | MUGS-4 runs as batch jobs on the EliteDesk and is shown on mugs-web through result records (M5 path), not live | must (M8) | Chat 2026-12-23 |
 | R18 | Start currents: I_ST vs beam voltage or magnetic field for the operating mode and its neighbours, from the C1 field profile and C0 coupling (as EURIDICE's Istart) [@avramides2012euridice]; checked against Danly & Temkin Eq. 17 and the universal curve Eq. 20 / Fig. 12 [@danly1986generalized] | should | Decision 2026-12-18 |
 
 ## Apps
@@ -127,9 +131,9 @@ mugs-web | python | yes | imports the mugs library directly
 | M6 | MUGS-3 self-consistent single mode + Q0 converter + W1 window + K0 collector bookkeeping (v1 done) | W7-X run within the agreed tolerance (see Open questions) on self-consistent Q (1100), RF power and electronic efficiency; output power after Q0 + W1 ≈ 1 MW; K0 gives total efficiency ≈ 45–50 % at 26.3–33 kV depression from MUGS's own output power; energy balance closes; gap explained in docs; added to mugs-web |
 
 | M7 | v1.1: coaxial cavity, catalogue presets, tube schematic (after M6) | (1) R19: the coaxial solver reproduces the eigenvalues of Rześnicki App. A.1 for modes whose caustic lies within about 2 mm of the insert to 0.1 % and their diffractive Q to 5 %, and Franck Table 3.1 (SIM column) to 0.1 % (tolerances agreed 2026-12-22); the two published coaxial operating points (`fzk-coax-170`, `kit-demo-238`) run through the chain. (2) R20–R21: mugs-web lists every complete catalogue entry (today W7-X TH1507, Iatrou EU 170 GHz, Kalaria 236 GHz; plus the two coaxial tubes with R19), each run page names its assumed inputs. (3) R22: every run page shows the schematic, and tests check it for one hollow and one coaxial tube. (4) R23: the run-time sentence is measured (done in the M7-draft PR) |
+| M8 | MUGS-4: relativistic electrons, time-dependent single mode, multimode (after M7; built in phases P1 → P2 → P3) | (1) P1 (R24): η⊥ within 0.01 of the full-orbit pusher for β⊥ from 0.15 to 0.45 on detuning scans of Gaussian profiles; with the relativistic option MUGS-3 matches its slow-variable result within the M6 tolerances at β⊥ ≤ 0.2; MIT 1.5 MW steady branch end reported against MAGY's 4.37 T (anderson2004psfc; outcome open, not a pass criterion). (2) P2 (R25): from a start-up ramp the single-mode run settles on the MUGS-3 steady state (power within 1 percent, frequency within 1e-4) for W7-X and the MIT tube; a slow downward field sweep on the MIT tube gives where oscillation stops, compared with MAGY. (3) P3 (R26): the MIT tube's measured mode map (TE22,6, TE21,6, TE23,6, counter-rotating TE19,7 and TE20,7; anderson2004psfc Fig. 3) is reproduced qualitatively, and one published start-up scenario (EURIDICE for the TH1507 or TH1507U, or the MAGY start-up in anderson2005phd) is reproduced. (4) R27: at least one MUGS-4 run per phase published as a result record. Tolerances in (1)–(2) are proposals, to be agreed |
 
-Post-v1 candidates (not committed), with MODEL.md levels: MUGS-4 multimode/mode
-competition (C4); thermal drift loop (C5); gun models (G1–G2); beam-tunnel
+Post-v1 candidates (not committed), with MODEL.md levels: thermal drift loop (C5); gun models (G1–G2); beam-tunnel
 spreads and space charge (T1); collector footprint and thermal (K1–K3);
 Q.O. optics (Q1–Q2) and window thermal (W2); gun-geometry testing via the
 `mig` module (G1–G3, sweeps); ML surrogates; effects of beam and insert
@@ -181,6 +185,7 @@ after M7.
 - Should the EliteDesk become a second Woodpecker agent (x86_64) for heavy CI
   jobs? (Post-M5.)
 - Whether to contact the PoliTo group and/or Tsukuba PRC / QST, and when. (Nate)
+- M8 tolerances: P1 η⊥ within 0.01 of full orbit; P2 steady state within 1 percent in power and 1e-4 in frequency of MUGS-3. Proposed 2026-12-23. (Nate)
 
 ## Decisions
 
@@ -212,6 +217,8 @@ after M7.
 | 2026-12-17 | M4's published target is the Danly & Temkin 2nd-harmonic peak (η⊥ = 0.72 at F = 0.22, μ = 16.0), harmonics 3–5 as extra checks | An exact, published, solver-only check independent of the W7-X data; the paper fully specifies the method (RK4, ±√3·μ/2 limits, 32 phases, Δ optimised) | An unnamed "published curve"; W7-X data only |
 | 2026-12-17 | Other gyrotrons as a post-v1 goal (G7); no tube-specific numbers in module code (R17); coaxial cavities, triode guns, multi-stage collectors and multi-mode operation tracked as future capabilities, designed when the literature covers them | The modules are already general (W7-X appears only in `reference.py` and two builder functions); cheap to keep it that way now, costly to undo later | Keep MUGS W7-X-only; design all tube types up front |
 | 2026-12-14 | Q0 ideal Q.O. converter and W1 lossy-slab window added to v1 | Total efficiency and the energy balance need the power after the window; MUGS-3 alone stops at the cavity | Assumed loss factors without modules; keep both post-v1 |
+| 2026-12-23 | MUGS-4 is M8, after M7, built P1 (relativistic electrons, inside MUGS-3) → P2 (time-dependent single mode) → P3 (multimode) | The MIT branch end (MUGS-3 4.40 T, MAGY 4.37 T) points at the electron equations; time dependence is needed for start-up and mode competition anyway. A full-orbit check suggests the relativistic correction alone moves the edge only about 0.15 percent in field, so the MIT target is a test with an open outcome (research/NOTES_MUGS4.md) | Start M8 before M7; steady-state relativistic model only |
+| 2026-12-23 | MUGS-4 starts as a second solver and check; it replaces MUGS-3 only if it matches MUGS-3 within tolerance at low β⊥ and is closer to the published data on every benchmark (W7-X, MIT, Tax, Kalaria) | Keep the fast, validated model until the new one is proven better everywhere | Replace MUGS-3 at once; never replace |
 
 ## Sources
 

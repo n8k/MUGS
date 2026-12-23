@@ -276,8 +276,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       the high-efficiency branch (MAGY reaches 4.37 T, MUGS-3's branch ends at
       4.40 T). Fixed-field solves below it find no efficient state: the steady
       branch really folds at 4.401 T. Suspect: the weakly relativistic
-      slow-variable equations at high efficiency. Test with a fully relativistic
-      electron model (post-v1).
+      slow-variable equations at high efficiency; a first full-orbit check moves
+      the edge only about 0.15 percent (research/NOTES_MUGS4.md). Tested in M8
+      (MUGS-4 P1 and P2).
 - [ ] **Azimuthally nonuniform emission in MUGS-3** (research/NOTES_NUSINOVICH_2001.md):
       azimuthal beamlets as extra classes with their own current weight,
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
