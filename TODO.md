@@ -221,6 +221,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
       Nusinovich et al. 2001 give 2–3 points of efficiency loss.
 
+- [ ] **Space-charge neutralisation input** (fraction, 0 by default): KIT/NKUA
+      long-pulse designs assume about 70 percent (research/NOTES_DELIPRIMIS_2025.md);
+      today `depression_v` has to be lowered by hand. MUGS's depression formula
+      is within 3–6 percent of their unneutralised values.
+- [ ] **Wall-conductivity factor input** for ohmic Q (ideal copper today):
+      published designs use 1.6–1.8 × ideal OFHC copper (250–350 C). Changes the
+      W7-X loss split (cavity 1.3 → about 2.2 percent of generated power).
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns

@@ -245,8 +245,52 @@ frequency_measured_hz = "HVLC long-pulse regime (83.5 kV, 53.2 A); 140.136 GHz a
 power_measured_max_w = "short pulse at 60 A, on the window (1.41 MW in the load). Long pulses saturate at 1.2-1.3 MW above 50 A: parasitic oscillations near 122.6 and 134.9 GHz (ponomarenko2024edl Fig. 5)"
 efficiency_total_measured = "LC regime, 79 kV, 40 A, 964 kW; 45.9 percent at 1309 kW (HVLC: 83.5 kV, 53.2 A); 40.4 percent at 1239 kW (LVHC: 75 kV, 62.4 A)"
 ohmic_loss_measured_w = "cavity and mirror M1 together, HVLC regime; 30 kW in LC, 34 kW in LVHC (Table II)"
-status = "frequency drift under 350 MHz over 360 s pulses; automated mode recovery re-excites the nominal mode within about 1 ms"
+status = "frequency drift under 350 MHz over 360 s pulses; automated mode recovery re-excites the nominal mode within about 1 ms. Deliprimis et al. 2025 (w7x_2mw_te28_12_fed2025): 1.5 MW confirmed in 1 ms pulses; 1.3 MW at 45.9 percent total efficiency for up to three minutes; 1.2 MW for 580 s; delivered April 2024"
 general = "Thumm 2024 lists 140.3 GHz TE28,10 at 1.7/1.5 MW, 43/45 percent (SDC), 1 ms in Table 4, but 1.5 MW, 45 percent in Table 5. The 1.7 MW is not in ponomarenko2024edl; source not checked"
+
+# ---------------------------------------------------------------------------
+[w7x-2mw-te28-12]
+names = ["W7-X 2 MW TE28,12 design", "2-MW 140-GHz TE28,12 conventional-cavity design"]
+facility = "W7-X ECRH upgrade study; NKUA and KIT"
+status = "design study (2025); not built"
+basis = "design"
+
+[w7x-2mw-te28-12.specs]
+frequency_hz = 140.38e9
+frequency_cold_hz = 140.35e9
+mode_m = 28
+mode_p = 12
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 2.0e6
+accelerating_voltage_v = 85e3
+beam_energy_ev = 80.7e3
+current_a = 80.5
+alpha = 1.2
+beta_perp_spread_rms = 0.047
+beam_radius_m = 10.1e-3
+gun_type = "diode"
+b_cavity_t = 5.554
+cavity_radius_m = 25.16e-3
+power_cavity_exit_w = 2.61e6
+ohmic_loss_w = 65.5e3
+wall_loading_peak_w_per_cm2 = 2.46e3
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = false
+has_startup = true
+
+[w7x-2mw-te28-12.cite]
+"*" = "w7x_2mw_te28_12_fed2025"
+
+[w7x-2mw-te28-12.notes]
+general = "Deliprimis et al. 2025 (CC BY): two cavities for TE28,12 on the TH1507U infrastructure (same magnet field profile, same cathode block, HVPS limits Vc under 65 kV, Ib under 100 A, Vb under 32 kV). Specs are the LVHC option (Table 1). HVLC option (Table 2): 92.6 keV, 70.3 A, 5.6552 T, alpha 1.2, 10.1 mm, 95.8 kV, transverse spread 4.9 percent, 2.6 MW at the cavity, 140.40 GHz, ohmic 58.7 kW, 2.49 kW/cm2, eta_el about 40.7 percent, cathode block shifted 2.2 mm. Both with a 2 keV margin from mode loss; the cavity profiles are given only relative to the TH1507U baseline (midsection about 2 mm longer for LVHC, 2 mm shorter for HVLC), so no preset"
+accelerating_voltage_v = "with about 70 percent space-charge neutralisation in long pulses; the unneutralised depression is 13.6 kV (LVHC) and 11.4 kV (HVLC) at alpha 1.2. MUGS's formula gives 14.4 and 11.7 kV, and 80.7 / 92.3 keV at 70 percent neutralisation (paper 80.7 / 92.6)"
+beta_perp_spread_rms = "transverse velocity spread from TRAK; kinetic energy spread 0.04 percent, guiding-centre spread 3.6 percent"
+power_cavity_exit_w = "EURIDICE, 59 modes (LVHC; 49 for HVLC), long pulse; above 3 MW possible without parasitics above 3 kW, reduced to 2.61 MW by the 2 keV mode-loss margin; eta_el 41.3 percent"
+ohmic_loss_w = "with a correction factor of 1.8 on ideal OFHC copper (wall about 350 C); 1.6 (about 250 C) would give 2.2 kW/cm2"
+has_startup = "EURIDICE diode start-ups (Figs. 3, 4) with the neutralisation evolving in time, and triode start-ups (Figs. 6, 7; triode electrode potentials in Table 3). Diode LVHC: about 17 kV depression before neutralisation, TE29,12 oscillates for about 100 ms until TE28,12 takes over; HVLC with a 10.2 mm beam starts in TE28,12 at 95 kV"
 
 # ---------------------------------------------------------------------------
 [th1511]
