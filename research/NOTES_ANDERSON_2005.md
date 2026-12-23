@@ -85,6 +85,6 @@ MUGS-2 here: the digitised Anderson cavity (R 19.80 mm), the same inputs,
   absent (the helical launcher radiates co-rotating modes only); only 460 kW
   (12 percent) in TE22,6 and 530 kW in TE21,6, because mirrors 1 and 2 were
   out of position. Fixed by 2010 (`tax2010imc`).
-- **Emission nonuniformity**: the MAGY study with measured beam parameters,
+- **Emission nonuniformity**: see research/NOTES_NUSINOVICH_2001.md (MAGY: 2–3 points of efficiency). The MAGY study with measured beam parameters,
   spreads and nonuniform emission is Choi et al., IVEC 2004 (`choi2004magy`),
   not in the thesis.

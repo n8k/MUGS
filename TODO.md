@@ -278,6 +278,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       branch really folds at 4.401 T. Suspect: the weakly relativistic
       slow-variable equations at high efficiency. Test with a fully relativistic
       electron model (post-v1).
+- [ ] **Azimuthally nonuniform emission in MUGS-3** (research/NOTES_NUSINOVICH_2001.md):
+      azimuthal beamlets as extra classes with their own current weight,
+      alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
+      Nusinovich et al. 2001 give 2–3 points of efficiency loss.
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 
