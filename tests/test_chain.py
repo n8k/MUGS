@@ -1,5 +1,7 @@
 """Chain runner, plots and the generic cavity builder (M3)."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 
@@ -196,3 +198,20 @@ def test_failing_stage_is_reported_not_raised():
     # A mode far below cutoff for this radius: the eigenmode search cannot succeed.
     res = run_chain(GyrotronParams(mode_m=0, mode_p=1), stages=("cavity",))
     assert "cavity" in res.errors or "cavity_frequency_hz" in res.scalars
+
+
+def test_branch_seed_survives_a_lower_end_start_and_skips_side_roots():
+    # Two cases where the chain's branch search used to fail (2026-12-23):
+    # 80 keV in the cavity, 45 A, α 1.25: the most efficient start state sat
+    # at the branch's lower end and did not refine with 128 electrons, so no
+    # branch was followed; and 49 A with 2 mm more output rounding, where a
+    # near-zero side root 420 MHz off was followed instead of the main branch
+    # (2.3 kW). Direct MUGS-3 solves find the main branch in both.
+    from mugs import validate as va
+
+    p45 = replace(va.kit_curve_params(45), alpha=1.25)
+    p49 = va.kit_curve_params(49)
+    p49 = replace(p49, rounding_out_m=p49.rounding_out_m + 2e-3)
+    for p, low in ((p45, 1.1e6), (p49, 1.2e6)):
+        s = run_chain(p, ("cavity", "interaction", "selfconsistent", "output")).scalars
+        assert s["out_best_power_w"] > low

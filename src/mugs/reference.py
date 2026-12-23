@@ -146,11 +146,17 @@ W7X_PROTOTYPE_BUDGET = {
 }
 
 # KIT's calculated output power against beam current for the prototype (Fig. 4
-# of [@dammertz_w7x_kit], read off the figure: ±0.03 MW). Voltage and field not
-# stated. The measured points agree with it up to about 35 A.
+# of [@dammertz_w7x_kit]). The squares are the calculated points; the dashed
+# "straight line" of the text is a line drawn through them. Digitised
+# 2026-12-23 from a 300 dpi render, square centres against the axis frame
+# (1 px = 0.004 MW; ±0.01 MW allows for the marker size). Voltage, field and
+# depression are not stated. The measured points agree with it up to about
+# 35 A. MUGS runs it with 80 keV in the cavity and no depression, as KIT's
+# own W7-X code case does (W7X_CODE_CASE; NOTES_VALIDATION.md).
 W7X_CALCULATED_POWER_VS_CURRENT = dict(current_a=(30.0, 35.0, 45.0, 49.0),
-                                       output_power_w=(0.62e6, 0.80e6, 1.22e6, 1.44e6),
-                                       read_error_w=0.03e6)
+                                       output_power_w=(0.620e6, 0.824e6, 1.224e6, 1.443e6),
+                                       read_error_w=0.01e6,
+                                       energy_ev=80e3)
 
 
 # --------------------------------------------------------------------------- #

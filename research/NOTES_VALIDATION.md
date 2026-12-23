@@ -93,6 +93,10 @@ point against the published 5.7 kV.
 The nominal case (81 kV, 40 A, 26.3 kV) at its branch maximum, 5.537 T:
 1.006 MW out, η_out 31.0 %, η_total 46.0 %.
 
+*Superseded for the KIT rows (2026-12-23):* the curve was re-digitised
+(35 A is 0.824 MW, not 0.80) and is now run with 80 keV in the cavity; see
+"KIT's calculated P(I) curve" below.
+
 ## What limits the comparison: α
 
 Sensitivity at the branch maximum (chain 0.4.1 converter, MW out):
@@ -175,23 +179,26 @@ P_out per step, (P₊ − P₋) / 2P₀:
 
 | Point | α ±0.05 | r_beam ±0.1 mm | L ±0.5 mm | input taper ±0.5° | output taper ±0.5° | input rounding ±2 mm | output rounding ±2 mm | 60 % neutr. | 100 % neutr. |
 |---|---|---|---|---|---|---|---|---|---|
-| Maquette | +7.9 | −1.1 | +5.4 | −4.1 | −1.7 | −4.9 | −8.5 | −10.7 | −17.9 |
+| Maquette | +7.9 | −1.1 | +5.4 | −4.1 | −1.7 | −2.5 | −8.5 | −10.7 | −17.9 |
 | Prototype | +7.7 | −0.8 | +5.0 | −4.0 | −1.7 | −2.3 | −7.9 | −10.8 | −18.5 |
-| KIT 30 A | +10.6 | −1.6 | +7.9 | −6.3 | −1.8 | −4.0 | −13.0 | −11.7 | −19.8 |
-| KIT 35 A | +8.8 | −1.1 | +6.4 | −4.9 | −1.6 | −3.2 | −10.3 | −11.3 | −19.0 |
-| KIT 45 A | +6.3 | −0.7 | +4.2 | −3.2 | −1.4 | −2.0 | −8.1 | −10.5 | −18.5 |
-| KIT 49 A | +6.7 | −0.6 | +4.2 | −3.0 | −1.9 | −1.8 | −6.7 | −11.0 | −18.6 |
+| KIT 30 A | +10.5 | −1.5 | +8.2 | −6.5 | −1.8 | −3.9 | −13.4 | – | – |
+| KIT 35 A | +9.2 | −1.1 | +6.6 | −5.2 | −1.7 | −3.0 | −11.0 | – | – |
+| KIT 45 A | +7.1 | −0.8 | +4.7 | −3.4 | −2.1 | −2.2 | −8.0 | – | – |
+| KIT 49 A | +6.4 | −0.9 | +4.0 | −2.8 | −1.9 | −2.0 | −7.1 | – | – |
 
-Neutralisation removes that fraction of V_sc and keeps p⊥ (the gun fixes
-it), so α falls ([@kalaria2017phd] Sec. 4.2.1).
+Chain 0.4.3, with KIT's curve at 80 keV in the cavity (no depression, so
+nothing to neutralise). Neutralisation removes that fraction of V_sc and
+keeps p⊥ (the gun fixes it), so α falls ([@kalaria2017phd] Sec. 4.2.1).
+- **Chain 0.4.2 got one cell wrong:** the Maquette's input rounding read
+  −4.9 %. One of its steps had landed on a wrong branch, which 0.4.3's
+  seeding fix corrected (below).
 
 - **The cavity shape matters as much as α** at the branch maximum. The
   midsection length and the output rounding each move P_out 5–13 % per
   step, and the W7-X profile is not published (MUGS's is a reconstruction).
 - **Every input is nearly common-mode.** Each moves all points in the same
   direction, larger at low current. So none of them explains the Maquette
-  and the prototype pulling in opposite directions, or KIT's curve being
-  steeper than MUGS's.
+  and the prototype pulling in opposite directions.
 - **Neutralisation lowers P_out a lot** (−11 % at 60 %), because α falls
   faster than the energy rises.
 
@@ -199,12 +206,12 @@ it), so α falls ([@kalaria2017phd] Sec. 4.2.1).
 
 | Point | Maquette (84 kV) | Prototype (80.1 kV) | KIT 30 A | 35 A | 45 A | 49 A |
 |---|---|---|---|---|---|---|
-| α | 1.388 | 1.255 | 1.298 | 1.294 | 1.324 | 1.371 |
+| α | 1.384 | 1.259 | 1.288 | 1.292 | 1.287 | 1.314 |
 
-- **KIT's curve is a calculation at fixed α ≈ 1.30** at 30–35 A, the value
-  KIT's own W7-X test case uses (App. A.5, below). Its high-current points
-  would need α rising with current, which a gun doesn't do (gun space charge
-  lowers α at higher current). Its conditions stay open.
+- **KIT's curve fits a nearly constant α of 1.29–1.31**, close to the 1.3
+  KIT's own W7-X test case uses (App. A.5, below). That is what a
+  calculation at fixed α gives. With V_sc following the current, the fit
+  had to rise to 1.37 at 49 A, which a gun doesn't do.
 - **The measured points differ by 0.13 in α, in the direction a diode gun
   predicts.**
 
@@ -244,13 +251,14 @@ V_sc iterated (`validate.diode_alpha`):
 
 | Point | α | V_sc | P_out MUGS | measured | dev | σ |
 |---|---|---|---|---|---|---|
-| Maquette (84 kV, 40 A) | 1.359 | 5.74 kV | 1.113 MW | 1.15 ± 0.06 | −3.2 % | −0.6 |
+| Maquette (84 kV, 40 A) | 1.359 | 5.74 kV | 1.116 MW | 1.15 ± 0.06 | −2.9 % | −0.6 |
 | Prototype (80.1 kV, 41 A) | 1.287 | 5.81 kV | 1.015 MW | 0.97 ± 0.05 | +4.6 % | +0.9 |
 
 - **Both measured points are within 1σ** with no fitted parameter, against
   −10.5 % and +6.6 % at fixed α. The spread between them shrinks from 17
-  points to 8.
-- The remaining 8 points between them are inside the two measurements'
+  points to 7.5. (Chain 0.4.2 gave the Maquette −3.2 %; 0.4.3's seeding
+  finds a slightly higher branch maximum.)
+- The remaining 7.5 points between them are inside the two measurements'
   combined ±7 %. The prototype's 11.7 s pulse is partly neutralised, which
   at 60 % would move it to about −7 %. The neutralised fraction isn't
   published.
@@ -272,16 +280,71 @@ V_sc iterated (`validate.diode_alpha`):
 | KIT 236 GHz design, Table 2.8 | all | +0.0 % |
 | KIT 236 GHz design, Fig. 2.6 | all | −1.9 % |
 | W7-X test case, 4 codes | all but the cavity shape | +0.7 to +2.2 % |
-| W7-X measured, diode-gun α | V, I, V_dep; α scaled from the design point | −3.2 %, +4.6 % (< 1σ) |
-| KIT W7-X P(I) curve | I only | +0.2 to −7.5 % (open) |
+| W7-X measured, diode-gun α | V, I, V_dep; α scaled from the design point | −2.9 %, +4.6 % (< 1σ) |
+| KIT W7-X P(I) curve | I; 80 keV in the cavity read from KIT's code case | −1.9 to +2.5 % |
 
-The physics agrees with established codes to 2 % wherever every input is
-stated. The measurements are reproduced within their ±5 % once α follows
-the gun. The measurement uncertainty is now the limit, not MUGS.
+The physics agrees with established codes within 2.5 % wherever the inputs
+are stated or can be read from the same group's other calculations. The
+measurements are reproduced within their ±5 % once α follows the gun. The
+measurement uncertainty is now the limit, not MUGS.
+
+## KIT's calculated P(I) curve (2026-12-23)
+
+Fig. 4 of [@dammertz_w7x_kit] has KIT's calculated output power at four
+currents (squares) and the measurements. The text calls the calculation
+"the theoretical value (straight line)"; the dashed line is drawn through the
+squares. Voltage, field, α and depression are not stated.
+
+**Re-digitised.** From a 300 dpi render, square centres against the axis frame
+(1 px = 0.004 MW): 30 A 0.620, 35 A **0.824**, 45 A 1.224, 49 A 1.443 MW.
+The 35 A point had been read as 0.80. The ±0.03 MW reading error is now
+±0.01 MW, allowing for the marker size.
+
+**The beam energy, not the current dependence.** MUGS's output against each
+reading of the conditions (80 kV, α 1.3, branch maximum):
+
+| Current | KIT | V_sc from the current (0.4.2) | V_sc fixed 5.7 kV | **80 keV in the cavity** |
+|---|---|---|---|---|
+| 30 A | 0.620 MW | +0.2 % | −0.6 % | **+2.5 %** |
+| 35 A | 0.824 MW | −1.9 % | −2.4 % | **+1.1 %** |
+| 45 A | 1.224 MW | −3.7 % | −3.2 % | **+1.3 %** |
+| 49 A | 1.443 MW | −7.7 % | −6.9 % | **−1.9 %** |
+
+- **80 keV in the cavity is KIT's own convention for this tube.** The W7-X
+  code case (above) states "beam voltage 80 keV" with no depression, and
+  MUGS matches its four codes on that reading. Here it brings all four
+  points within 2.5 %, the size of the codes' own spread.
+- **Holding V_sc fixed doesn't help** (−6.9 % at 49 A), so the gap was the
+  lower energy, not how V_sc grows with current.
+- **The fitted α is now flat** (1.29–1.31; table above). With V_sc from the
+  current it had to rise to 1.37 at 49 A.
+- **Output, not generated power.** MUGS's generated (cavity) power is 3–8 %
+  above KIT's values on this reading, its output power within 2.5 %. So
+  KIT's curve is most likely output power, as the axis says.
+- `validate.kit_curve_params` runs the curve this way; the measured points
+  keep V_sc from the current, since a real beam is depressed.
+
+**A chain bug found on the way (fixed in 0.4.3).** At 80 keV the efficient
+branch lies higher in B than at 75 keV. In two sensitivity steps the
+branch search failed:
+- **45 A, α 1.25:** no branch was followed. The most efficient start state
+  sat at the branch's lower end and didn't converge when refined with 128
+  electrons, and no other candidate was tried.
+- **49 A, output rounding +2 mm:** the chain followed a near-zero side root
+  420 MHz above the cold frequency (2.3 kW) instead of the 1.3 MW branch.
+
+The fix, in the selfconsistent stage:
+- the best 4 distinct start states are refined in one batch, and the best
+  that converges is kept;
+- a seed must reach the branch's own 2 % efficiency cut;
+- the grid seeds add a high start amplitude (F 0.15) and a field 2 steps
+  below MUGS-2's best.
+
+None of the 65 published sweep points changes (compared with 0.4.2 point
+by point). Test: `test_branch_seed_survives_a_lower_end_start_and_skips_side_roots`.
 
 ## Next
 
-- KIT's P(I) curve at 45–49 A: its conditions (B, α, V) are not stated.
 - The Fig. 2.6 gap (1.9 %): check the cold-cavity frequency against KIT's
   CAVITY, and the field it implies.
 - α per operating point: from a gun simulation (needs the MIG geometry, not

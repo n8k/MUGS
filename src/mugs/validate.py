@@ -31,7 +31,18 @@ from .reference import (KALARIA_236GHZ, W7X_CALCULATED_POWER_VS_CURRENT, W7X_COD
                         W7X_MEASURED, W7X_PROTOTYPE_BUDGET)
 
 STAGES = ("cavity", "interaction", "selfconsistent", "output")
-KIT_CURVE_VOLTAGE_V = 80e3   # assumed for KIT's calculated curve (design voltage; not stated)
+
+
+def kit_curve_params(current_a):
+    """W7-X parameters for a point of KIT's calculated P(I) curve.
+
+    The curve's conditions are not stated. KIT's codes take the W7-X beam as
+    80 keV in the cavity with no space-charge depression (W7X_CODE_CASE,
+    [@kalaria2017phd] App. A.5); with that, MUGS follows the curve within
+    2.5 % at every current (NOTES_VALIDATION.md).
+    """
+    e = W7X_CALCULATED_POWER_VS_CURRENT["energy_ev"]
+    return replace(w7x_params(), voltage_v=e, current_a=current_a, depression_v=0.0)
 
 
 @dataclass(frozen=True)
@@ -114,7 +125,7 @@ def validate_w7x(jobs=1, alpha_model="fixed") -> list[Row]:
                           alpha_model=alpha_model) for m in W7X_MEASURED]
     curve = W7X_CALCULATED_POWER_VS_CURRENT
     if alpha_model == "fixed":
-        jobs_in += [params_for(KIT_CURVE_VOLTAGE_V, i) for i in curve["current_a"]]
+        jobs_in += [kit_curve_params(i) for i in curve["current_a"]]
     if jobs > 1:
         with ProcessPoolExecutor(jobs, mp_context=mp.get_context("spawn")) as pool:
             out = list(pool.map(_run, jobs_in))
@@ -180,7 +191,7 @@ def reference_points():
     pts = [(m["id"], params_for(m["voltage_v"], m["current_a"], m["collector_depression_v"]),
             m["output_power_w"]) for m in W7X_MEASURED]
     c = W7X_CALCULATED_POWER_VS_CURRENT
-    pts += [(f"KIT {i:g} A", params_for(KIT_CURVE_VOLTAGE_V, i), pw)
+    pts += [(f"KIT {i:g} A", kit_curve_params(i), pw)
             for i, pw in zip(c["current_a"], c["output_power_w"])]
     return pts
 
@@ -206,6 +217,7 @@ class Sensitivity:
     steps: dict
     # neutralised fraction -> P [W]
     neutral: dict
+    depressed: bool = True   # False: no space-charge depression to neutralise (KIT's curve)
 
     def slope(self, name):
         """Relative change in P_out per step: (P+ − P−) / (2 P0)."""
@@ -224,20 +236,22 @@ def sensitivity_w7x(jobs=1) -> list[Sensitivity]:
         cases += [neutralised(p, f) for f in NEUTRALISATION]
     out = iter(_map(_power, cases, jobs))
     res = []
-    for label, _, ref in pts:
+    for label, p, ref in pts:
         base = next(out)
         steps = {name: (next(out), next(out)) for name, _, _ in SENSITIVITY_STEPS}
         neutral = {f: next(out) for f in NEUTRALISATION}
-        res.append(Sensitivity(label, ref, base, steps, neutral))
+        res.append(Sensitivity(label, ref, base, steps, neutral, depressed=p.depression_v > 0))
     return res
 
 
 def _fit_one(args):
     label, p, ref = args
-    # Each point's α with its own depression: V_sc depends on α, so refit it.
+    # Each point's α with its own depression: V_sc depends on α, so refit it
+    # (KIT's curve points have none: kit_curve_params).
     def with_alpha(a):
-        return replace(p, alpha=a, depression_v=space_charge_depression(
-            p.voltage_v, p.current_a, a, p.beam_radius_m, p.cavity_radius_m))
+        vs = 0.0 if p.depression_v == 0 else space_charge_depression(
+            p.voltage_v, p.current_a, a, p.beam_radius_m, p.cavity_radius_m)
+        return replace(p, alpha=a, depression_v=vs)
     lo, hi = 1.1, 1.6
     for _ in range(12):
         if hi - lo < 0.002:
@@ -268,7 +282,8 @@ def format_sensitivity(res) -> str:
     for r in res:
         lines.append(f"{r.point:18s} {r.reference_w / 1e6:6.3f} {r.base_w / 1e6:6.3f} "
                      + " ".join(f"{r.slope(n):+9.1%}" for n in names) + "  "
-                     + " ".join(f"{r.neutral[f] / r.base_w - 1:+9.1%}" for f in NEUTRALISATION))
+                     + " ".join(f"{r.neutral[f] / r.base_w - 1:+9.1%}" if r.depressed else f"{'-':>9s}"
+                                for f in NEUTRALISATION))
     return "\n".join(lines)
 
 
