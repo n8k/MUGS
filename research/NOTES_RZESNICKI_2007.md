@@ -151,7 +151,7 @@ this mode. The test now uses the smoothed profile with a 2 percent tolerance.
 
 ## Competing modes (App. A.1, p. 111)
 
-45 modes from TE15,24 to TE36,19 between 162.5 and 179.9 GHz. Columns:
+46 modes (the table has 46 rows) from TE15,24 to TE36,19 between 162.5 and 179.9 GHz. Columns:
 
 - coaxial eigenvalue, cold frequency and diffractive Q;
 - relative coupling for the right-hand-rotating (−) and left-hand-rotating
@@ -163,14 +163,17 @@ is the "−" column.
 
 Use for MUGS:
 
-- once a coaxial eigenvalue solver exists, check it against all 45
+- once a coaxial eigenvalue solver exists, check it against all 46
   eigenvalues;
 - in the meantime, the hollow solver on the modes whose caustic lies
   outside the insert;
 - the coupling columns are a check for the coupling-factor code.
 
 The table is short and numeric; a CSV copy for tests is fine with a
-citation.
+citation. Transcribed 2026-12-23: `data/reference/rzesnicki2007_a1.csv`
+(checked by `tests/test_coax_reference.py`). For m ≥ 33 the eigenvalue is the
+hollow root j′_mp to within 1e-3 (2e-5 for the largest caustics); the low-m
+modes lie up to 7 % above it, which is the insert's effect.
 
 ## Measurements (Sec. 4.1.3–4.1.4)
 

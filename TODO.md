@@ -31,105 +31,21 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 - [ ] **M7 (approved 2026-12-22):**
       v1.1 coaxial cold cavity (R19), catalogue presets and drop-down
-      (R20–R21), tube schematic (R22). Starts after M6.
+      (R20–R21), tube schematic (R22). M6 done 2026-12-23: started.
   - [x] R23: the run-time sentence on mugs-web is measured on the serving
         host (M7 draft PR).
-- [~] **M6 MUGS-3 self-consistent single mode + Q0 + W1 + K0** (v1 done):
-      started 2026-12-22.
-  - [x] Doppler sign of the profile's travelling part fixed in the M4
-        slow-variable code (`interaction._integrate` conjugated f). Found by a
-        full-orbit push through a travelling Gaussian and the real W7-X cold
-        profile (`research/NOTES_FULLORBIT.md`). Chain 0.2.1; M4 numbers,
-        start-current table and figure regenerated.
-  - [x] MUGS-3 core (C3), `src/mugs/selfconsistent.py`: field-profile equation
-        with the beam as source, outgoing-wave ends, ohmic loss in k_z², steady
-        state solved for real frequency and amplitude (vectorised Newton,
-        continuation in B), linear start current. W7-X 5.56 T / 40 A: Q 1238
-        (published 1100), 140.245 GHz, η_el 0.317, P_rf 0.955 MW; energy
-        balance to 7e-10. Notes and figure: `research/NOTES_MUGS3.md`.
-  - [x] Chain stage `selfconsistent` (chain 0.3.0): state at the entered B
-        and the branch through it over B (stops below η_el 0.02), four
-        comparison rows, Q/frequency plot, self-consistent profile and branch
-        on the existing plots; mugs-web section; record table columns; sweep
-        file includes the stage.
-  - [x] 0.3.0 on the Pi (under heavy load): stage 36 s, run 98 s. 0.3.1
-        cuts the stage from 4.7 s to 1.15 s here (one shot per Newton step,
-        batched fill of the branch, 3 RK4 steps per unit ζ; NOTES_MUGS3.md).
-  - [x] 2026-12-22 — mugs-web moved to the EliteDesk (x86_64, PR #57).
-        Uncached W7-X run on mugs.testing with 0.3.1: 3.9 s, of which
-        selfconsistent 0.97 s, cavity 0.78, orbit 0.66, plots 0.55,
-        interaction 0.53 (0.3.0 there: 7.5 s, stage 4.6 s).
-  - [x] 0.3.1 sweep (EliteDesk, 34 s): the self-consistent columns were
-        ragged. One start value at the entered B missed states that exist
-        (40 A from 5.64 T up, most of 30 A) and landed on side solutions
-        (Q 455) and another axial mode (141.04 GHz). 0.3.2: a batch of start
-        values at the entered B and near MUGS-2's best B, states kept only
-        within 3 cold bandwidths of the cold mode, the main branch followed
-        from the most efficient, the entered B's state taken from it. Same
-        branch at every B of a current; stage 1.05 s here (NOTES_MUGS3.md).
-  - [x] 2026-12-22 — 0.3.2 sweep (65 points, 50 s with 6 jobs, 0 stage
-        errors) published to testing and production with `--delete`; same
-        values as the reference run here (5.56 T / 40 A: 140.245 GHz, Q 1239,
-        η_el 0.317). Publishing runs on the EliteDesk, which holds the
-        `mugs-results` key; records made elsewhere are copied there first.
-  - [x] Revisit M4's fixed-profile start currents (R18): the chain (0.4.1)
-        follows the operating mode's self-consistent start current over B
-        (continuation on one root). W7-X: 28.1 A at 5.56 T (MUGS-2 20.2 A);
-        minimum 16.2 A at 5.619 T (MUGS-2 19.4 A at 5.637 T): the curve is
-        shifted in B, not scaled (`research/NOTES_MUGS3.md`).
+- [ ] **After M6** (v1 leftovers; none blocks M7):
   - [ ] Self-consistent start currents for the counter-rotating mode and the
         neighbours TE_{m±1,p} (still fixed-profile; ~0.8 s each). Post-v1,
         with mode competition.
-  - [x] Q0 converter, W1 window, K0 collector bookkeeping; whole-tube energy
-        balance test (R5a–R5d). Chain 0.4.0, stage `output`; seven new
-        parameters (form group "Converter, window and collector"); three
-        plots; four comparison rows. W7-X 5.56 T / 40 A / 26.3 kV: 0.89 MW
-        out, η_out 27.6 %, η_total 40.8 %, no reflected electron up to
-        43.5 kV (`research/NOTES_OUTPUT.md`).
-  - [x] Sweeps run by CI: `sweep` step in cd.yaml (testing) and release.yaml
-        (production), `tools/ci_sweep.sh`, `mugs sweep --prune` (2026-12-22).
-  - [x] First automatic sweep (0.4.0) checked on both tiers: 65 records each
-        (2026-12-22).
   - [ ] Collector depression for the series tubes: only the Maquette record's
         (25 or 26.3 kV) is in reference.py; find the TH1507 series value.
-  - [ ] Agree the MUGS-3 tolerance. ±20 % rejected (Nate, 2026-12-22).
-        Plan: (1) measured reference points, (2) compare at the branch
-        maximum, (3) input-sensitivity sweep, (4) self-consistent code
-        benchmark, (5) missing physics if a gap remains.
-  - [x] (1) and (2), chain 0.4.2: `reference.W7X_MEASURED`, prototype power
-        budget and KIT's calculated P(I) from [@dammertz_w7x_kit] (read in
-        full); `out_best_*` at the branch maximum with the lower end resolved
-        to ~2 mT; `python -m mugs validate`. Maquette −10.5 % (−2.1σ),
-        prototype +6.6 % (+1.3σ), KIT calculation +0.2 / +1.0 / −3.4 / −7.5 %
-        at 30 / 35 / 45 / 49 A. α dominates: ±0.1 moves P_out 13–20 %, and
-        α = 1.4 reproduces the Maquette (`research/NOTES_VALIDATION.md`).
-  - [x] (3) Sensitivity sweep (`mugs validate --sensitivity`): α, beam
-        radius, cavity length, tapers, roundings, neutralisation. The cavity
-        shape matters as much as α at the branch maximum, but MUGS's
-        reconstructed cavity agrees with four codes on the real W7-X cavity
-        within 0.7–2.2 % (KIT's App. A.5 case). α from the diode-gun scaling
-        p⊥ ∝ V brings both measured points within 1σ (−2.9 %, +4.6 %),
-        without fitting (`research/NOTES_VALIDATION.md`).
-  - [x] (4) Code benchmark: KIT's 236 GHz design [@kalaria2017phd], every
-        input stated. MUGS-3 960.3 kW / 37.7 % against 960 kW / 38 %
-        (Table 2.8); 812.5 kW / 37.2 % against 828 kW / 38.0 % (Fig. 2.6,
-        −1.9 %, open). `mugs validate` prints both
-        (`research/NOTES_VALIDATION.md`).
   - [ ] Neutralisation for long pulses: with p⊥ kept, 60 % neutralisation
         lowers P_out 11 %, which would put the prototype (11.7 s) at −7 %.
         Needs the neutralised fraction and how the operator re-tuned.
-  - [x] Should the chain use the diode-gun α(V)? **No** (decided
-        2026-12-23): α stays an input until the `mig` stage computes it,
-        since triode guns are planned and a diode rule would be wrong for
-        them. The diode values become G1's acceptance test (MODEL.md §1.5).
-  - [x] The TH1507's anode is at body potential: confirmed 2026-12-23 from
-        [@fzk_ecrh_w7x_10mw] (circuit, Fig. 2) and [@gantenbein_w7x_iaea]
-        (MODEL.md §1.6).
-  - [x] KIT's calculated P(I) curve (Fig. 4 of [@dammertz_w7x_kit]):
-        re-digitised (35 A is 0.824 MW) and run with 80 keV in the cavity,
-        KIT's convention in its W7-X code case. MUGS −1.9 to +2.5 %, was
-        −7.7 % at 49 A. Found and fixed a branch-seeding bug on the way
-        (chain 0.4.3; `research/NOTES_VALIDATION.md`).
+  - [ ] Kalaria Fig. 2.6: MUGS-3 is 1.9 % low (Table 2.8 agrees); check the
+        cold-cavity frequency against KIT's CAVITY and the field it implies
+        (`research/NOTES_VALIDATION.md`).
 
 - [ ] M1 leftovers (not blocking M2):
   - [ ] Clone the Gitea mirror to `/opt/cicd/mugs/repo`, if the pipeline-factory
@@ -373,6 +289,98 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-23 — **M6 MUGS-3 self-consistent single mode + Q0 + W1 + K0**
+      (v1 done; MUGS #58–#71, chain 0.3.0–0.4.3). All PROJECT.md
+      done-criteria met within the tolerance agreed 2026-12-23. W7-X at the
+      branch maximum (5.537 T): Q 1110 (1100), P_rf 1.059 MW, η_el 0.352,
+      P_out 1.006 MW, η_total 46.0 % at 26.3 kV; energy balance closes;
+      on mugs-web in both tiers (0.5.0). Open items moved to "After M6".
+  - [x] Doppler sign of the profile's travelling part fixed in the M4
+        slow-variable code (`interaction._integrate` conjugated f). Found by a
+        full-orbit push through a travelling Gaussian and the real W7-X cold
+        profile (`research/NOTES_FULLORBIT.md`). Chain 0.2.1; M4 numbers,
+        start-current table and figure regenerated.
+  - [x] MUGS-3 core (C3), `src/mugs/selfconsistent.py`: field-profile equation
+        with the beam as source, outgoing-wave ends, ohmic loss in k_z², steady
+        state solved for real frequency and amplitude (vectorised Newton,
+        continuation in B), linear start current. W7-X 5.56 T / 40 A: Q 1238
+        (published 1100), 140.245 GHz, η_el 0.317, P_rf 0.955 MW; energy
+        balance to 7e-10. Notes and figure: `research/NOTES_MUGS3.md`.
+  - [x] Chain stage `selfconsistent` (chain 0.3.0): state at the entered B
+        and the branch through it over B (stops below η_el 0.02), four
+        comparison rows, Q/frequency plot, self-consistent profile and branch
+        on the existing plots; mugs-web section; record table columns; sweep
+        file includes the stage.
+  - [x] 0.3.0 on the Pi (under heavy load): stage 36 s, run 98 s. 0.3.1
+        cuts the stage from 4.7 s to 1.15 s here (one shot per Newton step,
+        batched fill of the branch, 3 RK4 steps per unit ζ; NOTES_MUGS3.md).
+  - [x] 2026-12-22 — mugs-web moved to the EliteDesk (x86_64, PR #57).
+        Uncached W7-X run on mugs.testing with 0.3.1: 3.9 s, of which
+        selfconsistent 0.97 s, cavity 0.78, orbit 0.66, plots 0.55,
+        interaction 0.53 (0.3.0 there: 7.5 s, stage 4.6 s).
+  - [x] 0.3.1 sweep (EliteDesk, 34 s): the self-consistent columns were
+        ragged. One start value at the entered B missed states that exist
+        (40 A from 5.64 T up, most of 30 A) and landed on side solutions
+        (Q 455) and another axial mode (141.04 GHz). 0.3.2: a batch of start
+        values at the entered B and near MUGS-2's best B, states kept only
+        within 3 cold bandwidths of the cold mode, the main branch followed
+        from the most efficient, the entered B's state taken from it. Same
+        branch at every B of a current; stage 1.05 s here (NOTES_MUGS3.md).
+  - [x] 2026-12-22 — 0.3.2 sweep (65 points, 50 s with 6 jobs, 0 stage
+        errors) published to testing and production with `--delete`; same
+        values as the reference run here (5.56 T / 40 A: 140.245 GHz, Q 1239,
+        η_el 0.317). Publishing runs on the EliteDesk, which holds the
+        `mugs-results` key; records made elsewhere are copied there first.
+  - [x] Revisit M4's fixed-profile start currents (R18): the chain (0.4.1)
+        follows the operating mode's self-consistent start current over B
+        (continuation on one root). W7-X: 28.1 A at 5.56 T (MUGS-2 20.2 A);
+        minimum 16.2 A at 5.619 T (MUGS-2 19.4 A at 5.637 T): the curve is
+        shifted in B, not scaled (`research/NOTES_MUGS3.md`).
+  - [x] Q0 converter, W1 window, K0 collector bookkeeping; whole-tube energy
+        balance test (R5a–R5d). Chain 0.4.0, stage `output`; seven new
+        parameters (form group "Converter, window and collector"); three
+        plots; four comparison rows. W7-X 5.56 T / 40 A / 26.3 kV: 0.89 MW
+        out, η_out 27.6 %, η_total 40.8 %, no reflected electron up to
+        43.5 kV (`research/NOTES_OUTPUT.md`).
+  - [x] Sweeps run by CI: `sweep` step in cd.yaml (testing) and release.yaml
+        (production), `tools/ci_sweep.sh`, `mugs sweep --prune` (2026-12-22).
+  - [x] First automatic sweep (0.4.0) checked on both tiers: 65 records each
+        (2026-12-22).
+  - [x] (1) and (2), chain 0.4.2: `reference.W7X_MEASURED`, prototype power
+        budget and KIT's calculated P(I) from [@dammertz_w7x_kit] (read in
+        full); `out_best_*` at the branch maximum with the lower end resolved
+        to ~2 mT; `python -m mugs validate`. Maquette −10.5 % (−2.1σ),
+        prototype +6.6 % (+1.3σ), KIT calculation +0.2 / +1.0 / −3.4 / −7.5 %
+        at 30 / 35 / 45 / 49 A. α dominates: ±0.1 moves P_out 13–20 %, and
+        α = 1.4 reproduces the Maquette (`research/NOTES_VALIDATION.md`).
+  - [x] (3) Sensitivity sweep (`mugs validate --sensitivity`): α, beam
+        radius, cavity length, tapers, roundings, neutralisation. The cavity
+        shape matters as much as α at the branch maximum, but MUGS's
+        reconstructed cavity agrees with four codes on the real W7-X cavity
+        within 0.7–2.2 % (KIT's App. A.5 case). α from the diode-gun scaling
+        p⊥ ∝ V brings both measured points within 1σ (−2.9 %, +4.6 %),
+        without fitting (`research/NOTES_VALIDATION.md`).
+  - [x] (4) Code benchmark: KIT's 236 GHz design [@kalaria2017phd], every
+        input stated. MUGS-3 960.3 kW / 37.7 % against 960 kW / 38 %
+        (Table 2.8); 812.5 kW / 37.2 % against 828 kW / 38.0 % (Fig. 2.6,
+        −1.9 %, open). `mugs validate` prints both
+        (`research/NOTES_VALIDATION.md`).
+  - [x] Should the chain use the diode-gun α(V)? **No** (decided
+        2026-12-23): α stays an input until the `mig` stage computes it,
+        since triode guns are planned and a diode rule would be wrong for
+        them. The diode values become G1's acceptance test (MODEL.md §1.5).
+  - [x] The TH1507's anode is at body potential: confirmed 2026-12-23 from
+        [@fzk_ecrh_w7x_10mw] (circuit, Fig. 2) and [@gantenbein_w7x_iaea]
+        (MODEL.md §1.6).
+  - [x] KIT's calculated P(I) curve (Fig. 4 of [@dammertz_w7x_kit]):
+        re-digitised (35 A is 0.824 MW) and run with 80 keV in the cavity,
+        KIT's convention in its W7-X code case. MUGS −1.9 to +2.5 %, was
+        −7.7 % at 49 A. Found and fixed a branch-seeding bug on the way
+        (chain 0.4.3; `research/NOTES_VALIDATION.md`).
+  - [x] MUGS-3 tolerance agreed 2026-12-23 (PROJECT.md decision): code
+        benchmarks ±2.5 %; W7-X design point at the branch maximum Q ±5 % of
+        1100, P_out ±5 % of 1 MW, η_total 45–50 %; measured points within 1σ
+        with the diode-gun α, 2σ with the fixed α. ±20 % had been rejected.
 - [x] 2026-12-22 — **M5 result records + EliteDesk batch** (MUGS #50, #51,
       NixOS #194). All PROJECT.md done-criteria met; docs approved 2026-12-22:
   - [x] The chain runner writes result records (`src/mugs/results.py`:
