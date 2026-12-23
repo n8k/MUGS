@@ -44,7 +44,10 @@ P_rf. So the power gap after the window will be larger than the 5 % here.
 What MUGS-3 changes against MUGS-2 is the direction the published numbers
 point:
 - **Q rises.** The beam raises Q from the cold 854 to 1238, the direction of
-  the published 855 → 1100. The field leaks less at the output: there the
+  the published 855 → 1100. *Update 2026-12-23:* Q depends steeply on B
+  along the branch (1070 at 5.533 T, 1110 at 5.537 T, 1239 at 5.56 T). At the
+  branch maximum, the operating point the validation uses, it is **1110**
+  against the published 1100 (+0.9 %). The field leaks less at the output: there the
   self-consistent profile is 0.34 of its peak, against 0.44 for the cold one
   (figure, right panel).
 - **Frequency shifts up.** It moves up by 44 MHz, towards the 140.3 GHz

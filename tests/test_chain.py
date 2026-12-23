@@ -247,3 +247,16 @@ def test_velocity_spread_lowers_anderson_power():
     cold, warm = _anderson(1.33), _anderson(1.33, 0.05)
     assert warm["sc_best_power_w"] < cold["sc_best_power_w"]
     assert warm["sc_best_power_w"] / 1e6 == pytest.approx(1.53, abs=0.05)
+
+
+def test_m6_tolerance_at_the_w7x_branch_maximum():
+    # M6 tolerance agreed 2026-12-23 (PROJECT.md Decisions), item (2): at the
+    # branch maximum, self-consistent Q within 5 % of 1100, output power within
+    # 5 % of 1 MW, total efficiency 45-50 % at 26.3 kV. Items (1) and (3) are
+    # tests/test_validate.py.
+    r = run_chain(w7x_params(), ("cavity", "interaction", "selfconsistent", "output"))
+    a, s = r.arrays, r.scalars
+    k = int(np.argmax(a["sc_eta_el"]))
+    assert a["sc_q_diffractive"][k] == pytest.approx(1100, rel=0.05)
+    assert s["out_best_power_w"] == pytest.approx(1e6, rel=0.05)
+    assert 0.45 <= s["out_best_eta_total"] <= 0.50
