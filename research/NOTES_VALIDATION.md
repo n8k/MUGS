@@ -255,7 +255,11 @@ V_sc iterated (`validate.diode_alpha`):
   at 60 % would move it to about −7 %. The neutralised fraction isn't
   published.
 - This is an input model, not a change to the chain: `mugs validate` prints
-  both. Whether the chain should switch is in TODO.md.
+  both.
+- **Decision 2026-12-23: the chain keeps α as an input.** The planned `mig`
+  stage will compute α for diode and triode guns, and this scaling is its
+  diode special case. Its two values are G1's acceptance test
+  (MODEL.md §1.5).
 
 ## Where validation stands
 

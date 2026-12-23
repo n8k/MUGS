@@ -430,6 +430,28 @@ Notes:
 G1–G2 enable the "gun → cavity sensitivity" study (how emitter temperature and
 velocity spread propagate to efficiency and mode stability).
 
+**α comes from the gun stage, not from a chain rule [decision 2026-12-23].**
+Until `mig` exists, α stays a prescribed input (G0), the same at every
+operating point. A voltage rule for α is not added to the chain, not even
+as an option. It would be wrong for triode guns, and `mig` replaces it.
+- **G1 must cover both gun types.** Adiabatic theory takes p⊥ from the
+  electric field at the cathode, and that field is set by the voltage across
+  the cathode–anode gap:
+  - **Diode, anode at body potential:** the gap voltage is the full
+    accelerating voltage V_cathode + V_body, so p⊥ ∝ V_acc. α then rises
+    with the beam voltage at fixed coils.
+  - **Triode:** the gap voltage is the modulation-anode voltage V_mod, set
+    independently. α can be changed without changing the beam energy.
+- **Acceptance test for G1 (W7-X, diode).** Pinned at α 1.3 at the design
+  point (81 kV, 40 A), G1 must reproduce α 1.359 for the Maquette record
+  (84 kV, 40 A) and 1.287 for the 970 kW prototype pulse (80.1 kV, 41 A).
+  These are `validate.diode_alpha`'s values. With them, MUGS puts both
+  measured points within 1σ (−3.2 %, +4.6 %;
+  `research/NOTES_VALIDATION.md`).
+- **The pin stays until a gun geometry is known.** Without the TH1507's
+  emitter radius, slant angle and gap (below), G1 for W7-X still needs one
+  reference α. That is the same assumption as now, moved to one point.
+
 **Testing gun geometries [MUGS].** Geometry, solver and scoring are kept
 separate so that any geometry can be run through any level and scored the
 same way:
@@ -477,6 +499,13 @@ Open questions:
   radius and length, B at cathode, emitter temperature, work function (a
   diode gun has no modulation anode). Needed for G1/G2 benchmarking. (MUGS-0's
   invented magnet puts the emitter near 50 mm radius; not a real value.)
+- **Is the TH1507's anode at body potential?** G1's diode case assumes the
+  cathode–anode gap carries the full accelerating voltage. With a grounded
+  anode it would carry V_cathode only (V_acc − V_body). The measurements
+  favour body potential: a grounded anode gives the Maquette record
+  (59 kV cathode, 25 kV body) α 1.55, well above the 1.39 that reproduces
+  it, while body potential gives 1.36. Not yet confirmed from a source
+  (candidates: [@dammertz_w7x_kit; @dammertz2002tps]).
 - **The TH1507 electrode geometry is probably not public.** The annotated
   reading list `research/MIG_REFERENCES.md` (2026-12-14) found no source with
   cathode/anode contours or emitter radius and slant angle, and suggests Thales

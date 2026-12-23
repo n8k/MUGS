@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) proposed
 
 ## Overview
 
@@ -121,7 +121,13 @@ chain (MODEL.md §1.5):
 - Sweeps reuse the chain runner and result records (M5): a sweep file lists
   geometries or parameter ranges; each run is one result record.
 - Until the `mig` module exists, the chain starts from a prescribed
-  `BeamState` (level G0), which is what v1 does.
+  `BeamState` (level G0), which is what v1 does. α stays an input until
+  then; no voltage rule for α goes into the chain (MODEL.md §1.5, decision
+  2026-12-23).
+- G1 takes the cathode–anode gap voltage from the gun type: the accelerating
+  voltage for a diode (anode at body potential), V_mod for a triode. Its
+  acceptance test is W7-X's diode α: 1.359 at 84 kV and 1.287 at 80.1 kV,
+  pinned at 1.3 at 81 kV and 40 A (`validate.diode_alpha`).
 
 ### mugs-web
 
