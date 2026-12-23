@@ -103,15 +103,23 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         prototype +6.6 % (+1.3σ), KIT calculation +0.2 / +1.0 / −3.4 / −7.5 %
         at 30 / 35 / 45 / 49 A. α dominates: ±0.1 moves P_out 13–20 %, and
         α = 1.4 reproduces the Maquette (`research/NOTES_VALIDATION.md`).
-  - [ ] (3) Sensitivity sweep: α, beam radius, cavity rounding and uptaper.
+  - [x] (3) Sensitivity sweep (`mugs validate --sensitivity`): α, beam
+        radius, cavity length, tapers, roundings, neutralisation. The cavity
+        shape matters as much as α at the branch maximum, but MUGS's
+        reconstructed cavity agrees with four codes on the real W7-X cavity
+        within 0.7–2.2 % (KIT's App. A.5 case). α from the diode-gun scaling
+        p⊥ ∝ V brings both measured points within 1σ (−3.2 %, +4.6 %),
+        without fitting (`research/NOTES_VALIDATION.md`).
   - [x] (4) Code benchmark: KIT's 236 GHz design [@kalaria2017phd], every
         input stated. MUGS-3 960.3 kW / 37.7 % against 960 kW / 38 %
         (Table 2.8); 812.5 kW / 37.2 % against 828 kW / 38.0 % (Fig. 2.6,
         −1.9 %, open). `mugs validate` prints both
         (`research/NOTES_VALIDATION.md`).
-  - [ ] W7-X α: Kalaria's thesis gives about 1.45 before space-charge
-        neutralisation (short pulses), α₀ after. Use it in the sensitivity
-        sweep; model partial neutralisation for long pulses.
+  - [ ] Neutralisation for long pulses: with p⊥ kept, 60 % neutralisation
+        lowers P_out 11 %, which would put the prototype (11.7 s) at −7 %.
+        Needs the neutralised fraction and how the operator re-tuned.
+  - [ ] Should the chain use the diode-gun α(V) instead of a fixed α?
+        Decide after (5); a chain change re-sweeps everything.
   - [ ] Conditions (V, α, B) of KIT's calculated P(I) curve (Fig. 4 of
         [@dammertz_w7x_kit]): MUGS is −7.5 % at 49 A.
 

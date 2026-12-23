@@ -45,3 +45,53 @@ def test_code_benchmark_kalaria_236ghz():
     # 0.8 points in efficiency; open (about 4-5 mT of field).
     p2 = rows["Kalaria fig-2.6", "output power"]
     assert p2.deviation == pytest.approx(-0.019, abs=0.004)
+
+
+def test_w7x_reconstructed_cavity_against_four_codes():
+    # KIT's W7-X test case (App. A.5 of [@kalaria2017phd]): same beam, field and
+    # conductivity, the real cavity in the codes and MUGS's reconstruction here.
+    # MUGS 1027 kW; the codes 1005-1020 kW (their own spread is 1.5 %).
+    rows = {r.point: r for r in va.benchmark_w7x_codes()}
+    assert abs(rows["W7-X vs EURIDICE"].deviation) < 0.01
+    assert all(abs(r.deviation) < 0.025 for r in rows.values())
+
+
+def test_diode_alpha_scales_p_perp_with_voltage():
+    from mugs.beam import split_momentum
+
+    a, vs = va.diode_alpha(*va.DIODE_REFERENCE[:2])
+    assert a == pytest.approx(va.DIODE_REFERENCE[2], abs=1e-6)
+    a84, vs84 = va.diode_alpha(84e3, 40.0)
+    assert a84 == pytest.approx(1.359, abs=0.002)
+    pp81, _ = split_momentum(81e3 - vs, a)
+    pp84, _ = split_momentum(84e3 - vs84, a84)
+    assert pp84 / pp81 == pytest.approx(84 / 81, rel=1e-6)
+
+
+def test_neutralisation_keeps_p_perp_and_lowers_alpha():
+    from mugs.beam import split_momentum
+
+    p = va.params_for(81e3, 40.0)
+    q = va.neutralised(p, 0.6)
+    assert q.depression_v == pytest.approx(0.4 * p.depression_v)
+    assert q.alpha < p.alpha
+    pp, _ = split_momentum(p.voltage_v - p.depression_v, p.alpha)
+    pq, _ = split_momentum(q.voltage_v - q.depression_v, q.alpha)
+    assert pq == pytest.approx(pp, rel=1e-9)
+
+
+def test_diode_alpha_brings_both_measured_points_within_one_sigma():
+    # No fitting: α 1.3 at the design point, p⊥ ∝ V. Fixed α gives -10.5 % and
+    # +6.6 %; the diode scaling -3.2 % and +4.6 % (NOTES_VALIDATION.md).
+    rows = [r for r in va.validate_w7x(alpha_model="diode") if r.quantity == "output power"]
+    assert len(rows) == 2
+    assert all(abs(r.sigma) < 1 for r in rows)
+
+
+def test_format_sensitivity():
+    names = [n for n, _, _ in va.SENSITIVITY_STEPS]
+    s = va.Sensitivity("x", 1e6, 1e6, {n: (0.9e6, 1.1e6) for n in names},
+                       {f: 0.8e6 for f in va.NEUTRALISATION})
+    assert s.slope("alpha") == pytest.approx(0.1)
+    out = va.format_sensitivity([s])
+    assert "+10.0%" in out and "-20.0%" in out

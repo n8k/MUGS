@@ -114,7 +114,8 @@ and the plots (`src/mugs/results.py`). mugs-web lists and shows them at `/result
 nix run .#mugs-cli -- run --set b_cavity_t=5.61 --out results
 nix run .#mugs-cli -- sweep sweeps/w7x_field_current.toml --out results --jobs 6
 nix run .#mugs-cli -- list results
-nix run .#mugs-cli -- validate --jobs 6        # against measured W7-X operating points
+nix run .#mugs-cli -- validate --jobs 6        # code benchmarks and measured W7-X points
+nix run .#mugs-cli -- validate --jobs 6 --sensitivity   # plus the input sweep and α fits (~3 min)
 tools/publish_results.sh testing results      # rsync to the EliteDesk (mugs.testing/results)
 ```
 

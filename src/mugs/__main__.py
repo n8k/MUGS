@@ -3,7 +3,7 @@
     python -m mugs run   [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
     python -m mugs sweep SWEEP.toml [...] --out DIR [--jobs N] [--force] [--prune] [--dry-run]
     python -m mugs list  DIR
-    python -m mugs validate [--jobs N]
+    python -m mugs validate [--jobs N] [--sensitivity]
 
 `run` starts from the W7-X preset, applies the TOML file and then each --set,
 runs the chain and writes one result record (``mugs.results``). `sweep` runs a
@@ -80,14 +80,27 @@ def _cmd_list(args) -> int:
 
 
 def _cmd_validate(args) -> int:
-    from .validate import benchmark_kalaria, budget_ratio, format_rows, validate_w7x
+    from .validate import (benchmark_kalaria, benchmark_w7x_codes, budget_ratio, format_rows,
+                           validate_w7x)
 
     print("Code benchmark: KIT's 236 GHz design, every input stated (kalaria2017phd)")
     print(format_rows(benchmark_kalaria()))
+    print("\nW7-X code case: MUGS's reconstructed cavity against four codes on the real one")
+    print(format_rows(benchmark_w7x_codes()))
     print("\nW7-X measured points, MUGS at its branch maximum")
     print(format_rows(validate_w7x(jobs=args.jobs)))
+    print("\nThe measured points with α from the diode-gun scaling (p⊥ ∝ V, α 1.3 at 81 kV, 40 A)")
+    print(format_rows(validate_w7x(jobs=args.jobs, alpha_model="diode")))
     ratio, err = budget_ratio()
     print(f"\nmeasured output / generated power (prototype, 922 kW pulse): {ratio:.3f} ± {err:.3f}")
+    if args.sensitivity:
+        from .validate import fit_alpha_w7x, format_sensitivity, sensitivity_w7x
+
+        print("\nInput sensitivity at the branch maximum (one input at a time)")
+        print(format_sensitivity(sensitivity_w7x(jobs=args.jobs)))
+        print("\nα that reproduces each point (V_sc follows α)")
+        for label, a in fit_alpha_w7x(jobs=args.jobs):
+            print(f"  {label:18s} α = {a:.3f}")
     return 0
 
 
@@ -114,6 +127,8 @@ def main(argv=None) -> int:
     li.set_defaults(fn=_cmd_list)
     v = sub.add_parser("validate", help="compare with the measured W7-X operating points")
     v.add_argument("--jobs", type=int, default=1, help="parallel processes")
+    v.add_argument("--sensitivity", action="store_true",
+                   help="also vary each input and fit α per point (a few minutes)")
     v.set_defaults(fn=_cmd_validate)
     args = ap.parse_args(argv)
     try:

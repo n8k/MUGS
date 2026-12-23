@@ -231,3 +231,18 @@ KALARIA_236GHZ = dict(
                     "99-mode time-dependent start-up"),
     ),
 )
+
+
+# W7-X test case run with four codes (KIT's EURIDICE and Cavity, SPC's TWANG
+# and TWANG-PIC) for the velocity-spread comparison [@kalaria2017phd]
+# App. A.5, Table A.4 and Fig. A.10(a). KIT's real TH1507 cavity (profile not
+# given); constant field; "beam voltage 80 keV" read as the electron energy in
+# the cavity (no depression stated; with 5.7 kV less MUGS gives 0.66 MW, far
+# from every code). Power at zero spread read from the figure, ±5 kW.
+W7X_CODE_CASE = dict(
+    mode=(28, 8), rotation="co", b_cavity_t=5.59, cavity_radius_m=20.48e-3,
+    beam_radius_m=10.1e-3, energy_ev=80e3, current_a=40.0, alpha=1.3,
+    conductivity_s_per_m=1.4e7, read_error_w=5e3,
+    output_power_w={"EURIDICE": 1020e3, "EURIDICE q-PIC": 1020e3,
+                    "TWANG-PIC": 1012e3, "TWANG": 1005e3},
+)
