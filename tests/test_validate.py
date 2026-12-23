@@ -24,7 +24,7 @@ def test_row_deviation_and_sigma():
 
 
 def test_maquette_record_at_the_branch_maximum():
-    # Chain 0.4.2: 1.03 MW, 43.6 % against the measured 1.15 MW, 49 % (-2.1σ).
+    # Chain 0.4.2-0.4.3: 1.03 MW, 43.6 % against the measured 1.15 MW, 49 % (-2.1σ).
     # alpha = 1.4 instead of 1.3 reproduces 1.15 MW: the comparison is limited by
     # the unpublished alpha (research/NOTES_VALIDATION.md).
     m = W7X_MEASURED[0]
@@ -82,7 +82,7 @@ def test_neutralisation_keeps_p_perp_and_lowers_alpha():
 
 def test_diode_alpha_brings_both_measured_points_within_one_sigma():
     # No fitting: α 1.3 at the design point, p⊥ ∝ V. Fixed α gives -10.5 % and
-    # +6.6 %; the diode scaling -3.2 % and +4.6 % (NOTES_VALIDATION.md).
+    # +6.6 %; the diode scaling -2.9 % and +4.6 % (NOTES_VALIDATION.md).
     rows = [r for r in va.validate_w7x(alpha_model="diode") if r.quantity == "output power"]
     assert len(rows) == 2
     assert all(abs(r.sigma) < 1 for r in rows)
@@ -95,3 +95,13 @@ def test_format_sensitivity():
     assert s.slope("alpha") == pytest.approx(0.1)
     out = va.format_sensitivity([s])
     assert "+10.0%" in out and "-20.0%" in out
+
+
+def test_kit_curve_followed_with_80_kev_in_the_cavity():
+    # KIT's calculated P(I) (Fig. 4 of [@dammertz_w7x_kit], digitised) with the
+    # beam as KIT's codes take it: 80 keV in the cavity, no depression. With
+    # V_sc from the current MUGS was -7.7 % at 49 A; now within 2.5 % everywhere.
+    rows = [r for r in va.validate_w7x() if r.point.startswith("KIT")]
+    assert len(rows) == 4
+    assert all(abs(r.deviation) < 0.03 for r in rows)
+    assert all(va.kit_curve_params(i).depression_v == 0 for i in (30, 49))

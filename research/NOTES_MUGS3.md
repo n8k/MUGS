@@ -223,5 +223,18 @@ mode and the neighbours TE27,8 and TE29,8 are still fixed-profile values
   branch from 5.60 / 5.56 / 5.54 / 5.53 / 5.52 T. At 20 A, below the
   self-consistent start current (~28 A), the states (5.60-5.70 T) are hard
   excitation. W7-X stage 1.05 s here.
+- Seeding made robust (0.4.3, 2026-12-23). With the beam at 80 keV in the
+  cavity (KIT's P(I) curve), two sensitivity steps failed. In one, the most
+  efficient start state sat at the branch's lower end and didn't converge
+  with 128 electrons, so nothing was followed. In the other, the best valid
+  start was a near-zero side root 420 MHz off (2.3 kW instead of 1.3 MW).
+  Now:
+  - the best 4 distinct start states are refined in one batch, and the
+    best that converges is kept;
+  - a seed must reach η_el ≥ 0.02, the branch's own cut;
+  - the grid seeds also use F 0.15 and a field 2 steps below MUGS-2's best.
+
+  The 65-point W7-X sweep is unchanged point by point
+  (`research/NOTES_VALIDATION.md`).
 - Q0 converter, W1 window, K0 collector, then the whole-tube energy balance
   (R5a–R5d), and agreeing the tolerance.

@@ -108,7 +108,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         shape matters as much as α at the branch maximum, but MUGS's
         reconstructed cavity agrees with four codes on the real W7-X cavity
         within 0.7–2.2 % (KIT's App. A.5 case). α from the diode-gun scaling
-        p⊥ ∝ V brings both measured points within 1σ (−3.2 %, +4.6 %),
+        p⊥ ∝ V brings both measured points within 1σ (−2.9 %, +4.6 %),
         without fitting (`research/NOTES_VALIDATION.md`).
   - [x] (4) Code benchmark: KIT's 236 GHz design [@kalaria2017phd], every
         input stated. MUGS-3 960.3 kW / 37.7 % against 960 kW / 38 %
@@ -125,8 +125,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] The TH1507's anode is at body potential: confirmed 2026-12-23 from
         [@fzk_ecrh_w7x_10mw] (circuit, Fig. 2) and [@gantenbein_w7x_iaea]
         (MODEL.md §1.6).
-  - [ ] Conditions (V, α, B) of KIT's calculated P(I) curve (Fig. 4 of
-        [@dammertz_w7x_kit]): MUGS is −7.5 % at 49 A.
+  - [x] KIT's calculated P(I) curve (Fig. 4 of [@dammertz_w7x_kit]):
+        re-digitised (35 A is 0.824 MW) and run with 80 keV in the cavity,
+        KIT's convention in its W7-X code case. MUGS −1.9 to +2.5 %, was
+        −7.7 % at 49 A. Found and fixed a branch-seeding bug on the way
+        (chain 0.4.3; `research/NOTES_VALIDATION.md`).
 
 - [ ] M1 leftovers (not blocking M2):
   - [ ] Clone the Gitea mirror to `/opt/cicd/mugs/repo`, if the pipeline-factory
