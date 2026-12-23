@@ -125,3 +125,20 @@ def test_normalisation_b29_b19_equals_the_field_energy(m, p, ratio, depth, fill)
     if depth:  # the simplified ϖ′ leaves the groove energy out
         simple = coax.normalisation(m, chi, ratio, depth, fill, groove_fields=False)
         assert abs(simple / closed - 1) > 1e-6
+
+
+_COMPETITORS = {(34, 19), (33, 19), (35, 19), (31, 20), (32, 20)}
+
+
+def test_rzesnicki_band_statistics():
+    # M7 R19 (amended 2026-12-23): the 33 App. A.1 modes with the caustic within
+    # 2 mm of the insert. Base: median |Q error| 2.5 %, 24 of 33 within 5 %.
+    # Guards the near-insert modes against a later change making them worse.
+    rows = [r for r in _rows("rzesnicki2007_a1.csv")
+            if abs(29.55 * int(r["m"]) / float(r["chi"]) - 7.86) <= 2.0]
+    modes = coax.solve_modes(rzesnicki_cavity(), [(int(r["m"]), int(r["p"])) for r in rows], jobs=4)
+    errors = [abs(md.q_diffractive / float(r["q"]) - 1) for md, r in zip(modes, rows, strict=True)]
+    errors = np.array(errors)
+    assert errors.size == 33
+    assert np.median(errors) <= 0.03
+    assert (errors <= 0.05).sum() >= 24

@@ -101,13 +101,36 @@ Band (R19 criterion): caustic within 2 mm of the insert,
 | Outside the band (caustic deeper inside the insert) | 13 | 8 |
 | Operating mode and design competitors | 5 | 5 |
 
-### Insert-geometry sensitivity of the 9 in-band failures
+### Insert-geometry sensitivity, one common geometry
 
-Each parameter moved alone: insert taper 0.9 / 1.1° (base 1.0), the 7.86 mm
-point at z = 28 / 32 mm (base 30), insert radius 7.83 / 7.89 mm, groove depth
-0.42 / 0.46 mm. Q error against A.1:
+Each variant moves one parameter for the whole cavity and runs all 33 band
+modes: insert taper 0.9 / 1.1° (base 1.0), the 7.86 mm point at z = 28 / 32 mm
+(base 30), insert radius 7.83 / 7.89 mm, groove depth 0.42 / 0.46 mm.
 
-| Mode | base | range over the variants | within 5 % somewhere |
+| Variant | median \|Q error\| | within 5 % (of 33) | worst | worst of the 5 competitors |
+|---|---|---|---|---|
+| base | 2.5 % | 24 | 61 % | 1.5 % |
+| taper 0.9° | 5.5 % | 15 | 75 % | 2.4 % |
+| taper 1.1° | 2.0 % | 24 | 59 % | 2.0 % |
+| 7.86 mm at 28 mm | 3.8 % | 18 | 63 % | 2.2 % |
+| 7.86 mm at 32 mm | 1.7 % | 27 | 60 % | 2.0 % |
+| R_I 7.83 mm | 3.9 % | 19 | 63 % | 2.0 % |
+| R_I 7.89 mm | 1.7 % | 27 | 60 % | 1.7 % |
+| depth 0.42 mm | 2.7 % | 25 | 59 % | 2.7 % |
+| depth 0.46 mm | 3.8 % | 17 | 63 % | 2.4 % |
+
+No single geometry fixes the band: the best variants reach 27 of 33, and the
+TE25 pair stays near 60 % in all of them. The five competitors stay within
+2.7 % throughout.
+
+### Per-mode sensitivity of the 9 in-band failures
+
+The same variants, read per mode. **The ranges are per mode**: a mode counts
+as "within 5 % somewhere" if any one variant brings it there, and different
+modes need different variants (the common-geometry table above shows no
+variant does it for all). Q error against A.1:
+
+| Mode | base | range over the variants | within 5 % in some variant |
 |---|---|---|---|
 | TE23,23 | +6 % | −3 … +16 % | yes |
 | TE24,22 | −7 % | −14 … +3 % | yes |
@@ -120,18 +143,20 @@ point at z = 28 / 32 mm (base 30), insert radius 7.83 / 7.89 mm, groove depth
 | TE29,22 | +8 % | +1 … +16 % | yes |
 
 - The taper angle dominates: 0.1° moves these Q values 10–20 %. Fig. 3.13 is
-  schematic, so six of the nine are within the geometry's uncertainty. This
-  is a sensitivity statement; the geometry is not refitted.
+  schematic. This is a sensitivity statement; the geometry is not refitted.
+- The failures that remain are mostly high (+6 to +17 %) for modes whose
+  caustic lies near or inside the insert. A likely cause is the
+  equivalent-hollow-profile approximation: it keeps one mode along z and so
+  leaves out mode conversion at the tapered insert, which would leak energy
+  and lower Q. The schematic drawing adds to it.
 - TE25,22 jumps between −56 % and −7 % for the smallest changes: it sits on an
-  avoided crossing (mode mixing). TE25,23, its partner, never comes close, and
-  TE26,23 is the next mode in the same series. These three are explained as
-  mode mixing, not by insert geometry.
+  avoided crossing (mode mixing), with its partner TE25,23.
 
 ## Status against R19 (1)
 
 - Eigenvalues to 0.1 %: **met** for all 46 (2e-4).
 - Franck Table 3.1 (SIM) to 0.1 %: **met** (6e-7).
 - Diffractive Q to 5 %: **met for the operating mode and its four design
-  competitors**; 24 of 33 in the band; of the 9 in-band failures, 6 come
-  within 5 % inside the insert-geometry uncertainty and 3 are mode-mixed.
-  Criterion amendment proposed to Nate (2026-12-23).
+  competitors**; reported for the band: median 2.5 %, 24 of 33 within 5 %
+  (regression test `test_rzesnicki_band_statistics`). Criterion amended
+  2026-12-23 (PROJECT.md decision row).

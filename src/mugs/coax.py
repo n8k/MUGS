@@ -274,6 +274,25 @@ def solve_mode(cav, m, p, z_mid=None, **scan):
     return CoaxMode(m, p, best, z, chi, chi_mid)
 
 
+def _solve_one(args):
+    cav, m, p = args
+    return solve_mode(cav, m, p)
+
+
+def solve_modes(cav, modes, jobs=1):
+    """``solve_mode`` for each (m, p) in ``modes``, in that order; ``jobs`` > 1
+    uses that many processes (spawn: call from under ``if __name__ ==
+    "__main__"`` in a script)."""
+    args = [(cav, m, p) for m, p in modes]
+    if jobs <= 1:
+        return [_solve_one(a) for a in args]
+    import multiprocessing as mp
+    from concurrent.futures import ProcessPoolExecutor
+
+    with ProcessPoolExecutor(jobs, mp_context=mp.get_context("spawn")) as ex:
+        return list(ex.map(_solve_one, args))
+
+
 def _cylinder(profile):
     """Middle and length of the longest run of profile points at constant radius."""
     z, r = profile.z, profile.r

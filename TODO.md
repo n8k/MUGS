@@ -44,6 +44,17 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         within 5 % (`research/NOTES_COAX.md`). Open: the Q criterion for the
         other modes (Nate), then `fzk-coax-170` and `kit-demo-238` through
         the chain.
+  - [x] R19 Q criterion amended 2026-12-23 (PROJECT.md decision): 5 % for
+        TE34,19 and its four design competitors; band statistics reported
+        and held by `test_rzesnicki_band_statistics` (median 2.5 %, 24/33).
+  - [ ] Insert-induced mode conversion (suspected missing physics): MUGS's
+        coaxial cavity is single-mode on an equivalent hollow profile, so the
+        tapered insert cannot convert TE_{m,p} into neighbours. Suspected cause
+        of Q running 6–17 % high for modes with the caustic near or inside
+        the insert, and of the TE25,22 / TE25,23 mixing. Check with a
+        coupled-mode (multimode) cold-cavity calculation, e.g. with M8's
+        multimode machinery; compare the band statistics
+        (`research/NOTES_COAX.md`).
 - [ ] **After M6** (v1 leftovers; none blocks M7):
   - [ ] Self-consistent start currents for the counter-rotating mode and the
         neighbours TE_{m±1,p} (still fixed-profile; ~0.8 s each). Post-v1,
