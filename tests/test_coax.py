@@ -86,3 +86,42 @@ def test_insert_lowers_q_of_small_caustic_modes():
     q_straight = coax.solve_mode(straight, 22, 22).q_diffractive
     assert q_taper == pytest.approx(292.24, rel=0.05)
     assert q_straight > 4 * q_taper
+
+
+def _energy_by_integration(m, chi, ratio, depth, fill):
+    # U⊥² / (π c² / k⊥²) from Eq. B.27 directly: annulus (rotating mode, 2π) plus
+    # the electric field in M rectangular grooves, H_z ∝ cos(k⊥ (r − R_I + D)).
+    from scipy.integrate import quad
+    from scipy.special import jvp as djv
+    from scipy.special import yvp as dyv
+
+    z = coax.radial_function(m, chi)
+
+    def dz(x):
+        return dyv(m, chi) * djv(m, x) - djv(m, chi) * dyv(m, x)
+
+    xi = chi / ratio
+    annulus = 2 * quad(lambda x: x * dz(x) ** 2 + m**2 / x * z(x) ** 2, xi, chi, limit=400)[0]
+    if depth == 0:
+        return annulus
+    kd = chi * depth  # r_outer = 1
+    # grooves: arc fraction fill of 2π R_I; E_φ = (ω/k⊥) Z(x_I)/cos(kd) sin(k⊥ s)
+    grooves = 2 * fill * xi * (z(xi) / np.cos(kd)) ** 2 * (kd / 2 - np.sin(2 * kd) / 4)
+    return annulus + grooves
+
+
+@pytest.mark.parametrize(
+    "m, p, ratio, depth, fill",
+    [(34, 19, 29.55 / 7.86, 0.0, 0.5), (22, 22, 29.55 / 7.86, 0.0, 0.5),
+     (34, 19, 29.55 / 7.86, 0.44 / 29.55, 0.53), (22, 22, 29.55 / 7.86, 0.44 / 29.55, 0.53),
+     (45, 30, 31.78 / 8.589292, 0.3009566 / 31.78, 0.5)],
+)
+def test_normalisation_b29_b19_equals_the_field_energy(m, p, ratio, depth, fill):
+    # Franck Eq. B.29 with the B.19 corrugation term against the integral of
+    # Eq. B.27 over the annulus and the grooves.
+    chi = coax.eigenvalue(m, p, ratio, depth, fill)
+    closed = coax.normalisation(m, chi, ratio, depth, fill)
+    assert closed == pytest.approx(_energy_by_integration(m, chi, ratio, depth, fill), rel=1e-6)
+    if depth:  # the simplified ϖ′ leaves the groove energy out
+        simple = coax.normalisation(m, chi, ratio, depth, fill, groove_fields=False)
+        assert abs(simple / closed - 1) > 1e-6

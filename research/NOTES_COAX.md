@@ -69,10 +69,69 @@ insert. Not resolved: possible causes are the insert's exact profile (the
 drawing is schematic), how KIT's code labels mixed modes, and the SIM
 corrections inside the grooves (Franck Eq. B.19), which MUGS leaves out.
 
+## Franck Eq. B.19 (corrugation term), added 2026-12-23
+
+- ϖ enters only the transverse energy U⊥² (Eq. B.29), so the normalisation,
+  coupling factors and ohmic Q. It is not in the eigenvalue equation (B.21)
+  and the diffractive Q comes from the axial equation, so adding it changes
+  no frequency or diffractive Q: the 46-mode results above stand as they are.
+- `coax.normalisation` (B.29) with `coax.corrugation_term` (B.19, or the
+  simplified ϖ′). Splitting B.19: ϖ = ϖ′ − a (k⊥D (1 + tan²) − tan),
+  a = M_I k⊥ D_φ / 2π, and the second term is exactly the electric energy
+  stored in rectangular grooves. Test: B.29 with B.19 equals the integral of
+  Eq. B.27 over the annulus plus the grooves to 1e-6, smooth and corrugated,
+  both geometries.
+- Size: the groove fields add 0.01 % to U⊥² for TE34,19 and 1.5–2 % for the
+  small-caustic modes (TE22,22, TE25,22/23).
+- **A.1's coupling columns are not geometric coupling factors.** Rześnicki
+  defines them as inversely proportional to the start current, so they hold Q,
+  axial profile and detuning at his field. The geometric coupling
+  Z²_{m∓1}(k⊥R_b)/U⊥ gives TE34,19 (+) 0.584 against the table's 0.388, with
+  any of ϖ = 0, ϖ′ or B.19. They become a check once MUGS has coaxial start
+  currents.
+
+## Q in the approved band
+
+Band (R19 criterion): caustic within 2 mm of the insert,
+|r_c − R_I| ≤ 2 mm, r_c = R_O m / χ: 33 of the 46 modes.
+
+| Set | modes | Q within 5 % |
+|---|---|---|
+| In band | 33 | 24 |
+| Outside the band (caustic deeper inside the insert) | 13 | 8 |
+| Operating mode and design competitors | 5 | 5 |
+
+### Insert-geometry sensitivity of the 9 in-band failures
+
+Each parameter moved alone: insert taper 0.9 / 1.1° (base 1.0), the 7.86 mm
+point at z = 28 / 32 mm (base 30), insert radius 7.83 / 7.89 mm, groove depth
+0.42 / 0.46 mm. Q error against A.1:
+
+| Mode | base | range over the variants | within 5 % somewhere |
+|---|---|---|---|
+| TE23,23 | +6 % | −3 … +16 % | yes |
+| TE24,22 | −7 % | −14 … +3 % | yes |
+| TE24,23 | +12 % | +3 … +22 % | yes |
+| TE25,22 | −56 % | −56 … +5 % (just outside) | no |
+| TE25,23 | +61 % | +49 … +75 % | no |
+| TE26,23 | +17 % | +8 … +27 % | no |
+| TE27,23 | +9 % | +1 … +18 % | yes |
+| TE28,22 | +7 % | −1 … +16 % | yes |
+| TE29,22 | +8 % | +1 … +16 % | yes |
+
+- The taper angle dominates: 0.1° moves these Q values 10–20 %. Fig. 3.13 is
+  schematic, so six of the nine are within the geometry's uncertainty. This
+  is a sensitivity statement; the geometry is not refitted.
+- TE25,22 jumps between −56 % and −7 % for the smallest changes: it sits on an
+  avoided crossing (mode mixing). TE25,23, its partner, never comes close, and
+  TE26,23 is the next mode in the same series. These three are explained as
+  mode mixing, not by insert geometry.
+
 ## Status against R19 (1)
 
 - Eigenvalues to 0.1 %: **met** for all 46 (2e-4).
 - Franck Table 3.1 (SIM) to 0.1 %: **met** (6e-7).
 - Diffractive Q to 5 %: **met for the operating mode and its four design
-  competitors**, 32 of 46 overall; 5 modes beyond 10 %, listed above.
-  Needs Nate's decision.
+  competitors**; 24 of 33 in the band; of the 9 in-band failures, 6 come
+  within 5 % inside the insert-geometry uncertainty and 3 are mode-mixed.
+  Criterion amendment proposed to Nate (2026-12-23).

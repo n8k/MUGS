@@ -122,6 +122,42 @@ def cutoff_frequency(chi, r_outer):
     return C * chi / (2 * np.pi * r_outer)
 
 
+def radial_function(m, chi, order=None):
+    """Z(x) of TE_{m,p} with the outer-wall condition Z'_m(χ) = 0 built in:
+    Z = Y'_m(χ) J_n(x) − J'_m(χ) Y_n(x), n = ``order`` (default m), x = k⊥ r."""
+    n = m if order is None else order
+    return lambda x: yvp(m, chi) * jn(n, x) - jvp(m, chi) * yn(n, x)
+
+
+def corrugation_term(chi, ratio, depth, fill, r_outer=1.0, groove_fields=True):
+    """ϖ of Franck Eq. B.19 (``groove_fields`` False: the simplified ϖ′).
+
+    With a = C_φ χ_I (= M_I k⊥ D_φ / 2π) and t = tan(k⊥D):
+    ϖ = a (a t² − t − k⊥D (1 + t²)),  ϖ′ = a t (a t − 2).
+    ϖ − ϖ′ = −a (k⊥D (1 + t²) − t) is minus the electric energy stored in the
+    grooves (in the units of Eq. B.29), so B.19 is ϖ′ plus the groove fields.
+    """
+    if depth == 0:
+        return 0.0
+    kd = chi * depth / r_outer
+    t = np.tan(kd)
+    a = fill * chi / ratio
+    if groove_fields:
+        return a * (a * t**2 - t - kd * (1 + t**2))
+    return a * t * (a * t - 2)
+
+
+def normalisation(m, chi, ratio, depth=0.0, fill=0.5, r_outer=1.0, groove_fields=True):
+    """Transverse energy U⊥² of Franck Eq. B.29 in units of π c² / k⊥², for the
+    radial function ``radial_function(m, chi)``:
+    Z²(χ_O)(χ_O² − m²) − Z²(χ_I)(χ_I² − m² + ϖ). Feeds coupling factors and the
+    ohmic Q; diffractive Q and frequency do not depend on it."""
+    z = radial_function(m, chi)
+    xi = chi / ratio
+    w = corrugation_term(chi, ratio, depth, fill, r_outer, groove_fields)
+    return z(chi) ** 2 * (chi**2 - m**2) - z(xi) ** 2 * (xi**2 - m**2 + w)
+
+
 # ---------------------------------------------------------------------------
 # Cold cavity
 # ---------------------------------------------------------------------------
