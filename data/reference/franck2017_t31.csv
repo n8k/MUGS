@@ -1,0 +1,19 @@
+# Franck 2017, Table 3.1: eigenfrequencies of the 238 GHz corrugated-insert coaxial
+# cavity from the surface-impedance model (SIM) and from COMSOL's eigenfrequency
+# solver on the full corrugated geometry (f_360) [@franck2017coaxdemo].
+# Transcribed 2026-12-23 from an image of the table supplied by Nate.
+# Two printed f_360 values are typos, corrected from the printed ratio column:
+#   (50,29) printed 227.2891, ratio 0.9999985 x 239.2895 = 239.2891;
+#   (49,29) printed 227.3125, ratio 0.9999970 x 237.3132 = 237.3125.
+# f_360_printed keeps the table's value; f_360_ghz is the corrected one.
+m,p,m_over_chi,f_sim_ghz,f_360_ghz,f_360_printed,ratio
+49,27,0.324,227.3593,227.3593,227.3593,0.9999999
+49,28,0.317,232.3405,232.3403,232.3403,0.9999991
+50,29,0.314,239.2895,239.2891,227.2891,0.9999985
+49,29,0.310,237.3132,237.3125,227.3125,0.9999970
+48,29,0.306,235.3375,235.3360,235.3360,0.9999936
+49,30,0.304,242.2821,242.2803,242.2803,0.9999924
+49,31,0.298,247.2541,247.2505,247.2505,0.9999853
+47,30,0.296,238.3464,238.3413,238.3413,0.9999786
+46,30,0.292,236.3972,236.3895,236.3895,0.9999673
+45,30,0.288,234.4694,234.4458,234.4458,0.9998995

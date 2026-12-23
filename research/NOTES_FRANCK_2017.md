@@ -160,6 +160,25 @@ without the insert and without smoothing:
   aligned insert well inside the caustic: Sec. 3.3 says coaxial and hollow
   modes "basically coincide" when aligned.
 
+## SIM against COMSOL (Table 3.1)
+
+Ten modes, TE49,27 to TE45,30, with the surface-impedance model's eigenfrequency
+(f_SIM) against COMSOL's eigenfrequency solver on the full corrugated insert
+(f_360). They agree to 1e-4 or better; the gap grows as the caustic ratio m/χ
+falls (the field reaches further in to the corrugation). This is R19's
+corrugated-insert check: MUGS's SIM must reproduce f_SIM to 0.1 %.
+
+Transcribed 2026-12-23 to `data/reference/franck2017_t31.csv`
+(`tests/test_coax_reference.py`). Two f_360 values are misprinted, the
+hundreds digit wrong; the ratio column fixes them:
+
+| Mode | printed f_360 | ratio × f_SIM |
+|---|---|---|
+| TE50,29 | 227.2891 | 239.2891 |
+| TE49,29 | 227.3125 | 237.3125 |
+
+The CSV keeps both the printed value and the corrected one.
+
 ## Mode selection (Sec. 1.2, 2.1.3)
 
 - **Competitors** (Tab. 1.1, for high m, p and p/m ≈ 0.6). For a co-rotating
