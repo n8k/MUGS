@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; M8 modules (2026-12-23) draft, awaiting approval
 
 ## Overview
 
@@ -75,6 +75,8 @@ flowchart LR
   | `coax` | M7 | outer profile R(z), insert profile R_i(z) (+ optional corrugation: groove count, width, depth → surface impedance), mode → coaxial eigenvalue χ(z), axial profile, frequency, Q_diff, Q_ohm, coupling; limiting current and depression for a coaxial beam (MODEL.md §3, C1-coax). Same `CavityMode` result as `cavity`, so later stages do not change |
   | `catalogue` | M7 | `data/gyrotrons.toml` → validated entries; `preset(id)` → `GyrotronParams` plus the list of inputs that were defaulted (`assumed`) and their sources; `complete_presets()` for mugs-web. Replaces the tube parameters now held in `reference.py` for chain presets (R17 unchanged: modules stay tube-free) |
   | `schematic` | M7 | `GyrotronParams` + `ChainResult` → one SVG of the tube (R22). Generic shapes from numbers only; cavity drawn to scale, other parts schematic and labelled "not to scale" |
+  | `relativistic` | M8 P1 | gyro-averaged relativistic electron equations (p⊥, p∥, phase; RF magnetic force) behind the same interface as the slow-variable push in `selfconsistent`, chosen by `GyrotronParams.electron_model` = `"slow"` (default) or `"relativistic"` (MODEL.md §3, C3r). Tested against `fullorbit` |
+  | `timedep` | M8 P2–P3 | `GyrotronParams` + a ramp (voltage, current or field against time) + a list of modes → time series of each mode's amplitude, frequency and power, final field profiles, spent beam; one result record per run (MODEL.md §3, C4). Field: each mode's axial profile advanced in time by Crank–Nicolson; electrons pushed through the frozen field once per field step (transit ≪ field time), with either electron model; spreads as in MUGS-3. Runs on the EliteDesk through the CLI; not a live mugs-web stage |
 
 - Stage interfaces: each stage takes and returns the shared state objects of
   `mugs.state` (`BeamState`, `FieldMap`, `WaveState`, `CoolantState`, `Losses`,
