@@ -166,8 +166,77 @@ PSFC/JA-03-1, preprint of the IEEE Trans. Plasma Sci. 2002 paper (30(6),
 - Background: emission nonuniformity causes mode competition and collector
   hot spots (Nusinovich et al. 2001, Advani et al.).
 
+## In the chain (2026-12-23, chain 0.5.0)
+
+`GyrotronParams.cavity_profile_m` now takes the digitised wall directly
+(`reference.ANDERSON_2004_FIG2`), and `velocity_spread` adds a perpendicular
+velocity spread to MUGS-3. Results through `run_chain` (stages cavity,
+interaction, selfconsistent; 96 kV, 40 A, R scaled to 19.80 mm):
+
+| Alpha | Spread (rms) | Best MUGS-3 power | eta_el |
+|---|---|---|---|
+| 1.40 | 0 | 1.640 MW | 0.451 |
+| 1.40 | 2.5 percent | 1.622 MW | |
+| 1.40 | 5 percent | 1.605 MW | |
+| 1.33 | 0 | 1.565 MW | 0.430 |
+| 1.33 | 5 percent | 1.526 MW | |
+
+- A 5 percent spread costs only 2–3 percent of power here. So spread
+  alone does not close the gap to the measured 1.4 MW (still 9 percent);
+  alpha (probe accuracy ±10 percent), emission nonuniformity, the beam radius
+  and the field offset remain.
+- First attempt: following the branch directly with the spread lost the
+  efficient lower end of the branch (1.19 MW at 5 percent). Fixed-field
+  continuation in the spread showed the efficient states still exist
+  (eta_el 0.41–0.43 at 4.405–4.42 T with 5–6 percent spread), so the chain
+  now finds the branch for the cold beam and carries it to the spread in three
+  batched solves.
+- Tests: `test_cavity_from_points_anderson_power_against_magy`,
+  `test_velocity_spread_lowers_anderson_power` (test_chain.py),
+  `test_velocity_spread_limits_and_balance` (test_mugs3.py).
+
+## Sensitivity to the remaining suspects (2026-12-23, chain 0.5.0)
+
+All at 96 kV, 40 A, 5 percent spread unless stated; best MUGS-3 power.
+
+| Pitch factor | 1.20 | 1.25 | 1.30 | 1.33 | 1.40 | 1.46 |
+|---|---|---|---|---|---|---|
+| Power [MW] | 1.338 | 1.419 | 1.483 | 1.526 | 1.605 | 1.670 |
+
+| Beam radius [mm] (alpha 1.33) | 9.6 | 9.9 | 10.1 | 10.24 | 10.4 | 10.6 |
+|---|---|---|---|---|---|---|
+| Power [MW] | 1.018 (*) | 1.519 | 1.543 | 1.526 | 1.469 | 1.388 |
+
+(*) A jump this large between 9.6 and 9.9 mm looks like the branch losing its
+lower end again, not physics; not checked.
+
+- **Pitch factor:** the measured 1.4 MW needs alpha about 1.24, 7 percent
+  below the probe's 1.33 and inside its stated ±10 percent. Alpha alone can
+  explain the whole gap.
+- **Beam radius:** the power is flat near 10.1–10.24 mm (the coupling
+  maximum); ±0.2 mm changes it by up to 4 percent. To reach 1.4 MW by radius
+  alone needs about 10.6 mm. A minor contributor at most.
+- **Cavity position in the magnet (field offset):** with the Tax magnet shape
+  through a scratch B(z) patch, cold beam, alpha 1.4: field peak at the
+  cavity centre 4.409 T (uniform 4.411 T); cavity 20 mm downstream of the peak
+  4.430 T; 20 mm upstream 4.448 T. Moving the cavity off the peak raises the
+  peak field MUGS needs, so it makes the 0.9 percent offset worse. Cavity
+  placement is ruled out.
+- **Field offset, what is left:** (a) the experiment's field axis comes from
+  a current calibration (Tax 2013: 0.095276 T/A); a 1 percent calibration
+  error is plausible (D-Mag found its maker's T/A off by up to 25 percent at
+  mid currents); but MAGY's curve sits at the same field as the experiment,
+  which points to (b) a model difference: MUGS's weakly relativistic
+  equations without the RF magnetic force or a Doppler term. Needs the MAGY
+  inputs to settle.
+- **Uneven emission:** cannot be modelled in a single-mode, axisymmetric
+  MUGS-3. Its main effect in the literature cited by both MIT papers
+  (Nusinovich et al. 2001) is to excite competing modes; not read yet.
+
 ## Next
 
-- Optional cavity-from-points input in the chain, then an Anderson power test.
-- Velocity spread in MUGS-3 (5 percent here) would close most of the gap to
-  the measurement; the TH1507U spreads (Avramidis) are a second case.
+- Anderson's PhD thesis (MIT 2005, https://hdl.handle.net/1721.1/30158,
+  open) should hold the promised MAGY runs with measured beam parameters and
+  MAGY's field convention: the best source for the field offset.
+- Nusinovich et al. 2001 (Phys. Plasmas 8, 3473) for emission nonuniformity.
+- The 0.9 percent field offset (TODO).

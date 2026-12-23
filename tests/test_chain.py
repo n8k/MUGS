@@ -215,3 +215,35 @@ def test_branch_seed_survives_a_lower_end_start_and_skips_side_roots():
     for p, low in ((p45, 1.1e6), (p49, 1.2e6)):
         s = run_chain(p, ("cavity", "interaction", "selfconsistent", "output")).scalars
         assert s["out_best_power_w"] > low
+
+
+def _anderson(alpha, spread=0.0):
+    """MIT 1.5 MW 110 GHz (anderson2004psfc): digitised Fig. 2 cavity, R scaled to
+    19.80 mm (the read-off 19.806 mm puts every mode 0.03 percent low),
+    96 kV, 40 A, beam radius 10.24 mm (tax2013phd, same gun)."""
+    from mugs.beam import space_charge_depression
+    from mugs.reference import ANDERSON_2004_FIG2
+    prof = tuple((z / 100, r / 100 * 19.80 / 19.806) for z, r in ANDERSON_2004_FIG2)
+    dep = float(space_charge_depression(96e3, 40.0, alpha, 10.24e-3, 19.8e-3))
+    p = GyrotronParams(name="MIT 110 GHz (Anderson 2004)", voltage_v=96e3, current_a=40.0,
+                       depression_v=dep, alpha=alpha, velocity_spread=spread,
+                       beam_radius_m=10.24e-3, b_cavity_t=4.4, mode_m=22, mode_p=6,
+                       cavity_profile_m=prof)
+    return run_chain(p, stages=("cavity", "interaction", "selfconsistent")).scalars
+
+
+def test_cavity_from_points_anderson_power_against_magy():
+    """Cold beam, alpha 1.4: MAGY (Fig. 5, read by eye) about 1.73 MW and
+    efficiency about 0.45; MUGS-3 1.64 MW, 0.451 (research/NOTES_ANDERSON_2004.md)."""
+    s = _anderson(1.4)
+    assert s["cavity_frequency_hz"] / 1e9 == pytest.approx(110.08, abs=0.01)
+    assert s["sc_best_power_w"] / 1e6 == pytest.approx(1.73, rel=0.1)
+    assert s["sc_best_eta_el"] == pytest.approx(0.45, abs=0.02)
+
+
+def test_velocity_spread_lowers_anderson_power():
+    """Measured alpha 1.33 with the gun paper's 5 percent spread (anderson2002gun):
+    1.53 MW, below the cold beam's 1.57 MW and still above the measured 1.4 MW."""
+    cold, warm = _anderson(1.33), _anderson(1.33, 0.05)
+    assert warm["sc_best_power_w"] < cold["sc_best_power_w"]
+    assert warm["sc_best_power_w"] / 1e6 == pytest.approx(1.53, abs=0.05)

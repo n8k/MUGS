@@ -68,7 +68,20 @@ continuation in B). Several steady states can exist at one B (W7-X at
 5.54 T has two); the start value picks one, and ``converged`` is False when
 none is found from it, e.g. beyond the end of a branch.
 
-Assumptions: single mode, steady state, cold beam (no spreads), the
+Velocity spread (optional, ``velocity_spread`` in ``setup``): the electrons
+get a Gaussian spread of perpendicular velocity at fixed energy, rms
+δv⊥/v⊥, represented by ``n_spread`` equal-probability classes, each with the
+full set of phases. Electron j starts with |a| = u_j = β⊥j/β⊥0 and moves
+along z at β∥j = (β² − β⊥j²)^½, so its equation is scaled by
+w_j = β∥0/β∥j (time spent per unit length) and its relativistic term is
+measured from its own start, i(Δ − u_j² + |a|²)/n. The beam's transverse
+current weights each electron by w_j as well (charge per unit length
+∝ 1/v∥). The transverse efficiency is ⟨u_j²⟩ − ⟨|a|²⟩. With no spread
+u = w = 1 and the equations are the cold-beam ones. The energy balance
+(``energy_error``) checks the weighting. Spread in energy is not modelled.
+
+Assumptions: single mode, steady state, cold beam unless a perpendicular
+velocity spread is given (above), the
 weakly relativistic slow-variable equations of MUGS-2 (no RF magnetic force,
 no Doppler term beyond the field's own phase), uniform static B over the
 cavity, ideal-copper ohmic loss with one Q_ohm (at the field peak), the
@@ -80,6 +93,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import numpy as np
+from scipy.special import ndtri
 
 from .constants import C, E_CHARGE, M_E
 from .interaction import Beam, couple, normalised_current, operating_curve
@@ -104,11 +118,35 @@ class Setup:
     n_electrons: int
     omega_cold: float    # Re ω of the cold mode [rad/s]
     eps_per_F: float     # |f| at the gun end of the cold profile (peak 1)
+    u0: np.ndarray = None    # |a| at the gun end per electron: β⊥j/β⊥0 (1 without spread)
+    w: np.ndarray = None     # β∥0/β∥j per electron (1 without spread)
+    velocity_spread: float = 0.0
+
+
+def spread_classes(beam: Beam, velocity_spread, n_spread=9):
+    """(u, w) of ``n_spread`` equal-probability classes of a Gaussian spread.
+
+    u = β⊥j/β⊥0 = 1 + σ x_k with x_k the class mid-quantiles of the standard
+    normal; w = β∥0/β∥j at the same total velocity. Raises ValueError when a
+    class would have β⊥ ≥ β (it would be reflected before the cavity).
+    """
+    if velocity_spread <= 0:
+        return np.ones(1), np.ones(1)
+    x = ndtri((np.arange(n_spread) + 0.5) / n_spread)
+    u = 1.0 + velocity_spread * x
+    bp = beam.beta_perp * u
+    if np.any(u <= 0) or np.any(bp >= beam.beta):
+        raise ValueError(f"velocity spread {velocity_spread} too large for alpha {beam.alpha}: "
+                         "some electrons would be reflected")
+    return u, beam.beta_par / np.sqrt(beam.beta**2 - bp**2)
 
 
 def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=10.0,
-          conductivity=None):
+          conductivity=None, velocity_spread=0.0, n_spread=9):
     """A Setup and MUGS-2's ``Coupled`` for a cold mode (``cavity.CavityMode``).
+
+    ``velocity_spread`` (rms δv⊥/v⊥, default 0) splits the beam into
+    ``n_spread`` classes of ``n_electrons`` phases each (module docstring).
 
     Defaults (converged, W7-X at 5.56 T, against 512 electrons and 40 steps per
     unit ζ): 128 electrons, η_el within 0.002 and Q within 6; the step barely
@@ -120,8 +158,11 @@ def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=
     z = np.linspace(zp[0], zp[-1], 2 * steps + 1)
     k_const = normalised_current(1.0, 1.0, beam.gamma, beam.beta_perp, 1.0, 1.0, n, cp.coupling)
     f_in = float(abs(np.asarray(cp.profile.f(cp.profile.start))))
+    u, w = spread_classes(beam, velocity_spread, n_spread)
+    n_e = int(n_electrons)
     st = Setup(n, mode.m, mode.p, beam, z, mode.profile.radius(z), cp.q_ohmic, k_const,
-               int(n_electrons), float(mode.omega.real), f_in)
+               n_e * u.size, float(mode.omega.real), f_in,
+               u0=np.repeat(u, n_e), w=np.repeat(w, n_e), velocity_spread=float(velocity_spread))
     return st, cp
 
 
@@ -166,17 +207,23 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True)
     kin = _kz_branch(kap2[0])
     A = eps.astype(complex)
     P = -1j * kin * A
-    th0 = 2 * np.pi * np.arange(st.n_electrons) / st.n_electrons
-    a = np.broadcast_to(np.exp(1j * th0 / n), omega.shape + (st.n_electrons,)).astype(complex)
-    ik = (1j * (delta - 1.0) / n)[..., None]
+    u0 = np.ones(st.n_electrons) if st.u0 is None else st.u0
+    w = np.ones(st.n_electrons) if st.w is None else st.w
+    n_phase = st.n_electrons // np.unique(u0).size        # phases per spread class
+    th0 = 2 * np.pi * (np.arange(st.n_electrons) % n_phase) / n_phase
+    a = np.broadcast_to(u0 * np.exp(1j * th0 / n), omega.shape + (st.n_electrons,)).astype(complex)
+    ik = 1j * (delta[..., None] - u0**2) / n
+    cold = st.u0 is None or st.velocity_spread == 0
     with_ohmic = ohmic
     ohmic = np.zeros(omega.shape)
     hist = [A] if history else None
 
     def rhs(A, P, a, k2):
-        src = K * (a**n).mean(axis=-1)
         drive = A[..., None] if n == 1 else A[..., None] * np.conj(a) ** (n - 1)
-        return P, src - k2 * A, a * (ik + (1j / n) * (a.real**2 + a.imag**2)) - 1j * drive
+        da = a * (ik + (1j / n) * (a.real**2 + a.imag**2)) - 1j * drive
+        if cold:
+            return P, K * (a**n).mean(axis=-1) - k2 * A, da
+        return P, K * (w * a**n).mean(axis=-1) - k2 * A, w * da
 
     with np.errstate(over="ignore", invalid="ignore"):
         for k in range(steps):
@@ -198,14 +245,14 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True)
         kout = _kz_branch(kap2[-1])
         r = (P - 1j * kout * A) / (P + 1j * kout * A)
         # a diverging trial shot overflows here too; it is rejected by its r
-        eta_perp = 1.0 - (a.real**2 + a.imag**2).mean(axis=-1)
+        eta_perp = (u0**2).mean() - (a.real**2 + a.imag**2).mean(axis=-1)
         flux = (np.conj(A) * P).imag - (eps * (-1j * kin * eps)).imag  # Im(A*A'), out − in
     r = np.where(np.isfinite(r), r, 10.0)
     out = dict(r=r, eta_perp=eta_perp, flux=flux, ohmic=ohmic, K=K, s=s, delta=delta)
     if history:
         out["A"] = np.array(hist)
         with np.errstate(over="ignore", invalid="ignore"):
-            out["eta_perp_each"] = 1.0 - (a.real**2 + a.imag**2)   # per electron, S + (N_e,)
+            out["eta_perp_each"] = u0**2 - (a.real**2 + a.imag**2)   # per electron, S + (N_e,)
         out["zeta"] = (st.z[::2] - st.z[0]).reshape(grid) * s
     if scalar:      # batch axis: last for node-wise arrays, first for per-electron ones
         out = {k: (v[0] if k == "eta_perp_each" else v[..., 0]) for k, v in out.items()}
@@ -367,7 +414,8 @@ def solve(beam: Beam, mode, b_t, n=1, rotation="co", guess=None, **kw) -> Steady
     states can exist at one B (hard excitation); the guess picks one, and
     ``converged`` is False if none is found from it.
     """
-    skw = {k: kw.pop(k) for k in ("n_electrons", "steps_per_unit", "conductivity") if k in kw}
+    skw = {k: kw.pop(k) for k in ("n_electrons", "steps_per_unit", "conductivity",
+                                  "velocity_spread", "n_spread") if k in kw}
     st, cp = setup(beam, mode, n=n, rotation=rotation, **skw)
     g = fixed_field_guesses(st, cp, b_t) if guess is None else [guess]
     return solve_many(st, [b_t], g, **kw)[0]
