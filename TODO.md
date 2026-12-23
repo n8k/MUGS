@@ -251,6 +251,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       row 1 gave 140.224 GHz / Q 831 vs 140.23 / 851 (inputs only approximate
       in the report).
 
+- [ ] **z-dependent static field B(z) in MUGS-2/MUGS-3.** Both hold B uniform
+      over the modelled length, so the beam keeps interacting with the field
+      tail in the uptaper. Tax 2013 Table 5-1 shows the effect: predicted power
+      moves by up to 30 percent with the modelled uptaper length
+      (`research/NOTES_TAX_2013.md`). Use the magnet model's B(z) (or a
+      published profile) in the detuning; then re-run the Tax and W7-X checks.
+      Changes MODEL.md and probably ARCHITECTURE (needs approval).
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns

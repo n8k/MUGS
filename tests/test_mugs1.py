@@ -224,3 +224,21 @@ def test_tax_dual_cavity_frequency(m, p, f_ghz):
                              name="Tax dual-frequency")
     mode = cv.solve_mode(prof, m, p)
     assert mode.frequency == pytest.approx(f_ghz * 1e9, rel=1e-3)
+
+
+def test_tax_fig5_10_q_trend():
+    """Tax 2013, Fig. 5-10 and Table 5-1: diffractive Q rises with uptaper angle
+    and with straight-section length; 17 mm / 1.0 deg gives Q 830.
+
+    A 40 mm linear uptaper stands in for the unpublished spline: with only the
+    published 10 mm the cut-off end reverses the angle trend
+    (research/NOTES_TAX_2013.md).
+    """
+    def q(length, angle):
+        prof = cv.tapered_cavity(19.8e-3, length, 2.5, 15e-3, angle, 40e-3)
+        return cv.solve_mode(prof, 22, 6).q_diffractive
+
+    q_ref = q(17e-3, 1.0)
+    assert q_ref == pytest.approx(830, rel=0.05)
+    assert q(17e-3, 0.7) < q_ref < q(17e-3, 1.3)
+    assert q(16e-3, 1.0) < q_ref < q(18e-3, 1.0)
