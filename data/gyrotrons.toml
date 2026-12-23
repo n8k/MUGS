@@ -1180,6 +1180,7 @@ current_a = 40.0
 alpha = 1.4
 alpha_convention = "unknown"
 alpha_spread = 0.025
+compression = 22.13
 gun_type = "diode"
 b_cavity_t = 4.3
 cavity_radius_m = 19.8e-3
@@ -1198,14 +1199,16 @@ has_start_currents = true
 "*" = "anderson2004psfc"
 beam_radius_m = "genoud2016linspec"
 has_start_currents = "genoud2016linspec"
+compression = "anderson2002gun"
+alpha_spread = "anderson2004psfc; anderson2002gun"
 
 [mit-110-te22-6.notes]
 general = "Anderson et al., PSFC/JA-04-8 (2004): short-pulse axial-output experiment, diode MIG, no depressed collector, no internal converter. The later internal-converter configuration with a new cavity is mit-dual-110-124 (Tax 2013). Thumm's tables (thummStateoftheArtHighPowerGyroDevices2024, Table 7) list step tuning with a plane window: 107.1 GHz TE21,6 1.1 MW, 113.0 GHz TE23,6 1.1 MW, 124.5 GHz TE24,7 1.0 MW"
 frequency_cold_hz = "Fig. 2 and Table 2. Table 2 also lists cold-cavity vs measured frequencies for TE17,7, TE18,7, TE21,6, TE19,7, TE20,7, TE23,6, TE21,7, TE22,7 (a MUGS-1 test)"
 alpha = "Table 1 design value at the cavity; whether before or after depression is not stated. Alpha probe (plus or minus 10 percent): 1.33 at the best point (4.36 T), 1.2 at 4.4 T; the EGUN value is 1.43. genoud2016linspec used 0.7 at 50 kV"
-alpha_spread = "perpendicular velocity spread from gun optics, 2.5 percent"
+alpha_spread = "perpendicular velocity spread from gun optics, 2.5 percent; anderson2002gun predicts about 5 percent in total (surface roughness 4.2, machining 0.9, thermal 0.6)"
 cavity_radius_m = "digitised from Fig. 2 (19.81 mm read off; the frequencies suggest 19.80 mm). Profile: linear 2.5 deg downtaper from 19.39 mm, straight about 18 mm, gentle uptaper (about 1 deg, then steeper) to 21.0 mm at 7.5 cm; digitised points in research/NOTES_ANDERSON_2004.md"
-q_diffractive = "Fig. 2 caption. MUGS-1 on the digitised profile: 938, TE22,6 at 110.049 GHz"
+q_diffractive = "Fig. 2 caption. MUGS-1 on the digitised profile: 938, TE22,6 at 110.049 GHz. MUGS-3 at 96 kV, 40 A, alpha 1.4: 1.64 MW, eta_el 0.452 (MAGY about 1.73 MW); alpha 1.33: 1.57 MW, see research/NOTES_ANDERSON_2004.md"
 power_measured_max_w = "slightly over 1.4 MW, 96 kV, 40 A, 4.36 T, 2.6 microsecond flat top; TE21,6 and TE23,6 1.1 MW each. Power error plus or minus 5 percent"
 efficiency_output_measured = "37 percent measured against 39 percent design; theory at alpha 1.33 gives 36.4 percent"
 b_cavity_t = "Table 1 design. Best measured point 4.36 T; mode map 4.35–4.5 T at the cavity and 0.17–0.22 T at the cathode (Fig. 3)"

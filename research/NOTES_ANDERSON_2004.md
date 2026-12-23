@@ -1,6 +1,6 @@
 # Anderson et al. 2004 — MIT 1.5 MW 110 GHz gyrotron experiment
 
-**Citation key:** `anderson2004psfc`
+**Citation keys:** `anderson2004psfc`, `anderson2002gun`
 
 Source: J. P. Anderson, M. A. Shapiro, R. J. Temkin, I. Mastovsky, S. Cauffman,
 *Studies of the 1.5-MW, 110-GHz Gyrotron Experiment*, MIT PSFC report
@@ -26,7 +26,7 @@ Tax 2013 (`mit-dual-110-124`). A 2002 run with an older triode gun at 82 kV,
 | Perpendicular velocity spread 2.5 percent (gun optics) | resolves Tax's unspecified "velocity spread" |
 | Fig. 2 cavity profile, Q 935, 110.08 GHz | **MUGS-1 benchmark** (digitised, tested) |
 | Table 2: cold-cavity vs measured frequencies, nine modes | **MUGS-1 mode-spectrum benchmark** (tested for four) |
-| Measured 1.4 MW, 37 percent at 4.36 T; alpha probe 1.33 there (EGUN 1.43) | MUGS-3 check (not run yet) |
+| Measured 1.4 MW, 37 percent at 4.36 T; alpha probe 1.33 there (EGUN 1.43) | MUGS-3 check (done, below) |
 | Fig. 5 power vs field for TE21,6 / TE22,6 / TE23,6, with MAGY | shape check for MUGS-3 |
 | Figs. 7a/b power vs current and vs voltage at 4.4 T, alpha 1.2; start at 75 kV measured, 68 kV MAGY | start-oscillation check |
 | Fig. 3 mode map (cavity 4.35–4.5 T, cathode 0.17–0.22 T); Fig. 8 start-up contours vs alpha | qualitative MUGS-3/start-current check |
@@ -79,11 +79,95 @@ are in `tests/test_mugs1.py` (`ANDERSON_FIG2`).
 `test_anderson_cavity` checks TE22,6 (frequency within 0.1 percent, Q within
 5 percent) and the frequencies of TE21,6, TE19,7, TE23,6.
 
+## Power check, MUGS-3 (2026-12-23, scratch code)
+
+Inputs: the digitised Fig. 2 cavity with R scaled to 19.80 mm (110.083 GHz,
+Q 926), 96 kV, 40 A, beam radius 10.24 mm (Tax 2013 Table 3-1, same gun:
+compression 22.13 in both), space-charge depression from MUGS's formula
+(5.15 kV at alpha 1.4). The chain's cavity stage was pointed at the digitised
+profile by a monkeypatch; nothing in `src/` changed. MUGS-3 power is RF
+generated before wall loss; copper wall loss is about 1–2 percent here
+(Q 926 against an ideal ohmic Q of about 76 000, less for real copper).
+
+### Best point
+
+| Case | MUGS-3 | Reference |
+|---|---|---|
+| alpha 1.40, uniform B | 1.64 MW, eta_el 0.452, at 4.409 T | MAGY (Fig. 5, read by eye): about 1.73 MW, efficiency about 0.45, at about 4.37 T |
+| alpha 1.40, Tax magnet shape B(z) | 1.64 MW | same |
+| alpha 1.33, uniform B | 1.57 MW, 0.432 | measured: slightly over 1.4 MW, 0.37, at 4.36 T |
+| alpha 1.33, Tax B(z) | 1.56 MW, 0.429 | paper's theory at 1.33: 36.4 percent |
+
+- **Against MAGY** (both cold beam, no spreads): power 5 percent lower,
+  efficiency the same. A good agreement for two independent codes.
+- **Against the experiment**: about 10 percent high in power and 6 points
+  high in efficiency. Expected: MUGS has no velocity spread, and the gun paper
+  predicts about 5 percent total perpendicular spread (2.5 from optics, 4.2
+  surface roughness, 0.9 machining, 0.6 thermal). MAGY, also without
+  spreads, overshoots the measurement by more.
+- **B(z) makes no difference here** (under 1 percent): the uptaper is gentle,
+  so little interaction happens beyond the straight section. The Tax 2013
+  dependence on modelled uptaper length came from his cavity's short linear
+  section and the truncation.
+- **Field offset**: MUGS's TE22,6 branch starts at 4.403 T, MAGY's and the
+  experiment's at about 4.365 T: MUGS needs 0.9 percent more field for the
+  same point. Not explained. Dropping the space-charge depression moves MUGS
+  further up (4.435 T), so it is not depression. Candidates: the paper's
+  field axis (magnet centre from a current calibration versus field at the
+  cavity), placement of the cavity in the magnet, or code conventions.
+
+### Fixed-field scans at "4.4 T"
+
+The paper's 4.4 T mapped to 4.438 T in MUGS by the branch-start ratio.
+
+| Scan | MUGS-3 | Paper |
+|---|---|---|
+| Power vs current, 96 kV, alpha 1.4 | starts between 25 and 27 A; 1.12 MW at 30 A, 1.41 MW at 40 A | MAGY (Fig. 7a, by eye): jump between 25 and 30 A, about 1.07 MW at 30 A, 1.37 MW at 40 A |
+| Power vs voltage, 40 A, alpha following Fig. 8 (0.95 at 75 kV to 1.2 at 96 kV) | starts at 75 kV (0.08 MW); 0.58 MW at 85 kV; 1.32 MW at 96 kV | measured (Fig. 7b): starts at 75 kV, about 1.0 MW at 96 kV; MAGY starts at 68 kV |
+
+- The current scan follows MAGY within about 5 percent.
+- With the measured alpha, MUGS reproduces the measured start voltage
+  (75 kV), and MAGY's earlier start (68 kV) is explained by MAGY's higher
+  alpha, as the authors suggested. Power at 96 kV is 30 percent above the
+  measurement (spreads; alpha probe accuracy is plus or minus 10 percent).
+- Several fixed-field points return no state (for example alpha 1.2 below
+  40 A, or alpha 1.4 at 85–90 kV): the field lies outside the branch MUGS-3
+  follows from soft excitation. The experiment reached those points by a
+  start-up path (hard excitation), which MUGS-3 does not model. Not a bug,
+  but worth a line in the MUGS-3 docs.
+
+### Verdict
+
+Usable as a MUGS-3 benchmark against MAGY: best power within 5 percent,
+efficiency equal, current dependence within 5 percent. Against the
+measurement MUGS is 10 percent high, as a cold-beam code should be. To turn
+this into a test, the chain needs to accept a cavity from points (a small
+change: an optional profile input next to the tapered parameters).
+
+## Gun paper: Anderson, Korbly et al. 2002 (`anderson2002gun`)
+
+PSFC/JA-03-1, preprint of the IEEE Trans. Plasma Sci. 2002 paper (30(6),
+2117–2123, per the reference list of the 2004 paper). Paraphrased:
+
+- 96 kV, 40 A diode MIG designed with EGUN from the CPI 1 MW cathode
+  geometry. Table I: 110 GHz, 1.5 MW, TE22,6, alpha 1.4, velocity spread
+  2.5 (percent), cavity field 4.3 T, compression 22.13.
+- Fig. 3 shows the gun geometry, trajectories, equipotentials and the axial
+  magnetic field (0 to 50 cm) only as a plot; no dimensions in the text.
+  Digitising it would give the electrode shapes roughly; not done.
+- Perpendicular velocity spread budget: 2.5 percent from beam optics (EGUN),
+  4.2 from cathode surface roughness, 0.9 from machining and misalignment,
+  0.6 from thermal spread and nonuniform emission; about 5 percent in total.
+  This is the number to use when MUGS gets velocity spread.
+- Emission uniformity: work function 1.6 eV, total spread 0.07 eV, of which
+  0.04 eV azimuthal (global) and 0.06 eV local. The azimuthal current scan
+  varies by a factor of up to 5.2, which needs work-function variation, not
+  temperature (that would need 84 C; measured uniformity was within 5 C).
+- Background: emission nonuniformity causes mode competition and collector
+  hot spots (Nusinovich et al. 2001, Advani et al.).
+
 ## Next
 
-- MUGS-3 power check on this cavity: 96 kV, 40 A, alpha 1.33 and 1.4, with
-  the Tax 2013 magnet shape (same Cryomagnetics 4.3 T magnet, very likely)
-  through the B(z) prototype. Needs the chain to accept a profile from
-  points, not only the tapered parameters.
-- The gun paper PSFC/JA-03-1 (Anderson, Korbly et al. 2002, open on CORE)
-  should give the MIG geometry (`has_gun_geometry`).
+- Optional cavity-from-points input in the chain, then an Anderson power test.
+- Velocity spread in MUGS-3 (5 percent here) would close most of the gap to
+  the measurement; the TH1507U spreads (Avramidis) are a second case.
