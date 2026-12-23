@@ -224,3 +224,39 @@ def test_tax_dual_cavity_frequency(m, p, f_ghz):
                              name="Tax dual-frequency")
     mode = cv.solve_mode(prof, m, p)
     assert mode.frequency == pytest.approx(f_ghz * 1e9, rel=1e-3)
+
+
+# Anderson et al. 2004 (PSFC/JA-04-8), Fig. 2: MIT 1.5 MW 110 GHz cavity,
+# digitised by Claude (z, R in cm, every 1 mm, lightly smoothed). Read-off
+# radius 19.806 mm; the frequencies suggest 19.80 mm, so MUGS sits 0.03 percent
+# low. Q depends on digitisation detail (880–970 for 2.5 mm to pixel sampling).
+ANDERSON_FIG2 = [
+    (0.0, 1.9387), (0.1, 1.9387), (0.2, 1.9387), (0.3, 1.9387), (0.4, 1.9387), (0.5, 1.9387),
+    (0.6, 1.9387), (0.7, 1.9387), (0.8, 1.9387), (0.9, 1.9387), (1.0, 1.9389), (1.1, 1.9404),
+    (1.2, 1.9436), (1.3, 1.9478), (1.4, 1.9523), (1.5, 1.9566), (1.6, 1.9611), (1.7, 1.9656),
+    (1.8, 1.9701), (1.9, 1.9744), (2.0, 1.9778), (2.1, 1.9800), (2.2, 1.9806), (2.3, 1.9806),
+    (2.4, 1.9806), (2.5, 1.9806), (2.6, 1.9806), (2.7, 1.9806), (2.8, 1.9806), (2.9, 1.9806),
+    (3.0, 1.9806), (3.1, 1.9806), (3.2, 1.9806), (3.3, 1.9806), (3.4, 1.9806), (3.5, 1.9806),
+    (3.6, 1.9806), (3.7, 1.9806), (3.8, 1.9807), (3.9, 1.9817), (4.0, 1.9833), (4.1, 1.9855),
+    (4.2, 1.9880), (4.3, 1.9902), (4.4, 1.9920), (4.5, 1.9938), (4.6, 1.9960), (4.7, 1.9981),
+    (4.8, 2.0002), (4.9, 2.0023), (5.0, 2.0044), (5.1, 2.0068), (5.2, 2.0090), (5.3, 2.0108),
+    (5.4, 2.0129), (5.5, 2.0155), (5.6, 2.0182), (5.7, 2.0213), (5.8, 2.0254), (5.9, 2.0298),
+    (6.0, 2.0344), (6.1, 2.0395), (6.2, 2.0443), (6.3, 2.0489), (6.4, 2.0539), (6.5, 2.0592),
+    (6.6, 2.0648), (6.7, 2.0702), (6.8, 2.0750), (6.9, 2.0795), (7.0, 2.0836), (7.1, 2.0873),
+    (7.2, 2.0908), (7.3, 2.0938), (7.4, 2.0960), (7.5, 2.0976), (7.6, 2.0985), (7.7, 2.0990),
+    (7.8, 2.0997), (7.9, 2.1001), (8.0, 2.1001), (8.1, 2.1001), (8.2, 2.1001),
+]
+
+
+@pytest.mark.parametrize("m,p,f_thy,q_ref", [
+    (22, 6, 110.08, 935), (21, 6, 107.14, None), (19, 7, 109.63, None), (23, 6, 113.01, None),
+])
+def test_anderson_cavity(m, p, f_thy, q_ref):
+    """Anderson 2004: TE22,6 at 110.08 GHz with Q 935 (Fig. 2); Table 2 gives
+    the cold-cavity frequencies of the neighbours (measured within 0.07 percent)."""
+    z, r = np.array(ANDERSON_FIG2).T / 100
+    prof = cv.CavityProfile(z, r, name="Anderson 2004 Fig. 2")
+    mode = cv.solve_mode(prof, m, p)
+    assert mode.frequency == pytest.approx(f_thy * 1e9, rel=1e-3)
+    if q_ref is not None:
+        assert mode.q_diffractive == pytest.approx(q_ref, rel=0.05)
