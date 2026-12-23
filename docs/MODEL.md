@@ -446,7 +446,7 @@ as an option. It would be wrong for triode guns, and `mig` replaces it.
   point (81 kV, 40 A), G1 must reproduce α 1.359 for the Maquette record
   (84 kV, 40 A) and 1.287 for the 970 kW prototype pulse (80.1 kV, 41 A).
   These are `validate.diode_alpha`'s values. With them, MUGS puts both
-  measured points within 1σ (−2.9 %, +4.6 %;
+  measured points within the ±5 % measurement band (−2.9 %, +4.6 %;
   `research/NOTES_VALIDATION.md`).
 - **The pin stays until a gun geometry is known.** Without the TH1507's
   emitter radius, slant angle and gap (below), G1 for W7-X still needs one

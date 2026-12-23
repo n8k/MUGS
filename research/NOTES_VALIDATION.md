@@ -247,14 +247,14 @@ stated, MUGS's W7-X chain agrees with the established codes to 1–2 %.
 The TH1507 has a diode gun. With fixed coils the cathode field scales with
 the voltage, and so does p⊥ at the cathode. The adiabatic invariant carries
 that into the cavity. Pinning α 1.3 at the design point (81 kV, 40 A), with
-V_sc iterated (`validate.diode_alpha`):
+V_sc iterated (`validate.diode_alpha`). "dev / band" is the deviation in units of the ±5 % calorimetric–electric agreement band, an agreement range rather than a standard deviation (the `σ` column of `python -m mugs validate`):
 
-| Point | α | V_sc | P_out MUGS | measured | dev | σ |
+| Point | α | V_sc | P_out MUGS | measured | dev | dev / band |
 |---|---|---|---|---|---|---|
 | Maquette (84 kV, 40 A) | 1.359 | 5.74 kV | 1.116 MW | 1.15 ± 0.06 | −2.9 % | −0.6 |
 | Prototype (80.1 kV, 41 A) | 1.287 | 5.81 kV | 1.015 MW | 0.97 ± 0.05 | +4.6 % | +0.9 |
 
-- **Both measured points are within 1σ** with no fitted parameter, against
+- **Both measured points are within the ±5 % band** with no fitted parameter, against
   −10.5 % and +6.6 % at fixed α. The spread between them shrinks from 17
   points to 7.5. (Chain 0.4.2 gave the Maquette −3.2 %; 0.4.3's seeding
   finds a slightly higher branch maximum.)
@@ -278,10 +278,10 @@ V_sc iterated (`validate.diode_alpha`):
 | Test | Inputs stated | Deviation |
 |---|---|---|
 | KIT 236 GHz design, Table 2.8 | all | +0.0 % |
-| KIT 236 GHz design, Fig. 2.6 | all | −1.9 % |
+| KIT 236 GHz design, Fig. 2.6 (read off a figure) | all | −1.9 % |
 | W7-X test case, 4 codes | all but the cavity shape | +0.7 to +2.2 % |
-| W7-X measured, diode-gun α | V, I, V_dep; α scaled from the design point | −2.9 %, +4.6 % (< 1σ) |
-| KIT W7-X P(I) curve | I; 80 keV in the cavity read from KIT's code case | −1.9 to +2.5 % |
+| W7-X measured, diode-gun α | V, I, V_dep; α scaled from the design point | −2.9 %, +4.6 % (inside the ±5 % band) |
+| KIT W7-X P(I) curve (read off, ±0.03 MW) | I; 80 keV in the cavity read from KIT's code case | −1.9 to +2.5 % |
 
 The physics agrees with established codes within 2.5 % wherever the inputs
 are stated or can be read from the same group's other calculations. The
