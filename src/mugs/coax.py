@@ -122,11 +122,30 @@ def cutoff_frequency(chi, r_outer):
     return C * chi / (2 * np.pi * r_outer)
 
 
-def radial_function(m, chi, order=None):
-    """Z(x) of TE_{m,p} with the outer-wall condition Z'_m(χ) = 0 built in:
-    Z = Y'_m(χ) J_n(x) − J'_m(χ) Y_n(x), n = ``order`` (default m), x = k⊥ r."""
+def radial_function(m, chi, ratio, depth=0.0, fill=0.5, r_outer=1.0, order=None,
+                    derivative=False):
+    """Z(x) of TE_{m,p}, x = k⊥ r, built from the insert boundary condition:
+
+        Z = b J_n(x) − a Y_n(x),  a = cos κ J'_m(x_I) + C_φ sin κ J_m(x_I),
+                                  b = cos κ Y'_m(x_I) + C_φ sin κ Y_m(x_I),
+
+    scaled by max(|a|, |b|); n = ``order`` (default m), Z' with ``derivative``.
+    The outer-wall condition Z'(χ) = 0 holds to the eigenvalue's precision.
+    Built from the outer wall instead, a thin insert would multiply the root's
+    rounding error in J'_m(χ) by Y_m(x_I) ~ 1e200; from the insert,
+    Z(x_I) = cos κ · 2/(π x_I) / scale exactly (Wronskian).
+    """
     n = m if order is None else order
-    return lambda x: yvp(m, chi) * jn(n, x) - jvp(m, chi) * yn(n, x)
+    xi = chi / ratio
+    kap = chi * depth / r_outer
+    cs, sn = np.cos(kap), fill * np.sin(kap)
+    a = cs * jvp(m, xi) + sn * jn(m, xi)
+    b = cs * yvp(m, xi) + sn * yn(m, xi)
+    sc = max(abs(a), abs(b))
+    a, b = a / sc, b / sc
+    if derivative:
+        return lambda x: b * jvp(n, x) - a * yvp(n, x)
+    return lambda x: b * jn(n, x) - a * yn(n, x)
 
 
 def corrugation_term(chi, ratio, depth, fill, r_outer=1.0, groove_fields=True):
@@ -149,13 +168,46 @@ def corrugation_term(chi, ratio, depth, fill, r_outer=1.0, groove_fields=True):
 
 def normalisation(m, chi, ratio, depth=0.0, fill=0.5, r_outer=1.0, groove_fields=True):
     """Transverse energy U⊥² of Franck Eq. B.29 in units of π c² / k⊥², for the
-    radial function ``radial_function(m, chi)``:
+    radial function ``radial_function``:
     Z²(χ_O)(χ_O² − m²) − Z²(χ_I)(χ_I² − m² + ϖ). Feeds coupling factors and the
     ohmic Q; diffractive Q and frequency do not depend on it."""
-    z = radial_function(m, chi)
+    z = radial_function(m, chi, ratio, depth, fill, r_outer)
     xi = chi / ratio
     w = corrugation_term(chi, ratio, depth, fill, r_outer, groove_fields)
     return z(chi) ** 2 * (chi**2 - m**2) - z(xi) ** 2 * (xi**2 - m**2 + w)
+
+
+def coupling_factor(m, chi, ratio, beam_radius, depth=0.0, fill=0.5, r_outer=1.0, s=1,
+                    rotation="co"):
+    """Beam-wave coupling factor of a coaxial TE mode at harmonic s:
+    Z²_{m∓s}(k⊥ R_b) / U⊥² with the B.29 normalisation (B.19 included). With a
+    thin insert it is ``modes.coupling_factor``. ``beam_radius`` in the units of
+    ``r_outer``."""
+    order = m - s if rotation == "co" else m + s
+    xb = chi * np.asarray(beam_radius, dtype=float) / r_outer
+    z = radial_function(m, chi, ratio, depth, fill, r_outer, order)
+    return z(xb) ** 2 / normalisation(m, chi, ratio, depth, fill,
+                                                                   r_outer)
+
+
+def ohmic_q(m, chi, ratio, frequency, depth=0.0, fill=0.5, r_outer=1.0,
+            conductivity=None, insert_conductivity=None):
+    """Ohmic Q of a coaxial TE mode near cutoff, Franck Eq. B.32 [std]:
+    Q = (R_O / χ_O) U⊥² / (δ_O χ_O Z²(χ_O) + δ_I χ_I Z²(χ_I)). ``r_outer`` in
+    metres here. The insert's loss is that of a smooth surface; losses inside
+    the grooves are not modelled (Franck B.7 leaves them to a detailed model)."""
+    from .constants import MU_0
+
+    sig_o = conductivity or cv.COPPER_CONDUCTIVITY
+    sig_i = insert_conductivity or sig_o
+
+    def skin(sig):
+        return np.sqrt(2 / (2 * np.pi * frequency * MU_0 * sig))
+
+    z = radial_function(m, chi, ratio, depth, fill, r_outer)
+    xi = chi / ratio
+    loss = skin(sig_o) * chi * z(chi) ** 2 + skin(sig_i) * xi * z(xi) ** 2
+    return r_outer / chi * normalisation(m, chi, ratio, depth, fill, r_outer) / loss
 
 
 # ---------------------------------------------------------------------------
@@ -205,6 +257,12 @@ class CoaxCavity:
                 prev = out[i] = brentq(_char, a, b, args=args, xtol=1e-12)
         return out
 
+    def section(self, m, p, z):
+        """(χ, R_O/R_I, R_O) of TE_{m,p} in the cross section at z [m]."""
+        ro = float(self.outer.radius(z))
+        ratio = ro / float(self.r_insert(z))
+        return eigenvalue(m, p, ratio, self.corrugation_depth, self.fill, ro), ratio, ro
+
     def midsection(self):
         """(z_mid, length) of the outer wall's cylinder (longest constant-radius run)."""
         return _cylinder(self.outer)
@@ -230,16 +288,19 @@ class CoaxMode:
         return self.mode.q_diffractive
 
 
-def insert_profile(z0, z1, radius, z_taper=None, taper_deg=0.0, rounding=0.0, n=41):
-    """Insert from z0 to z1 [m]: ``radius`` up to ``z_taper``, then narrowing
-    towards the collector at ``taper_deg`` (``z_taper`` None: straight). The
-    corner is rounded by a parabola over ``rounding`` [m], as the outer wall's.
+def insert_profile(z0, z1, radius, z_taper=None, taper_deg=0.0, rounding=0.0, z_ref=None, n=41):
+    """Insert from z0 to z1 [m], straight up to ``z_taper`` and then narrowing
+    towards the collector at ``taper_deg`` (``z_taper`` None: straight). It has
+    ``radius`` at ``z_ref`` (default z0). The corner is rounded by a parabola
+    over ``rounding`` [m], as the outer wall's.
     """
     zt = z1 if z_taper is None else z_taper
     t = np.tan(np.radians(taper_deg))
+    zr = z0 if z_ref is None else z_ref
+    r0 = radius + t * max(0.0, zr - zt)          # radius of the straight part
     pts = [z0, zt, z1] + (list(np.linspace(zt - rounding / 2, zt + rounding / 2, n)) if rounding > 0 else [])
     z = np.unique(np.round(np.clip(pts, z0, z1), 12))
-    r = np.where(z > zt, radius - (z - zt) * t, radius)
+    r = np.where(z > zt, r0 - (z - zt) * t, r0)
     if rounding > 0:
         r = cv._round_corner(z, r, zt, rounding, 0.0, -t)
     return cv.CavityProfile(z, r, name="insert")
@@ -271,6 +332,7 @@ def solve_mode(cav, m, p, z_mid=None, **scan):
     if not modes:
         raise RuntimeError(f"TE{m},{p}: no eigenmode found near cutoff")
     best = max(modes, key=lambda md: md.q_diffractive)
+    best.coax = cav
     return CoaxMode(m, p, best, z, chi, chi_mid)
 
 

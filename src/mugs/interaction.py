@@ -535,9 +535,24 @@ def couple(beam, mode, n=1, rotation="co", conductivity=None) -> Coupled:
 
     f = np.asarray(mode.f, dtype=complex)
     z = np.asarray(mode.z, dtype=float)
-    radius = float(np.interp(z[np.argmax(np.abs(f))], mode.profile.z, mode.profile.r))
+    z_peak = z[np.argmax(np.abs(f))]
+    radius = float(np.interp(z_peak, mode.profile.z, mode.profile.r))
     lam = C / mode.frequency
     zeta = np.pi * beam.beta_perp**2 / beam.beta_par * (z - z[0]) / lam
+    cond = conductivity or COPPER_CONDUCTIVITY
+    cav = getattr(mode, "coax", None)
+    if cav is None:
+        q_ohm = float(ohmic_q(mode.m, mode.p, radius, mode.frequency, cond))
+        coupling = float(coupling_factor(mode.m, mode.p, radius, beam.radius_m, s=n,
+                                         rotation=rotation))
+    else:   # coaxial: the real cross section where |f| peaks (coax.py)
+        from . import coax
+
+        chi, ratio, radius = cav.section(mode.m, mode.p, z_peak)
+        d, fl = cav.corrugation_depth, cav.fill
+        q_ohm = float(coax.ohmic_q(mode.m, chi, ratio, mode.frequency, d, fl, radius, cond))
+        coupling = float(coax.coupling_factor(mode.m, chi, ratio, beam.radius_m, d, fl, radius,
+                                              s=n, rotation=rotation))
     return Coupled(
         m=mode.m,
         p=mode.p,
@@ -546,13 +561,9 @@ def couple(beam, mode, n=1, rotation="co", conductivity=None) -> Coupled:
         beam=beam,
         frequency_hz=float(mode.frequency),
         q_diffractive=float(mode.q_diffractive),
-        q_ohmic=float(
-            ohmic_q(mode.m, mode.p, radius, mode.frequency, conductivity or COPPER_CONDUCTIVITY)
-        ),
+        q_ohmic=q_ohm,
         radius_m=radius,
-        coupling=float(
-            coupling_factor(mode.m, mode.p, radius, beam.radius_m, s=n, rotation=rotation)
-        ),
+        coupling=coupling,
         length_eff_m=effective_length(z, f),
         profile=tabulated(zeta, f, name=f"TE{mode.m},{mode.p} ({rotation})"),
     )

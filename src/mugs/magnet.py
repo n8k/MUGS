@@ -221,6 +221,10 @@ class Magnet:
         out = np.empty_like(z_new)
         r_max = max(c.r_inner for c in self.coils) * 0.95
         for n, zz in enumerate(z_new):
+            if float(self.flux(r_max, zz)) < psi0:
+                raise ValueError(
+                    f"the field line through r = {r_start * 1e3:.2f} mm leaves the magnet's bore "
+                    f"before z = {zz * 1e3:.0f} mm: the coils cannot carry this compression")
             out[n] = brentq(lambda rr: float(self.flux(rr, zz)) - psi0, 1e-7, r_max)
         return out
 

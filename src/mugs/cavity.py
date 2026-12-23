@@ -299,6 +299,10 @@ class CavityMode:
     bc_in: str = "outgoing"
     bc_out: str = "outgoing"
     iterations: int = 0
+    # Set by ``coax.solve_mode``: the ``coax.CoaxCavity`` this mode belongs to.
+    # ``profile`` is then the equivalent hollow profile; ``interaction.couple``
+    # takes the coupling factor and ohmic Q from the coaxial cross section.
+    coax: object = field(default=None, repr=False)
 
     @property
     def frequency(self):

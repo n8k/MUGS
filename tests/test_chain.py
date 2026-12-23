@@ -260,3 +260,48 @@ def test_m6_tolerance_at_the_w7x_branch_maximum():
     assert a["sc_q_diffractive"][k] == pytest.approx(1100, rel=0.05)
     assert s["out_best_power_w"] == pytest.approx(1e6, rel=0.05)
     assert 0.45 <= s["out_best_eta_total"] <= 0.50
+
+
+def test_fzk_coax_170_through_the_chain():
+    # M7 R19 (1): the FZK 170 GHz coaxial pre-prototype. Cold TE34,19 against
+    # Rzesnicki App. A.1 (170.024 GHz, Q 1662). At the entered 6.67 T and 80 kV
+    # MUGS finds no TE34,19 steady state (start current above 75 A), as in his
+    # Fig. 3.15a (6.667 T: TE34,19 lost at 75.5 kV, TE32,19 at 80 kV); the
+    # branch peaks just above, near 6.70 T (Fig. 3.15b, 6.716 T: about 2.6 MW).
+    from mugs.chain import fzk_coax_170_params
+
+    r = run_chain(fzk_coax_170_params())
+    s = r.scalars
+    assert r.errors == {}
+    assert s["cavity_frequency_hz"] == pytest.approx(170.02438e9, rel=5e-4)
+    assert s["cavity_q_diffractive"] == pytest.approx(1662, rel=0.05)
+    assert s["start_current_a"] > 75
+    assert 6.68 < s["sc_best_eta_el_b_t"] < 6.73
+    assert 0.35 < s["sc_best_eta_el"] < 0.5
+
+
+def test_kit_demo_238_through_the_chain():
+    # M7 R19 (1): KIT's 238 GHz coaxial DEMO design. Published (Franck Tab. 2.4,
+    # multimode with 6 % spread): 1.9 MW, eta_el 0.33. The invented magnet cannot
+    # carry the 50:1 compression, so the illustrative beam stage reports that;
+    # nothing after the cavity depends on it.
+    from mugs.chain import kit_demo_238_params
+
+    r = run_chain(kit_demo_238_params())
+    s = r.scalars
+    assert set(r.errors) == {"beam", "orbit"}
+    assert "compression" in r.errors["beam"]
+    assert s["cavity_frequency_hz"] == pytest.approx(237.5e9, rel=2e-3)
+    assert s["sc_converged"] == 1
+    assert s["sc_eta_el"] == pytest.approx(0.33, abs=0.05)
+    assert s["out_power_w"] == pytest.approx(1.9e6, rel=0.15)
+
+
+def test_coax_params_round_trip_through_a_record():
+    from mugs.chain import kit_demo_238_params
+    from mugs.results import params_from_toml, params_to_toml
+
+    p = kit_demo_238_params()
+    q = params_from_toml(params_to_toml(p))
+    assert q.physics() == p.physics() and q.digest() == p.digest()
+    assert w7x_params().insert_radius_m is None
