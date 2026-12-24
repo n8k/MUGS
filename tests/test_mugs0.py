@@ -245,6 +245,22 @@ def test_qst_mode_family_beam_radii_at_coupling_maxima(m, p, rb_mm):
     c = modes.coupling_factor(m, p, 20.87e-3, rb, rotation="co")
     assert rb[argrelmax(c)[0][0]] == pytest.approx(rb_mm * 1e-3, abs=0.02e-3)
 
+
+def test_sakamoto_2015_qst_numbers():
+    """sakamoto2015tst: TE31,8 at 17.9 mm with a 9.13 mm beam (coupling
+    maximum); Table 3 launcher bounce angles arccos(m/chi) for TE37,13,
+    TE31,11, TE25,9; JT-60SA tube TE22,8 / TE27,10 in a 22.8 mm cavity."""
+    from scipy.signal import argrelmax
+
+    rb = np.linspace(7e-3, 11e-3, 8001)
+    c = modes.coupling_factor(31, 8, 17.9e-3, rb, rotation="co")
+    assert rb[argrelmax(c)[0][0]] == pytest.approx(9.13e-3, abs=0.02e-3)
+    assert modes.cutoff_frequency(31, 8, 17.9e-3) == pytest.approx(170e9, rel=1e-3)
+    for (m, p), deg in (((37, 13), 65.3665), ((31, 11), 65.3492), ((25, 9), 65.3235)):
+        assert np.degrees(np.arccos(m / modes.chi_prime(m, p))) == pytest.approx(deg, abs=0.002)
+    assert modes.cutoff_frequency(22, 8, 22.8e-3) == pytest.approx(110e9, rel=3e-3)
+    assert modes.cutoff_frequency(27, 10, 22.8e-3) == pytest.approx(137.5e9, rel=3e-3)
+
 def test_th1507u_cutoff_near_frequency():
     from mugs.reference import W7X_TH1507U as U
 
