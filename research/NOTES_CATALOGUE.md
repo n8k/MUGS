@@ -1,0 +1,60 @@
+# Catalogue presets (R20)
+
+**Citation keys:** `dammertz_w7x_kit`, `iatrou1995iterfeasibility`, `kalaria2016demo236`, `anderson2004psfc`, `choi2006v2005`, `kern1996coaxial`, `rzesnicki2007fzka7299`, `franck2017coaxdemo` (the presets' default sources; per-field keys in data/gyrotrons.toml)
+
+`src/mugs/catalogue.py` turns an entry of `data/gyrotrons.toml` into chain
+inputs (`preset(id)`), each marked **published** (citation key), **derived**
+(the formula, from published fields) or **assumed** (a stated default).
+`complete_presets()` lists the entries with everything at the cavity
+published; today exactly the eight of PROJECT.md M7 (2). Chain 0.6.3,
+2026-12-24.
+
+## Rules
+
+| Input | Published when | Otherwise |
+|---|---|---|
+| voltage | `accelerating_voltage_v`, or `cathode_voltage_v` (body at ground; + `body_voltage_v` when given) | from `beam_energy_ev` + depression |
+| space-charge depression | `voltage_depression_v` | voltage − `beam_energy_ev`; else `beam.space_charge_depression` (coaxial form with an insert) |
+| pitch factor | convention "cavity, after depression" | "undepressed": converted at constant p⊥ (`beam.alpha_after_depression`); unstated: taken as after depression, **assumed**, with the other reading in `Preset.alternatives` |
+| velocity spread | `beta_perp_spread_rms` | `alpha_spread` / (1 + α²); else 0 (cold, assumed) |
+| gun field | `b_gun_t` | B / `compression`; else B / 24 (R20) |
+| cathode-to-cavity distance | field | 350 mm (W7-X's, assumed) |
+| cavity | radius, length, both tapers' angles and lengths (roundings 0 if absent, assumed), or `cavity_profile_table` + radius | refused |
+| insert | radius, `insert_taper_deg`, `insert_groove_depth_m`, and `insert_groove_fraction` or count × width / (2π R_i) | refused |
+| window | a diamond disc's `window_thickness_m` | diamond, the half-wavelength multiple nearest 1.80 mm at the operating frequency (a non-diamond published window is not modelled: assumed diamond) |
+| converter loss, stray | — | the TH1507 prototype's (assumed) |
+| Gaussian content | `gaussian_content` | the TH1507 prototype's (assumed) |
+| collector depression | `body_voltage_v` | 0: the run reports the highest depression without reflected electrons |
+
+## Results (chain 0.6.3)
+
+"At entry" is the catalogue's operating field; "best" is the branch maximum
+over B (what an operator would tune to). Generated RF power P_rf, electronic
+efficiency η_el, output power after converter and window P_out.
+
+| Preset | Cold f, Q | At entry: P_rf, η_el | Best: B, P_rf, η_el, P_out | Alpha read before depression: best P_rf | Published |
+|---|---|---|---|---|---|
+| th1507 | 140.201 GHz, 854 | 0.955 MW, 0.317 | 5.537 T, 1.059 MW, 0.352, 1.006 MW | 1.273 MW | Q 855; 1 MW, η_el 0.35 (M6) |
+| eu170-1995 | 170.017 GHz, 979 | 1.117 MW, 0.423 | 6.672 T, 1.119 MW, 0.423, 1.060 MW | (convention stated) | Q 1220; 1.164 MW at the cavity exit, η_el 0.44, 1.016 MW out |
+| kit-demo-236 | 236.028 GHz, 1428 | 0.961 MW, 0.366 | 9.145 T, 0.998 MW, 0.380, 0.940 MW | 1.218 MW | Q 1443; 0.92 MW with spreads, 0.96 MW ideal beam, η 0.36 |
+| mit-110-te22-6 | 110.082 GHz, 924 | none at 4.3 T | 4.405 T, 1.657 MW, 0.457, 1.566 MW | 1.827 MW | 110.08 GHz, Q 935; measured 1.4 MW at 4.36 T |
+| mit-110-te22-6-v2005 | 110.074 GHz, 833 | none at 4.3 T | 4.404 T, 1.682 MW, 0.464, 1.589 MW | 1.827 MW | 110.069 GHz, Q 837; MAGY 1.62 MW, measured 1.67 MW |
+| fzk-coax-140 | 139.954 GHz, 1648 | 1.522 MW, 0.356 | 5.590 T, 1.778 MW, 0.416, 1.689 MW | 1.819 MW | 139.96 GHz; single-mode 1.72 MW, 0.401; multimode at 5.62 T 1.67 MW, 0.380 |
+| fzk-coax-170 | 169.988 GHz, 1646 | none at 6.67 T (start current 96 A) | 6.694 T, 2.618 MW, 0.455, 2.487 MW | 2.769 MW | 170.024 GHz, Q 1662; Rześnicki Fig. 3.15b about 2.6 MW at 6.716 T |
+| kit-demo-238 | 237.430 GHz, 2837 | 1.779 MW, 0.300 | 9.529 T, 2.277 MW, 0.384, 2.158 MW | (convention stated) | 1.9 MW, η_el 0.33 (multimode) |
+
+- Every published input is the catalogue's; W7-X's preset is identical to
+  `w7x_params()` (test), so the M6 numbers stand.
+- **MIT at 4.3 T:** the design table's field; MUGS finds no steady state
+  there. Its branch maximum is at 4.40 T (the measured best point was 4.36 T),
+  and the power is reported there.
+- **Pitch-factor reading:** for the tubes whose convention is unstated,
+  reading alpha before the depression adds 2 to 20 percent of generated power
+  (W7-X +20 percent, MIT +10 percent, FZK +2 to +6 percent, Kalaria
+  +22 percent). mugs-web will show both readings (R21).
+- **Kalaria (kit-demo-236):** only the cavity energy (61 keV) is published,
+  so the voltage is derived as 61 kV + 7.67 kV of space charge. Output and
+  total efficiencies use that voltage.
+- **Iatrou (eu170-1995):** cold Q 979 against 1220; the paper's smoothing
+  convention is unclear (research/NOTES_IATROU_1995.md). The power still
+  lands within 4 percent of the paper's cavity output (1.12 against 1.16 MW).

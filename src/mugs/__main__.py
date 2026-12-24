@@ -1,11 +1,12 @@
 """Command line for batch runs (M5).
 
-    python -m mugs run   [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
+    python -m mugs run   [--tube ID] [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
     python -m mugs sweep SWEEP.toml [...] --out DIR [--jobs N] [--force] [--prune] [--dry-run]
     python -m mugs list  DIR
     python -m mugs validate [--jobs N] [--sensitivity]
 
-`run` starts from the W7-X preset, applies the TOML file and then each --set,
+`run` starts from the W7-X preset (or the catalogue preset --tube, R20), applies
+the TOML file and then each --set,
 runs the chain and writes one result record (``mugs.results``). `sweep` runs a
 sweep file (``mugs.sweep``) or several; --prune then removes that sweep's
 records that are no longer among its points (an older chain version). `list`
@@ -26,7 +27,15 @@ def _cmd_run(args) -> int:
     from .plots import chain_svgs
     from .results import params_from_dict, params_from_toml, write_record
 
-    p = w7x_params()
+    if args.tube:
+        from .catalogue import Incomplete, preset
+
+        try:
+            p = preset(args.tube).params
+        except (KeyError, Incomplete) as exc:
+            raise SystemExit(str(exc).strip('"')) from None
+    else:
+        p = w7x_params()
     if args.params:
         p = params_from_toml(Path(args.params).read_text(encoding="utf-8"), p)
     sets = {}
@@ -54,11 +63,12 @@ def _cmd_sweep(args) -> int:
     for sweep in sweeps:
         if args.dry_run:
             pts = sweep.points()
-            print(f"{sweep.name!r}: {len(pts)} points over {', '.join(sweep.axes)}; "
-                  f"stages {', '.join(sweep.stages)}")
-            for p in pts[:10]:
-                print("  ", p.digest(), {k: getattr(p, k) for k in sweep.axes})
-            if len(pts) > 10:
+            over = f" over {', '.join(sweep.axes)}" if sweep.axes else ""
+            print(f"{sweep.name!r}: {len(pts)} points{over}; stages {', '.join(sweep.stages)}")
+            for p in pts[:10] if sweep.axes else pts:
+                print("  ", p.digest(), {k: getattr(p, k) for k in sweep.axes} if sweep.axes
+                      else p.name)
+            if sweep.axes and len(pts) > 10:
                 print(f"   ... {len(pts) - 10} more")
             continue
         summary = run_sweep(sweep, args.out, jobs=args.jobs, force=args.force)
@@ -108,6 +118,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="mugs", description="MUGS batch runs and result records")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run the chain once and write a result record")
+    r.add_argument("--tube", help="start from this catalogue preset (data/gyrotrons.toml id)")
     r.add_argument("--params", help="TOML file of GyrotronParams overrides")
     r.add_argument("--set", action="append", metavar="NAME=VALUE", help="override one parameter")
     r.add_argument("--stages", help="comma-separated subset of the stages")

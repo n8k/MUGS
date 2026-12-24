@@ -1,7 +1,9 @@
 """mugs-web: a form for the MUGS chain, run live, results as inline SVG.
 
 Endpoints (ARCHITECTURE.md, mugs-web):
-  GET /          form, filled with the W7-X preset (or ?preset=w7x)
+  GET /          form, filled with a catalogue preset: ?tube=<id> (default the
+                 W7-X TH1507; ?preset=w7x still works), its inputs marked published,
+                 derived or assumed (R21)
   GET /run?...   validate, run the light stages, show plots and the W7-X comparison
   GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs;
                  a non-finite scalar, e.g. an infinite start current, is null)
@@ -33,14 +35,15 @@ from mugs.chain import STAGES, __version__ as chain_version
 from mugs.reference import W7X_140GHZ
 
 from . import __version__
-from .forms import GROUPS, PRESETS, RunForm, parse, params_for, preset_form
+from .forms import (GROUPS, PRESETS, W7X_TUBE, RunForm, input_rows, parse, params_for,
+                    preset_form, presets, tube_choices, tube_of)
 from .records import RecordIndex
 from .runner import Busy, Runner, RunTimeout
 
 TIER = os.environ.get("APP_TIER", "dev")
 templates = Jinja2Templates(directory=str(files("mugs_web") / "templates"))
 templates.env.globals.update(tier=TIER, version=__version__, chain_version=chain_version,
-                             groups=GROUPS, w7x_name=W7X_140GHZ["name"])
+                             form_groups=GROUPS, w7x_name=W7X_140GHZ["name"])
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -65,7 +68,51 @@ app = FastAPI(title="mugs-web", version=__version__, lifespan=lifespan, docs_url
 
 
 def _query(request: Request) -> dict:
-    return {k: v for k, v in request.query_params.items() if k != "preset"}
+    return {k: v for k, v in request.query_params.items() if k != "preset" and v != ""}
+
+
+# catalogue spec -> (row, MUGS scalar, scale, unit); compared on the run page
+PUBLISHED = [
+    ("frequency_cold_hz", "Cold-cavity frequency", "cavity_frequency_hz", 1e-9, "GHz", ".3f"),
+    ("q_diffractive", "Diffractive Q, cold", "cavity_q_diffractive", 1, "", ".0f"),
+    ("frequency_hz", "Operating frequency", "sc_frequency_hz", 1e-9, "GHz", ".3f"),
+    ("q_self_consistent", "Q with the beam", "sc_q_diffractive", 1, "", ".0f"),
+    ("efficiency_electronic", "Electronic efficiency (MUGS: branch maximum)", "sc_best_eta_el", 1,
+     "", ".3f"),
+    ("output_power_w", "Output power (MUGS: branch maximum)", "out_best_power_w", 1e-6, "MW", ".3f"),
+    ("power_measured_max_w", "Highest measured output power (MUGS: branch maximum)",
+     "out_best_power_w", 1e-6, "MW", ".3f"),
+    ("efficiency_total", "Total efficiency (MUGS: branch maximum)", "out_best_eta_total", 1, "",
+     ".3f"),
+]
+
+
+def published_rows(tube, scalars) -> list[dict]:
+    """The catalogue's published results for this tube next to MUGS's."""
+    from mugs import catalogue
+
+    entry = catalogue.entries()[tube]
+    spec, cite, notes = entry.get("specs", {}), entry.get("cite", {}), entry.get("notes", {})
+    rows = []
+    for key, label, out, scale, unit, fmt in PUBLISHED:
+        if key not in spec:
+            continue
+        m = scalars.get(out)
+        mugs = "—" if m is None or not math.isfinite(m) or (out.startswith("sc_") and not m) \
+            else f"{m * scale:{fmt}} {unit}".strip()
+        rows.append(dict(quantity=label, mugs=mugs, published=f"{spec[key] * scale:.6g} {unit}".strip(),
+                         source=cite.get(key, cite.get("*", "")), note=notes.get(key, "")))
+    return rows
+
+
+def _tube_context(values: dict) -> dict:
+    """What the form and the preset panel need, for the tube named in ``values``."""
+    tube = values.get("tube")
+    pr = presets().get(tube) if tube else None
+    return dict(tube=tube, preset=pr, rows=input_rows(pr) if pr else [],
+                choices=tube_choices(),
+                coaxial=values.get("insert_radius_mm") is not None,
+                profile=pr is not None and pr.params.cavity_profile_m is not None)
 
 
 def run_hint(typical: float | None) -> str:
@@ -83,17 +130,18 @@ def run_hint(typical: float | None) -> str:
 def _form_page(request, form_values, errors=(), status=200):
     return templates.TemplateResponse(
         request, "index.html",
-        dict(values=form_values, errors=list(errors), presets=list(PRESETS),
+        dict(values=form_values, errors=list(errors), **_tube_context(form_values),
              run_hint=run_hint(request.app.state.runner.typical_seconds)),
         status_code=status,
     )
 
 
 @app.get("/", response_class=HTMLResponse)
-async def index(request: Request, preset: str = "w7x"):
-    if preset not in PRESETS:
-        preset = "w7x"
-    return _form_page(request, preset_form(preset).model_dump())
+async def index(request: Request, tube: str | None = None, preset: str | None = None):
+    tube = tube or PRESETS.get(preset or "", W7X_TUBE)
+    if tube not in presets():
+        tube = W7X_TUBE
+    return _form_page(request, preset_form(tube).model_dump())
 
 
 async def _run(request: Request):
@@ -118,12 +166,42 @@ async def run(request: Request):
     if form is None:
         return _form_page(request, _query(request), errors, status=422)
     values = form.model_dump()
+    ctx = _tube_context(values)
+    tube, reading = tube_of(out.params)
+    other = None
+    if tube is not None:
+        pr = presets()[tube]
+        if reading is None and pr.alternatives:
+            other = _other_reading(request, tube, "alpha_before_depression")
+        elif reading is not None:
+            other = dict(back=True, url="/run?" + urlencode(_clean(
+                RunForm.from_params(pr.params, tube).model_dump())))
     return templates.TemplateResponse(
         request, "run.html",
         dict(values=values, out=out, p=out.params, is_w7x=out.params.name == W7X_140GHZ["name"],
-             api_url="/api/run?" + urlencode(values),
-             run_hint=run_hint(request.app.state.runner.typical_seconds)),
+             api_url="/api/run?" + urlencode(_clean(values)), named_tube=tube, reading=reading,
+             other=other, published=published_rows(ctx["tube"], out.scalars) if ctx["tube"] else [],
+             run_hint=run_hint(request.app.state.runner.typical_seconds), **ctx),
     )
+
+
+def _clean(values: dict) -> dict:
+    """Query values without the empty optional fields."""
+    return {k: v for k, v in values.items() if v is not None}
+
+
+def _other_reading(request, tube, key) -> dict:
+    """The other pitch-factor reading (R20): its result record if the catalogue
+    sweep has one, and the live-run link either way."""
+    alt = presets()[tube].alternatives[key]
+    rec = _records(request).get(alt.digest())
+    s = rec.scalars if rec is not None else None
+    return dict(back=False, alpha=alt.alpha, depression_kv=alt.depression_v / 1e3,
+                url="/run?" + urlencode(_clean(RunForm.from_params(alt, tube).model_dump())),
+                record=None if rec is None else f"/results/{rec.id}",
+                power_w=None if s is None else s.get("out_best_power_w"),
+                power_rf_w=None if s is None else s.get("sc_best_power_w"),
+                eta_el=None if s is None else s.get("sc_best_eta_el"))
 
 
 @app.get("/api/run")
@@ -141,6 +219,7 @@ async def api_run(request: Request):
                             status_code=422)
     return dict(
         params=out.params.physics(), preset=out.params.name, digest=out.digest,
+        tube=dict(zip(("id", "reading"), tube_of(out.params), strict=True)),
         scalars={k: (v if math.isfinite(v) else None) for k, v in out.scalars.items()}, comparison=out.comparison, timings=out.timings,
         errors=out.errors, seconds=out.seconds, cached=out.cached, version=chain_version,
     )
@@ -173,8 +252,12 @@ async def result_record(request: Request, rid: str):
     out = dict(scalars={k: (math.inf if v is None else v) for k, v in rec.scalars.items()},
                comparison=o.get("comparison", []), svgs=await asyncio.to_thread(rec.svgs),
                timings=o.get("timings", {}), errors=o.get("errors", {}))
+    tube, _ = tube_of(rec.params)
     try:
-        run_url = "/run?" + urlencode(RunForm.from_params(rec.params).model_dump())
+        if tube is None and (rec.params.insert_radius_m is not None
+                             or rec.params.cavity_profile_m is not None):
+            raise ValueError("not a catalogue tube: the form cannot hold this cavity")
+        run_url = "/run?" + urlencode(_clean(RunForm.from_params(rec.params, tube).model_dump()))
     except ValueError:  # outside the form's bounds: batch only
         run_url = None
     return templates.TemplateResponse(

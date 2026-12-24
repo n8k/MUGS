@@ -164,6 +164,26 @@ def test_cli_run_sweep_list(tmp_path, capsys):
     assert "pruned 1 record" in capsys.readouterr().out
 
 
+def test_catalogue_sweep_and_catalogue_preset(tmp_path):
+    from pathlib import Path
+
+    from mugs import catalogue
+
+    s = sw.load_sweep(Path(__file__).parents[1] / "sweeps" / "catalogue_alpha_readings.toml")
+    expect = sum(len(catalogue.preset(t).alternatives) for t in catalogue.complete_presets())
+    assert len(s.points()) == expect == 6 and s.meta["axes"] == []
+    assert "magnet" not in s.stages      # KIT 238's illustrative beam stage fails by design
+    f = _sweep_file(tmp_path, 'name = "k"\ncatalogue = "presets"')
+    assert len(sw.load_sweep(f).points()) == len(catalogue.complete_presets())
+    with pytest.raises(ValueError, match="alternatives"):
+        sw.load_sweep(_sweep_file(tmp_path, 'name = "k"\ncatalogue = true'))
+    f = _sweep_file(tmp_path, 'name = "k"\npreset = "kit-demo-238"\n[axes]\ncurrent_a = [60.0]')
+    p = sw.load_sweep(f).points()[0]
+    assert p.insert_radius_m == 8.66e-3 and p.current_a == 60.0
+    with pytest.raises(ValueError, match="name"):
+        sw.load_sweep(_sweep_file(tmp_path, 'name = "k"\ncatalogue = "presets"\n[axes]\nalpha = [1.2]'))
+
+
 def test_example_sweep_file_loads():
     from pathlib import Path
 

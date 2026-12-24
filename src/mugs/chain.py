@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.6.2"
+__version__ = "0.6.3"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -180,47 +180,26 @@ def w7x_params() -> GyrotronParams:
     )
 
 
-def _coax_params(R) -> GyrotronParams:
-    m, p = R["mode"]
-    return GyrotronParams(
-        name=R["name"], voltage_v=R["voltage_v"], current_a=R["current_a"],
-        depression_v=R["space_charge_depression_v"], alpha=R["alpha"],
-        beam_radius_m=R["beam_radius_m"], velocity_spread=R["velocity_spread"],
-        b_cavity_t=R["b_cavity_t"], b_gun_t=R["b_gun_t"],
-        cathode_cavity_distance_m=R["cathode_cavity_distance_m"], mode_m=m, mode_p=p,
-        cavity_radius_m=R["cavity_radius_m"], cavity_length_m=R["cavity_length_m"],
-        downtaper_deg=R["cavity_downtaper_deg"], downtaper_length_m=R["cavity_downtaper_length_m"],
-        uptaper_deg=R["cavity_uptaper_deg"], uptaper_length_m=R["cavity_uptaper_length_m"],
-        rounding_in_m=R["cavity_rounding_in_m"], rounding_out_m=R["cavity_rounding_out_m"],
-        insert_radius_m=R["insert_radius_m"], insert_ref_z_m=R["insert_ref_z_m"],
-        insert_taper_start_m=R["insert_taper_start_m"], insert_taper_deg=R["insert_taper_deg"],
-        insert_rounding_m=R.get("insert_rounding_m", 0.0),
-        insert_corrugation_depth_m=R["insert_corrugation_depth_m"],
-        insert_groove_fraction=R["insert_groove_fraction"],
-        window_thickness_m=R["window_thickness_m"],
-        collector_depression_v=R["collector_depression_v"],
-    )
+def preset_params(tube_id) -> GyrotronParams:
+    """Chain inputs of a catalogue entry (``catalogue.preset``; R20)."""
+    from .catalogue import preset
+
+    return preset(tube_id).params
 
 
 def fzk_coax_170_params() -> GyrotronParams:
-    """FZK 170 GHz coaxial pre-prototype, TE34,19 (``reference.FZK_COAX_170``)."""
-    from .reference import FZK_COAX_170
-
-    return _coax_params(FZK_COAX_170)
+    """FZK 170 GHz coaxial pre-prototype, TE34,19 (catalogue ``fzk-coax-170``)."""
+    return preset_params("fzk-coax-170")
 
 
 def fzk_coax_140_params() -> GyrotronParams:
-    """FZK 140 GHz coaxial experiment, TE28,16 (``reference.FZK_COAX_140``)."""
-    from .reference import FZK_COAX_140
-
-    return _coax_params(FZK_COAX_140)
+    """FZK 140 GHz coaxial experiment, TE28,16 (catalogue ``fzk-coax-140``)."""
+    return preset_params("fzk-coax-140")
 
 
 def kit_demo_238_params() -> GyrotronParams:
-    """KIT 238 GHz coaxial DEMO design, TE49,29 (``reference.KIT_DEMO_238``)."""
-    from .reference import KIT_DEMO_238
-
-    return _coax_params(KIT_DEMO_238)
+    """KIT 238 GHz coaxial DEMO design, TE49,29 (catalogue ``kit-demo-238``)."""
+    return preset_params("kit-demo-238")
 
 
 PARAM_NAMES = tuple(f.name for f in fields(GyrotronParams) if f.name != "name")

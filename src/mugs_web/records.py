@@ -92,6 +92,7 @@ class RecordIndex:
             else:
                 singles.records.append(r)
         for g in sweeps.values():
-            g.records.sort(key=lambda r: tuple(getattr(r.params, a) for a in g.axes))
+            g.records.sort(key=lambda r: tuple(getattr(r.params, a) for a in g.axes)
+                           if g.axes else (r.params.name,))
         out = sorted(sweeps.values(), key=lambda g: g.name)
         return out + ([singles] if singles.records else [])

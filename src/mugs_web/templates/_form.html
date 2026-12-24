@@ -1,20 +1,31 @@
 <form action="/run" method="get">
-  {% for title, fields in groups %}
+  {% if tube %}<input type="hidden" name="tube" value="{{ tube }}">{% endif %}
+  {% for key, title, fields in form_groups %}
+  {% if key == "insert" and not coaxial %}{# hollow cavity: no insert #}
+  {% elif key == "cavity" and profile %}
+  <fieldset>
+    <legend>{{ title }}</legend>
+    <p class="muted">Digitised wall from the catalogue ({{ preset.inputs["cavity_profile_m"].source }});
+      it replaces the tapered parameters, so the cavity is not editable here.</p>
+    {% for name, label, unit, step in fields %}<input type="hidden" name="{{ name }}" value="{{ values.get(name, '') }}">{% endfor %}
+  </fieldset>
+  {% else %}
   <fieldset>
     <legend>{{ title }}</legend>
     <div class="grid">
     {% for name, label, unit, step in fields %}
       <label for="{{ name }}">{{ label }}
-        <span><input type="number" id="{{ name }}" name="{{ name }}" step="{{ step }}"
-               value="{{ values.get(name, '') }}" required><span class="unit">{{ unit }}</span></span>
+        <span><input type="number" id="{{ name }}" name="{{ name }}" step="any"
+               value="{{ values.get(name, '') if values.get(name) is not none else '' }}" required><span class="unit">{{ unit }}</span></span>
       </label>
     {% endfor %}
     </div>
   </fieldset>
+  {% endif %}
   {% endfor %}
   <p>
     <button type="submit">Run</button>
-    <a class="button secondary" href="/?preset=w7x">Reset to W7-X</a>
+    <a class="button secondary" href="/?tube={{ tube or 'th1507' }}">Reset to the preset</a>
     <span class="muted">{{ run_hint }}</span>
   </p>
 </form>
