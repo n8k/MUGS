@@ -320,6 +320,47 @@ FZK_COAX_170 = dict(
     frequency_cold_published_hz=170.02438e9,
 )
 
+# FZK 140 GHz coaxial experiment, TE-28,16 [@kern1996coaxial]: Fig. 7.2 (the
+# simulation model of the cavity, p. 182) and Tab. 7.2 (operating point, middle
+# column: non-stationary multimode, 87 kV, 50 A, alpha 1.27, 6 % spread, 5.62 T;
+# 1.67 MW generated, eta_el 0.380; single-mode at 5.60 T: 1.72 MW, 0.401).
+# Beam radius: "about 10 mm", Re/Ro about 1/3 (p. 177; Fig. 2.8). Alpha's
+# convention is not stated: taken as after depression (R20, 2026-12-24).
+FZK_COAX_140 = dict(
+    name="FZK 140 GHz coaxial experiment (TE28,16)",
+    voltage_v=87e3,
+    current_a=50.0,
+    space_charge_depression_v=1.6e3,   # Kern, coaxial (80 A and over 10 kV without the insert)
+    alpha=1.27,
+    beam_radius_m=10e-3,
+    velocity_spread=0.06,
+    b_cavity_t=5.62,
+    b_gun_t=5.62 / 23.46,       # assumed: W7-X's compression (no gun field in the thesis)
+    cathode_cavity_distance_m=0.350,  # assumed (W7-X's)
+    mode=(28, 16),
+    cavity_radius_m=29.81e-3,
+    cavity_length_m=20e-3,
+    cavity_downtaper_deg=3.5,
+    cavity_downtaper_length_m=20e-3,
+    cavity_uptaper_deg=1.5,
+    cavity_uptaper_length_m=20e-3,
+    cavity_rounding_in_m=6e-3,  # parabolic smoothing, downtaper to flat section
+    cavity_rounding_out_m=0.0,
+    # insert: 8.13 mm at the start of the flat section, narrowing at 1 deg over
+    # the whole model; impedance corrugation d = 0.5 mm, l/s = 0.6 (the built
+    # rod: 72 slots 0.4 mm wide, 0.48 mm deep, Fig. 7.3)
+    insert_radius_m=8.13e-3,
+    insert_ref_z_m=20e-3,
+    insert_taper_start_m=0.0,
+    insert_taper_deg=1.0,
+    insert_corrugation_depth_m=0.5e-3,
+    insert_groove_fraction=0.6,
+    window_thickness_m=1.7991e-3,   # assumed: a diamond disc resonant at 139.96 GHz (4 λ/2)
+    collector_depression_v=0.0,     # no depressed collector
+    power_generated_published_w=1.67e6,
+    efficiency_electronic_published=0.380,
+)
+
 # KIT 238 GHz coaxial DEMO design, TE49,29 [@franck2017coaxdemo]: Tab. 2.2
 # (cavity), Tab. 2.3 (insert), Tab. 2.4 (operating point: 85.6 keV at the
 # cavity entry, alpha 1.22 there, 69.3 A, 9.58 T, 6 % rms spread), Tab. 2.6

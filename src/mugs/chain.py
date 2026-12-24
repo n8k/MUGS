@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -67,6 +67,7 @@ SC_START_F_HIGH = 0.15  # extra amplitude at the grid seeds: high-current effici
 SC_START_ELECTRONS = 32  # start values only need the right basin; refined with 128
 SC_START_ITER = 12  # converged start values need 5-9 Newton steps to 1e-6
 SC_SEED_REFINE = 4  # distinct start states refined with the full electron count
+SC_SEED_EPS = (1.5, 2.0)  # amplitude factors of the seed polish (see run_selfconsistent)
 # Self-consistent start current (linear limit) along B: the root is followed by
 # continuation on every 8th point of the start-current grid (~0.012 T at W7-X;
 # every 16th jumps to another root), the rest batched. In the linear limit only
@@ -74,6 +75,7 @@ SC_SEED_REFINE = 4  # distinct start states refined with the full electron count
 SC_IST_ELECTRONS = 8
 SC_IST_EVERY = 8
 SC_END_POINTS = 8   # the branch's lower end (efficiency peak) resolved to step/8 ≈ 2 mT
+SC_END_EXTEND = 12  # repeats of the lower-end refinement while it gets lower
 SC_SPREAD_STEPS = 3      # continuation steps from the cold beam to the entered spread
 SC_SPREAD_ELECTRONS = 16  # phases per spread class in the intermediate steps
 SC_WINDOW = 3.0  # accepted states lie within 3 cold bandwidths f/Q of the cold mode:
@@ -202,6 +204,13 @@ def fzk_coax_170_params() -> GyrotronParams:
     from .reference import FZK_COAX_170
 
     return _coax_params(FZK_COAX_170)
+
+
+def fzk_coax_140_params() -> GyrotronParams:
+    """FZK 140 GHz coaxial experiment, TE28,16 (``reference.FZK_COAX_140``)."""
+    from .reference import FZK_COAX_140
+
+    return _coax_params(FZK_COAX_140)
 
 
 def kit_demo_238_params() -> GyrotronParams:
@@ -520,17 +529,41 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             refined = selfconsistent.solve_many(st_b, [x.b_t for x in top],
                                                 [(x.frequency_hz, x.eps) for x in top],
                                                 max_iter=SC_START_ITER, tol=1e-6)
-            seed = max((x for x in refined if valid(x) and x.eta_el >= SC_MIN_ETA),
-                       key=lambda x: x.eta_el, default=None)
+            cand = [x for x in refined if valid(x) and x.eta_el >= SC_MIN_ETA]
+            # Near the branch's lower end (a fold) several roots lie at one B within
+            # a few tens of MHz, and which one a start value reaches is luck: the
+            # basins interleave. The 32-electron batch can miss the efficient root and
+            # seed an isolated side root the branch cannot leave (MIT 110 GHz at
+            # alpha 1.455422: 1.59 MW instead of 1.72 MW). One more batch with the
+            # full electron count, from the cold frequency and the state's own at
+            # SC_SEED_EPS times its amplitude, keeps the most efficient root at each
+            # refined state's B.
+            if cand:
+                gs = [(x.b_t, f, x.eps * m) for x in cand for f in (x.frequency_hz, f0)
+                      for m in SC_SEED_EPS]
+                cand += [x for x in selfconsistent.solve_many(
+                             st_b, [g[0] for g in gs], [(g[1], g[2]) for g in gs],
+                             max_iter=SC_START_ITER, tol=1e-6)
+                         if valid(x) and x.eta_el >= SC_MIN_ETA]
+            seed = max(cand, key=lambda x: x.eta_el, default=None)
         branch, ends_below, here = [], False, None
         if seed is not None:
             branch, ends_below = selfconsistent.branch(
                 st_b, seed, step, grid[0], grid[-1], every=SC_EVERY,
                 stop=lambda x: x.eta_el < SC_MIN_ETA, max_iter=8, tol=1e-6)
             branch = [x for x in branch if valid(x)]
-            if ends_below:                 # the efficiency peaks just above the lower end
+            # The efficiency peaks just above the lower end, so it is refined. A
+            # continuation step can also fail where the branch goes on (a false
+            # fold: MIT 110 GHz at alpha 1.3075 stopped at 4.456 T, the branch
+            # reaches 4.42 T): while a refinement gets lower, repeat it. At a real
+            # fold the next refinement finds nothing below and the loop ends.
+            for _ in range(SC_END_EXTEND if ends_below else 0):
+                low = branch[0].b_t if branch else grid[0]
                 branch = selfconsistent.refine_lower_end(st_b, branch, step, n=SC_END_POINTS,
                                                          accept=valid, max_iter=10, tol=1e-6)
+                branch = [x for x in branch if x.b_t >= grid[0] - 1e-9]
+                if not branch or branch[0].b_t > low - 1e-9:
+                    break
         if p.velocity_spread > 0:
             seed = next(iter(to_spread([seed])), None) if seed is not None else None
             seed = seed if seed is not None and valid(seed) else None

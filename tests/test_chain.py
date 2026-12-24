@@ -249,6 +249,25 @@ def test_velocity_spread_lowers_anderson_power():
     assert warm["sc_best_power_w"] / 1e6 == pytest.approx(1.53, abs=0.05)
 
 
+def test_seed_polish_finds_the_efficient_root_at_a_fold():
+    """At alpha 1.455422 the start batch reached only a side root at 4.40 T
+    (1.59 MW, no branch through it); the efficient root, 1.72 MW, sits at the same
+    B. The full-electron seed polish finds it: power within 1 percent of the
+    value at alpha 1.4554."""
+    bad, ref = _anderson(1.455422), _anderson(1.4554)
+    assert bad["sc_best_power_w"] == pytest.approx(ref["sc_best_power_w"], rel=0.01)
+    assert bad["sc_branch_b_min"] < 4.3995
+
+
+def test_branch_continues_past_a_false_fold():
+    """At alpha 1.3075 continuation from the high-field end stopped at 4.456 T
+    (1.21 MW); the branch goes on to about 4.41 T. Repeating the lower-end
+    refinement while it gets lower recovers 1.55 MW."""
+    s = _anderson(1.3075)
+    assert s["sc_branch_b_min"] < 4.42
+    assert s["sc_best_power_w"] / 1e6 == pytest.approx(1.55, abs=0.03)
+
+
 def test_m6_tolerance_at_the_w7x_branch_maximum():
     # M6 tolerance agreed 2026-12-23 (PROJECT.md Decisions), item (2): at the
     # branch maximum, self-consistent Q within 5 % of 1100, output power within
@@ -278,6 +297,22 @@ def test_fzk_coax_170_through_the_chain():
     assert s["start_current_a"] > 75
     assert 6.68 < s["sc_best_eta_el_b_t"] < 6.73
     assert 0.35 < s["sc_best_eta_el"] < 0.5
+
+
+def test_fzk_coax_140_through_the_chain():
+    # Preset added 2026-12-24 (PROJECT.md decisions). Kern 1996 Tab. 7.2: cold
+    # 139.96 GHz; single-mode steady state at 5.60 T 1.72 MW, eta_el 0.401;
+    # multimode at the entered 5.62 T 1.67 MW, 0.380. MUGS (chain 0.6.1): best
+    # 1.78 MW, 0.416 at 5.59 T; 1.52 MW, 0.356 at 5.62 T.
+    from mugs.chain import fzk_coax_140_params
+
+    r = run_chain(fzk_coax_140_params())
+    s = r.scalars
+    assert r.errors == {}
+    assert s["cavity_frequency_hz"] == pytest.approx(139.96e9, rel=5e-4)
+    assert 5.57 < s["sc_best_eta_el_b_t"] < 5.62
+    assert s["sc_best_eta_el"] == pytest.approx(0.401, abs=0.03)
+    assert s["sc_power_rf_w"] == pytest.approx(1.67e6, rel=0.15)
 
 
 def test_kit_demo_238_through_the_chain():

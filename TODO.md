@@ -59,6 +59,27 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] The invented magnet cannot carry KIT's 50:1 compression (beam stage
         reports it). Needs a magnet geometry per tube, e.g. from the
         catalogue (R20) or a sourced coil set.
+  - [x] Presets added 2026-12-24 (R20 amendment, awaiting approval):
+        `mit-110-te22-6` (alpha convention assumed after depression; the
+        other reading gives 1.82 instead of 1.64 MW) and `fzk-coax-140`
+        (beam radius 10.0 mm from Kern, approximate). `fzk-coax-140` runs
+        through the chain (`fzk_coax_140_params`, chain 0.6.1): best 1.78 MW,
+        eta_el 0.416 at 5.59 T against Kern's single-mode 1.72 MW, 0.401 at
+        5.60 T; beam radius plus or minus 0.3 mm moves it under 5 percent.
+        MIT's digitised cavity lives in
+        `reference.ANDERSON_2004_FIG2`; the catalogue module needs a way to
+        point a preset at it.
+  - [x] MUGS-3 branch fixes (2026-12-24, before presets go live): a seed
+        polish with the full electron count (an isolated side root at a fold
+        seeded the branch: MIT alpha 1.455422 gave 1.59 instead of 1.72 MW),
+        and the lower-end refinement repeated while it gets lower (a false
+        fold: alpha 1.3075 gave 1.21 instead of 1.55 MW). About +1 s per run; chain 0.6.1.
+  - [ ] MUGS-3 known left-overs from the MIT alpha scan 1.20–1.70: alpha
+        1.24 stops about 7 percent short (a gap in the branch near 4.43 T);
+        alpha 1.63 finds no state (also before the fixes); elsewhere the
+        best power wobbles by up to 2 percent between neighbouring alphas,
+        from resolving the fold edge. None affects a current preset's
+        operating point.
   - [ ] Insert-induced mode conversion (suspected missing physics): MUGS's
         coaxial cavity is single-mode on an equivalent hollow profile, so the
         tapered insert cannot convert TE_{m,p} into neighbours. Suspected cause
