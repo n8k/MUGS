@@ -100,7 +100,8 @@ def paraxial_beam_radius(r_ref, b_ref, b):
     return r_ref * np.sqrt(b_ref / np.asarray(b, dtype=float))
 
 
-def space_charge_depression(voltage_v, current_a, alpha, beam_radius_m, wall_radius_m, iters=40):
+def space_charge_depression(voltage_v, current_a, alpha, beam_radius_m, wall_radius_m,
+                            iters=40, inner_radius_m=None):
     """Potential depression V_sc [V] of a thin annular beam in a round pipe.
 
     The beam's own charge lowers the potential on its radius by
@@ -110,9 +111,30 @@ def space_charge_depression(voltage_v, current_a, alpha, beam_radius_m, wall_rad
     no neutralisation by ions (short pulses); alpha is taken in the cavity.
     W7-X (81 kV, 40 A, alpha 1.3, 10.1 / 20.48 mm): 5.67 kV, against 5.7 kV
     in the published design table [@gantenbein_w7x_iaea].
+
+    With ``inner_radius_m`` (a coaxial insert at the wall's potential) the
+    logarithm becomes ln(R_wall/R_b) · ln(R_b/R_i) / ln(R_wall/R_i)
+    [@rzesnicki2007fzka7299, Sec. 3.2.2]. FZK 140 GHz (87 kV, 50 A, alpha 1.27,
+    10.0 / 29.81 / 8.13 mm): 1.64 kV, against Kern's 1.6 kV (10.7 kV without the
+    insert: "over 10 kV") [@kern1996coaxial]; FZK 170 GHz (80 kV, 75 A, alpha 1.3,
+    10 / 29.55 / 7.86 mm): 2.94 kV, against 3.3 kV [@rzesnicki2007fzka7299].
     """
+    log = np.log(wall_radius_m / beam_radius_m)
+    if inner_radius_m:
+        log *= np.log(beam_radius_m / inner_radius_m) / np.log(wall_radius_m / inner_radius_m)
     vs = 0.0
     for _ in range(iters):
         b_par = beta_from_kinetic(voltage_v - vs) / np.sqrt(1 + alpha**2)
-        vs = current_a / (2 * np.pi * EPS_0 * b_par * C) * np.log(wall_radius_m / beam_radius_m)
+        vs = current_a / (2 * np.pi * EPS_0 * b_par * C) * log
     return float(vs)
+
+
+def alpha_after_depression(alpha_gun, voltage_v, depression_v):
+    """Cavity pitch factor when ``alpha_gun`` is quoted at the full energy eV.
+
+    Space charge takes e·V_sc from the motion along the field: p_perp is kept
+    (same B, magnetic moment) and p_par falls to sqrt(p(V − V_sc)^2 − p_perp^2).
+    """
+    p_perp, _ = split_momentum(voltage_v, alpha_gun)
+    p_new = momentum_from_kinetic(voltage_v - depression_v)
+    return float(p_perp / np.sqrt(p_new**2 - p_perp**2))

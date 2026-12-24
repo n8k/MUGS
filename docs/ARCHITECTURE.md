@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; M8 modules (2026-12-23) draft, awaiting approval
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) draft, awaiting approval; M8 modules (2026-12-23) draft, awaiting approval
 
 ## Overview
 
@@ -167,13 +167,24 @@ defaults used by a preset live in `catalogue`, not in the TOML, so the file
 never shows an invented number as published. `catalogue.preset(id)` returns, for
 every chain input, its value and its kind (published with its citation, derived
 with its formula, or assumed), and refuses an entry whose cavity-side inputs are
-incomplete or whose pitch-factor convention is unknown (R20). Gun field and
+incomplete (R20). A pitch factor of unstated convention is taken as the cavity
+value after depression and marked assumed; `Preset.alternatives` holds the
+inputs for the other reading (R20 as amended 2026-12-24). Gun field and
 cathode-to-cavity distance only affect the illustrative magnet and the beam and
 orbit plots; mugs-web lists them under those plots.
 
+Added with `catalogue.py` (2026-12-24, proposed, awaiting approval), so that
+every preset input is a catalogue fact: `label` (top-level, the preset's
+display name), `cavity_profile_table` (a digitised (z, R) table in
+`reference.py`, scaled to `cavity_radius_m`), `insert_radius_ref_z_m`,
+`insert_taper_start_m`, `insert_rounding_m` and `insert_groove_fraction` (the
+surface-impedance model's groove share, when a source gives it rather than a
+groove count and width). The W7-X entry gains `body_voltage_v` (26.3 kV, the
+prototype's collector depression that `w7x_params` already used).
+
 ## Data
 
-- **Parameters:** `GyrotronParams` dataclass; presets in `reference.py`; files as
+- **Parameters:** `GyrotronParams` dataclass; presets from `data/gyrotrons.toml` (`catalogue`); files as
   TOML for batch runs. Two optional inputs (2026-12-23): `cavity_profile_m`, a
   cavity wall as (z, R) points that replaces the tapered parameters (digitised
   or published profiles), and `velocity_spread`, the rms perpendicular velocity
@@ -182,9 +193,10 @@ orbit plots; mugs-web lists them under those plots.
   `insert_taper_start_m`, `insert_taper_deg`, `insert_rounding_m`,
   `insert_corrugation_depth_m`, `insert_groove_fraction`. With an insert the
   `cavity` stage solves through `coax` and `interaction.couple` takes the
-  coupling factor and ohmic Q from the coaxial cross section. Interim presets
-  `fzk_coax_170_params`, `kit_demo_238_params` read `reference.py` until
-  `catalogue.preset(id)` exists (R20).
+  coupling factor and ohmic Q from the coaxial cross section. Tube presets come
+  from `catalogue.preset(id)` (`chain.preset_params(id)`, R20, 2026-12-24);
+  `w7x_params` still reads `reference.W7X_140GHZ`, and a test keeps the two
+  equal.
 - **Result record:** a directory `results/<id>/` with `params.toml`,
   `outputs.json` (scalar outputs, stage versions, MUGS git commit, timestamp,
   host), `arrays.npz` (profiles), and `*.svg` plots. `<id>` = short hash of

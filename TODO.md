@@ -59,7 +59,31 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] The invented magnet cannot carry KIT's 50:1 compression (beam stage
         reports it). Needs a magnet geometry per tube, e.g. from the
         catalogue (R20) or a sourced coil set.
-  - [x] Presets added 2026-12-24 (R20 amendment, awaiting approval):
+  - [x] R20 catalogue module, `src/mugs/catalogue.py` (2026-12-24, chain
+        0.6.3): `preset(id)` reads `data/gyrotrons.toml`, marks every chain
+        input published / derived / assumed with its source and what it
+        affects, refuses incomplete entries (`Incomplete.missing`), and gives
+        the other pitch-factor reading in `Preset.alternatives`.
+        `complete_presets()` is exactly the eight tubes of M7 (2). The coaxial
+        presets now come from the catalogue (FZK gun field from the R20
+        compression 24 instead of W7-X's 23.46). New catalogue fields
+        (ARCHITECTURE, awaiting approval): `label`, `cavity_profile_table`,
+        `insert_radius_ref_z_m`, `insert_taper_start_m`, `insert_rounding_m`,
+        `insert_groove_fraction`; W7-X gains `body_voltage_v` 26.3 kV. Coaxial
+        space-charge depression added to `beam.space_charge_depression`
+        (Kern 1.6 kV: MUGS 1.64 kV). Results per preset: `research/NOTES_CATALOGUE.md`.
+  - [ ] R21: drop-down of `catalogue.complete_presets()` on mugs-web, the
+        inputs table (published / derived / assumed) and, where alpha's
+        convention is assumed, the other reading's output power. Also the
+        sweep CLI's `--preset` (still W7-X only).
+  - [ ] Check (Nate): `mit-110-te22-6.alpha_spread` 0.025 is described in its
+        note as the perpendicular velocity spread; the preset converts it as an
+        alpha spread (0.0084 in v_perp). If it is v_perp, move it to
+        `beta_perp_spread_rms`.
+  - [ ] Catalogue windows that are not diamond (MIT: fused quartz) run with a
+        diamond disc resonant at the operating frequency (marked assumed):
+        window.py has no quartz values yet.
+  - [x] Presets added 2026-12-24 (R20 amendment, approved 2026-12-24):
         `mit-110-te22-6` (alpha convention assumed after depression; the
         other reading gives 1.82 instead of 1.64 MW) and `fzk-coax-140`
         (beam radius 10.0 mm from Kern, approximate). `fzk-coax-140` runs
@@ -67,8 +91,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         eta_el 0.416 at 5.59 T against Kern's single-mode 1.72 MW, 0.401 at
         5.60 T; beam radius plus or minus 0.3 mm moves it under 5 percent.
         MIT's digitised cavity lives in
-        `reference.ANDERSON_2004_FIG2`; the catalogue module needs a way to
-        point a preset at it.
+        `reference.ANDERSON_2004_FIG2`, named by the catalogue's
+        `cavity_profile_table` (done with R20, 2026-12-24).
   - [x] MUGS-3 branch fixes (2026-12-24, before presets go live): a seed
         polish with the full electron count (an isolated side root at a fold
         seeded the branch: MIT alpha 1.455422 gave 1.59 instead of 1.72 MW),
