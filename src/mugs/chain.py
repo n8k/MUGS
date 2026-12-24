@@ -35,10 +35,10 @@ from dataclasses import asdict, dataclass, field, fields
 import numpy as np
 from scipy.signal import argrelmax
 
-from . import (beam, cavity, collector, converter, interaction, magnet, modes, orbit,
+from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -111,6 +111,19 @@ class GyrotronParams:
     # cavity wall from points ((z, R) pairs in metres, z increasing); when set it
     # replaces the tapered profile above, which is then not used
     cavity_profile_m: tuple | None = None
+    # coaxial insert (M7 R19, coax.py); insert_radius_m None = hollow cavity.
+    # z is measured from the start of the cavity profile. The insert has
+    # insert_radius_m at insert_ref_z_m, is straight up to insert_taper_start_m
+    # and then narrows towards the collector at insert_taper_deg; the corner is
+    # rounded over insert_rounding_m. Longitudinal corrugations in the surface
+    # impedance model: depth, and the fraction of the circumference that is groove.
+    insert_radius_m: float | None = None
+    insert_ref_z_m: float = 0.0
+    insert_taper_start_m: float = 0.0
+    insert_taper_deg: float = 0.0
+    insert_rounding_m: float = 0.0
+    insert_corrugation_depth_m: float = 0.0
+    insert_groove_fraction: float = 0.5
     # output: converter fractions from the TH1507 prototype's measured power
     # budget (converter.py); window material values are assumed CVD diamond (window.py)
     converter_loss: float = converter.LOSS
@@ -162,6 +175,42 @@ def w7x_params() -> GyrotronParams:
     )
 
 
+def _coax_params(R) -> GyrotronParams:
+    m, p = R["mode"]
+    return GyrotronParams(
+        name=R["name"], voltage_v=R["voltage_v"], current_a=R["current_a"],
+        depression_v=R["space_charge_depression_v"], alpha=R["alpha"],
+        beam_radius_m=R["beam_radius_m"], velocity_spread=R["velocity_spread"],
+        b_cavity_t=R["b_cavity_t"], b_gun_t=R["b_gun_t"],
+        cathode_cavity_distance_m=R["cathode_cavity_distance_m"], mode_m=m, mode_p=p,
+        cavity_radius_m=R["cavity_radius_m"], cavity_length_m=R["cavity_length_m"],
+        downtaper_deg=R["cavity_downtaper_deg"], downtaper_length_m=R["cavity_downtaper_length_m"],
+        uptaper_deg=R["cavity_uptaper_deg"], uptaper_length_m=R["cavity_uptaper_length_m"],
+        rounding_in_m=R["cavity_rounding_in_m"], rounding_out_m=R["cavity_rounding_out_m"],
+        insert_radius_m=R["insert_radius_m"], insert_ref_z_m=R["insert_ref_z_m"],
+        insert_taper_start_m=R["insert_taper_start_m"], insert_taper_deg=R["insert_taper_deg"],
+        insert_rounding_m=R.get("insert_rounding_m", 0.0),
+        insert_corrugation_depth_m=R["insert_corrugation_depth_m"],
+        insert_groove_fraction=R["insert_groove_fraction"],
+        window_thickness_m=R["window_thickness_m"],
+        collector_depression_v=R["collector_depression_v"],
+    )
+
+
+def fzk_coax_170_params() -> GyrotronParams:
+    """FZK 170 GHz coaxial pre-prototype, TE34,19 (``reference.FZK_COAX_170``)."""
+    from .reference import FZK_COAX_170
+
+    return _coax_params(FZK_COAX_170)
+
+
+def kit_demo_238_params() -> GyrotronParams:
+    """KIT 238 GHz coaxial DEMO design, TE49,29 (``reference.KIT_DEMO_238``)."""
+    from .reference import KIT_DEMO_238
+
+    return _coax_params(KIT_DEMO_238)
+
+
 PARAM_NAMES = tuple(f.name for f in fields(GyrotronParams) if f.name != "name")
 
 
@@ -196,6 +245,8 @@ def neighbour_mode(profile, mode, m):
     (one refinement, ~1/15 of ``solve_mode``'s scan). Falls back to the full
     search if that lands on another axial mode.
     """
+    if getattr(mode, "coax", None) is not None:      # coaxial: its own eigenvalues
+        return coax.solve_mode(mode.coax, m, mode.p).mode
     scale = cavity.chi_prime(m, mode.p) / cavity.chi_prime(mode.m, mode.p)
     try:
         nb = cavity.refine_mode(profile, m, mode.p, mode.frequency * scale, mode.q_diffractive)
@@ -257,25 +308,56 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
     def run_modes():
         m, pp, r = p.mode_m, p.mode_p, p.cavity_radius_m
-        rb = np.linspace(0.3 * r, 0.9 * r, 3000)
-        coupling = modes.coupling_factor(m, pp, r, rb, rotation="co")
+        if p.insert_radius_m is None:
+            r_eq, r_in = r, 0.0
+            rb = np.linspace(0.3 * r, 0.9 * r, 3000)
+            coupling = modes.coupling_factor(m, pp, r, rb, rotation="co")
+            s["caustic_radius_m"] = float(modes.caustic_radius(m, pp, r))
+        else:   # coaxial: the cross section in the middle of the cylinder
+            cav = coax_cavity(outer_profile())
+            zc = cav.midsection()[0]
+            chi, ratio, ro = cav.section(m, pp, zc)
+            r_in = ro / ratio
+            r_eq = ro * cavity.chi_prime(m, pp) / chi   # same k⊥ for the hollow formulas
+            rb = np.linspace(r_in + 0.05 * (ro - r_in), 0.9 * ro, 3000)
+            coupling = coax.coupling_factor(m, chi, ratio, rb, cav.corrugation_depth, cav.fill,
+                                            ro, rotation="co")
+            s["caustic_radius_m"] = float(m * ro / chi)
+            s["coax_eigenvalue"] = float(chi)
+            s["coax_insert_radius_mid_m"] = float(r_in)
         peaks = argrelmax(coupling)[0]
-        chk = modes.resonance_check(m, pp, r, p.cavity_length_m, p.voltage_v, p.alpha,
+        chk = modes.resonance_check(m, pp, r_eq, p.cavity_length_m, p.voltage_v, p.alpha,
                                     p.b_cavity_t)
         s["cutoff_hz"] = float(chk["f_cutoff"])
-        s["caustic_radius_m"] = float(modes.caustic_radius(m, pp, r))
         s["coupling_max_radius_m"] = float(rb[peaks[0]]) if len(peaks) else float("nan")
         s["cyclotron_hz"] = float(chk["f_cyclotron"])
         s["omega_over_omega_c"] = float(chk["omega_over_s_omega_c"])
         a["coupling_rb"], a["coupling"] = _thin(rb, coupling / coupling.max())
 
-    def run_cavity():
+    def outer_profile():
         if p.cavity_profile_m is not None:
             z, r = np.asarray(p.cavity_profile_m, dtype=float).T
-            prof = cavity.CavityProfile(z, r, name=p.name)
+            return cavity.CavityProfile(z, r, name=p.name)
+        return tapered()
+
+    def coax_cavity(outer):
+        z0, z1 = float(outer.z[0]), float(outer.z[-1])
+        ins = coax.insert_profile(z0, z1, p.insert_radius_m, z0 + p.insert_taper_start_m,
+                                  p.insert_taper_deg, p.insert_rounding_m,
+                                  z_ref=z0 + p.insert_ref_z_m)
+        return coax.CoaxCavity(outer, ins, p.insert_corrugation_depth_m,
+                               p.insert_groove_fraction, p.name)
+
+    def run_cavity():
+        prof = outer_profile()
+        if p.insert_radius_m is None:
+            mode = cavity.solve_mode(prof, p.mode_m, p.mode_p)
         else:
-            prof = tapered()
-        mode = cavity.solve_mode(prof, p.mode_m, p.mode_p)
+            cav = coax_cavity(prof)
+            cm = coax.solve_mode(cav, p.mode_m, p.mode_p)
+            mode = cm.mode
+            s["coax_eigenvalue_mid"] = float(cm.chi_mid)
+            a["insert_z"], a["insert_r"] = cav.insert.z, cav.insert.r
         s["cavity_frequency_hz"] = float(mode.frequency)
         s["cavity_q_diffractive"] = float(mode.q_diffractive)
         s["cavity_q_energy"] = float(mode.q_energy())

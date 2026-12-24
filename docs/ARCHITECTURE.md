@@ -178,6 +178,14 @@ orbit plots; mugs-web lists them under those plots.
   cavity wall as (z, R) points that replaces the tapered parameters (digitised
   or published profiles), and `velocity_spread`, the rms perpendicular velocity
   spread used by MUGS-3 (0 = cold beam, the default; MUGS-2 stays cold).
+  Coaxial insert inputs (proposed 2026-12-23 with chain 0.6.0, pending Nate's
+  approval): `insert_radius_m` (None = hollow, the default), `insert_ref_z_m`,
+  `insert_taper_start_m`, `insert_taper_deg`, `insert_rounding_m`,
+  `insert_corrugation_depth_m`, `insert_groove_fraction`. With an insert the
+  `cavity` stage solves through `coax` and `interaction.couple` takes the
+  coupling factor and ohmic Q from the coaxial cross section. Interim presets
+  `fzk_coax_170_params`, `kit_demo_238_params` read `reference.py` until
+  `catalogue.preset(id)` exists (R20).
 - **Result record:** a directory `results/<id>/` with `params.toml`,
   `outputs.json` (scalar outputs, stage versions, MUGS git commit, timestamp,
   host), `arrays.npz` (profiles), and `*.svg` plots. `<id>` = short hash of

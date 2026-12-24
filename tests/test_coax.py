@@ -92,14 +92,9 @@ def _energy_by_integration(m, chi, ratio, depth, fill):
     # U⊥² / (π c² / k⊥²) from Eq. B.27 directly: annulus (rotating mode, 2π) plus
     # the electric field in M rectangular grooves, H_z ∝ cos(k⊥ (r − R_I + D)).
     from scipy.integrate import quad
-    from scipy.special import jvp as djv
-    from scipy.special import yvp as dyv
 
-    z = coax.radial_function(m, chi)
-
-    def dz(x):
-        return dyv(m, chi) * djv(m, x) - djv(m, chi) * dyv(m, x)
-
+    z = coax.radial_function(m, chi, ratio, depth, fill)
+    dz = coax.radial_function(m, chi, ratio, depth, fill, derivative=True)
     xi = chi / ratio
     annulus = 2 * quad(lambda x: x * dz(x) ** 2 + m**2 / x * z(x) ** 2, xi, chi, limit=400)[0]
     if depth == 0:
@@ -142,3 +137,30 @@ def test_rzesnicki_band_statistics():
     assert errors.size == 33
     assert np.median(errors) <= 0.03
     assert (errors <= 0.05).sum() >= 24
+
+
+@pytest.mark.parametrize("m, p", [(28, 8), (34, 19), (8, 3)])
+def test_thin_insert_coupling_and_ohmic_q_are_the_hollow_ones(m, p):
+    from mugs.modes import coupling_factor
+
+    r, rb, f = 20e-3, 0.5 * 20e-3, 140e9
+    chi = coax.eigenvalue(m, p, 1e4)
+    for rot in ("co", "counter"):
+        assert coax.coupling_factor(m, chi, 1e4, rb, r_outer=r, rotation=rot) == pytest.approx(
+            coupling_factor(m, p, r, rb, rotation=rot), rel=1e-6)
+    assert coax.ohmic_q(m, chi, 1e4, f, r_outer=r) == pytest.approx(cv.ohmic_q(m, p, r, f), rel=1e-6)
+
+
+def test_insert_wall_loading_and_ohmic_q():
+    # Rzesnicki: outer wall 1 kW/cm2, insert below 0.1 kW/cm2 for TE34,19. The
+    # loading ratio is Z^2(x_I)/Z^2(chi) (Franck Eq. B.31): 0.03 with a smooth
+    # insert, which takes under 1 % of the loss (Q within 1 % of hollow).
+    # TE22,22 (caustic 6.5 mm) loses much more on a smooth insert.
+    r, f, ratio = 29.55e-3, 170e9, 29.55 / 7.86
+    chi = coax.eigenvalue(34, 19, ratio)
+    z = coax.radial_function(34, chi, ratio)
+    assert z(chi / ratio) ** 2 / z(chi) ** 2 < 0.1
+    q34 = coax.ohmic_q(34, chi, ratio, f, r_outer=r)
+    assert q34 == pytest.approx(cv.ohmic_q(34, 19, r, f), rel=0.01)
+    q22 = coax.ohmic_q(22, coax.eigenvalue(22, 22, ratio), ratio, f, r_outer=r)
+    assert q22 < 0.5 * cv.ohmic_q(22, 22, r, f)

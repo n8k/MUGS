@@ -160,3 +160,50 @@ variant does it for all). Q error against A.1:
   competitors**; reported for the band: median 2.5 %, 24 of 33 within 5 %
   (regression test `test_rzesnicki_band_statistics`). Criterion amended
   2026-12-23 (PROJECT.md decision row).
+
+## Through the chain (chain 0.6.0, 2026-12-23)
+
+`GyrotronParams` gains insert inputs; with an insert, the `modes` stage uses
+the coaxial cross section in the middle of the cylinder, the `cavity` stage
+solves through `coax`, `interaction.couple` takes the coupling factor (B.29
+with B.19) and ohmic Q (Franck Eq. B.32) from the real cross section where
+|f| peaks, and the competitors TE_{m±1,p} are solved in the same coaxial
+cavity. The self-consistent stage needs nothing new: it only uses k⊥(z),
+which the equivalent profile carries. Hollow tubes are unchanged (W7-X
+validation numbers identical).
+
+Checks added: thin insert → hollow coupling factor and ohmic Q (1e-6);
+TE34,19's insert wall loading 3 % of the outer wall's with a smooth insert
+(Rześnicki: below 0.1 against 1 kW/cm²), about 1e-6 with the corrugated
+insert near quarter-wave depth (groove losses not modelled).
+
+| | FZK 170 GHz (TE34,19) | KIT 238 GHz design (TE49,29) |
+|---|---|---|
+| Entered point | 80 kV, 75 A, 6.67 T, α 1.3, 2.1 % spread | 87.43 kV (85.6 keV in the cavity), 69.3 A, 9.58 T, α 1.22, 6 % spread |
+| Cold f, Q | 169.988 GHz, 1646 (A.1: 170.024, 1662) | 237.430 GHz, 2837 (none published) |
+| Q_ohm (ideal Cu) | 1.65e5 | 2.12e5 |
+| At the entered B | no TE34,19 steady state (start current 96 A > 75 A) | η_el 0.300, P_rf 1.78 MW, P_out 1.68 MW (published 0.33, 1.9 MW) |
+| Branch maximum | 6.701 T: η_el 0.451, P_rf 2.59 MW | 9.528 T: η_el 0.384, P_rf 2.28 MW |
+| Competitors' start current at the entered B | TE33,19 157 A, TE35,19 none | TE48,29 13.5 A, TE50,29 1082 A |
+| Run time here | 24 s | 22 s |
+
+- **FZK:** Rześnicki's own simulation (Fig. 3.15a, 6.667 T) loses TE34,19 at
+  75.5 kV, with TE32,19 oscillating at 80 kV, so "no TE34,19 at 6.67 T, 80 kV"
+  agrees with it. At 6.716 T (Fig. 3.15b) his TE34,19 reaches about 2.6 MW
+  near 80 kV; MUGS's single-mode branch peaks at 2.59 MW at 6.70 T. MUGS is
+  single-mode: whether TE34,19 survives its competitors there needs M8's
+  multimode model.
+- **KIT:** at the design point MUGS is 9 % below EVRIDIKI's multimode 1.9 MW
+  (η_el 0.30 against 0.33), with W7-X's converter fractions and no collector
+  (assumed). TE48,29's fixed-field start current (13.5 A) is far below the
+  beam current: the design relies on mode competition, which MUGS-3 does not
+  model.
+- **Magnet:** the invented two-coil magnet cannot carry KIT's 50:1
+  compression (the bucking gun coil leaves too little flux inside the bore at
+  the cathode). The `beam` stage now says so; it and `orbit` are
+  illustrative, and nothing after the cavity depends on them. A wider bore
+  makes it worse, and only an unsourced cathode distance of 0.5 m works, so
+  the magnet is not tuned to force it.
+- **Assumed inputs:** FZK gun field (W7-X's compression), cathode distance
+  (both tubes), FZK window (a disc resonant at 170 GHz), collector depression
+  0 (both), converter fractions (W7-X's). Listed in `reference.py`.

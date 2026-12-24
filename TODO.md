@@ -47,6 +47,18 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] R19 Q criterion amended 2026-12-23 (PROJECT.md decision): 5 % for
         TE34,19 and its four design competitors; band statistics reported
         and held by `test_rzesnicki_band_statistics` (median 2.5 %, 24/33).
+  - [x] R19: `fzk-coax-170` and `kit-demo-238` run through the chain
+        (chain 0.6.0, 2026-12-23): insert inputs in `GyrotronParams`,
+        coaxial coupling factor and ohmic Q (Franck B.29, B.32), presets
+        `fzk_coax_170_params` / `kit_demo_238_params` (`research/NOTES_COAX.md`).
+        FZK cold 169.988 GHz / Q 1646; KIT 1.68 MW out against 1.9 MW
+        published. ARCHITECTURE Data line for the insert inputs: approval
+        pending (Nate).
+  - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
+        `coax` row; Rześnicki Eq. 3.44): the depression is an input for now.
+  - [ ] The invented magnet cannot carry KIT's 50:1 compression (beam stage
+        reports it). Needs a magnet geometry per tube, e.g. from the
+        catalogue (R20) or a sourced coil set.
   - [ ] Insert-induced mode conversion (suspected missing physics): MUGS's
         coaxial cavity is single-mode on an equivalent hollow profile, so the
         tapered insert cannot convert TE_{m,p} into neighbours. Suspected cause
