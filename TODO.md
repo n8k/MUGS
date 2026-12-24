@@ -67,7 +67,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         `complete_presets()` is exactly the eight tubes of M7 (2). The coaxial
         presets now come from the catalogue (FZK gun field from the R20
         compression 24 instead of W7-X's 23.46). New catalogue fields
-        (ARCHITECTURE, awaiting approval): `label`, `cavity_profile_table`,
+        (ARCHITECTURE, approved 2026-12-24): `label`, `cavity_profile_table`,
         `insert_radius_ref_z_m`, `insert_taper_start_m`, `insert_rounding_m`,
         `insert_groove_fraction`; W7-X gains `body_voltage_v` 26.3 kV. Coaxial
         space-charge depression added to `beam.space_charge_depression`

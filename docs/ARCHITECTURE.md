@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) draft, awaiting approval; M8 modules (2026-12-23) draft, awaiting approval
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) draft, awaiting approval
 
 ## Overview
 
@@ -173,7 +173,7 @@ inputs for the other reading (R20 as amended 2026-12-24). Gun field and
 cathode-to-cavity distance only affect the illustrative magnet and the beam and
 orbit plots; mugs-web lists them under those plots.
 
-Added with `catalogue.py` (2026-12-24, proposed, awaiting approval), so that
+Added with `catalogue.py` (2026-12-24, approved 2026-12-24), so that
 every preset input is a catalogue fact: `label` (top-level, the preset's
 display name), `cavity_profile_table` (a digitised (z, R) table in
 `reference.py`, scaled to `cavity_radius_m`), `insert_radius_ref_z_m`,
