@@ -95,10 +95,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         109.63 GHz in Anderson's cavity. Check: TE19,7's start current must
         dip below TE22,6's for V-2003 at low beam radius (rb/a 0.48) and not
         for V-2005. Also the M8 P3 (multimode) acceptance case.
-  - [ ] `mit-110-te22-6-v2005` (Choi 2006) as an eighth preset: complete
-        under R20 (digitised profile, alpha assumed after depression). Needs
-        Nate's yes; MUGS-3 1.68 MW at the design point (MAGY 1.62), 1.69 MW at
-        the measured point (measured 1.67).
+  - [x] `mit-110-te22-6-v2005` (Choi 2006) is the eighth preset (Nate,
+        2026-12-24): digitised profile `reference.CHOI_2006_FIG2`, alpha
+        assumed after depression. MUGS-3 1.68 MW at the design point (MAGY
+        1.62), 1.69 MW at the measured point (measured 1.67). Like MIT V-2003,
+        the catalogue module must point the preset at its digitised profile.
   - [ ] Insert-induced mode conversion (suspected missing physics): MUGS's
         coaxial cavity is single-mode on an equivalent hollow profile, so the
         tapered insert cannot convert TE_{m,p} into neighbours. Suspected cause

@@ -234,6 +234,17 @@ def test_kern_coax_140_beam_radius_at_coupling_maximum():
     assert rb[argrelmax(c)[0][0]] == pytest.approx(10.0e-3, rel=0.01)
 
 
+
+@pytest.mark.parametrize("m, p, rb_mm", [(19, 7, 9.25), (25, 9, 9.19), (31, 11, 9.13), (37, 13, 9.10)])
+def test_qst_mode_family_beam_radii_at_coupling_maxima(m, p, rb_mm):
+    """oda2017qst: QST's injection beam radii for its four-mode family in one
+    20.87 mm cavity sit on each mode's first co-rotating coupling maximum."""
+    from scipy.signal import argrelmax
+
+    rb = np.linspace(7e-3, 11e-3, 8001)
+    c = modes.coupling_factor(m, p, 20.87e-3, rb, rotation="co")
+    assert rb[argrelmax(c)[0][0]] == pytest.approx(rb_mm * 1e-3, abs=0.02e-3)
+
 def test_th1507u_cutoff_near_frequency():
     from mugs.reference import W7X_TH1507U as U
 
