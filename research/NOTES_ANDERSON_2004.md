@@ -233,6 +233,29 @@ lower end again, not physics; not checked.
   MUGS-3. Its main effect in the literature cited by both MIT papers
   (Nusinovich et al. 2001) is to excite competing modes; not read yet.
 
+## Pitch-factor convention (2026-12-24, chain 0.6.1)
+
+Neither paper says whether alpha 1.4 (design) or 1.33 (probe) is the cavity
+value after space-charge depression (MUGS's convention) or the gun's value at
+full voltage. Read as the latter, the perpendicular momentum stays as the gun
+set it and the depression (about 5.5 kV, MUGS formula) comes out of the
+parallel motion, so alpha in the cavity rises:
+
+| Published | Read as | Cavity alpha | MUGS-3 power | eta_el |
+|---|---|---|---|---|
+| 1.40 | after depression | 1.40 | 1.64 MW | 0.45 |
+| 1.40 | before depression | 1.55 | 1.82 MW | 0.50 |
+| 1.33 | after | 1.33 | 1.57 MW | 0.43 |
+| 1.33 | before | 1.46 | 1.72 MW | 0.47 |
+
+MAGY (about 1.73 MW at 1.4) sits between the readings. The measurement
+(just over 1.4 MW at probe 1.33) is 12 percent below "after" and 23 percent
+below "before", so it leans to "after". Decision 2026-12-24 (PROJECT.md):
+the preset assumes "after" and shows the other reading's power.
+
+The alpha scan for this table found two MUGS-3 branch failures, fixed in the
+same change (TODO.md).
+
 ## Next
 
 - Anderson's PhD thesis (MIT 2005, https://hdl.handle.net/1721.1/30158,

@@ -224,6 +224,16 @@ def test_cpi_te28_7_cutoff_matches_design_radius():
     assert modes.cutoff_frequency(27, 8, radius) > 145e9
 
 
+def test_kern_coax_140_beam_radius_at_coupling_maximum():
+    """fzk-coax-140: Kern gives about 10 mm (Re/Ro about 1/3); the first
+    co-rotating coupling maximum of TE28,16 at Ro = 29.81 mm (hollow-guide form)."""
+    from scipy.signal import argrelmax
+
+    rb = np.linspace(8e-3, 12e-3, 4001)
+    c = modes.coupling_factor(28, 16, 29.81e-3, rb, rotation="co")
+    assert rb[argrelmax(c)[0][0]] == pytest.approx(10.0e-3, rel=0.01)
+
+
 def test_th1507u_cutoff_near_frequency():
     from mugs.reference import W7X_TH1507U as U
 
