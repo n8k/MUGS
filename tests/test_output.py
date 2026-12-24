@@ -41,6 +41,14 @@ def test_w7x_window_matches_model_md_worked_numbers():
     assert r.absorbed[1] == pytest.approx(3.5e-4, rel=0.02)
 
 
+
+def test_w7x_window_at_101_ghz_reflects_as_measured():
+    # [@polei2026lowfield]: W7-X gyrotron (and torus) windows, resonant at 140
+    # and 105 GHz, reflect about 10.5 percent at 101 GHz (TH1507 SN001 at
+    # 100.9 GHz). The 1.80 mm disc's N = 3 resonance is at 104.9 GHz.
+    assert window.nearest_resonance(105e9, D)[0] == 3
+    assert window.slab(100.9e9, D).reflected == pytest.approx(0.105, abs=0.01)
+
 def test_kit_worst_case_absorption():
     # [@avramidis_towards15mw]: tan δ = 5.68e-5 absorbs 1.5 kW of 1.5 MW (0.1 %).
     assert window.slab(140.2e9, D, tan_delta=5.68e-5).absorbed == pytest.approx(1e-3, rel=0.03)

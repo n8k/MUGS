@@ -177,6 +177,7 @@ efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
 pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
 
 [th1507.notes]
+status = "polei2026lowfield: TH1507 SN001 (W7-X C1) detuned to 100.9 GHz for X2 start-up at 1.8 T: about 100 kW near the window (launcher optimised for 140 GHz only), 20 ms before the mode is lost, duty 1:250; the window reflects about 10.5 percent at 101 GHz (resonant at 140 and 105 GHz; MUGS W1 gives 10.7 percent for the 1.80 mm disc)"
 frequency_hz = "140.3 GHz short pulse (cold cavity); 139.8 GHz long pulse after thermal expansion"
 accelerating_voltage_v = "papers quote 80 or 81 kV; one consistent set kept in src/mugs/reference.py"
 alpha = "papers quote 1.2-1.3; whether this is the depressed cavity value is not stated (TODO)"
@@ -1068,6 +1069,7 @@ collector_stages = 1
 "*" = "thummStateoftheArtHighPowerGyroDevices2024"
 
 [cpi-140-te28-7.notes]
+status = "polei2026lowfield: the W7-X CPI tube (E5, VGT-8141A S/N 003) is the 140 / 104 GHz dual-frequency type, TE28,7 at 140 GHz; detuned to 101.25 GHz in TE21,5 it gives about 300 kW near the window in 50 ms pulses (70 ms limit from collector outgassing), duty 1:300"
 mode_m = "Table 4 says TE28,7, Table 5 says TE27,8 for the same 140.2 GHz CPI tube; TE28,7 kept, to check in a primary source"
 pulse_length_measured_max_s = "0.92 MW at 36 percent (SDC) for 3 ms; 0.9 MW at 33 percent for 1800 s. Table 8 lists a CPI 104/140 GHz two-frequency tube with 0.81 MW at 37 percent for 600 s at 140 GHz TE28,7"
 
