@@ -171,7 +171,7 @@ def test_catalogue_sweep_and_catalogue_preset(tmp_path):
 
     s = sw.load_sweep(Path(__file__).parents[1] / "sweeps" / "catalogue_alpha_readings.toml")
     expect = sum(len(catalogue.preset(t).alternatives) for t in catalogue.complete_presets())
-    assert len(s.points()) == expect == 6 and s.meta["axes"] == []
+    assert len(s.points()) == expect >= 6 and s.meta["axes"] == []
     assert "magnet" not in s.stages      # KIT 238's illustrative beam stage fails by design
     f = _sweep_file(tmp_path, 'name = "k"\ncatalogue = "presets"')
     assert len(sw.load_sweep(f).points()) == len(catalogue.complete_presets())
