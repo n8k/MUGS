@@ -57,6 +57,14 @@ def test_qst_window_resonances():
         order, f_n = window.nearest_resonance(f, 1.853e-3)
         assert order == n and f_n == pytest.approx(f, abs=0.25e9)
 
+
+def test_jt60sa_window_resonances():
+    # [@sakamoto2015tst]: QST's JT-60SA tube, 2.29 mm diamond, 110 and 137.5 GHz
+    # (and 82 GHz, the third frequency of the tube's name).
+    for n, f in ((3, 82e9), (4, 110e9), (5, 137.5e9)):
+        order, f_n = window.nearest_resonance(f, 2.29e-3)
+        assert order == n and f_n == pytest.approx(f, abs=0.5e9)
+
 def test_kit_worst_case_absorption():
     # [@avramidis_towards15mw]: tan δ = 5.68e-5 absorbs 1.5 kW of 1.5 MW (0.1 %).
     assert window.slab(140.2e9, D, tan_delta=5.68e-5).absorbed == pytest.approx(1e-3, rel=0.03)

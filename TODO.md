@@ -277,9 +277,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] **Space-charge neutralisation input** (fraction, 0 by default): KIT/NKUA
       long-pulse designs assume about 70 percent (research/NOTES_DELIPRIMIS_2025.md);
       today `depression_v` has to be lowered by hand. MUGS's depression formula
-      is within 3–6 percent of their unneutralised values.
+      is within 3–6 percent of their unneutralised values. Measured support:
+      QST's TE31,8 best field moved from 6.63 to 6.69 T between short and long
+      pulses (kasugai2004fec), which needs about 75–80 percent neutralisation by
+      MUGS's formula (`qst-170-te31-8` notes).
 - [ ] **Wall-conductivity factor input** for ohmic Q (ideal copper today):
-      published designs use 1.6–1.8 × ideal OFHC copper (250–350 C). Changes the
+      published designs use 1.6–1.8 × ideal OFHC copper (250–350 C); QST's
+      TE31,8 power balance implies about 1.8 (kasugai2008steady, an inference). Changes the
       W7-X loss split (cavity 1.3 → about 2.2 percent of generated power).
 
 ## Future capabilities (post-v1, PROJECT.md G7)
