@@ -1,13 +1,13 @@
 # Catalogue presets (R20)
 
-**Citation keys:** `dammertz_w7x_kit`, `iatrou1995iterfeasibility`, `kalaria2016demo236`, `anderson2004psfc`, `choi2006v2005`, `kern1996coaxial`, `rzesnicki2007fzka7299`, `franck2017coaxdemo` (the presets' default sources; per-field keys in data/gyrotrons.toml)
+**Citation keys:** `dammertz_w7x_kit`, `iatrou1995iterfeasibility`, `kalaria2016demo236`, `anderson2004psfc`, `choi2006v2005`, `kern1996coaxial`, `rzesnicki2007fzka7299`, `piosczyk2006fec`, `franck2017coaxdemo` (the presets' default sources; per-field keys in data/gyrotrons.toml)
 
 `src/mugs/catalogue.py` turns an entry of `data/gyrotrons.toml` into chain
 inputs (`preset(id)`), each marked **published** (citation key), **derived**
 (the formula, from published fields) or **assumed** (a stated default).
 `complete_presets()` lists the entries with everything at the cavity
-published; today exactly the eight of PROJECT.md M7 (2). Chain 0.6.3,
-2026-12-24.
+published; today exactly the nine of PROJECT.md M7 (2). Chain 0.6.3,
+2026-12-24 (ted-coax-170-2mw: chain 0.6.4).
 
 ## Rules
 
@@ -41,6 +41,7 @@ efficiency η_el, output power after converter and window P_out.
 | mit-110-te22-6-v2005 | 110.074 GHz, 833 | none at 4.3 T | 4.404 T, 1.682 MW, 0.464, 1.589 MW | 1.827 MW | 110.069 GHz, Q 837; MAGY 1.62 MW, measured 1.67 MW |
 | fzk-coax-140 | 139.954 GHz, 1648 | 1.522 MW, 0.356 | 5.590 T, 1.778 MW, 0.416, 1.689 MW | 1.819 MW | 139.96 GHz; single-mode 1.72 MW, 0.401; multimode at 5.62 T 1.67 MW, 0.380 |
 | fzk-coax-170 | 169.988 GHz, 1646 | none at 6.67 T (start current 96 A) | 6.694 T, 2.618 MW, 0.455, 2.487 MW | 2.769 MW | 170.024 GHz, Q 1662; Rześnicki Fig. 3.15b about 2.6 MW at 6.716 T |
+| ted-coax-170-2mw | 169.988 GHz, 1646 | 1.854 MW, 0.275; 1.758 MW out, 42.6 percent total at 35 kV | 6.795 T, 2.860 MW, 0.437, 2.716 MW | 2.968 MW | 2 MW out, above 45 percent total (design, Piosczyk 2006) |
 | kit-demo-238 | 237.430 GHz, 2837 | 1.779 MW, 0.300 | 9.529 T, 2.277 MW, 0.384, 2.158 MW | (convention stated) | 1.9 MW, η_el 0.33 (multimode) |
 
 - Every published input is the catalogue's; W7-X's preset is identical to
@@ -52,6 +53,14 @@ efficiency η_el, output power after converter and window P_out.
   reading alpha before the depression adds 2 to 20 percent of generated power
   (W7-X +20 percent, MIT +10 percent, FZK +2 to +6 percent, Kalaria
   +22 percent). mugs-web will show both readings (R21).
+- **EU 2 MW industrial prototype (ted-coax-170-2mw):** the pre-prototype's
+  cavity (Piosczyk 2006: same cavity, launcher and mirrors) at the full design
+  point, 90 kV and 6.87 T, with the published 35 kV collector voltage. At the
+  design field MUGS is 12 percent below the design output and 2.4 points below
+  its total efficiency; the branch maximum is 1.1 percent lower in field, where
+  the output exceeds the design (as for the pre-prototype, whose best field is
+  above its entered one). No measured 2 MW result for this tube is in the
+  catalogue yet.
 - **Kalaria (kit-demo-236):** only the cavity energy (61 keV) is published,
   so the voltage is derived as 61 kV + 7.67 kV of space charge. Output and
   total efficiencies use that voltage.
