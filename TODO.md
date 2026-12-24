@@ -29,71 +29,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       needed a manual run. Check the Gitea mirror / webhook if it happens
       again. (Nate)
 
-- [ ] **M7 (approved 2026-12-22):**
-      v1.1 coaxial cold cavity (R19), catalogue presets and drop-down
-      (R20–R21), tube schematic (R22). M6 done 2026-12-23: started.
-  - [x] R23: the run-time sentence on mugs-web is measured on the serving
-        host (M7 draft PR).
-  - [x] R19 reference tables: Rześnicki App. A.1 (46 modes) and Franck
-        Table 3.1 in `data/reference/` (2026-12-23).
-  - [~] R19 coaxial solver, `src/mugs/coax.py` (2026-12-23): eigenvalues
-        with smooth or corrugated (SIM) insert, surface waves separated,
-        coaxial cold cavity via an equivalent hollow profile. A.1
-        eigenvalues within 2e-4, Franck SIM within 6e-7; Rześnicki cavity Q
-        within 1.5 % for TE34,19 and its four competitors, 32 of 46 modes
-        within 5 % (`research/NOTES_COAX.md`). Open: the Q criterion for the
-        other modes (Nate), then `fzk-coax-170` and `kit-demo-238` through
-        the chain.
-  - [x] R19 Q criterion amended 2026-12-23 (PROJECT.md decision): 5 % for
-        TE34,19 and its four design competitors; band statistics reported
-        and held by `test_rzesnicki_band_statistics` (median 2.5 %, 24/33).
-  - [x] R19: `fzk-coax-170` and `kit-demo-238` run through the chain
-        (chain 0.6.0, 2026-12-23): insert inputs in `GyrotronParams`,
-        coaxial coupling factor and ohmic Q (Franck B.29, B.32), presets
-        `fzk_coax_170_params` / `kit_demo_238_params` (`research/NOTES_COAX.md`).
-        FZK cold 169.988 GHz / Q 1646; KIT 1.68 MW out against 1.9 MW
-        published. ARCHITECTURE Data line for the insert inputs approved
-        2026-12-24.
+- [ ] **After M7** (left over from M7; none blocks M8):
   - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
         `coax` row; Rześnicki Eq. 3.44): the depression is an input for now.
   - [ ] The invented magnet cannot carry KIT's 50:1 compression (beam stage
         reports it). Needs a magnet geometry per tube, e.g. from the
         catalogue (R20) or a sourced coil set.
-  - [x] R20 catalogue module, `src/mugs/catalogue.py` (2026-12-24, chain
-        0.6.3): `preset(id)` reads `data/gyrotrons.toml`, marks every chain
-        input published / derived / assumed with its source and what it
-        affects, refuses incomplete entries (`Incomplete.missing`), and gives
-        the other pitch-factor reading in `Preset.alternatives`.
-        `complete_presets()` is exactly the M7 (2) list (nine since `ted-coax-170-2mw`). The coaxial
-        presets now come from the catalogue (FZK gun field from the R20
-        compression 24 instead of W7-X's 23.46). New catalogue fields
-        (ARCHITECTURE, approved 2026-12-24): `label`, `cavity_profile_table`,
-        `insert_radius_ref_z_m`, `insert_taper_start_m`, `insert_rounding_m`,
-        `insert_groove_fraction`; W7-X gains `body_voltage_v` 26.3 kV. Coaxial
-        space-charge depression added to `beam.space_charge_depression`
-        (Kern 1.6 kV: MUGS 1.64 kV). Results per preset: `research/NOTES_CATALOGUE.md`.
-  - [x] R21 (2026-12-24): mugs-web drop-down of the eight presets (nine with
-        `ted-coax-170-2mw`, Piosczyk 2006)
-        (`/?tube=<id>`), each preset's inputs table (published / derived /
-        assumed, source, what it affects), insert fields for coaxial tubes,
-        digitised walls carried through the form, the catalogue's published
-        results next to MUGS's on the run page, and the other alpha reading's
-        power from `sweeps/catalogue_alpha_readings.toml` (6 records, about
-        1 min on 4 cores). `mugs run --tube <id>`; sweep files take a
-        catalogue id as `preset`. Check on testing after deploy (Nate).
-  - [x] R22 (2026-12-24, chain 0.6.4): `src/mugs/schematic.py` draws every
-        run's tube from its numbers: gun (diode or triode MIG), the
-        invented magnet's coils and B(z), the beam from emitter to collector,
-        the cavity (and coaxial insert and cold field) to scale with a 10 mm
-        bar, radial output (launcher, mirrors, side window) or axial output,
-        the collector, and the run's key values and stage losses. Gun type,
-        output coupling, internal mirrors and collector stages come from the
-        catalogue entry of a preset (new fields `output_coupling`,
-        `internal_mirrors`: W7-X radial with 3 mirrors; MIT and FZK 140 axial;
-        FZK 170 and EU 170 radial); otherwise "not given". First figure of
-        every run and record (full width on mugs-web). Tests: hollow
-        (W7-X), coaxial (KIT 238), axial (MIT), custom.
-        Not drawn yet: insert or beam offset and tilt (no catalogue entry has them).
   - [ ] Check (Nate): `mit-110-te22-6.alpha_spread` 0.025 is described in its
         note as the perpendicular velocity spread; the preset converts it as an
         alpha spread (0.0084 in v_perp). If it is v_perp, move it to
@@ -101,27 +42,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Catalogue windows that are not diamond (MIT: fused quartz) run with a
         diamond disc resonant at the operating frequency (marked assumed):
         window.py has no quartz values yet.
-  - [x] Presets added 2026-12-24 (R20 amendment, approved 2026-12-24):
-        `mit-110-te22-6` (alpha convention assumed after depression; the
-        other reading gives 1.82 instead of 1.64 MW) and `fzk-coax-140`
-        (beam radius 10.0 mm from Kern, approximate). `fzk-coax-140` runs
-        through the chain (`fzk_coax_140_params`, chain 0.6.1): best 1.78 MW,
-        eta_el 0.416 at 5.59 T against Kern's single-mode 1.72 MW, 0.401 at
-        5.60 T; beam radius plus or minus 0.3 mm moves it under 5 percent.
-        MIT's digitised cavity lives in
-        `reference.ANDERSON_2004_FIG2`, named by the catalogue's
-        `cavity_profile_table` (done with R20, 2026-12-24).
-  - [x] MUGS-3 branch fixes (2026-12-24, before presets go live): a seed
-        polish with the full electron count (an isolated side root at a fold
-        seeded the branch: MIT alpha 1.455422 gave 1.59 instead of 1.72 MW),
-        and the lower-end refinement repeated while it gets lower (a false
-        fold: alpha 1.3075 gave 1.21 instead of 1.55 MW). About +1 s per run; chain 0.6.1.
-  - [x] MUGS-3 seeding, chain 0.6.2 (2026-12-24, Choi V-2005 cavity): a
-        seed whose branch is a dead end gives way to the next (up to 4), and
-        start values sit on every interaction-grid step from 2 below MUGS-2's
-        best B to 4 above (was every other). V-2005 at alpha 1.40 had given
-        0.67 MW instead of 1.68 MW. Also fixes MIT (V-2003) alpha 1.24.
-        W7-X unchanged; about +0.5 s per run.
   - [ ] MUGS-3 known left-overs from the MIT alpha scan 1.20–1.70 (chain
         0.6.2): alpha 1.63 finds no state (also before the fixes); the best
         power wobbles by up to 1 percent between neighbouring alphas up to
@@ -137,11 +57,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         109.63 GHz in Anderson's cavity. Check: TE19,7's start current must
         dip below TE22,6's for V-2003 at low beam radius (rb/a 0.48) and not
         for V-2005. Also the M8 P3 (multimode) acceptance case.
-  - [x] `mit-110-te22-6-v2005` (Choi 2006) is the eighth preset (Nate,
-        2026-12-24): digitised profile `reference.CHOI_2006_FIG2`, alpha
-        assumed after depression. MUGS-3 1.68 MW at the design point (MAGY
-        1.62), 1.69 MW at the measured point (measured 1.67). Like MIT V-2003,
-        the catalogue module must point the preset at its digitised profile.
   - [ ] Insert-induced mode conversion (suspected missing physics): MUGS's
         coaxial cavity is single-mode on an equivalent hollow profile, so the
         tapered insert cannot convert TE_{m,p} into neighbours. Suspected cause
@@ -150,6 +65,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         coupled-mode (multimode) cold-cavity calculation, e.g. with M8's
         multimode machinery; compare the band statistics
         (`research/NOTES_COAX.md`).
+  - [ ] R22: insert offset or tilt and beam offset are not drawn: no
+        complete preset has a source that gives them (the only offset in the
+        catalogue, `egyc-170-te32-9`'s 0.56/0.41 mm beam offset, is not a
+        preset). Draw them when a preset gains one [@dumbrajs1997insert].
+  - [ ] Records on testing and production carry the schematic once re-swept
+        at 0.6.4; single-run records (`tools/publish_results.sh`) gain it
+        only when re-published. (Nate: check on testing.)
+
 - [ ] **After M6** (v1 leftovers; none blocks M7):
   - [ ] Self-consistent start currents for the counter-rotating mode and the
         neighbours TE_{m±1,p} (still fixed-profile; ~0.8 s each). Post-v1,
@@ -418,6 +341,99 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 - [ ] Import anything waiting in `docs/inbox/` (one file per entry; delete the file once imported).
 
 ## Done
+
+- [x] 2026-12-24 — **M7 v1.1: coaxial cavity, catalogue presets, tube schematic**
+      (MUGS #78–#94, chain 0.6.0–0.6.4). All PROJECT.md done-criteria met:
+      (1) coaxial eigenvalues within 2e-4 of Rześnicki A.1 and 6e-7 of Franck
+      SIM, Q within 1.5 % for TE34,19 and its competitors, band statistics
+      held; `fzk-coax-170` and `kit-demo-238` run through the chain;
+      (2) mugs-web offers the nine complete catalogue presets, each with its
+      published / derived / assumed inputs; (3) every run and record shows the
+      tube schematic, tested for hollow (W7-X), coaxial (KIT 238), axial (MIT)
+      and custom inputs; (4) the run time is measured. Open items moved to
+      "After M7".
+  - [x] R23: the run-time sentence on mugs-web is measured on the serving
+        host (M7 draft PR).
+  - [x] R19 reference tables: Rześnicki App. A.1 (46 modes) and Franck
+        Table 3.1 in `data/reference/` (2026-12-23).
+  - [x] R19 coaxial solver, `src/mugs/coax.py` (2026-12-23): eigenvalues
+        with smooth or corrugated (SIM) insert, surface waves separated,
+        coaxial cold cavity via an equivalent hollow profile. A.1
+        eigenvalues within 2e-4, Franck SIM within 6e-7; Rześnicki cavity Q
+        within 1.5 % for TE34,19 and its four competitors, 32 of 46 modes
+        within 5 % (`research/NOTES_COAX.md`). Q criterion and the two
+        operating points: the next two items.
+  - [x] R19 Q criterion amended 2026-12-23 (PROJECT.md decision): 5 % for
+        TE34,19 and its four design competitors; band statistics reported
+        and held by `test_rzesnicki_band_statistics` (median 2.5 %, 24/33).
+  - [x] R19: `fzk-coax-170` and `kit-demo-238` run through the chain
+        (chain 0.6.0, 2026-12-23): insert inputs in `GyrotronParams`,
+        coaxial coupling factor and ohmic Q (Franck B.29, B.32), presets
+        `fzk_coax_170_params` / `kit_demo_238_params` (`research/NOTES_COAX.md`).
+        FZK cold 169.988 GHz / Q 1646; KIT 1.68 MW out against 1.9 MW
+        published. ARCHITECTURE Data line for the insert inputs approved
+        2026-12-24.
+  - [x] R20 catalogue module, `src/mugs/catalogue.py` (2026-12-24, chain
+        0.6.3): `preset(id)` reads `data/gyrotrons.toml`, marks every chain
+        input published / derived / assumed with its source and what it
+        affects, refuses incomplete entries (`Incomplete.missing`), and gives
+        the other pitch-factor reading in `Preset.alternatives`.
+        `complete_presets()` is exactly the M7 (2) list (nine since `ted-coax-170-2mw`). The coaxial
+        presets now come from the catalogue (FZK gun field from the R20
+        compression 24 instead of W7-X's 23.46). New catalogue fields
+        (ARCHITECTURE, approved 2026-12-24): `label`, `cavity_profile_table`,
+        `insert_radius_ref_z_m`, `insert_taper_start_m`, `insert_rounding_m`,
+        `insert_groove_fraction`; W7-X gains `body_voltage_v` 26.3 kV. Coaxial
+        space-charge depression added to `beam.space_charge_depression`
+        (Kern 1.6 kV: MUGS 1.64 kV). Results per preset: `research/NOTES_CATALOGUE.md`.
+  - [x] R21 (2026-12-24): mugs-web drop-down of the eight presets (nine with
+        `ted-coax-170-2mw`, Piosczyk 2006)
+        (`/?tube=<id>`), each preset's inputs table (published / derived /
+        assumed, source, what it affects), insert fields for coaxial tubes,
+        digitised walls carried through the form, the catalogue's published
+        results next to MUGS's on the run page, and the other alpha reading's
+        power from `sweeps/catalogue_alpha_readings.toml` (6 records, about
+        1 min on 4 cores). `mugs run --tube <id>`; sweep files take a
+        catalogue id as `preset`. Check on testing after deploy (Nate).
+  - [x] R22 (2026-12-24, chain 0.6.4): `src/mugs/schematic.py` draws every
+        run's tube from its numbers: gun (diode or triode MIG), the
+        invented magnet's coils and B(z), the beam from emitter to collector,
+        the cavity (and coaxial insert and cold field) to scale with a 10 mm
+        bar, radial output (launcher, mirrors, side window) or axial output,
+        the collector, and the run's key values and stage losses. Gun type,
+        output coupling, internal mirrors and collector stages come from the
+        catalogue entry of a preset (new fields `output_coupling`,
+        `internal_mirrors`: W7-X radial with 3 mirrors; MIT and FZK 140 axial;
+        FZK 170 and EU 170 radial); otherwise "not given". First figure of
+        every run and record (full width on mugs-web). Tests: hollow
+        (W7-X), coaxial (KIT 238), axial (MIT), custom.
+        Not drawn yet: insert or beam offset and tilt (no catalogue entry has them).
+  - [x] Presets added 2026-12-24 (R20 amendment, approved 2026-12-24):
+        `mit-110-te22-6` (alpha convention assumed after depression; the
+        other reading gives 1.82 instead of 1.64 MW) and `fzk-coax-140`
+        (beam radius 10.0 mm from Kern, approximate). `fzk-coax-140` runs
+        through the chain (`fzk_coax_140_params`, chain 0.6.1): best 1.78 MW,
+        eta_el 0.416 at 5.59 T against Kern's single-mode 1.72 MW, 0.401 at
+        5.60 T; beam radius plus or minus 0.3 mm moves it under 5 percent.
+        MIT's digitised cavity lives in
+        `reference.ANDERSON_2004_FIG2`, named by the catalogue's
+        `cavity_profile_table` (done with R20, 2026-12-24).
+  - [x] MUGS-3 branch fixes (2026-12-24, before presets go live): a seed
+        polish with the full electron count (an isolated side root at a fold
+        seeded the branch: MIT alpha 1.455422 gave 1.59 instead of 1.72 MW),
+        and the lower-end refinement repeated while it gets lower (a false
+        fold: alpha 1.3075 gave 1.21 instead of 1.55 MW). About +1 s per run; chain 0.6.1.
+  - [x] MUGS-3 seeding, chain 0.6.2 (2026-12-24, Choi V-2005 cavity): a
+        seed whose branch is a dead end gives way to the next (up to 4), and
+        start values sit on every interaction-grid step from 2 below MUGS-2's
+        best B to 4 above (was every other). V-2005 at alpha 1.40 had given
+        0.67 MW instead of 1.68 MW. Also fixes MIT (V-2003) alpha 1.24.
+        W7-X unchanged; about +0.5 s per run.
+  - [x] `mit-110-te22-6-v2005` (Choi 2006) is the eighth preset (Nate,
+        2026-12-24): digitised profile `reference.CHOI_2006_FIG2`, alpha
+        assumed after depression. MUGS-3 1.68 MW at the design point (MAGY
+        1.62), 1.69 MW at the measured point (measured 1.67). Like MIT V-2003,
+        the catalogue module must point the preset at its digitised profile.
 
 - [x] 2026-12-23 — **M6 MUGS-3 self-consistent single mode + Q0 + W1 + K0**
       (v1 done; MUGS #58–#71, chain 0.3.0–0.4.3). All PROJECT.md
