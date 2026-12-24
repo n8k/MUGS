@@ -8,19 +8,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
-- [ ] Delete merged branches on GitHub (the session proxy cannot). All checked
-      merged into `main` on 2026-12-20 (`other-gyrotrons`' one extra commit is
-      superseded): `claude/` `antonione-g2`, `arch-array-ensemble`,
-      `bib-todo-checks`, `borie-notes`, `ci-elitedesk-default`, `coaxial-sources`,
-      `danly-temkin-notes`, `euridice-notes`, `m3-ci-fixes`, `m3-close`,
-      `m3-mugs-web`, `marti-notes`, `model-avramidis-th1507u`,
-      `model-koppenburg-confirmations`, `model-phaedra`, `mugs1-cavity`,
-      `other-gyrotrons`, `pagonakis-notes`, `pensive-knuth-b2gu1n`,
-      `reference-verified-values`, `rock-notes`, `todo-longpulse`; and since:
-      `m3-followups`, `pi-speed`, `pi-timing-done`, `m4-interaction`,
-      `m4-physical`, `m4-rock-boris`, `m4-chain-web`, `m4-pi-speed`,
-      `plot-speed`, `pi-timing-m4`, `kajiwara-fec2025`, `m5-records`; NixOS
-      `claude/mugs-results-rsync`. (Nate)
+- [x] Delete merged branches on GitHub (Nate, 2026-12-24; 44 deleted, and
+      "Automatically delete head branches" is on). `claude/tax-2013` kept until
+      its two unmerged commits land (this PR).
 
 ## Milestones (next up)
 
@@ -35,10 +25,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] The invented magnet cannot carry KIT's 50:1 compression (beam stage
         reports it). Needs a magnet geometry per tube, e.g. from the
         catalogue (R20) or a sourced coil set.
-  - [ ] Check (Nate): `mit-110-te22-6.alpha_spread` 0.025 is described in its
-        note as the perpendicular velocity spread; the preset converts it as an
-        alpha spread (0.0084 in v_perp). If it is v_perp, move it to
-        `beta_perp_spread_rms`.
+  - [x] `mit-110-te22-6` spread (2026-12-24): Anderson 2004 p. 4 gives
+        delta v_perp / v_perp = 2.5 percent, so it moved from `alpha_spread` to
+        `beta_perp_spread_rms`. Best power 1.657 to 1.653 MW.
   - [ ] Catalogue windows that are not diamond (MIT: fused quartz) run with a
         diamond disc resonant at the operating frequency (marked assumed):
         window.py has no quartz values yet.
@@ -104,15 +93,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       for the cavity type, Q.O. converter, window, grounded collector and the
       Maquette depression; the full text may settle 25 vs 26.3 kV and the
       uptaper shape (issue #1). (Nate)
-- [ ] Avramides et al. 2012 (EURIDICE) read in full 2026-12-18
+- [x] Avramides et al. 2012 (EURIDICE) read in full 2026-12-18
       (`research/NOTES_AVRAMIDES_2012.md`); set its `mugs_status` to
       `fulltext` in Zotero [@avramides2012euridice]. (Nate)
-- [ ] Pagonakis & Barnes 2025 read in full 2026-12-18
+- [x] Pagonakis & Barnes 2025 read in full 2026-12-18
       (`research/NOTES_PAGONAKIS_2025.md`); set its `mugs_status` to `fulltext`
       in Zotero [@pagonakis2025phaedra]. (Nate)
-- [ ] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
+- [x] Marti et al. 2024 read in full 2026-12-17 (`research/NOTES_MARTI_2024.md`);
       set its `mugs_status` to `fulltext` in Zotero [@marti2024overall]. (Nate)
-- [ ] Erckmann et al. 2003 (*The 10 MW ECRH and CD System for W7-X*) read in
+- [x] Erckmann et al. 2003 (*The 10 MW ECRH and CD System for W7-X*) read in
       full 2026-12-23 from the FZK PDF (`fzk.bibliothek.kit.edu/zb/veroeff/55639.pdf`);
       set its `mugs_status` to `fulltext` in Zotero [@fzk_ecrh_w7x_10mw]. Its
       Fig. 2 gives the gyrotron's electrode potentials (MODEL.md §1.6). (Nate)
@@ -126,15 +115,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       Marti et al. needs a space-charge model along z: post-v1.
 - [ ] Read Badodi et al. 2021 in full (open access) [@badodi2021lumped]; find
       the parameter table for G2.
-- [ ] Danly & Temkin follow-ups (`research/NOTES_DANLY_TEMKIN.md`): set
-      `mugs_status` to `fulltext` in Zotero; re-derive Eqs. (6)–(9) for the
+- [ ] Danly & Temkin follow-ups (`research/NOTES_DANLY_TEMKIN.md`):
+      `mugs_status` is `fulltext` (done); re-derive Eqs. (6)–(9) for the
       sign in Eq. (7); work the 241 GHz example by hand.
 - [ ] Check the TH1507 α note in `research/MIG_REFERENCES.md` ("average
       α ≈ 1.3, with a spread of about 1.2") against the full text.
 
-- [ ] Wu et al. 2025 (ROCK) read 2026-12-18 (`research/NOTES_WU_2025.md`); set
+- [x] Wu et al. 2025 (ROCK) read 2026-12-18 (`research/NOTES_WU_2025.md`); set
       its `mugs_status` to `fulltext` in Zotero [@wu2025rock]; import
-      `kern1996coaxial` and `borie1991review` from the inbox. (Nate)
+      `kern1996coaxial` and `borie1991review` from the inbox. (Nate; done
+      2026-12-24: Wu and Kern `fulltext`, Borie `summary`)
 - [ ] Compute the cold resonance of ROCK's 2nd-harmonic TE₀₂ test cavity with
       MUGS-1 (≈ 96.5 GHz expected; geometry in `research/NOTES_WU_2025.md`).
 - [ ] Find literature that describes the basics of waveguide modes (TE, TM,
@@ -149,8 +139,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       Iatrou et al. 1995 Kern cites for the 65–70 % collector figure; find
       DOIs for `iatrou1995iterfeasibility` and `correa1993spacecharge`;
       Chapters 4–7 and appendices (English translation round 2, optional).
-- [ ] Fetch the free NRL memorandum reports by Fliflet et al. (DTIC was down
-      for maintenance on 2026-12-20; retry later) (Nate):
+- [ ] Fetch the free NRL memorandum reports by Fliflet et al. (DTIC down for
+      maintenance on 2026-12-20 and still on 2026-12-24; retry later) (Nate):
       NRL MR-5881 (1987), self-consistent field model for the complex-cavity
       gyrotron, https://apps.dtic.mil/sti/pdfs/ADA184983.pdf, and NRL MR-6746
       (1990), time-dependent multimode simulation of gyrotron oscillators,
@@ -252,6 +242,17 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       2006 gives 1.7 kW/cm2 for rough Glidcop against 1 kW/cm2 for ideal copper
       (`ted-coax-170-2mw`). Changes the
       W7-X loss split (cavity 1.3 → about 2.2 percent of generated power).
+
+- [ ] **z-dependent static field B(z) in MUGS-2/MUGS-3.** Both hold B uniform
+      over the modelled length, so the beam keeps interacting with the field
+      tail in the uptaper. Tax 2013 Table 5-1 shows the effect: predicted power
+      moves by up to 30 percent with the modelled uptaper length
+      (`research/NOTES_TAX_2013.md`). Use the magnet model's B(z) (or a
+      published profile) in the detuning; then re-run the Tax and W7-X checks.
+      Changes MODEL.md and probably ARCHITECTURE (needs approval).
+      Prototype 2026-12-23 with Tax's digitised Fig. 3-3 (scratch, see the
+      notes): removes the uptaper-length dependence; TE22,6 within 6 percent.
+      W7-X profile: D-Mag paper (jagielski2023dmag) Figs. 4–5 if Nate gets the PDF.
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 

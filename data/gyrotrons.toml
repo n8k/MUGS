@@ -1381,7 +1381,7 @@ alpha = "Table 3-1 gun design 'cavity pitch factor'; whether before or after spa
 beam_radius_m = "Table 3-1 gun design; velocity spread 2.5 percent (Table 3-1 does not say which velocity), beam thickness 0.9 mm"
 cavity_downtaper_deg = "downtaper length not published"
 cavity_uptaper_length_m = "linear uptaper is 10 mm long, then a cubic spline to the launcher entrance (spline not published)"
-q_diffractive = "Table 5-1, MAGY. MUGS-1 with sharp corners and the spline replaced by an outgoing boundary at the end of the 10 mm linear section: f 110.078 GHz / Q 827 (TE22,6) and 124.567 GHz / Q 998 (TE24,7). Q moves by 5 to 8 percent with the assumed uptaper end, see research/NOTES_TAX_2013.md"
+q_diffractive = "Table 5-1, MAGY. MUGS-1 with sharp corners and a 40 mm linear uptaper standing in for the unpublished spline: Q 823 (TE22,6); cutting it off after the published 10 mm distorts Q by 5 to 8 percent, see research/NOTES_TAX_2013.md"
 power_measured_max_w = "'nearly 1.4 MW' at 98 kV, 45 A, Fig. 5-15; about 30 percent efficiency at 40 A"
 gaussian_content_measured = "TE22,6 at 110 GHz, phase retrieval including phase (99.0 percent scalar); beam waist 26.5 mm"
 window_thickness_m = "single fused-quartz disc chosen for full transmission at both frequencies (n 1.9562); 4.25 inch window"
@@ -1409,7 +1409,7 @@ accelerating_voltage_v = 96e3
 current_a = 40.0
 alpha = 1.4
 alpha_convention = "unknown"
-alpha_spread = 0.025
+beta_perp_spread_rms = 0.025
 compression = 22.13
 gun_type = "diode"
 b_cavity_t = 4.3
@@ -1439,7 +1439,7 @@ cavity_uptaper_nonlinear = "choi2006v2005"
 beam_radius_m = "genoud2016linspec"
 has_start_currents = "genoud2016linspec"
 compression = "anderson2002gun"
-alpha_spread = "anderson2004psfc; anderson2002gun"
+beta_perp_spread_rms = "anderson2004psfc; anderson2002gun"
 
 [mit-110-te22-6.notes]
 output_coupling = "short-pulse axial-output experiment, no internal converter (general note)"
@@ -1448,7 +1448,7 @@ cavity_uptaper_deg = "the V-2003 cavity (choi2006v2005): linear 1.2 deg uptaper,
 general = "Anderson et al., PSFC/JA-04-8 (2004): short-pulse axial-output experiment, diode MIG, no depressed collector, no internal converter. First internal-converter tests (anderson2005phd, ch. 6): only 460 kW in TE22,6, mirrors misaligned. The 2010 internal-converter configuration (tax2010imc): dimpled launcher from a 20.96 mm radius, 164 mm, 0.35 deg, and four smooth mirrors to a side window; Gaussian content 95.3 percent cold, 96.3 percent hot at 98 kV, 43 A, 1.2 MW (the 96 kV / 40 A point being at the edge of stable operation). The later dual-frequency rebuild with a new cavity is mit-dual-110-124 (Tax 2013). Thumm's tables (thummStateoftheArtHighPowerGyroDevices2024, Table 7) list step tuning with a plane window: 107.1 GHz TE21,6 1.1 MW, 113.0 GHz TE23,6 1.1 MW, 124.5 GHz TE24,7 1.0 MW"
 frequency_cold_hz = "Fig. 2 and Table 2. Table 2 also lists cold-cavity vs measured frequencies for TE17,7, TE18,7, TE21,6, TE19,7, TE20,7, TE23,6, TE21,7, TE22,7 (a MUGS-1 test)"
 alpha = "Table 1 design value at the cavity; whether before or after depression is not stated. Alpha probe (plus or minus 10 percent; about 20 percent per anderson2005phd): 1.33 at the best point (4.36 T), 1.2 at 4.4 T; the EGUN value is 1.43. genoud2016linspec used 0.7 at 50 kV. Preset convention (R20, 2026-12-24): unstated, so assumed after depression. Read as before depression (about 5.5 kV), alpha 1.4 becomes 1.55 in the cavity and MUGS-3 gives 1.82 MW instead of 1.64 MW (1.65 MW from chain 0.6.2)"
-alpha_spread = "perpendicular velocity spread from gun optics, 2.5 percent; anderson2002gun predicts about 5 percent in total (surface roughness 4.2, machining 0.9, thermal 0.6)"
+beta_perp_spread_rms = "perpendicular velocity spread from gun optics, delta v_perp / v_perp = 2.5 percent (anderson2004psfc p. 4; rms not stated, taken as rms; filed as alpha_spread until 2026-12-24); anderson2002gun predicts about 5 percent in total (surface roughness 4.2, machining 0.9, thermal 0.6)"
 cavity_radius_m = "digitised from Fig. 2 (19.81 mm read off; the frequencies suggest 19.80 mm). Profile: linear 2.5 deg downtaper from 19.39 mm, straight about 18 mm, gentle uptaper (about 1 deg, then steeper) to 21.0 mm at 7.5 cm; digitised points in research/NOTES_ANDERSON_2004.md"
 q_diffractive = "Fig. 2 caption. MUGS-1 on the digitised profile: 938, TE22,6 at 110.049 GHz. MUGS-3 at 96 kV, 40 A, alpha 1.4: 1.64 MW, eta_el 0.452 (MAGY about 1.73 MW); alpha 1.33: 1.57 MW, see research/NOTES_ANDERSON_2004.md"
 power_measured_max_w = "slightly over 1.4 MW, 96 kV, 40 A, 4.36 T, 2.6 microsecond flat top; TE21,6 and TE23,6 1.1 MW each. Power error plus or minus 5 percent"
