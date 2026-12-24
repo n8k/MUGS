@@ -1261,7 +1261,10 @@ compression = 22.13
 gun_type = "diode"
 b_cavity_t = 4.3
 cavity_radius_m = 19.8e-3
+cavity_length_m = 18e-3
 cavity_downtaper_deg = 2.5
+cavity_uptaper_deg = 1.2
+cavity_uptaper_nonlinear = true
 q_diffractive = 935
 efficiency_output = 0.39
 power_measured_max_w = 1.4e6
@@ -1274,15 +1277,19 @@ has_start_currents = true
 
 [mit-110-te22-6.cite]
 "*" = "anderson2004psfc"
+cavity_length_m = "choi2006v2005"
+cavity_uptaper_deg = "choi2006v2005"
+cavity_uptaper_nonlinear = "choi2006v2005"
 beam_radius_m = "genoud2016linspec"
 has_start_currents = "genoud2016linspec"
 compression = "anderson2002gun"
 alpha_spread = "anderson2004psfc; anderson2002gun"
 
 [mit-110-te22-6.notes]
+cavity_uptaper_deg = "the V-2003 cavity (choi2006v2005): linear 1.2 deg uptaper, 1.8 cm straight section, 2.5 deg downtaper, then a non-linear uptaper (CASCADE). Replaced by the lower-loss V-2005 cavity, mit-110-te22-6-v2005"
 general = "Anderson et al., PSFC/JA-04-8 (2004): short-pulse axial-output experiment, diode MIG, no depressed collector, no internal converter. First internal-converter tests (anderson2005phd, ch. 6): only 460 kW in TE22,6, mirrors misaligned. The 2010 internal-converter configuration (tax2010imc): dimpled launcher from a 20.96 mm radius, 164 mm, 0.35 deg, and four smooth mirrors to a side window; Gaussian content 95.3 percent cold, 96.3 percent hot at 98 kV, 43 A, 1.2 MW (the 96 kV / 40 A point being at the edge of stable operation). The later dual-frequency rebuild with a new cavity is mit-dual-110-124 (Tax 2013). Thumm's tables (thummStateoftheArtHighPowerGyroDevices2024, Table 7) list step tuning with a plane window: 107.1 GHz TE21,6 1.1 MW, 113.0 GHz TE23,6 1.1 MW, 124.5 GHz TE24,7 1.0 MW"
 frequency_cold_hz = "Fig. 2 and Table 2. Table 2 also lists cold-cavity vs measured frequencies for TE17,7, TE18,7, TE21,6, TE19,7, TE20,7, TE23,6, TE21,7, TE22,7 (a MUGS-1 test)"
-alpha = "Table 1 design value at the cavity; whether before or after depression is not stated. Alpha probe (plus or minus 10 percent; about 20 percent per anderson2005phd): 1.33 at the best point (4.36 T), 1.2 at 4.4 T; the EGUN value is 1.43. genoud2016linspec used 0.7 at 50 kV. Preset convention (R20, 2026-12-24): unstated, so assumed after depression. Read as before depression (about 5.5 kV), alpha 1.4 becomes 1.55 in the cavity and MUGS-3 gives 1.82 MW instead of 1.64 MW"
+alpha = "Table 1 design value at the cavity; whether before or after depression is not stated. Alpha probe (plus or minus 10 percent; about 20 percent per anderson2005phd): 1.33 at the best point (4.36 T), 1.2 at 4.4 T; the EGUN value is 1.43. genoud2016linspec used 0.7 at 50 kV. Preset convention (R20, 2026-12-24): unstated, so assumed after depression. Read as before depression (about 5.5 kV), alpha 1.4 becomes 1.55 in the cavity and MUGS-3 gives 1.82 MW instead of 1.64 MW (1.65 MW from chain 0.6.2)"
 alpha_spread = "perpendicular velocity spread from gun optics, 2.5 percent; anderson2002gun predicts about 5 percent in total (surface roughness 4.2, machining 0.9, thermal 0.6)"
 cavity_radius_m = "digitised from Fig. 2 (19.81 mm read off; the frequencies suggest 19.80 mm). Profile: linear 2.5 deg downtaper from 19.39 mm, straight about 18 mm, gentle uptaper (about 1 deg, then steeper) to 21.0 mm at 7.5 cm; digitised points in research/NOTES_ANDERSON_2004.md"
 q_diffractive = "Fig. 2 caption. MUGS-1 on the digitised profile: 938, TE22,6 at 110.049 GHz. MUGS-3 at 96 kV, 40 A, alpha 1.4: 1.64 MW, eta_el 0.452 (MAGY about 1.73 MW); alpha 1.33: 1.57 MW, see research/NOTES_ANDERSON_2004.md"
@@ -1291,6 +1298,57 @@ efficiency_output_measured = "37 percent measured against 39 percent design; the
 b_cavity_t = "Table 1 design. Best measured point 4.36 T; mode map 4.35–4.5 T at the cavity and 0.17–0.22 T at the cathode (Fig. 3)"
 beam_radius_m = "genoud2016linspec (read through a fetch tool); Tax 2013 Table 3-1 gives 10.24 mm for the same gun design"
 
+
+# ---------------------------------------------------------------------------
+[mit-110-te22-6-v2005]
+names = ["MIT 110 GHz gyrotron, V-2005 cavity", "MIT low-ohmic-loss cavity (V-2005)", "Choi 2006 cavity"]
+facility = "MIT Plasma Science and Fusion Center"
+status = "built; 3 microsecond pulses (2005)"
+basis = "mixed"
+
+[mit-110-te22-6-v2005.specs]
+frequency_hz = 110.069e9
+frequency_cold_hz = 110.069e9
+frequency_measured_hz = 110.05e9
+mode_m = 22
+mode_p = 6
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.5e6
+pulse_length_s = 3e-6
+accelerating_voltage_v = 96e3
+current_a = 40.0
+alpha = 1.4
+alpha_convention = "unknown"
+gun_type = "diode"
+b_cavity_t = 4.3
+beam_radius_m = 10.0e-3
+cavity_radius_m = 19.8e-3
+cavity_length_m = 18e-3
+cavity_downtaper_deg = 2.5
+cavity_uptaper_deg = 0.7
+cavity_uptaper_nonlinear = true
+q_diffractive = 837
+wall_loading_peak_w_per_cm2 = 800.0
+power_measured_max_w = 1.67e6
+efficiency_output_measured = 0.42
+window_material = "fused quartz"
+window_thickness_m = 3.91e-3
+collector_stages = 0
+has_cavity_profile = true
+has_start_currents = true
+
+[mit-110-te22-6-v2005.cite]
+"*" = "choi2006v2005"
+
+[mit-110-te22-6-v2005.notes]
+general = "Same tube, gun and magnet as mit-110-te22-6 with only the cavity changed (V-2003 to V-2005), so the measured difference is the cavity's: 1.43 MW at 37 percent (V-2003) against 1.67 MW at 42 percent. Choi attributes it to mode competition: the counter-rotating TE19,7 took the high-efficiency region in V-2003 (mode maps Figs. 5-6, start-up analysis Fig. 10), not to the cavity's own efficiency, which MAGY puts about equal for both"
+power_measured_max_w = "at 97 kV, 41 A, probe alpha 1.35, about 4.37 T; plus or minus 5 percent absolute. Other modes measured: TE24,5 1.51 MW (39 percent), TE20,7 1.33 MW"
+q_diffractive = "MAGY cold cavity; normalised length 16.1; MAGY triplet (TE21,6, TE22,6, TE23,6) 1.62 MW, 1.4 MW with 5 percent velocity spread"
+frequency_cold_hz = "Table III cold-cavity code; measured within 45 MHz for five modes. MUGS-1 on reference.CHOI_2006_FIG2 reproduces all five within 2 MHz after one radius scale (19.794 to 19.80 mm)"
+alpha = "Table I design value; convention not stated, so a preset takes it as after depression (R20, 2026-12-24)"
+has_cavity_profile = "Fig. 2 digitised in reference.CHOI_2006_FIG2; the non-linear uptaper (CASCADE) is not given numerically"
 # ---------------------------------------------------------------------------
 [th1509ua]
 names = ["TH1509UA", "TH1509U", "TH1509", "EU 170 GHz 1 MW CW gyrotron (Thales)", "DTT pre-series gyrotron", "European ITER gyrotron"]

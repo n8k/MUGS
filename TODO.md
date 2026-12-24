@@ -74,12 +74,31 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         seeded the branch: MIT alpha 1.455422 gave 1.59 instead of 1.72 MW),
         and the lower-end refinement repeated while it gets lower (a false
         fold: alpha 1.3075 gave 1.21 instead of 1.55 MW). About +1 s per run; chain 0.6.1.
-  - [ ] MUGS-3 known left-overs from the MIT alpha scan 1.20–1.70: alpha
-        1.24 stops about 7 percent short (a gap in the branch near 4.43 T);
-        alpha 1.63 finds no state (also before the fixes); elsewhere the
-        best power wobbles by up to 2 percent between neighbouring alphas,
-        from resolving the fold edge. None affects a current preset's
-        operating point.
+  - [x] MUGS-3 seeding, chain 0.6.2 (2026-12-24, Choi V-2005 cavity): a
+        seed whose branch is a dead end gives way to the next (up to 4), and
+        start values sit on every interaction-grid step from 2 below MUGS-2's
+        best B to 4 above (was every other). V-2005 at alpha 1.40 had given
+        0.67 MW instead of 1.68 MW. Also fixes MIT (V-2003) alpha 1.24.
+        W7-X unchanged; about +0.5 s per run.
+  - [ ] MUGS-3 known left-overs from the MIT alpha scan 1.20–1.70 (chain
+        0.6.2): alpha 1.63 finds no state (also before the fixes); the best
+        power wobbles by up to 1 percent between neighbouring alphas up to
+        1.55 and up to 3 percent above 1.6, from resolving the fold edge.
+        None affects a current preset's operating point.
+  - [ ] Competitor check misses the mode that matters for MIT: the
+        `competitors` stage only looks at TE_{m±1,p} (co-rotating), but the
+        V-2003 cavity lost its efficient region to the counter-rotating
+        TE19,7 (choi2006v2005, Figs. 5–6 and 10). Pick competitors by
+        frequency and coupling (both rotations), e.g. every mode within the
+        excitation band whose coupling at the beam radius is above some
+        fraction of the operating mode's; MUGS-1 already gives TE19,7 at
+        109.63 GHz in Anderson's cavity. Check: TE19,7's start current must
+        dip below TE22,6's for V-2003 at low beam radius (rb/a 0.48) and not
+        for V-2005. Also the M8 P3 (multimode) acceptance case.
+  - [ ] `mit-110-te22-6-v2005` (Choi 2006) as an eighth preset: complete
+        under R20 (digitised profile, alpha assumed after depression). Needs
+        Nate's yes; MUGS-3 1.68 MW at the design point (MAGY 1.62), 1.69 MW at
+        the measured point (measured 1.67).
   - [ ] Insert-induced mode conversion (suspected missing physics): MUGS's
         coaxial cavity is single-mode on an equivalent hollow profile, so the
         tapered insert cannot convert TE_{m,p} into neighbours. Suspected cause
