@@ -248,7 +248,8 @@ parallel motion, so alpha in the cavity rises:
 | 1.33 | after | 1.33 | 1.57 MW | 0.43 |
 | 1.33 | before | 1.46 | 1.72 MW | 0.47 |
 
-MAGY (about 1.73 MW at 1.4) sits between the readings. The measurement
+(Chain 0.6.2's seeding changes move the 1.40 row to 1.65 MW.) MAGY (about
+1.73 MW at 1.4) sits between the readings. The measurement
 (just over 1.4 MW at probe 1.33) is 12 percent below "after" and 23 percent
 below "before", so it leans to "after". Decision 2026-12-24 (PROJECT.md):
 the preset assumes "after" and shows the other reading's power.

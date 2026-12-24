@@ -232,6 +232,40 @@ def _anderson(alpha, spread=0.0):
     return run_chain(p, stages=("cavity", "interaction", "selfconsistent")).scalars
 
 
+def _choi(voltage, current, alpha, spread=0.0, profile="v2005"):
+    """MIT 110 GHz with Choi 2006's V-2005 cavity (Fig. 2, R scaled to 19.80 mm)
+    or Anderson's V-2003 cavity, beam radius 10.0 mm (choi2006v2005)."""
+    from mugs.beam import space_charge_depression
+    from mugs.reference import ANDERSON_2004_FIG2, CHOI_2006_FIG2
+    pts, r_read = ((CHOI_2006_FIG2, 19.794) if profile == "v2005" else (ANDERSON_2004_FIG2, 19.806))
+    prof = tuple((z / 100, r / 100 * 19.80 / r_read) for z, r in pts)
+    dep = float(space_charge_depression(voltage, current, alpha, 10.0e-3, 19.8e-3))
+    p = GyrotronParams(name=f"MIT 110 GHz ({profile})", voltage_v=voltage, current_a=current,
+                       depression_v=dep, alpha=alpha, velocity_spread=spread,
+                       beam_radius_m=10.0e-3, b_cavity_t=4.4, mode_m=22, mode_p=6,
+                       cavity_profile_m=prof)
+    return run_chain(p, stages=("cavity", "interaction", "selfconsistent")).scalars
+
+
+def test_choi_v2005_power_against_measurement_and_magy():
+    """Choi 2006: measured 1.67 MW, 42 percent at 97 kV, 41 A, probe alpha 1.35
+    (plus or minus 5 percent); MAGY triplet at the design point 1.62 MW. MUGS-3
+    (chain 0.6.2): 1.69 MW and 1.68 MW. At alpha 1.40 the branch was lost before
+    0.6.2 (0.67 MW: dead-end seed, start values every other grid step)."""
+    meas = _choi(97e3, 41.0, 1.35)
+    assert meas["sc_best_power_w"] == pytest.approx(1.67e6, rel=0.05)
+    design = _choi(96e3, 40.0, 1.4)
+    assert design["sc_best_power_w"] == pytest.approx(1.62e6, rel=0.05)
+
+
+def test_choi_cavities_alike_in_single_mode():
+    """MAGY put V-2003 and V-2005 at the same efficiency (Choi Fig. 1); the
+    measured 37 to 42 percent step came from TE19,7 competition, which a
+    single-mode MUGS-3 cannot show. MUGS-3: within 3 percent of each other."""
+    old, new = _choi(96e3, 40.0, 1.4, profile="v2003"), _choi(96e3, 40.0, 1.4)
+    assert new["sc_best_power_w"] == pytest.approx(old["sc_best_power_w"], rel=0.03)
+
+
 def test_cavity_from_points_anderson_power_against_magy():
     """Cold beam, alpha 1.4: MAGY (Fig. 5, read by eye) about 1.73 MW and
     efficiency about 0.45; MUGS-3 1.64 MW, 0.451 (research/NOTES_ANDERSON_2004.md)."""

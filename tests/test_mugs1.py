@@ -14,6 +14,7 @@ from mugs import cavity as cv
 from mugs.constants import C
 from mugs.modes import chi_prime
 from mugs.reference import ANDERSON_2004_FIG2 as ANDERSON_FIG2
+from mugs.reference import CHOI_2006_FIG2 as CHOI_FIG2
 from mugs.reference import W7X_140GHZ as W
 
 M, P = W["mode"]
@@ -241,3 +242,18 @@ def test_anderson_cavity(m, p, f_thy, q_ref):
     assert mode.frequency == pytest.approx(f_thy * 1e9, rel=1e-3)
     if q_ref is not None:
         assert mode.q_diffractive == pytest.approx(q_ref, rel=0.05)
+
+
+@pytest.mark.parametrize("m, p, f_calc, q_ref", [
+    (24, 5, 107.055, None), (21, 6, 107.128, None), (22, 6, 110.069, 837),
+    (20, 7, 112.630, None), (23, 6, 113.001, None)])
+def test_choi_v2005_cavity(m, p, f_calc, q_ref):
+    """Choi et al. 2006 [@choi2006v2005] Table III: cold-cavity frequencies of the
+    V-2005 cavity (measured within 45 MHz), Q 837 (Table II). Fig. 2 digitised,
+    radius scaled 19.794 to 19.80 mm as for Anderson's: within 0.01 percent."""
+    z, r = np.array(CHOI_FIG2).T / 100
+    prof = cv.CavityProfile(z, r * 19.80 / 19.794, name="Choi 2006 Fig. 2")
+    mode = cv.solve_mode(prof, m, p)
+    assert mode.frequency == pytest.approx(f_calc * 1e9, rel=1e-4)
+    if q_ref is not None:
+        assert mode.q_diffractive == pytest.approx(q_ref, rel=0.02)

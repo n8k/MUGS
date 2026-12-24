@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.6.1"
+__version__ = "0.6.2"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -68,6 +68,9 @@ SC_START_ELECTRONS = 32  # start values only need the right basin; refined with 
 SC_START_ITER = 12  # converged start values need 5-9 Newton steps to 1e-6
 SC_SEED_REFINE = 4  # distinct start states refined with the full electron count
 SC_SEED_EPS = (1.5, 2.0)  # amplitude factors of the seed polish (see run_selfconsistent)
+SC_START_STEPS = (-2, -1, 0, 1, 2, 3, 4)  # interaction-grid steps from MUGS-2's best B with start values
+SC_SEED_TRIES = 4   # seeds tried in turn while the branch from one is a dead end
+SC_MIN_BRANCH = 3   # states a followed branch needs not to count as a dead end
 # Self-consistent start current (linear limit) along B: the root is followed by
 # continuation on every 8th point of the start-current grid (~0.012 T at W7-X;
 # every 16th jumps to another root), the rest batched. In the linear limit only
@@ -488,7 +491,8 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
         # One batch of start values (a solve's cost is its sequential shots, not
         # its width): several amplitudes and frequencies at the entered B, and at
-        # MUGS-2's best B, 2 grid steps below it and 2 and 4 above it (the best B
+        # MUGS-2's best B and every grid step from 2 below it to 4 above it (every
+        # other step missed the efficient sheet of MIT's V-2005 cavity; the best B
         # can lie just below where the self-consistent branch starts, and the
         # branch can lie between the entered B and MUGS-2's best). A single start value
         # misses states that exist and lands on other axial modes or side
@@ -497,7 +501,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         starts = [(p.b_cavity_t, f0 + df, F) for F in F_here + list(SC_START_F)
                   for df in SC_START_DF]
         k_best = int(np.argmin(abs(grid - state["best_b"])))
-        for k in sorted({min(max(k_best + j, 0), grid.size - 1) for j in (-2, 0, 2, 4)}):
+        for k in sorted({min(max(k_best + j, 0), grid.size - 1) for j in SC_START_STEPS}):
             F_k = [float(state["int_F"][k])] if state["int_F"][k] > 0 else []
             starts += [(float(grid[k]), f0 + df, F) for F in F_k + [SC_START_F[1], SC_START_F_HIGH]
                        for df in SC_START_DF]
@@ -524,7 +528,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                 seen.add(key)
                 top.append(x)
         top = top[:SC_SEED_REFINE]
-        seed = None
+        cand = []
         if top:
             refined = selfconsistent.solve_many(st_b, [x.b_t for x in top],
                                                 [(x.frequency_hz, x.eps) for x in top],
@@ -545,25 +549,49 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                              st_b, [g[0] for g in gs], [(g[1], g[2]) for g in gs],
                              max_iter=SC_START_ITER, tol=1e-6)
                          if valid(x) and x.eta_el >= SC_MIN_ETA]
-            seed = max(cand, key=lambda x: x.eta_el, default=None)
-        branch, ends_below, here = [], False, None
-        if seed is not None:
-            branch, ends_below = selfconsistent.branch(
-                st_b, seed, step, grid[0], grid[-1], every=SC_EVERY,
-                stop=lambda x: x.eta_el < SC_MIN_ETA, max_iter=8, tol=1e-6)
-            branch = [x for x in branch if valid(x)]
+
+        def follow(x):
+            br, eb = selfconsistent.branch(
+                st_b, x, step, grid[0], grid[-1], every=SC_EVERY,
+                stop=lambda y: y.eta_el < SC_MIN_ETA, max_iter=8, tol=1e-6)
+            br = [y for y in br if valid(y)]
+            # The branch ends at its first state above the seed below the
+            # efficiency cut (continuation stops there; a batched fill point can
+            # land beyond it).
+            k = next((i for i, y in enumerate(br) if y.b_t > x.b_t and y.eta_el < SC_MIN_ETA), None)
+            br = br if k is None else br[:k + 1]
             # The efficiency peaks just above the lower end, so it is refined. A
             # continuation step can also fail where the branch goes on (a false
             # fold: MIT 110 GHz at alpha 1.3075 stopped at 4.456 T, the branch
             # reaches 4.42 T): while a refinement gets lower, repeat it. At a real
             # fold the next refinement finds nothing below and the loop ends.
-            for _ in range(SC_END_EXTEND if ends_below else 0):
-                low = branch[0].b_t if branch else grid[0]
-                branch = selfconsistent.refine_lower_end(st_b, branch, step, n=SC_END_POINTS,
-                                                         accept=valid, max_iter=10, tol=1e-6)
-                branch = [x for x in branch if x.b_t >= grid[0] - 1e-9]
-                if not branch or branch[0].b_t > low - 1e-9:
+            for _ in range(SC_END_EXTEND if eb else 0):
+                low = br[0].b_t if br else grid[0]
+                br = selfconsistent.refine_lower_end(st_b, br, step, n=SC_END_POINTS,
+                                                     accept=valid, max_iter=10, tol=1e-6)
+                br = [y for y in br if y.b_t >= grid[0] - 1e-9]
+                if not br or br[0].b_t > low - 1e-9:
                     break
+            return br, eb
+
+        # Seeds in order of efficiency, one per (B, MHz). A seed whose branch is a
+        # dead end (an isolated side root: fewer than SC_MIN_BRANCH states) gives
+        # way to the next (MIT V-2005 cavity at 96 kV, alpha 1.4: a root 100 MHz
+        # below the cold mode at 4.431 T, 1.34 MW, hid the main branch found at
+        # 4.459 T). If every seed is a dead end, the first one is kept.
+        order, seen = [], set()
+        for x in sorted(cand, key=lambda x: -x.eta_el):
+            key = (round(x.b_t, 6), round(x.frequency_hz / 1e6))
+            if key not in seen:
+                seen.add(key)
+                order.append(x)
+        seed, branch, ends_below, here = None, [], False, None
+        for x in order[:SC_SEED_TRIES]:
+            br, eb = follow(x)
+            if seed is None or len(br) >= SC_MIN_BRANCH:
+                seed, branch, ends_below = x, br, eb
+            if len(br) >= SC_MIN_BRANCH:
+                break
         if p.velocity_spread > 0:
             seed = next(iter(to_spread([seed])), None) if seed is not None else None
             seed = seed if seed is not None and valid(seed) else None
