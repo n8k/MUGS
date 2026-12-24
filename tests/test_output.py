@@ -49,6 +49,14 @@ def test_w7x_window_at_101_ghz_reflects_as_measured():
     assert window.nearest_resonance(105e9, D)[0] == 3
     assert window.slab(100.9e9, D).reflected == pytest.approx(0.105, abs=0.01)
 
+
+def test_qst_window_resonances():
+    # [@oda2017qst]: the 1.853 mm diamond window transmits at 102, 136, 170 and
+    # 204 GHz (QST's TE19,7 / TE25,9 / TE31,11 / TE37,13 family).
+    for n, f in ((3, 102e9), (4, 136e9), (5, 170e9), (6, 204e9)):
+        order, f_n = window.nearest_resonance(f, 1.853e-3)
+        assert order == n and f_n == pytest.approx(f, abs=0.25e9)
+
 def test_kit_worst_case_absorption():
     # [@avramidis_towards15mw]: tan δ = 5.68e-5 absorbs 1.5 kW of 1.5 MW (0.1 %).
     assert window.slab(140.2e9, D, tan_delta=5.68e-5).absorbed == pytest.approx(1e-3, rel=0.03)
