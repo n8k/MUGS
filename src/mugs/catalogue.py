@@ -37,7 +37,10 @@ from pathlib import Path
 from . import beam, converter, window
 from . import reference as _reference
 
-PATH = Path(__file__).resolve().parents[2] / "data" / "gyrotrons.toml"
+# The repository's file when running from a checkout; the copy the package build puts
+# next to this module otherwise (flake.nix copies data/gyrotrons.toml into src/mugs/).
+_REPO = Path(__file__).resolve().parents[2] / "data" / "gyrotrons.toml"
+PATH = _REPO if _REPO.exists() else Path(__file__).resolve().parent / "gyrotrons.toml"
 
 PUBLISHED, DERIVED, ASSUMED = "published", "derived", "assumed"
 

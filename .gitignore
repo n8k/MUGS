@@ -6,3 +6,5 @@ __pycache__/
 build/
 result
 result-*
+# copied from data/ by the package build (flake.nix)
+/src/mugs/gyrotrons.toml
