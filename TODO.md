@@ -43,6 +43,21 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         MUGS's model (v_perp only at fixed energy, 9 classes) or physics; check
         against Kalaria (0.96 to 0.92 MW with spreads), Nusinovich and Choi.
         P2 and P3 depend on it.
+        Findings 2026-12-24 (chain 0.6.4):
+        - kalaria2017phd Tables 2.6–2.7 (same definition as MUGS: rms v_perp,
+          alpha spread = (1 + alpha^2) times it): 6 / 8 percent cost 5.8 / 10
+          percent of output. MUGS-3 on `kit-demo-236`: 3.2 / 4.8 percent at the
+          best field, 2.9–3.4 / 4.9–7.1 percent at fixed fields along the
+          branch: 55–70 percent of KIT's loss. choi2006v2005 (MAGY, "5
+          percent", undefined): 14 percent; MUGS 3.3 percent.
+        - Not the numerics: phases per class in the spread continuation (16,
+          32, 64) change nothing; 9 classes carry 93 percent of the rms
+          (about a seventh of the gap).
+        - The model scales the whole electron equation by w_j (detuning too)
+          and keeps fixed energy, as documented in selfconsistent.py.
+        - Next: an independent check with `fullorbit` (a fixed field, one
+          full-orbit run per spread class at fixed energy, against MUGS's
+          classes), and how Kalaria's code puts the spread in (thesis Ch. 2).
   - [ ] **Before M8 P1: B(z) on the MIT branch end.** Prototype the
         z-dependent field (Tax notes: up to 30 percent on Tax's tube) on MIT's
         V-2003 branch end (MUGS-3 4.401 T, MAGY 4.37 T); if MAGY used the real
