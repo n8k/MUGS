@@ -242,7 +242,7 @@ power_cavity_exit_w = "end of uptaper, with beam spreads; 1.9 MW for an ideal be
 alpha = "design. Tests: pitch factor 1.1 to 1.35, field 5.49 to 5.53 T (main coil 85-86 A, gun coil 2.5-3.6 A)"
 pulse_length_s = "580 s at 1.2 MW (83 kV, 46.5 A), limited by test-stand cooling; target CW"
 frequency_measured_hz = "HVLC long-pulse regime (83.5 kV, 53.2 A); 140.136 GHz at 79 kV, 40 A; frequency falls with voltage, 140.396 GHz at 66 kV to 140.123 GHz at 80 kV (Table I, t = 360 s)"
-power_measured_max_w = "short pulse at 60 A, on the window (1.41 MW in the load). Long pulses saturate at 1.2-1.3 MW above 50 A: parasitic oscillations near 122.6 and 134.9 GHz (ponomarenko2024edl Fig. 5)"
+power_measured_max_w = "short pulse at 60 A, on the window (1.41 MW in the load). Long pulses saturate at 1.2-1.3 MW above 50 A: parasitic oscillations near 122.6 and 134.9 GHz (ponomarenko2024edl Fig. 5). grulke2026w7xoverview: the parasitics degrade the beam (lower interaction efficiency, more internal stray radiation); the next tube gets an improved beam tunnel; routine operation in plasma campaigns at 1.1 MW"
 efficiency_total_measured = "LC regime, 79 kV, 40 A, 964 kW; 45.9 percent at 1309 kW (HVLC: 83.5 kV, 53.2 A); 40.4 percent at 1239 kW (LVHC: 75 kV, 62.4 A)"
 ohmic_loss_measured_w = "cavity and mirror M1 together, HVLC regime; 30 kW in LC, 34 kW in LVHC (Table II)"
 status = "frequency drift under 350 MHz over 360 s pulses; automated mode recovery re-excites the nominal mode within about 1 ms. Deliprimis et al. 2025 (w7x_2mw_te28_12_fed2025): 1.5 MW confirmed in 1 ms pulses; 1.3 MW at 45.9 percent total efficiency for up to three minutes; 1.2 MW for 580 s; delivered April 2024"
