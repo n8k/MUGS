@@ -43,3 +43,28 @@ result by up to 0.01.
 - Consequence: the relativistic electrons alone probably do not close the MIT
   gap; time dependence (P2) and MAGY's own conventions remain. The MIT target
   in M8 is a test with an open outcome.
+
+## Tolerance check across β⊥ (2026-12-24)
+
+Same comparison (Gaussian μ 16, F 0.08, n = 1, 63 electrons, alpha 1.4 so
+β∥ = β⊥ / 1.4), Δ 0.30 to 0.64 in steps of 0.02. "Plateau" is Δ ≤ 0.44,
+where η⊥ is above half its peak; "edge" is the Δ where η⊥ falls to half
+its peak (interpolated).
+
+| β⊥ | Plateau max gap | Max gap anywhere | Peak η⊥ (full orbit against slow) | Edge shift in Δ |
+|---|---|---|---|---|
+| 0.15 | 0.0006 | 0.004 | +0.15 percent | 0.0003 |
+| 0.20 | 0.0016 | 0.012 | +0.45 percent | 0.0009 |
+| 0.30 | 0.0049 | 0.035 | +1.25 percent | 0.0028 |
+| 0.43 | 0.0108 | 0.083 | +2.8 percent | 0.0071 |
+
+- The gap grows about as β⊥² (peak: 0.15, 0.45, 1.25, 2.8 percent), so a
+  relativistic model has a scaling to reproduce, not only a size.
+- At the edge η⊥ falls about 12 per unit Δ, so an absolute 0.01 there would
+  pin the edge to 0.001 in Δ, finer than the numerics can be trusted to;
+  the edge is compared in Δ instead (0.002, under a third of the slow
+  model's 0.007 at MIT velocities).
+- The edge shift at MIT velocities, 0.007 in Δ, is about 0.07 percent in
+  field (ΔB/B = β⊥²/2 · ΔΔ): again far below the 0.9 percent MIT offset.
+- These became the revised M8 criteria (PROJECT.md, 2026-12-24).
+
