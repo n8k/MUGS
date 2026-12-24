@@ -214,6 +214,16 @@ def test_th1507u_efficiency_definitions():
         U["efficiency_interaction_ideal"], abs=0.01)
 
 
+def test_cpi_te28_7_cutoff_matches_design_radius():
+    """Erckmann 2007 Table II [@erckmann2007ecrh]: CPI 140.2 GHz tube, 19.26 mm.
+
+    Settles Thumm 2024's TE28,7 vs TE27,8 discrepancy for this tube.
+    """
+    radius = 19.26e-3
+    assert modes.cutoff_frequency(28, 7, radius) == pytest.approx(140.2e9, rel=0.003)
+    assert modes.cutoff_frequency(27, 8, radius) > 145e9
+
+
 def test_th1507u_cutoff_near_frequency():
     from mugs.reference import W7X_TH1507U as U
 
