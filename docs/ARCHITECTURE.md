@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; M8 modules (2026-12-23) draft, awaiting approval
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; M8 modules (2026-12-23) draft, awaiting approval
 
 ## Overview
 
@@ -178,8 +178,7 @@ orbit plots; mugs-web lists them under those plots.
   cavity wall as (z, R) points that replaces the tapered parameters (digitised
   or published profiles), and `velocity_spread`, the rms perpendicular velocity
   spread used by MUGS-3 (0 = cold beam, the default; MUGS-2 stays cold).
-  Coaxial insert inputs (proposed 2026-12-23 with chain 0.6.0, pending Nate's
-  approval): `insert_radius_m` (None = hollow, the default), `insert_ref_z_m`,
+  Coaxial insert inputs (2026-12-23, chain 0.6.0; approved 2026-12-24): `insert_radius_m` (None = hollow, the default), `insert_ref_z_m`,
   `insert_taper_start_m`, `insert_taper_deg`, `insert_rounding_m`,
   `insert_corrugation_depth_m`, `insert_groove_fraction`. With an insert the
   `cavity` stage solves through `coax` and `interaction.couple` takes the

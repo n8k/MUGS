@@ -52,8 +52,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         coaxial coupling factor and ohmic Q (Franck B.29, B.32), presets
         `fzk_coax_170_params` / `kit_demo_238_params` (`research/NOTES_COAX.md`).
         FZK cold 169.988 GHz / Q 1646; KIT 1.68 MW out against 1.9 MW
-        published. ARCHITECTURE Data line for the insert inputs: approval
-        pending (Nate).
+        published. ARCHITECTURE Data line for the insert inputs approved
+        2026-12-24.
   - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
         `coax` row; Rześnicki Eq. 3.44): the depression is an input for now.
   - [ ] The invented magnet cannot carry KIT's 50:1 compression (beam stage
