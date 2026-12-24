@@ -1,6 +1,6 @@
 [project]
 name = "mugs"
-version = "0.6.3"
+version = "0.6.4"
 description = "Mostly Unified Gyrotron Simulator - learning-first gyrotron subsystem chain"
 requires-python = ">=3.11"
 license = "MIT"
@@ -19,6 +19,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
+mugs = ["gyrotrons.toml"]
 mugs_web = ["templates/*.html"]
 
 [tool.pytest.ini_options]

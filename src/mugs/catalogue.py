@@ -37,7 +37,10 @@ from pathlib import Path
 from . import beam, converter, window
 from . import reference as _reference
 
-PATH = Path(__file__).resolve().parents[2] / "data" / "gyrotrons.toml"
+# The repository's file when running from a checkout; the copy the package build puts
+# next to this module otherwise (flake.nix copies data/gyrotrons.toml into src/mugs/).
+_REPO = Path(__file__).resolve().parents[2] / "data" / "gyrotrons.toml"
+PATH = _REPO if _REPO.exists() else Path(__file__).resolve().parent / "gyrotrons.toml"
 
 PUBLISHED, DERIVED, ASSUMED = "published", "derived", "assumed"
 
@@ -366,3 +369,21 @@ def complete_presets() -> list:
             continue
         out.append(tube_id)
     return out
+
+
+@lru_cache(maxsize=1)
+def _digests() -> dict:
+    out = {}
+    for t in complete_presets():
+        pr = preset(t)
+        out.setdefault(pr.params.digest(), (t, None))
+        for k, alt in pr.alternatives.items():
+            out.setdefault(alt.digest(), (t, k))
+    return out
+
+
+def tube_of(params) -> tuple:
+    """(tube id, reading) when ``params`` are a preset's inputs: reading None for
+    the preset itself, else the key of ``Preset.alternatives``; (None, None)
+    for any other inputs. Compared by digest (all inputs but the name)."""
+    return _digests().get(params.digest(), (None, None))

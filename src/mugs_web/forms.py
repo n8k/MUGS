@@ -231,16 +231,8 @@ def params_for(form: RunForm) -> GyrotronParams:
 
 
 def tube_of(p: GyrotronParams) -> tuple[str | None, str | None]:
-    """(tube id, reading) of a preset's inputs, reading None for the preset itself
-    or the key of ``Preset.alternatives``; (None, None) for any other inputs."""
-    d = p.digest()
-    for t, pr in presets().items():
-        if pr.params.digest() == d:
-            return t, None
-        for k, alt in pr.alternatives.items():
-            if alt.digest() == d:
-                return t, k
-    return None, None
+    """(tube id, reading) of a preset's inputs (``catalogue.tube_of``)."""
+    return catalogue.tube_of(p)
 
 
 def input_rows(pr: catalogue.Preset) -> list[dict]:

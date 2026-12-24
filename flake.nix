@@ -29,7 +29,7 @@
       # package or the image.
       pkgSrc = lib.fileset.toSource {
         root = ./.;
-        fileset = lib.fileset.unions [ ./pyproject.toml ./src ];
+        fileset = lib.fileset.unions [ ./pyproject.toml ./src ./data/gyrotrons.toml ];
       };
 
       libDeps = ps: with ps; [ numpy scipy matplotlib ];
@@ -53,13 +53,22 @@
         # Tests run in checks.tests against the whole repo (the bibliography test reads docs/).
         mugs = pkgs.python3Packages.buildPythonPackage {
           pname = "mugs";
-          version = "0.6.3";
+          version = "0.6.4";
           pyproject = true;
           src = pkgSrc;
           build-system = [ pkgs.python3Packages.setuptools ];
           dependencies = libDeps pkgs.python3Packages;
+          # The catalogue (R20) ships inside the package: the installed CLI and the web
+          # image have no repository to read data/gyrotrons.toml from.
+          postPatch = "cp data/gyrotrons.toml src/mugs/gyrotrons.toml";
           doCheck = false;
           pythonImportsCheck = [ "mugs" "mugs.chain" ];
+          # Fail the build, not the deploy, if the packaged catalogue cannot be read
+          # (postFixup: buildPythonPackage skips install checks when doCheck is false).
+          postFixup = ''
+            (cd "$(mktemp -d)" && PYTHONPATH="$out/${pkgs.python3.sitePackages}:$PYTHONPATH" \
+              ${pkgs.python3.interpreter} -c "from mugs import catalogue; print(len(catalogue.complete_presets()), 'presets from', catalogue.PATH)")
+          '';
         };
 
         # The web app: `mugs-web` serves on HOST:PORT; `mugs-web-health` is the container
