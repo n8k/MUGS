@@ -80,6 +80,19 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         power from `sweeps/catalogue_alpha_readings.toml` (6 records, about
         1 min on 4 cores). `mugs run --tube <id>`; sweep files take a
         catalogue id as `preset`. Check on testing after deploy (Nate).
+  - [x] R22 (2026-12-24, chain 0.6.4): `src/mugs/schematic.py` draws every
+        run's tube from its numbers: gun (diode or triode MIG), the
+        invented magnet's coils and B(z), the beam from emitter to collector,
+        the cavity (and coaxial insert and cold field) to scale with a 10 mm
+        bar, radial output (launcher, mirrors, side window) or axial output,
+        the collector, and the run's key values and stage losses. Gun type,
+        output coupling, internal mirrors and collector stages come from the
+        catalogue entry of a preset (new fields `output_coupling`,
+        `internal_mirrors`: W7-X radial with 3 mirrors; MIT and FZK 140 axial;
+        FZK 170 and EU 170 radial); otherwise "not given". First figure of
+        every run and record (full width on mugs-web). Tests: hollow
+        (W7-X), coaxial (KIT 238), axial (MIT), custom.
+        Not drawn yet: insert or beam offset and tilt (no catalogue entry has them).
   - [ ] Check (Nate): `mit-110-te22-6.alpha_spread` 0.025 is described in its
         note as the perpendicular velocity spread; the preset converts it as an
         alpha spread (0.0084 in v_perp). If it is v_perp, move it to

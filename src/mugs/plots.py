@@ -289,7 +289,10 @@ def to_svg(fig) -> str:
 
 
 def chain_svgs(res) -> dict:
-    out = {}
+    """Every figure of a run as an ``<svg>`` string; the tube schematic (R22) first."""
+    from .schematic import draw
+
+    out = {"schematic": to_svg(draw(res))}
     for name, fn in FIGURES.items():
         fig = fn(res)
         if fig is not None:

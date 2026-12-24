@@ -89,7 +89,7 @@ def test_run_w7x_html_and_json(client):
     r = client.get("/run?" + urlencode(W7X))
     assert r.status_code == 200, r.text[:500]
     assert "Comparison with the published W7-X values" in r.text
-    assert r.text.count("<svg") == 12
+    assert r.text.count("<svg") == 13 and 'class="schematic"' in r.text
     assert "Output and energy balance" in r.text
     assert "self-consistent field, MUGS-3" in r.text
     assert "independent check" in r.text

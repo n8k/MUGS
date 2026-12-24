@@ -181,7 +181,7 @@ def test_arrays_are_thinned(w7x_result):
 
 def test_svgs(w7x_result):
     svgs = chain_svgs(w7x_result)
-    assert set(svgs) == {"magnet", "beam", "alpha", "coupling", "cavity_profile", "cavity_field",
+    assert set(svgs) == {"schematic", "magnet", "beam", "alpha", "coupling", "cavity_profile", "cavity_field",
                          "efficiency", "start_currents", "selfconsistent_q",
                          "power_flow", "spent_beam", "window"}
     assert all(s.startswith("<svg") for s in svgs.values())
@@ -374,3 +374,40 @@ def test_coax_params_round_trip_through_a_record():
     q = params_from_toml(params_to_toml(p))
     assert q.physics() == p.physics() and q.digest() == p.digest()
     assert w7x_params().insert_radius_m is None
+
+
+@pytest.mark.parametrize("tube, expect, absent", [
+    ("th1507", ["TE28,8 (to scale)", "diode MIG", "3 internal mirrors", "26.3 kV"], ["insert"]),
+    ("kit-demo-238", ["coaxial", "insert 8.66 mm", "triode MIG", "output coupling not given"],
+     ["Not a catalogue preset"]),
+    ("mit-110-te22-6", ["axial output", "collector without depression"], ["insert"]),
+])
+def test_schematic_hollow_coaxial_axial(tube, expect, absent):
+    # R22 / M7 (3): drawn from numbers for a hollow and a coaxial tube; facts that
+    # are not chain inputs come from the catalogue. Cavity stage only: the
+    # drawing copes with the stages that did not run.
+    from mugs.chain import preset_params
+    from mugs.plots import to_svg
+    from mugs.schematic import draw
+
+    import re
+
+    res = run_chain(preset_params(tube), stages=("cavity",))
+    svg = " ".join(re.findall(r">([^<>]+)</text>", to_svg(draw(res))))   # wrapped lines joined
+    for text in expect + ["not to scale", "10 mm (cavity)"]:
+        assert text in svg, text
+    for text in absent:
+        assert text not in svg, text
+
+
+def test_schematic_of_custom_parameters_says_what_is_not_given():
+    from dataclasses import replace
+
+    from mugs.plots import to_svg
+    from mugs.schematic import draw
+
+    import re
+
+    svg = to_svg(draw(run_chain(replace(w7x_params(), alpha=1.2), stages=("cavity",))))
+    svg = " ".join(re.findall(r">([^<>]+)</text>", svg))
+    assert "Not a catalogue preset" in svg and "gun type not given" in svg

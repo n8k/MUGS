@@ -1,6 +1,6 @@
 [project]
 name = "mugs"
-version = "0.6.3"
+version = "0.6.4"
 description = "Mostly Unified Gyrotron Simulator - learning-first gyrotron subsystem chain"
 requires-python = ">=3.11"
 license = "MIT"

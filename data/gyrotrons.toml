@@ -110,6 +110,8 @@ pulse_length_measured_max_s = "longest measured pulse [s] (power and efficiency 
 # --- output coupling, window, collector ---
 gaussian_content = "fraction of output power in the Gaussian mode"
 stray_fraction = "stray radiation inside the tube, fraction of power"
+output_coupling = "'radial' (launcher and internal mirrors to a side window) or 'axial' (the cavity mode through the collector to an end window)"
+internal_mirrors = "number of mirrors inside the tube after the launcher (radial output)"
 window_material = "output window material"
 window_diameter_m = "window disc diameter [m]"
 window_thickness_m = "window disc thickness [m]"
@@ -177,7 +179,11 @@ pulse_length_measured_max_s = 1800
 
 body_voltage_v = 26.3e3
 
+output_coupling = "radial"
+internal_mirrors = 3
 [th1507.cite]
+output_coupling = "w7x_longpulse_osti"
+internal_mirrors = "w7x_longpulse_osti"
 "*" = "dammertz_w7x_kit"
 accelerating_voltage_v = "dammertz_progress"
 voltage_depression_v = "gantenbein_w7x_iaea"
@@ -193,6 +199,7 @@ efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
 pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
 
 [th1507.notes]
+internal_mirrors = "rippled-wall launcher and three mirrors (docs/MODEL.md, Q.O. converter)"
 body_voltage_v = "the prototype's depression at 970 kW, 41 A, 44 percent, 11.7 s (dammertz_w7x_kit); the Maquette record used 25 kV, and up to 33 kV costs no power (reference.W7X_140GHZ)"
 status = "polei2026lowfield: TH1507 SN001 (W7-X C1) detuned to 100.9 GHz for X2 start-up at 1.8 T: about 100 kW near the window (launcher optimised for 140 GHz only), 20 ms before the mode is lost, duty 1:250; the window reflects about 10.5 percent at 101 GHz (resonant at 140 and 105 GHz; MUGS W1 gives 10.7 percent for the 1.80 mm disc)"
 frequency_hz = "140.3 GHz short pulse (cold cavity); 139.8 GHz long pulse after thermal expansion (erckmann2007ecrh: typically 200 MHz down-chirp in the first seconds)"
@@ -433,10 +440,12 @@ has_gun_geometry = true
 has_start_currents = true
 has_startup = true
 
+output_coupling = "radial"
 [eu170-1995.cite]
 "*" = "iatrou1995iterfeasibility"
 
 [eu170-1995.notes]
+output_coupling = "launcher and mirrors to a side window (gaussian_content note); mirror count not recorded here"
 cathode_field_v_per_m = "5.1 kV/cm at alpha 1.5 (Table 2)"
 cathode_cavity_distance_m = "cathode at z = 30 mm, cavity at z = 395 mm (Fig. 1)"
 cavity_uptaper_nonlinear = "Fig. 8 shows the linear uptaper used in the simulations"
@@ -497,10 +506,13 @@ insert_taper_start_m = 0.0
 insert_groove_depth_m = 0.5e-3
 insert_groove_fraction = 0.6
 
+output_coupling = "axial"
+internal_mirrors = 0
 [fzk-coax-140.cite]
 "*" = "kern1996coaxial"
 
 [fzk-coax-140.notes]
+output_coupling = "phase 1 (1995-96) axial output; quasi-optical output planned for phase 2 (status)"
 insert_groove_depth_m = "Kern's simulation model: impedance corrugation d = 0.5 mm, l/s = 0.6 (insert_groove_fraction), 8.13 mm at the start of the flat section (z = 20 mm), 1 degree over the whole model. The built rod: 72 slots 0.4 mm wide, 0.48 mm deep (Fig. 7.3)"
 frequency_hz = "design operating point, non-stationary multimode simulation (Kern Table 7.2, middle column): 87 kV, 50 A, alpha 1.27, 5.62 T; stationary design was 88.4 kV, 44 A, alpha 1.4"
 accelerating_voltage_v = "Kern calls it beam voltage U_B; power supply 100 kV, 30 A CW, more current only from capacitors; tests limited to 87 kV"
@@ -760,6 +772,7 @@ insert_corrugations = 75
 insert_groove_width_m = 0.35e-3
 insert_groove_depth_m = 0.44e-3
 
+output_coupling = "radial"
 [fzk-coax-170.cite]
 "*" = "rzesnicki2007fzka7299"
 power_measured_max_w = "thummStateoftheArtHighPowerGyroDevices2024; rzesnicki2010record"
@@ -768,6 +781,7 @@ efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
 pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
 
 [fzk-coax-170.notes]
+output_coupling = "quasi-optical launcher and mirrors (Ch. 5-6); the mirror count is not recorded here"
 collector_stages = "none in the 2007 tests (rzesnicki2007fzka7299); the later EGYC/KIT tests in Thumm 2024 Table 5 used a single-stage depressed collector"
 output_power_w = "1.5 MW target at FZK (magnet limited to about 6.72 T); the ITER tube: 2 MW CW, 90 kV, 6.87 T, at least 45 percent with a depressed collector"
 pulse_length_s = "under 10 ms"
@@ -1348,6 +1362,7 @@ has_start_currents = true
 
 cavity_profile_table = "ANDERSON_2004_FIG2"
 
+output_coupling = "axial"
 [mit-110-te22-6.cite]
 "*" = "anderson2004psfc"
 cavity_length_m = "choi2006v2005"
@@ -1359,6 +1374,7 @@ compression = "anderson2002gun"
 alpha_spread = "anderson2004psfc; anderson2002gun"
 
 [mit-110-te22-6.notes]
+output_coupling = "short-pulse axial-output experiment, no internal converter (general note)"
 cavity_profile_table = "Fig. 2 digitised every 1 mm (read-off radius 19.806 mm); the preset scales it to 19.80 mm"
 cavity_uptaper_deg = "the V-2003 cavity (choi2006v2005): linear 1.2 deg uptaper, 1.8 cm straight section, 2.5 deg downtaper, then a non-linear uptaper (CASCADE). Replaced by the lower-loss V-2005 cavity, mit-110-te22-6-v2005"
 general = "Anderson et al., PSFC/JA-04-8 (2004): short-pulse axial-output experiment, diode MIG, no depressed collector, no internal converter. First internal-converter tests (anderson2005phd, ch. 6): only 460 kW in TE22,6, mirrors misaligned. The 2010 internal-converter configuration (tax2010imc): dimpled launcher from a 20.96 mm radius, 164 mm, 0.35 deg, and four smooth mirrors to a side window; Gaussian content 95.3 percent cold, 96.3 percent hot at 98 kV, 43 A, 1.2 MW (the 96 kV / 40 A point being at the edge of stable operation). The later dual-frequency rebuild with a new cavity is mit-dual-110-124 (Tax 2013). Thumm's tables (thummStateoftheArtHighPowerGyroDevices2024, Table 7) list step tuning with a plane window: 107.1 GHz TE21,6 1.1 MW, 113.0 GHz TE23,6 1.1 MW, 124.5 GHz TE24,7 1.0 MW"
@@ -1416,10 +1432,12 @@ has_start_currents = true
 
 cavity_profile_table = "CHOI_2006_FIG2"
 
+output_coupling = "axial"
 [mit-110-te22-6-v2005.cite]
 "*" = "choi2006v2005"
 
 [mit-110-te22-6-v2005.notes]
+output_coupling = "same gun, magnet and axial output as mit-110-te22-6 (research/NOTES_CHOI_2006.md)"
 cavity_profile_table = "Fig. 2 digitised every 1 mm (read-off radius 19.794 mm); the preset scales it to 19.80 mm"
 general = "Same tube, gun and magnet as mit-110-te22-6 with only the cavity changed (V-2003 to V-2005), so the measured difference is the cavity's: 1.43 MW at 37 percent (V-2003) against 1.67 MW at 42 percent. Choi attributes it to mode competition: the counter-rotating TE19,7 took the high-efficiency region in V-2003 (mode maps Figs. 5-6, start-up analysis Fig. 10), not to the cavity's own efficiency, which MAGY puts about equal for both"
 power_measured_max_w = "at 97 kV, 41 A, probe alpha 1.35, about 4.37 T; plus or minus 5 percent absolute. Other modes measured: TE24,5 1.51 MW (39 percent), TE20,7 1.33 MW"

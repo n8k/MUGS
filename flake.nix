@@ -53,7 +53,7 @@
         # Tests run in checks.tests against the whole repo (the bibliography test reads docs/).
         mugs = pkgs.python3Packages.buildPythonPackage {
           pname = "mugs";
-          version = "0.6.3";
+          version = "0.6.4";
           pyproject = true;
           src = pkgSrc;
           build-system = [ pkgs.python3Packages.setuptools ];

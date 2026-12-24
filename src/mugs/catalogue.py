@@ -366,3 +366,21 @@ def complete_presets() -> list:
             continue
         out.append(tube_id)
     return out
+
+
+@lru_cache(maxsize=1)
+def _digests() -> dict:
+    out = {}
+    for t in complete_presets():
+        pr = preset(t)
+        out.setdefault(pr.params.digest(), (t, None))
+        for k, alt in pr.alternatives.items():
+            out.setdefault(alt.digest(), (t, k))
+    return out
+
+
+def tube_of(params) -> tuple:
+    """(tube id, reading) when ``params`` are a preset's inputs: reading None for
+    the preset itself, else the key of ``Preset.alternatives``; (None, None)
+    for any other inputs. Compared by digest (all inputs but the name)."""
+    return _digests().get(params.digest(), (None, None))

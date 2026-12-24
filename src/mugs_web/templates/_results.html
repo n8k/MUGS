@@ -8,6 +8,13 @@
 </div>
 {% endif %}
 
+{% if "schematic" in out.svgs %}
+<figure class="schematic">{{ out.svgs["schematic"] | safe }}
+  <figcaption class="muted">The tube drawn from this run's numbers (R22): generic shapes, not a
+  drawing of the real tube. Cavity, insert and beam radius to scale; elsewhere the axial scale is
+  compressed. Gun type, output coupling and collector stages come from the catalogue entry when the
+  run is a preset.</figcaption></figure>
+{% endif %}
 {% set s = out.scalars %}
 {% if "sc_converged" in s %}
 <h2>Operating point (self-consistent field, MUGS-3)</h2>
@@ -167,7 +174,7 @@ different tube; the rows are shown for orientation only.</p>
 
 <h2>Plots</h2>
 <div class="plots">
-  {% for name, svg in out.svgs.items() %}<figure>{{ svg | safe }}</figure>{% endfor %}
+  {% for name, svg in out.svgs.items() if name != "schematic" %}<figure>{{ svg | safe }}</figure>{% endfor %}
 </div>
 
 <h2>All outputs</h2>
