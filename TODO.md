@@ -72,10 +72,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         `insert_groove_fraction`; W7-X gains `body_voltage_v` 26.3 kV. Coaxial
         space-charge depression added to `beam.space_charge_depression`
         (Kern 1.6 kV: MUGS 1.64 kV). Results per preset: `research/NOTES_CATALOGUE.md`.
-  - [ ] R21: drop-down of `catalogue.complete_presets()` on mugs-web, the
-        inputs table (published / derived / assumed) and, where alpha's
-        convention is assumed, the other reading's output power. Also the
-        sweep CLI's `--preset` (still W7-X only).
+  - [x] R21 (2026-12-24): mugs-web drop-down of the eight presets
+        (`/?tube=<id>`), each preset's inputs table (published / derived /
+        assumed, source, what it affects), insert fields for coaxial tubes,
+        digitised walls carried through the form, the catalogue's published
+        results next to MUGS's on the run page, and the other alpha reading's
+        power from `sweeps/catalogue_alpha_readings.toml` (6 records, about
+        1 min on 4 cores). `mugs run --tube <id>`; sweep files take a
+        catalogue id as `preset`. Check on testing after deploy (Nate).
   - [ ] Check (Nate): `mit-110-te22-6.alpha_spread` 0.025 is described in its
         note as the perpendicular velocity spread; the preset converts it as an
         alpha spread (0.0084 in v_perp). If it is v_perp, move it to

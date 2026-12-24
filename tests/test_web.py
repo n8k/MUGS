@@ -13,7 +13,7 @@ from mugs_web.app import app  # noqa: E402
 from mugs_web.forms import RunForm, params_for, parse, preset_form  # noqa: E402
 from mugs_web.runner import Runner, RunTimeout  # noqa: E402
 
-W7X = preset_form("w7x").model_dump()
+W7X = {k: v for k, v in preset_form("w7x").model_dump().items() if v is not None}
 
 
 @pytest.fixture(scope="module")
@@ -28,7 +28,8 @@ def client():
 def test_preset_round_trip():
     assert RunForm.from_params(w7x_params()).to_params(name=w7x_params().name) == w7x_params()
     assert params_for(preset_form("w7x")).name == w7x_params().name
-    assert params_for(RunForm(**{**W7X, "alpha": 1.2})).name == "custom"
+    assert params_for(RunForm(**{**W7X, "alpha": 1.2})).name.startswith("custom, from W7-X")
+    assert params_for(RunForm(**{**W7X, "tube": None, "alpha": 1.2})).name == "custom"
 
 
 @pytest.mark.parametrize("field, value", [
@@ -121,3 +122,78 @@ def test_run_hint_uses_measured_runs(client):
     page = client.get("/").text
     assert "A run takes about" in page and "results of previous runs are cached" in page
     assert "on the Pi" not in page
+
+
+# ---- catalogue presets (R21) --------------------------------------------------------
+
+from mugs import catalogue  # noqa: E402
+from mugs_web.forms import presets, tube_of  # noqa: E402
+
+
+def _form(tube, **change):
+    v = {k: x for k, x in preset_form(tube).model_dump().items() if x is not None}
+    return {**v, **change}
+
+
+def test_every_preset_round_trips_through_the_form():
+    for tube, pr in presets().items():
+        for p in (pr.params, *pr.alternatives.values()):
+            form = RunForm.from_params(p, tube)
+            assert params_for(form) == p, tube
+            assert tube_of(p) == (tube, None if p is pr.params else "alpha_before_depression")
+
+
+def test_custom_run_keeps_the_tubes_hidden_inputs():
+    p = params_for(RunForm(**_form("fzk-coax-170", current_a=60.0)))
+    pr = catalogue.preset("fzk-coax-170")
+    assert p.name.startswith("custom, from FZK 170 GHz")
+    assert p.current_a == 60.0 and p.insert_radius_m == pr.params.insert_radius_m
+    assert p.insert_groove_fraction == pytest.approx(pr.params.insert_groove_fraction, abs=1e-6)
+    mit = params_for(RunForm(**_form("mit-110-te22-6-v2005", alpha=1.35)))
+    assert mit.cavity_profile_m == catalogue.preset("mit-110-te22-6-v2005").params.cavity_profile_m
+    assert tube_of(mit) == (None, None)
+
+
+def test_insert_fields_only_for_coaxial_tubes():
+    _, errors = parse({**W7X, "insert_radius_mm": 8.0})
+    assert "coaxial tube only" in errors[0][1]
+    coax = _form("kit-demo-238")
+    del coax["insert_taper_deg"]
+    _, errors = parse(coax)
+    assert "every insert field" in errors[0][1]
+    _, errors = parse(_form("kit-demo-238", insert_radius_mm=11.0))
+    assert "insert radius" in errors[0][1]
+    form, errors = parse({**W7X, "tube": "../../etc"})
+    assert form is None and "unknown tube" in errors[0][1]
+
+
+def test_index_lists_the_catalogue(client):
+    r = client.get("/")
+    assert r.text.count("<option") == len(presets()) == 8
+    assert 'selected>W7-X 140 GHz / 1 MW (TH1507)' in r.text
+    r = client.get("/?tube=fzk-coax-170")
+    assert 'name="insert_radius_mm"' in r.text and "assumed" in r.text
+    assert "B_cavity / 24" in r.text                # a derived input and its formula
+    r = client.get("/?tube=mit-110-te22-6")
+    assert "Digitised wall" in r.text and 'type="hidden" name="cavity_length_mm"' in r.text
+    assert client.get("/?tube=nonsense").text.count("selected>W7-X") == 1
+    assert client.get("/?preset=w7x").status_code == 200
+
+
+def test_preset_run_page_shows_published_values_and_the_other_reading(client, tmp_path,
+                                                                       monkeypatch):
+    from mugs import sweep
+
+    alt = catalogue.preset("mit-110-te22-6-v2005").alternatives["alpha_before_depression"]
+    sweep.run_point(alt, tmp_path, ("cavity", "interaction", "selfconsistent", "output"))
+    monkeypatch.setenv("MUGS_RESULTS_DIR", str(tmp_path))
+    client.app.state.records = None
+    try:
+        r = client.get("/run?" + urlencode(_form("mit-110-te22-6-v2005")))
+    finally:
+        client.app.state.records = None
+    assert r.status_code == 200
+    assert "Published values for this tube" in r.text and "837" in r.text
+    assert "Comparison with the published W7-X values" not in r.text
+    assert "Run that reading" in r.text and "the catalogue sweep gives" in r.text
+    assert f"/results/{alt.digest()}" in r.text

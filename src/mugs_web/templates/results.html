@@ -16,11 +16,11 @@
 <p>No records yet.</p>
 {% endif %}
 {% for g in groups %}
-  <h3>{% if g.name %}{{ g.name }} <span class="muted" style="font-weight:400">({{ g.records|length }} points over {{ g.axes|join(", ") }})</span>{% else %}Single runs{% endif %}</h3>
+  <h3>{% if g.name %}{{ g.name }} <span class="muted" style="font-weight:400">({{ g.records|length }} points{% if g.axes %} over {{ g.axes|join(", ") }}{% endif %})</span>{% else %}Single runs{% endif %}</h3>
   <table>
     <thead><tr>
       <th>Record</th>
-      {% if g.name %}{% for a in g.axes %}<th>{{ a }}</th>{% endfor %}{% else %}<th>Name</th><th>Created</th>{% endif %}
+      {% if g.name and g.axes %}{% for a in g.axes %}<th>{{ a }}</th>{% endfor %}{% elif g.name %}<th>Name</th>{% else %}<th>Name</th><th>Created</th>{% endif %}
       {% for key, head, fmt, scale in g.columns %}<th class="num">{{ head }}</th>{% endfor %}
       <th>Chain</th>
     </tr></thead>
@@ -28,7 +28,8 @@
     {% for r in g.records %}
       <tr>
         <td><a href="/results/{{ r.id }}"><code>{{ r.id[:8] }}</code></a>{% if r.outputs.errors %} <span class="kind kind-depends">errors</span>{% endif %}</td>
-        {% if g.name %}{% for a in g.axes %}<td class="num">{{ r.params|attr(a) }}</td>{% endfor %}
+        {% if g.name and g.axes %}{% for a in g.axes %}<td class="num">{{ r.params|attr(a) }}</td>{% endfor %}
+        {% elif g.name %}<td>{{ r.params.name }}</td>
         {% else %}<td>{{ r.params.name }}</td><td class="muted">{{ r.outputs.created }}</td>{% endif %}
         {% for key, head, fmt, scale in g.columns %}
           {% set v = r.scalars.get(key) %}

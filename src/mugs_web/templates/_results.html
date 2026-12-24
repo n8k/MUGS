@@ -1,5 +1,6 @@
 {# Results of one chain run: `out` (scalars, comparison, svgs, timings, errors),
-   `p` (the physical parameters), `is_w7x`. Shared by live runs and records. #}
+   `p` (the physical parameters), `is_w7x`, `tube` (a catalogue id or none:
+   the W7-X comparison is left out for the other tubes). Shared by live runs and records. #}
 {% if out.errors %}
 <div class="errors" role="alert">
   <b>Some stages did not finish:</b>
@@ -135,6 +136,7 @@
 </p>
 {% endif %}
 
+{% if not (tube and tube != "th1507") %}
 <h2>Comparison with the published W7-X values</h2>
 {% if not is_w7x %}
 <p class="muted">These parameters are not the W7-X preset, so the published column describes a
@@ -160,6 +162,8 @@ different tube; the rows are shown for orientation only.</p>
   <b>Depends on modelled geometry</b>: the paper leaves part of the input unspecified, so the match
   supports one reading of it. Sources: <code>src/mugs/reference.py</code>.
 </p>
+
+{% endif %}
 
 <h2>Plots</h2>
 <div class="plots">

@@ -142,7 +142,17 @@ chain (MODEL.md §1.5):
   (input validation with bounds), jinja2 (HTML templates), matplotlib (SVG).
   No JavaScript framework; plain HTML forms.
 - Interfaces exposed:
-  - `GET /` form + presets; `GET /run?…` run chain, return HTML page (query
+  - `GET /?tube=<id>` form filled with a catalogue preset, a drop-down of
+    every complete entry (grouped measured / mixed / design) and the table of
+    its inputs with kind, source and what each affects (R21, 2026-12-24;
+    `?preset=w7x` still works). The form carries `tube`: the tube supplies
+    what the form cannot show (a digitised wall), a coaxial tube adds the
+    insert fields, and changed numbers make a custom run "from" that tube. A
+    preset's run page shows the catalogue's published results next to
+    MUGS's and, where alpha's convention is assumed, the other reading's
+    power from the `catalogue = "alternatives"` sweep's record (with a link
+    to run it live)
+  - `GET /run?…` run chain, return HTML page (query
     parameters, not `POST`: a run is a read-only computation, its URL can be
     shared, and no form-body parser is needed)
   - `GET /results`, `GET /results/{id}` precomputed records (M5)

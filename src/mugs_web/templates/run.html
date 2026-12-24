@@ -2,12 +2,46 @@
 {% block title %}Result {{ out.digest }}{% endblock %}
 {% block body %}
 <p>
-  {% if is_w7x %}<b>{{ w7x_name }}</b> preset.{% else %}<b>Custom parameters</b>.{% endif %}
+  {% if named_tube and not reading %}<b>{{ p.name }}</b> preset.
+  {%- elif reading %}<b>{{ preset.label }}</b> with the pitch factor read <b>before</b> the space-charge
+  depression (α = {{ "%.3f"|format(p.alpha) }} in the cavity).
+  {%- elif tube %}<b>Custom parameters</b> from {{ preset.label }}.
+  {%- else %}<b>Custom parameters</b>.{% endif %}
   Run <code>{{ out.digest }}</code> in {{ "%.1f"|format(out.seconds) }} s{% if out.cached %} (cached){% endif %}.
   <a href="{{ api_url }}">JSON</a>
 </p>
+{% if other %}
+<p class="note">
+  {% if other.back %}
+  <a href="{{ other.url }}">Back to the preset's reading</a> (α as the cavity value after depression).
+  {% else %}
+  The source does not say whether α = {{ preset.params.alpha }} is the cavity value after the space-charge
+  depression; this run assumes it is (R20). Read as the value before it, α would be
+  {{ "%.3f"|format(other.alpha) }} in the cavity{% if other.power_w %}: the catalogue sweep gives
+  <b>{{ "%.2f"|format(other.power_w / 1e6) }} MW</b> output at the branch maximum
+  ({{ "%.2f"|format(other.power_rf_w / 1e6) }} MW generated, η<sub>el</sub> {{ "%.3f"|format(other.eta_el) }};
+  <a href="{{ other.record }}">record</a>){% endif %}.
+  <a href="{{ other.url }}">Run that reading</a>.
+  {% endif %}
+</p>
+{% endif %}
+{% if published %}
+<h2>Published values for this tube</h2>
+<table>
+  <thead><tr><th>Quantity</th><th>MUGS</th><th>Published</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for r in published %}
+    <tr><td>{{ r.quantity }}</td><td class="num">{{ r.mugs }}</td><td class="num">{{ r.published }}</td>
+      <td>{{ r.source }}{% if r.note %}<br><span class="muted">{{ r.note }}</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">From <code>data/gyrotrons.toml</code>. Published values may be measured, design or
+  multimode calculations: see each note. MUGS is single-mode and steady-state.</p>
+{% endif %}
 {% include "_results.html" %}
 
 <h2>Run again</h2>
+{% set open_inputs = False %}{% include "_preset.html" %}
 {% include "_form.html" %}
 {% endblock %}

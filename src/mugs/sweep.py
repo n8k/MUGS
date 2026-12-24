@@ -13,6 +13,14 @@ A sweep file is TOML::
     b_cavity_t = { start = 5.50, stop = 5.80, num = 7 }
     current_a = [30.0, 40.0, 50.0]
 
+A file with ``catalogue = "presets"`` and no axes runs instead every complete
+catalogue preset (``catalogue.preset``, R20); ``catalogue = "alternatives"``
+runs their other pitch-factor readings, which mugs-web shows next to a
+preset's live run (R21). A record belongs to one sweep, so a point that
+another sweep also has (the W7-X preset is a point of the W7-X field and
+current sweep) is listed under whichever ran first.
+``preset`` may also name a catalogue entry by id.
+
 Points run in parallel processes (``jobs``). A point whose record already
 exists (same inputs, same chain version) is skipped unless ``force``, so an
 interrupted sweep resumes where it stopped. ``prune_sweep`` removes the records
@@ -47,8 +55,11 @@ class Sweep:
     base: GyrotronParams
     axes: dict          # param name -> list of values, in file order
     stages: tuple = STAGES
+    fixed: tuple = ()   # the points themselves, when the sweep has no axes
 
     def points(self) -> list[GyrotronParams]:
+        if self.fixed:
+            return list(self.fixed)
         names = list(self.axes)
         return [params_from_dict(dict(zip(names, combo, strict=True)), self.base)
                 for combo in itertools.product(*(self.axes[n] for n in names))]
@@ -74,22 +85,43 @@ def _axis(name, spec):
 
 def load_sweep(path) -> Sweep:
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
-    extra = set(data) - {"name", "preset", "stages", "params", "axes"}
+    extra = set(data) - {"name", "preset", "stages", "params", "axes", "catalogue"}
     if extra:
         raise ValueError(f"unknown sweep key(s): {', '.join(sorted(extra))}")
-    if "name" not in data or "axes" not in data or not data["axes"]:
-        raise ValueError("a sweep needs a name and at least one axis")
-    preset = data.get("preset", "w7x")
-    if preset not in PRESETS:
-        raise ValueError(f"unknown preset {preset!r} (known: {', '.join(PRESETS)})")
-    base = params_from_dict(data.get("params", {}), PRESETS[preset]())
-    base = replace(base, name=str(data["name"]))
-    axes = {k: _axis(k, v) for k, v in data["axes"].items()}
-    params_from_dict({k: v[0] for k, v in axes.items()}, base)   # names and types valid
     stages = tuple(data.get("stages", STAGES))
     if unknown := set(stages) - set(STAGES):
         raise ValueError(f"unknown stage(s): {', '.join(sorted(unknown))}")
-    sweep = Sweep(str(data["name"]), base, axes, tuple(s for s in STAGES if s in stages))
+    stages = tuple(s for s in STAGES if s in stages)
+    if "catalogue" in data:
+        if "name" not in data or set(data) & {"axes", "preset", "params"}:
+            raise ValueError("a catalogue sweep has a name (and stages) only")
+        if data["catalogue"] not in ("presets", "alternatives"):
+            raise ValueError('catalogue = "presets" or "alternatives"')
+        from .catalogue import complete_presets, preset
+
+        fixed = []
+        for t in complete_presets():
+            pr = preset(t)
+            fixed += ([pr.params] if data["catalogue"] == "presets"
+                      else list(pr.alternatives.values()))
+        return Sweep(str(data["name"]), fixed[0], {}, stages, tuple(fixed))
+    if "name" not in data or "axes" not in data or not data["axes"]:
+        raise ValueError("a sweep needs a name and at least one axis")
+    preset_id = data.get("preset", "w7x")
+    if preset_id in PRESETS:
+        base = PRESETS[preset_id]()
+    else:
+        from .catalogue import complete_presets, preset
+
+        if preset_id not in complete_presets():
+            raise ValueError(f"unknown preset {preset_id!r} (known: w7x and the catalogue's "
+                             f"{', '.join(complete_presets())})")
+        base = preset(preset_id).params
+    base = params_from_dict(data.get("params", {}), base)
+    base = replace(base, name=str(data["name"]))
+    axes = {k: _axis(k, v) for k, v in data["axes"].items()}
+    params_from_dict({k: v[0] for k, v in axes.items()}, base)   # names and types valid
+    sweep = Sweep(str(data["name"]), base, axes, stages)
     n = int(np.prod([len(v) for v in axes.values()]))
     if n > MAX_POINTS:
         raise ValueError(f"{n} points; the limit is {MAX_POINTS}")
