@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # PROJECT.md M7 (2): every complete catalogue entry today
 PRESETS = {"th1507", "eu170-1995", "kit-demo-236", "mit-110-te22-6", "mit-110-te22-6-v2005",
-           "fzk-coax-140", "fzk-coax-170", "kit-demo-238"}
+           "fzk-coax-140", "fzk-coax-170", "ted-coax-170-2mw", "kit-demo-238"}
 PARAMS = {f.name for f in fields(GyrotronParams)} - {"name"}
 TAPER = {"cavity_length_m", "downtaper_deg", "downtaper_length_m", "uptaper_deg",
          "uptaper_length_m", "rounding_in_m", "rounding_out_m"}

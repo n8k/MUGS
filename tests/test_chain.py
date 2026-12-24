@@ -315,6 +315,23 @@ def test_m6_tolerance_at_the_w7x_branch_maximum():
     assert 0.45 <= s["out_best_eta_total"] <= 0.50
 
 
+def test_ted_coax_170_2mw_through_the_chain():
+    """Piosczyk 2006 [@piosczyk2006fec] Table I: the 2 MW industrial prototype,
+    same cavity as fzk-coax-170, at 90 kV, 75 A, alpha 1.3, 6.87 T; 2 MW out,
+    above 45 percent total with about 35 kV collector voltage. MUGS (chain
+    0.6.4): 1.85 MW generated, 1.76 MW out, 42.6 percent total at 6.87 T; the
+    branch peaks at 6.795 T (2.86 MW generated)."""
+    from mugs.chain import preset_params
+
+    r = run_chain(preset_params("ted-coax-170-2mw"))
+    s = r.scalars
+    assert r.errors == {}
+    assert s["out_power_w"] == pytest.approx(2.0e6, rel=0.15)
+    assert 0.40 < s["out_eta_total"] < 0.50
+    assert 6.77 < s["sc_best_eta_el_b_t"] < 6.87
+    assert s["out_max_depression_v"] > 35e3     # 35 kV reflects no electron
+
+
 def test_fzk_coax_170_through_the_chain():
     # M7 R19 (1): the FZK 170 GHz coaxial pre-prototype. Cold TE34,19 against
     # Rzesnicki App. A.1 (170.024 GHz, Q 1662). At the entered 6.67 T and 80 kV

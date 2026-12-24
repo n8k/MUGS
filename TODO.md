@@ -64,7 +64,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         input published / derived / assumed with its source and what it
         affects, refuses incomplete entries (`Incomplete.missing`), and gives
         the other pitch-factor reading in `Preset.alternatives`.
-        `complete_presets()` is exactly the eight tubes of M7 (2). The coaxial
+        `complete_presets()` is exactly the M7 (2) list (nine since `ted-coax-170-2mw`). The coaxial
         presets now come from the catalogue (FZK gun field from the R20
         compression 24 instead of W7-X's 23.46). New catalogue fields
         (ARCHITECTURE, approved 2026-12-24): `label`, `cavity_profile_table`,
@@ -72,7 +72,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         `insert_groove_fraction`; W7-X gains `body_voltage_v` 26.3 kV. Coaxial
         space-charge depression added to `beam.space_charge_depression`
         (Kern 1.6 kV: MUGS 1.64 kV). Results per preset: `research/NOTES_CATALOGUE.md`.
-  - [x] R21 (2026-12-24): mugs-web drop-down of the eight presets
+  - [x] R21 (2026-12-24): mugs-web drop-down of the eight presets (nine with
+        `ted-coax-170-2mw`, Piosczyk 2006)
         (`/?tube=<id>`), each preset's inputs table (published / derived /
         assumed, source, what it affects), insert fields for coaxial tubes,
         digitised walls carried through the form, the catalogue's published
@@ -324,7 +325,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       MUGS's formula (`qst-170-te31-8` notes).
 - [ ] **Wall-conductivity factor input** for ohmic Q (ideal copper today):
       published designs use 1.6–1.8 × ideal OFHC copper (250–350 C); QST's
-      TE31,8 power balance implies about 1.8 (kasugai2008steady, an inference). Changes the
+      TE31,8 power balance implies about 1.8 (kasugai2008steady, an inference); Piosczyk
+      2006 gives 1.7 kW/cm2 for rough Glidcop against 1 kW/cm2 for ideal copper
+      (`ted-coax-170-2mw`). Changes the
       W7-X loss split (cavity 1.3 → about 2.2 percent of generated power).
 
 ## Future capabilities (post-v1, PROJECT.md G7)
