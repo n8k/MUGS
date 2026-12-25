@@ -7,7 +7,8 @@ inputs (`preset(id)`), each marked **published** (citation key), **derived**
 (the formula, from published fields) or **assumed** (a stated default).
 `complete_presets()` lists the entries with everything at the cavity
 published; today exactly the nine of PROJECT.md M7 (2). Chain 0.6.3,
-2026-12-24 (ted-coax-170-2mw: chain 0.6.4).
+2026-12-24 (ted-coax-170-2mw: chain 0.6.4; re-run with chain 0.8.1 and its
+published wall loss factor 1.7, 2026-12-25).
 
 ## Rules
 
@@ -41,7 +42,7 @@ efficiency η_el, output power after converter and window P_out.
 | mit-110-te22-6-v2005 | 110.074 GHz, 833 | none at 4.3 T | 4.404 T, 1.682 MW, 0.464, 1.589 MW | 1.827 MW | 110.069 GHz, Q 837; MAGY 1.62 MW, measured 1.67 MW |
 | fzk-coax-140 | 139.954 GHz, 1648 | 1.520 MW, 0.356 | 5.590 T, 1.741 MW, 0.408, 1.654 MW | 1.776 MW | 139.96 GHz; single-mode 1.72 MW, 0.401; multimode at 5.62 T 1.67 MW, 0.380 |
 | fzk-coax-170 | 169.988 GHz, 1646 | none at 6.67 T (start current 96 A) | 6.694 T, 2.610 MW, 0.454, 2.479 MW | 2.751 MW | 170.024 GHz, Q 1662; Rześnicki Fig. 3.15b about 2.6 MW at 6.716 T |
-| ted-coax-170-2mw | 169.988 GHz, 1646 | 1.854 MW, 0.275; 1.758 MW out, 42.6 percent total at 35 kV | 6.795 T, 2.860 MW, 0.437, 2.716 MW | 2.968 MW | 2 MW out, above 45 percent total (design, Piosczyk 2006) |
+| ted-coax-170-2mw | 169.988 GHz, 1646 | 1.874 MW, 0.287; 1.760 MW out, 42.7 percent total at 35 kV; wall 43.9 kW | 6.797 T, 2.852 MW, 0.436, 2.685 MW | 2.965 MW | 2 MW out, above 45 percent total (design, Piosczyk 2006) |
 | kit-demo-238 | 237.430 GHz, 2837 | 1.797 MW, 0.303 | 9.531 T, 2.233 MW, 0.377, 2.117 MW | (convention stated) | 1.9 MW, η_el 0.33 (multimode) |
 
 - Every published input is the catalogue's; W7-X's preset is identical to
@@ -61,6 +62,13 @@ efficiency η_el, output power after converter and window P_out.
   the output exceeds the design (as for the pre-prototype, whose best field is
   above its entered one). No measured 2 MW result for this tube is in the
   catalogue yet.
+  **Wall loss (2026-12-25, chain 0.8.1):** Piosczyk 2006 gives 1.7 kW/cm2 peak
+  for Glidcop with roughness against 1 kW/cm2 for ideal copper, so the preset
+  carries `wall_loss_factor` 1.7, the first published one. At the design field
+  MUGS puts 43.9 kW into the wall with 1.874 MW generated (ideal copper:
+  25.9 kW); the paper's 45 kW is at the 2 MW design point (about 2.1 MW
+  generated), so MUGS is within about 10 percent, and ideal copper would be
+  about 40 percent low. Output at the branch maximum 2.716 to 2.685 MW.
 - **MIT spread (2026-12-24):** Anderson's 2.5 percent is
   delta v_perp / v_perp (anderson2004psfc p. 4), now `beta_perp_spread_rms`
   (it was filed as an alpha spread, 0.0085 in v_perp). Its row above is

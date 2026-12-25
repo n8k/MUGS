@@ -612,7 +612,12 @@ In long pulses ionised residual gas partly neutralises this space charge:
 the TH1507U design assumes about **70 percent neutralisation**, which is why
 it needs 82 kV of accelerating voltage for 80 keV electrons in the cavity
 [@avramidis_towards15mw]. Neutralisation is a slow (seconds) effect and part
-of the drift loop (§3.2e).
+of the drift loop (§3.2e). **In the chain** (2026-12-25, chain 0.8.1) it is a
+steady input, `neutralisation` (fraction of the depression removed, default 0
+= a short pulse): `depression_v` and `alpha` describe the unneutralised beam,
+the cavity energy rises by the neutralised part and α falls at constant p⊥
+(`beam.neutralise`, [@kalaria2017phd] Sec. 4.2.1). The magnet, beam and orbit
+stages keep the unneutralised α (the gun optics).
 
 **(d) Parasitic oscillations [std, N].** In the compression zone the beam can
 resonate with modes of the tunnel waveguide near their cutoff, at frequencies
@@ -834,7 +839,12 @@ than ideal room-temperature copper. KIT's design practice is a **correction
 factor of 1.8** on the ideal-copper ohmic losses, and a design limit of
 **about 2 kW/cm²** peak wall loading; the TH1507U cavity reaches 61 kW and
 2.2 kW/cm² at 1.83 MW [@avramidis_towards15mw]. The right column above uses
-that factor (an earlier draft assumed "σ halved", about × 1.4).
+that factor (an earlier draft assumed "σ halved", about × 1.4). **In the
+chain** (2026-12-25, chain 0.8.1) the factor is an input, `wall_loss_factor`
+(surface resistance against ideal copper, default 1 = ideal, the M6 inputs):
+every ohmic Q (MUGS-2, MUGS-3, coaxial) uses σ = σ_Cu / factor², so the ohmic
+Q falls by the factor. Real hot copper is about 1.6–1.8
+(research/NOTES_M6_RELATIVISTIC.md).
 
 The gap between the rough 4π(L/λ)² estimate (≈ 580) and the published cold
 Q (855) is why the profile equation has to be solved: the tapers matter. The
@@ -1075,7 +1085,8 @@ Open questions:
 - Is the W7-X "frequency 140 GHz" in `reference.py` the cold, short-pulse
   (140.3 GHz) or long-pulse (139.8 GHz) value? Record all three.
 - Copper conductivity at operating temperature and surface roughness factor
-  for Q_ohm.
+  for Q_ohm: now an input (`wall_loss_factor`); the value per tube is open
+  (KIT practice 1.8).
 - Whether MUGS-3 needs the rotating-frame or particle-less electron methods
   (§3.8 P5), or whether a plain integrator is fast enough in Python.
 

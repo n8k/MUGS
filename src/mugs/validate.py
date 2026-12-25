@@ -176,14 +176,10 @@ def neutralised(p, fraction):
     transverse momentum (adiabatic invariant), so α falls ([@kalaria2017phd]
     Sec. 4.2.1: β⊥ = γ0 β⊥0 / γ_eff).
     """
-    from .beam import split_momentum, momentum_from_kinetic
-    import numpy as np
+    from .beam import neutralise
 
-    t_old = p.voltage_v - p.depression_v
-    t_new = p.voltage_v - (1 - fraction) * p.depression_v
-    p_perp, _ = split_momentum(t_old, p.alpha)
-    p_par = np.sqrt(momentum_from_kinetic(t_new) ** 2 - p_perp ** 2)
-    return replace(p, depression_v=(1 - fraction) * p.depression_v, alpha=float(p_perp / p_par))
+    dep, alpha = neutralise(p.voltage_v, p.depression_v, p.alpha, fraction)
+    return replace(p, depression_v=dep, alpha=alpha)
 
 
 def reference_points():

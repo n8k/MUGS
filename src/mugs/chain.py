@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.8.0"
+__version__ = "0.8.1"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -96,6 +96,10 @@ class GyrotronParams:
     voltage_v: float = 81e3
     current_a: float = 40.0
     depression_v: float = 5.7e3   # space-charge depression in the cavity
+    # fraction of that depression removed by ions in long pulses (0 = none, a short
+    # pulse); depression_v and alpha describe the unneutralised beam, and the
+    # cavity's alpha falls at constant p_perp (beam.neutralise)
+    neutralisation: float = 0.0
     alpha: float = 1.3
     beam_radius_m: float = 10.1e-3
     velocity_spread: float = 0.0  # rms perpendicular velocity spread δv⊥/v⊥ (MUGS-3 only)
@@ -117,6 +121,9 @@ class GyrotronParams:
     uptaper_length_m: float = 15.0e-3
     rounding_in_m: float = 4e-3
     rounding_out_m: float = 6e-3
+    # wall loss: surface resistance relative to ideal room-temperature copper
+    # (1 = ideal; real hot copper 1.6-1.8); the ohmic Q falls by this factor
+    wall_loss_factor: float = 1.0
     # cavity wall from points ((z, R) pairs in metres, z increasing); when set it
     # replaces the tapered profile above, which is then not used
     cavity_profile_m: tuple | None = None
@@ -260,6 +267,15 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
     res = ChainResult(params=p)
     s, a = res.scalars, res.arrays
     z_gun = -p.cathode_cavity_distance_m
+    # long-pulse neutralisation (beam.neutralise) and the wall's surface resistance;
+    # both default to the M6 inputs (none, ideal copper)
+    dep_cavity, alpha_cavity = beam.neutralise(p.voltage_v, p.depression_v, p.alpha,
+                                               p.neutralisation)
+    if not p.wall_loss_factor > 0:
+        raise ValueError(f"wall_loss_factor {p.wall_loss_factor} must be positive")
+    conductivity = cavity.COPPER_CONDUCTIVITY / p.wall_loss_factor**2
+    if p.neutralisation:
+        s["cavity_depression_v"], s["cavity_alpha"] = dep_cavity, alpha_cavity
 
     def timed(name, fn):
         t0 = time.perf_counter()
@@ -375,13 +391,14 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         )
 
     def interaction_beam():
-        return interaction.Beam(p.voltage_v - p.depression_v, p.alpha, p.beam_radius_m,
+        return interaction.Beam(p.voltage_v - dep_cavity, alpha_cavity, p.beam_radius_m,
                                 p.current_a)
 
     def run_interaction():
         bm = interaction_beam()
-        co = interaction.couple(bm, state["mode"], rotation="co")
-        counter = interaction.couple(bm, state["mode"], rotation="counter")
+        co = interaction.couple(bm, state["mode"], rotation="co", conductivity=conductivity)
+        counter = interaction.couple(bm, state["mode"], rotation="counter",
+                                     conductivity=conductivity)
         b = np.linspace(co.b_field(DELTA_RANGE[1]), co.b_field(DELTA_RANGE[0]), N_FIELD)
         b_ist = np.linspace(b[0], b[-1], N_FIELD_START)   # start currents are cheap
         # One integrator call per quantity: each call costs ~1400 RK4 stages of
@@ -430,7 +447,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             if m < 0:
                 continue
             mode = neighbour_mode(state["profile"], state["mode"], m)
-            cp = interaction.couple(bm, mode, rotation="co")
+            cp = interaction.couple(bm, mode, rotation="co", conductivity=conductivity)
             ist = interaction.start_current_amps(cp, np.r_[b, p.b_cavity_t])
             key = f"TE{m},{p.mode_p}"
             a[f"comp_ist_{key}"] = ist[:-1]
@@ -439,7 +456,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
     def run_selfconsistent():
         bm, mode = state["beam"], state["mode"]
-        sc_kw = {**SC_KW, "electron_model": p.electron_model}
+        sc_kw = {**SC_KW, "electron_model": p.electron_model, "conductivity": conductivity}
         spread = dict(velocity_spread=p.velocity_spread, n_spread=SC_SPREAD_CLASSES,
                       distribution=p.spread_distribution)
         st, _ = selfconsistent.setup(bm, mode, **{**sc_kw, "n_electrons": SC_SPREAD_PHASES}, **spread) \
@@ -695,7 +712,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         s["out_balance_error"] = abs(sum(terms.values()) - p_beam) / p_beam
         # Kinetic-only booking at the cavity misses the beam's space-charge
         # potential energy, V_sc I (MODEL.md §0.7): reported, not a loss.
-        s["out_cavity_potential_w"] = p.depression_v * p.current_a
+        s["out_cavity_potential_w"] = dep_cavity * p.current_a
         s["out_power_rf_w"] = here.power_rf_w
         s["out_qo_in_w"] = here.power_diffracted_w
         s["out_gaussian_w"] = p.gaussian_content * p_out

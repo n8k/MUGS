@@ -66,6 +66,27 @@ def split_momentum(t_ev, alpha):
     return alpha * p_par, p_par
 
 
+def neutralise(voltage_v, depression_v, alpha, fraction):
+    """(depression, alpha) in the cavity after ions remove ``fraction`` of the
+    space-charge depression.
+
+    The electrons' energy in the cavity rises by fraction x depression; the gun
+    fixes their transverse momentum (adiabatic invariant, the field unchanged),
+    so the pitch factor falls ([@kalaria2017phd] Sec. 4.2.1: beta_perp =
+    gamma0 beta_perp0 / gamma_eff). ``depression_v`` and ``alpha`` describe the
+    unneutralised beam (a short pulse).
+    """
+    if not 0.0 <= fraction <= 1.0:
+        raise ValueError(f"neutralisation {fraction} is not a fraction in [0, 1]")
+    if fraction == 0.0:
+        return float(depression_v), float(alpha)
+    t_old = voltage_v - depression_v
+    t_new = voltage_v - (1.0 - fraction) * depression_v
+    p_perp, _ = split_momentum(t_old, alpha)
+    p_par = np.sqrt(momentum_from_kinetic(t_new) ** 2 - p_perp**2)
+    return float((1.0 - fraction) * depression_v), float(p_perp / p_par)
+
+
 def larmor_radius(b, t_ev, alpha):
     """Larmor radius r_L [m]."""
     p_perp, _ = split_momentum(t_ev, alpha)
