@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) approved 2026-12-24; web About page and numbered sources (2026-12-25) approved 2026-12-25
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) approved 2026-12-24; web About page and numbered sources (2026-12-25) approved 2026-12-25; loss inputs neutralisation and wall_loss_factor (2026-12-25) draft, awaiting approval
 
 ## Overview
 
@@ -203,6 +203,13 @@ prototype's collector depression that `w7x_params` already used).
   cavity wall as (z, R) points that replaces the tapered parameters (digitised
   or published profiles), and `velocity_spread`, the rms perpendicular velocity
   spread used by MUGS-3 (0 = cold beam, the default; MUGS-2 stays cold).
+  Two loss inputs (2026-12-25, chain 0.8.1): `neutralisation`, the fraction of
+  the space-charge depression removed by ions in long pulses (0 = none, the
+  default; the cavity's energy and α follow, `beam.neutralise`), and
+  `wall_loss_factor`, the wall's surface resistance against ideal copper
+  (1 = ideal, the default; every ohmic Q uses σ_Cu / factor²). Both are on
+  the mugs-web form; catalogue presets keep the defaults, marked assumed,
+  until a source gives a value.
   Coaxial insert inputs (2026-12-23, chain 0.6.0; approved 2026-12-24): `insert_radius_m` (None = hollow, the default), `insert_ref_z_m`,
   `insert_taper_start_m`, `insert_taper_deg`, `insert_rounding_m`,
   `insert_corrugation_depth_m`, `insert_groove_fraction`. With an insert the

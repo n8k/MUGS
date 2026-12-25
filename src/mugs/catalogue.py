@@ -64,6 +64,8 @@ AFFECTS = {
     "velocity_spread": "self-consistent results (MUGS-3)",
     "spread_distribution": "self-consistent results (MUGS-3)",
     "electron_model": "self-consistent results (MUGS-3)",
+    "neutralisation": "everything from the cavity on (cavity energy and pitch factor)",
+    "wall_loss_factor": "ohmic Q, wall loss and output power",
     "depression_v": "everything from the cavity on (beam energy in the cavity)",
 }
 EVERYTHING = "everything from the cavity on"
@@ -298,6 +300,12 @@ def preset(tube_id) -> Preset:
     put("electron_model", "slow", ASSUMED,
         "a model choice, not tube data: MUGS-3's slow-variable electrons as validated in M6 "
         "(\"relativistic\": gyro-averaged electrons, M8 P1, research/NOTES_MUGS4.md)")
+    put("neutralisation", 0.0, ASSUMED,
+        "not published: none (a short pulse); long pulses are partly neutralised, about "
+        "70 percent in KIT/NKUA designs (research/NOTES_M6_RELATIVISTIC.md)")
+    put("wall_loss_factor", 1.0, ASSUMED,
+        "not published: ideal room-temperature copper; hot real copper is about 1.6-1.8 "
+        "times (research/NOTES_M6_RELATIVISTIC.md)")
 
     # --- magnet --------------------------------------------------------------
     if "b_gun_t" in spec:

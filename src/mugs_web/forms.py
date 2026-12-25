@@ -30,6 +30,7 @@ GROUPS = [
         ("alpha", "Pitch factor α in the cavity", "", "0.01"),
         ("beam_radius_mm", "Guiding-centre radius in the cavity", "mm", "0.01"),
         ("velocity_spread_pct", "rms spread of v⊥, drawn as a Gaussian in α (MUGS-3; 0 = cold beam)", "%", "0.1"),
+        ("neutralisation_pct", "Share of the depression neutralised by ions (long pulses; α falls)", "%", "1"),
     ]),
     ("magnet", "Magnet (invented two-coil set, tuned to these fields)", [
         ("b_cavity_t", "Field in the cavity", "T", "0.001"),
@@ -59,6 +60,9 @@ GROUPS = [
         ("insert_groove_depth_mm", "Corrugation depth (0 = smooth)", "mm", "0.001"),
         ("insert_groove_fraction", "Groove share of the circumference", "", "0.001"),
     ]),
+    ("wall", "Wall material", [
+        ("wall_loss_factor", "Wall loss against ideal copper (1 = ideal; hot copper 1.6–1.8)", "×", "0.01"),
+    ]),
     ("output", "Converter, window and collector (assumed values, see the notes on each)", [
         ("converter_loss_pct", "Converter loss, uptaper to window", "%", "0.01"),
         ("converter_stray_pct", "… of which stray radiation", "%", "0.01"),
@@ -77,6 +81,7 @@ FIELD_MAP = {
     "voltage_kv": ("voltage_v", 1e-3), "current_a": ("current_a", 1),
     "depression_kv": ("depression_v", 1e-3), "alpha": ("alpha", 1),
     "beam_radius_mm": ("beam_radius_m", 1e3), "velocity_spread_pct": ("velocity_spread", 100),
+    "neutralisation_pct": ("neutralisation", 100), "wall_loss_factor": ("wall_loss_factor", 1),
     "b_cavity_t": ("b_cavity_t", 1), "b_gun_t": ("b_gun_t", 1),
     "cathode_cavity_distance_mm": ("cathode_cavity_distance_m", 1e3),
     "mode_m": ("mode_m", 1), "mode_p": ("mode_p", 1),
@@ -115,6 +120,7 @@ class RunForm(BaseModel):
     alpha: float = Field(gt=0, lt=3)
     beam_radius_mm: float = Field(ge=0.5, le=50)
     velocity_spread_pct: float = Field(0.0, ge=0, le=30)
+    neutralisation_pct: float = Field(0.0, ge=0, le=100)
     b_cavity_t: float = Field(ge=0.5, le=15)
     b_gun_t: float = Field(ge=0.01, le=2)
     cathode_cavity_distance_mm: float = Field(ge=100, le=1000)
@@ -128,6 +134,7 @@ class RunForm(BaseModel):
     uptaper_length_mm: float = Field(ge=2, le=60)
     rounding_in_mm: float = Field(ge=0, le=20)
     rounding_out_mm: float = Field(ge=0, le=20)
+    wall_loss_factor: float = Field(1.0, ge=1, le=5)
     insert_radius_mm: float | None = Field(None, ge=0.5, le=40)
     insert_ref_z_mm: float | None = Field(None, ge=0, le=200)
     insert_taper_start_mm: float | None = Field(None, ge=0, le=200)
