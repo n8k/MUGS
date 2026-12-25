@@ -224,6 +224,9 @@ class ChainResult:
     timings: dict = field(default_factory=dict)
     errors: dict = field(default_factory=dict)
     version: str = __version__
+    # objects later solvers build on (not saved in records): the solved cold
+    # ``mode``, the cavity ``beam`` (interaction.Beam) and the wall ``conductivity``
+    context: dict = field(default_factory=dict, repr=False)
 
     @property
     def stages(self) -> list:
@@ -740,6 +743,8 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             res.errors[name] = f"skipped: needs stage '{dep}'"
             continue
         timed(name, runners[name])
+    res.context.update(mode=state.get("mode"), beam=interaction_beam(),
+                       conductivity=conductivity)
     return res
 
 

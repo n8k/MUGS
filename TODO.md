@@ -45,7 +45,18 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         the band (+0.6 / −2.0) and the slow model drops out (−5.0 / −8.9).
         Against the four codes and KIT's 236 GHz design it is not closer, so
         under the replacement rule the slow model stays the default.
-  - [ ] P2 (R25): time-dependent single mode.
+  - [x] P2 (R25): time-dependent single mode (2026-12-25, `timedep`,
+        research/NOTES_MUGS4.md P2). Settles on MUGS-3 from noise at soft
+        points (W7-X 5.60 T, MIT 4.48 T, both electron models): power within
+        0.6 percent, frequency 2e-6. MIT downward sweep (slow electrons): stops
+        at about 4.3998 T (quasi-static), 1.5 mT below MUGS-3's fold; the whole
+        branch is stable; MAGY's 4.37 T not approached. Records: timedep/*.toml.
+  - [ ] P2 leftovers: the MIT sweep with relativistic electrons (stopped here
+        after 78 CPU minutes; on the EliteDesk, a run file like
+        timedep/mugs4_p2_mit_sweep.toml with electron_model = "relativistic",
+        about 2 hours on one core); a voltage ramp (current and field only so
+        far); a progress log for long runs; whether the MIT 0.3–0.6 percent
+        offset is the spread classes' phase discretisation.
   - [ ] P3 (R26): multimode, mode competition, start-up.
 
 - [ ] **After M7** (left over from M7; none blocks M8):

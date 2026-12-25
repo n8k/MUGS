@@ -1,0 +1,14 @@
+# MUGS-4 P2 (R25, R27): W7-X at 5.60 T, a soft-excitation point (MUGS-2 start
+# current about 21 A against the 40 A beam), away from the branch's lower fold
+# (5.533 T). The beam current rises from 0 to 40 A over 30 ns; the field grows
+# from a small cold-mode-shaped seed. Expected: MUGS-3's steady state there,
+# 0.681 MW given by the beam at 140.2884 GHz (research/NOTES_MUGS4.md, P2).
+#   nix run .#mugs-cli -- timedep timedep/*.toml --out results
+name = "MUGS-4 P2: W7-X start-up to 5.60 T"
+tube = "w7x"
+b_t = 5.60
+t_end_ns = 200
+
+[ramp]
+t_ns = [0, 30]
+current_a = [0.0, 40.0]

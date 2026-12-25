@@ -1,0 +1,14 @@
+# MUGS-4 P2 (R25, R27): the MIT 1.5 MW tube (mit-110-te22-6). The field settles
+# at 4.48 T, a soft-excitation point (MUGS-2 start current 5-18 A against the
+# 40 A beam), then falls slowly to 4.34 T (about 0.13 mT per field time) to
+# find where oscillation stops: against MUGS-3's branch end (4.401 T) and
+# MAGY's 4.37 T (anderson2004psfc). About 15 minutes with the preset's 2.5
+# percent spread (1600 electrons).
+name = "MUGS-4 P2: MIT downward field sweep"
+tube = "mit-110-te22-6"
+b_t = 4.48
+t_end_ns = 1670
+
+[ramp]
+t_ns = [0, 150, 1650]
+b_t = [4.48, 4.48, 4.34]

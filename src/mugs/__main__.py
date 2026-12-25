@@ -4,6 +4,7 @@
     python -m mugs sweep SWEEP.toml [...] --out DIR [--jobs N] [--force] [--prune] [--dry-run]
     python -m mugs list  DIR
     python -m mugs validate [--jobs N] [--sensitivity]
+    python -m mugs timedep RUN.toml [...] --out DIR [--jobs N] [--force] [--prune]
 
 `run` starts from the W7-X preset (or the catalogue preset --tube, R20), applies
 the TOML file and then each --set,
@@ -11,7 +12,9 @@ runs the chain and writes one result record (``mugs.results``). `sweep` runs a
 sweep file (``mugs.sweep``) or several; --prune then removes that sweep's
 records that are no longer among its points (an older chain version). `list`
 prints the records in a directory. `validate` runs the measured W7-X operating
-points (``mugs.validate``) and prints MUGS against them.
+points (``mugs.validate``) and prints MUGS against them. `timedep` runs
+time-dependent run files (``mugs.timedep``, M8 P2), one record each, skipping
+those already recorded unless --force.
 With the flake: ``nix run .#mugs-cli -- sweep ...`` (records the git commit).
 """
 
@@ -78,6 +81,45 @@ def _cmd_sweep(args) -> int:
     return 1 if failed else 0
 
 
+def _run_timedep(args):
+    path, out, force = args
+    from .results import record_path, write_record
+    from .timedep import load_run, run_spec, svgs
+
+    spec = load_run(path)
+    rid = spec.digest()
+    if not force and (record_path(out, rid) / "outputs.json").is_file():
+        return f"{rid}  {spec.name}: already recorded"
+    res = run_spec(spec)
+    write_record(res, out, svgs(res), sweep={"name": spec.name, "axes": []}, rid=rid)
+    s = res.scalars
+    return (f"{rid}  {spec.name}: {s['td_power_rf_w'] / 1e6:.4f} MW at "
+            f"{s['td_frequency_hz'] / 1e9:.5f} GHz ({res.timings['timedep']:.0f} s)")
+
+
+def _cmd_timedep(args) -> int:
+    from .timedep import load_run
+
+    for f in args.file:      # all parsed before anything runs
+        load_run(f)
+    jobs = [(f, args.out, args.force) for f in args.file]
+    if args.jobs > 1:
+        import multiprocessing as mp
+        from concurrent.futures import ProcessPoolExecutor
+
+        with ProcessPoolExecutor(args.jobs, mp_context=mp.get_context("spawn")) as pool:
+            for line in pool.map(_run_timedep, jobs):
+                print(line, flush=True)
+    else:
+        for j in jobs:
+            print(_run_timedep(j), flush=True)
+    if args.prune:
+        from .timedep import prune_runs
+
+        prune_runs([load_run(f) for f in args.file], args.out)
+    return 0
+
+
 def _cmd_list(args) -> int:
     from .results import list_records
 
@@ -141,6 +183,14 @@ def main(argv=None) -> int:
     v.add_argument("--sensitivity", action="store_true",
                    help="also vary each input and fit α per point (a few minutes)")
     v.set_defaults(fn=_cmd_validate)
+    td = sub.add_parser("timedep", help="time-dependent runs (M8 P2), one record each")
+    td.add_argument("file", nargs="+", help="run file(s), e.g. timedep/*.toml")
+    td.add_argument("--out", required=True, help="results directory")
+    td.add_argument("--jobs", type=int, default=1, help="parallel processes")
+    td.add_argument("--force", action="store_true", help="rerun runs already recorded")
+    td.add_argument("--prune", action="store_true",
+                    help="then remove older records of these runs (same name, other id)")
+    td.set_defaults(fn=_cmd_timedep)
     args = ap.parse_args(argv)
     try:
         return args.fn(args)
