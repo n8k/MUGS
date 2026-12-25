@@ -290,3 +290,18 @@ def test_magnet_reconstructs_korean_170ghz_design():
     th = np.linspace(0.0, np.pi, 19)
     br, bz = m.field(5e-3 * np.sin(th), 5e-3 * np.cos(th))
     assert np.abs(np.hypot(br, bz) / b0 - 1).max() == pytest.approx(7e-4, abs=2e-4)
+
+
+def test_magnet_for_beam_keeps_the_w7x_set_and_carries_kit_238():
+    """The W7-X-like coils where they carry the beam; a shorter main coil with a
+    wider gun coil for KIT's 50:1 compression (it left the bore with the default
+    set, mugs-web 0.7.0 run error 2026-12-25)."""
+    from mugs.chain import preset_params, run_chain
+
+    mag, geom = magnet.magnet_for_beam(W["b_cavity_t"], 0.237, -0.350, 10.1e-3)
+    assert geom == magnet.GEOMETRIES[0]
+    p = preset_params("kit-demo-238")
+    r = run_chain(p, ("magnet", "beam", "orbit"))
+    assert r.errors == {}
+    assert r.scalars["magnet_main_coil_length_m"] < 0.30
+    assert r.scalars["orbit_alpha"] == pytest.approx(p.alpha, rel=0.10)   # 1.31 vs 1.22

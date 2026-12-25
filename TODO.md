@@ -22,9 +22,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] **After M7** (left over from M7; none blocks M8):
   - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
         `coax` row; Rześnicki Eq. 3.44): the depression is an input for now.
-  - [ ] The invented magnet cannot carry KIT's 50:1 compression (beam stage
-        reports it). Needs a magnet geometry per tube, e.g. from the
-        catalogue (R20) or a sourced coil set.
+  - [x] The invented magnet could not carry KIT's 50:1 compression (beam stage
+        error on mugs-web, 2026-12-25). `magnet.magnet_for_beam` now keeps the
+        W7-X-like coils where they carry the beam and otherwise shortens the
+        main coil and widens the gun coil (KIT 238: 80 mm main coil, tracked
+        alpha 1.31 against 1.22). Plots only; no result changes. A sourced coil
+        set per tube is still open (catalogue, R20).
   - [x] `mit-110-te22-6` spread (2026-12-24): Anderson 2004 p. 4 gives
         delta v_perp / v_perp = 2.5 percent, so it moved from `alpha_spread` to
         `beta_perp_spread_rms`. Best power 1.657 to 1.653 MW.
