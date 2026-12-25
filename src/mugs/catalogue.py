@@ -97,6 +97,9 @@ class Preset:
     inputs: dict = field(default_factory=dict)        # name -> Input
     alternatives: dict = field(default_factory=dict)  # reading -> GyrotronParams
 
+    def published(self) -> list:
+        return [i for i in self.inputs.values() if i.kind == PUBLISHED]
+
     def assumed(self) -> list:
         return [i for i in self.inputs.values() if i.kind == ASSUMED]
 
