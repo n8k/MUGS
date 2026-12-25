@@ -55,3 +55,18 @@ def test_maquette_matches_the_patched_m6_reread():
                             alpha_model="diode")
     s = run_chain(replace(p, wall_loss_factor=1.7), validate.STAGES).scalars
     assert s["out_best_power_w"] == pytest.approx(1.102e6, rel=2e-3)
+
+
+def test_ted_coax_wall_loss_is_published():
+    """Piosczyk 2006: 1.7 kW/cm2 for Glidcop with roughness against 1 kW/cm2 for
+    ideal copper; 45 kW in the wall at the 2 MW design point. MUGS at the design
+    field (1.87 MW generated): 43.9 kW (research/NOTES_CATALOGUE.md)."""
+    from mugs import catalogue
+    from mugs.chain import preset_params
+
+    assert catalogue.preset("ted-coax-170-2mw").inputs["wall_loss_factor"].kind == "published"
+    assert catalogue.preset("fzk-coax-170").params.wall_loss_factor == 1.0   # material not stated
+    s = run_chain(preset_params("ted-coax-170-2mw"),
+                  ("cavity", "interaction", "selfconsistent")).scalars
+    assert s["sc_power_ohmic_w"] == pytest.approx(43.9e3, rel=0.01)
+    assert s["sc_power_ohmic_w"] / s["sc_power_rf_w"] == pytest.approx(45e3 / 2.1e6, rel=0.15)

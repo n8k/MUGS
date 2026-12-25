@@ -94,6 +94,7 @@ q_total = "loaded Q"
 q_self_consistent = "Q with the beam (self-consistent field profile)"
 wall_loading_peak_w_per_cm2 = "peak ohmic wall loading [W/cm2]"
 ohmic_loss_w = "total cavity wall losses [W]"
+wall_loss_factor = "cavity wall loss relative to ideal room-temperature copper (surface resistance ratio, material and roughness); sets the chain's wall_loss_factor"
 power_cavity_exit_w = "RF power leaving the cavity, before internal losses [W]"
 # --- efficiencies (see MODEL.md 0.7 for definitions) ---
 efficiency_electronic = "power given up by the beam / beam power in the cavity"
@@ -842,6 +843,8 @@ insert_corrugations = 75
 insert_groove_width_m = 0.00035
 insert_groove_depth_m = 0.00044
 wall_loading_peak_w_per_cm2 = 1700.0
+ohmic_loss_w = 45e3
+wall_loss_factor = 1.7
 efficiency_total = 0.45
 collector_stages = 1
 body_voltage_v = 35e3
@@ -869,7 +872,9 @@ insert_groove_depth_m = "rzesnicki2007fzka7299"
 [ted-coax-170-2mw.notes]
 general = "Piosczyk 2006 Table I: the industrial prototype and the FZK short-pulse pre-prototype (fzk-coax-170) share mode, cavity (59.1 mm outer diameter, 16 mm long, insert 15.72 mm at the centre, corrugated, 1 deg taper), up-taper, launcher and mirrors; the pre-prototype ran at 80 kV because its magnet reached only about 6.7 T. Cavity details not in Piosczyk (tapers, roundings, insert reference point, corrugation) are Rzesnicki's for that same cavity. Body and mirror box at +35 kV, collector at ground (single-stage depressed, nominal retarding voltage about 35 kV); cathode -55 kV. Collector up to 600 mm inner diameter, about 2.4 MW at nominal conditions, 3.4 MW in 50 percent power modulation. Internal Al2O3 absorbers should take about 2/3 of the stray radiation (pre-prototype: about 8 percent of output)"
 efficiency_total = "Table I: above 45 percent with the depressed collector (a lower bound)"
-wall_loading_peak_w_per_cm2 = "1.7 kW/cm2 for Glidcop with surface roughness (1 kW/cm2 for ideal copper), 45 kW total: a factor 1.7 for the wall-conductivity input (TODO). Insert below 0.1 kW/cm2"
+wall_loading_peak_w_per_cm2 = "1.7 kW/cm2 for Glidcop with surface roughness (1 kW/cm2 for ideal copper), 45 kW total. Insert below 0.1 kW/cm2"
+wall_loss_factor = "Sec. 2: the estimated peak loading with Glidcop's resistivity and surface roughness is 1.7 kW/cm2 against 1 kW/cm2 for ideal copper, at the same field: a surface-resistance ratio of 1.7. Stated for the prototype's cavity; the pre-prototype (fzk-coax-170) shares the geometry, but its material is not stated, so it keeps ideal copper"
+ohmic_loss_w = "total dissipated power at the outer wall at nominal conditions (2 MW), Glidcop with roughness"
 alpha = "Table I velocity ratio 1.3 for both tubes; convention not stated (R20: assumed after depression)"
 body_voltage_v = "nominal retarding voltage around 35 kV (body and mirror box at +35 kV, cathode at -55 kV, Fig. 1)"
 # ---------------------------------------------------------------------------

@@ -303,9 +303,12 @@ def preset(tube_id) -> Preset:
     put("neutralisation", 0.0, ASSUMED,
         "not published: none (a short pulse); long pulses are partly neutralised, about "
         "70 percent in KIT/NKUA designs (research/NOTES_M6_RELATIVISTIC.md)")
-    put("wall_loss_factor", 1.0, ASSUMED,
-        "not published: ideal room-temperature copper; hot real copper is about 1.6-1.8 "
-        "times (research/NOTES_M6_RELATIVISTIC.md)")
+    if "wall_loss_factor" in spec:
+        pub("wall_loss_factor", "wall_loss_factor")
+    else:
+        put("wall_loss_factor", 1.0, ASSUMED,
+            "not published: ideal room-temperature copper; hot real copper is about 1.6-1.8 "
+            "times (research/NOTES_M6_RELATIVISTIC.md)")
 
     # --- magnet --------------------------------------------------------------
     if "b_gun_t" in spec:
