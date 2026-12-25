@@ -378,3 +378,69 @@ No linear start-current check can therefore separate the cavities. Choi's
 V-2005 keeping TE22,6 has to come from the start-up path (α(V) during the
 voltage rise, Fig. 10) and nonlinear competition, which is P3 step 3.
 
+## P3 step 2: multimode core (2026-12-25, `timedep.run_modes`)
+
+**Model.** Each mode keeps the P2 field equation with its own carrier, radiation
+ends, wall loss and normalised current K_k, on the operating mode's z grid
+(`setups_for`; other modes solved in the same cavity by `chain.cavity_mode`).
+The electrons are the operating mode's ensemble, with phases taken against the
+first mode's carrier. Mode k's field reaches an electron as
+
+  A_k(ζ) (s_k/s_0) e^{i(ℓ_k ψ − Θ_k − (Δ_k − Δ_0) ζ)},
+
+where:
+- ψ is the azimuth of the electron's guiding centre, and ℓ = m − n
+  (co-rotating) or −(m + n) (counter-rotating), from Graf's addition theorem;
+- Θ_k = ∫(ω_k − ω_0) dt is the beat between the carriers;
+- (Δ_k − Δ_0) ζ is the part of the beat that accumulates in transit. It is
+  not small: W7-X's TE28,8 and TE25,9 are 0.56 GHz apart, about 1 rad over
+  the 0.27 ns transit;
+- s_k/s_0 converts the ζ scale.
+
+Mode k is driven by K_k ⟨c e^{−i(…)}⟩. The modes' amplitudes already carry
+their coupling factors, so the drive is a plain sum. Energy closes per mode
+and in total: the beam's power equals the sum given to the modes within 1e-3.
+
+**Guiding-centre angles.** The beam is repeated at N evenly spaced ψ. Over N
+angles Σ e^{idψ} vanishes unless N divides d, so the cross terms between modes
+of different ℓ cancel up to order N − 1 in the fields, as for a beam uniform
+in ψ. Cross-saturation (|A_j|² acting on mode i) does not depend on ψ and is
+kept. N is the smallest prime from 7 that divides no difference of the ℓ
+(`default_angles`). Two measurements set the choices:
+- **5 angles:** an established TE25,9 (peak 0.07) held a suppressed TE28,8 at
+  1e-5, the fifth-order term (0.07⁵ ≈ 2e-6). With 7 angles it decays.
+  W7-X's competition outcome is the same at 7 and 11 angles (TE28,8 at
+  0.6802 MW in both).
+- **Entry phases:** each beamlet's phases are taken relative to the
+  *strongest* mode's field as that beamlet sees it, so for that mode the
+  beamlets are exact rotated copies and its current cancels exactly in the
+  other modes' sources. A common phase set leaks: the discrete ensemble is
+  not rotation symmetric, and the leak pulled a dead mode's carrier onto the
+  live one's frequency. Phases following the first rather than the strongest
+  mode still held TE28,8 at 3e-4 under TE25,9 with 64 phases.
+
+Carriers of modes below 1e-3 of the strongest are not updated: a suppressed
+mode's phase follows its forced response, not a frequency.
+
+**Checks.**
+
+| Check | Result |
+|---|---|
+| One mode, one angle, against P2's `run` | identical, bit for bit |
+| One mode, 7 angles against 1 | equal to 1e-10 (exact copies) |
+| TE28,8 with TE29,8, which cannot start at 5.60 T | TE29,8 decays; TE28,8 within 2e-3 of its run alone |
+| TE25,9 alone, 5.60 T, current ramp to 40 A | 0.55 MW |
+| TE28,8 and TE25,9 from equal seeds | TE28,8 takes the beam (0.680 MW, as alone); TE25,9 grows to about 5e-3, then decays to round-off once TE28,8 saturates (about 40 ns) |
+| TE25,9 established, TE28,8 seeded | TE25,9 keeps the beam, TE28,8 decays: hysteresis, the established mode holds |
+
+The record `timedep/mugs4_p3_w7x_competition.toml` (7 angles of 128 electrons,
+73 s) gives TE28,8 0.680 MW at 140.28865 GHz, TE25,9 at 1e-16.
+
+**Not yet.**
+- **Voltage ramps with several modes:** step 3 needs them, as Choi's start-up
+  follows α(V).
+- **Relativistic electrons:** the RF magnetic term uses each mode's dA/dζ_k
+  without the beat's own z derivative, and the operating mode's Bessel
+  factors. Both are small against the drive, but neither is measured yet.
+- **Cost:** N times the electrons, so two modes cost about 7 times P2.
+

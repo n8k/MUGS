@@ -67,8 +67,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           0.8.2). W7-X: the counter-rotating TE25,9 starts at 26.9 A at
           5.56 T, below the 40 A beam. MIT: TE19,7 selected; the V-2003 against
           V-2005 difference does not show in start currents.
-    - [ ] Step 2: multimode core in `timedep` (one profile and carrier per
-          mode, beamlets at several guiding-centre angles).
+    - [x] Step 2: multimode core in `timedep` (2026-12-25, `run_modes`,
+          research/NOTES_MUGS4.md P3 step 2). One mode reproduces `run`
+          exactly; W7-X 5.60 T: TE28,8 suppresses TE25,9 from equal seeds, an
+          established TE25,9 holds off TE28,8; the beam's power is the modes'
+          sum within 1e-3. Record: timedep/mugs4_p3_w7x_competition.toml.
+    - [ ] Voltage ramps with several modes (`run_modes` has no `gun` yet):
+          needed for step 3 (Choi's start-up runs along α(V)).
+    - [ ] Relativistic electrons with several modes: the RF magnetic term
+          leaves out the beat's z derivative and uses the operating mode's
+          Bessel factors (small, not yet measured).
     - [ ] Step 3: MIT V-2003 against V-2005 (needs a digitised mode map:
           choi2006v2005 Figs. 5–6 or anderson2004 Fig. 3).
     - [ ] Step 4: one published start-up scenario.

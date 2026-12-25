@@ -124,6 +124,7 @@ class Setup:
     w: np.ndarray = None     # β∥0/β∥j per electron (1 without spread)
     velocity_spread: float = 0.0
     electron_model: str = "slow"   # or "relativistic" (``relativistic``, M8 P1)
+    rotation: str = "co"           # of the mode against the electrons' gyration
 
 
 SPREAD_DISTRIBUTIONS = ("alpha", "perp")
@@ -196,7 +197,7 @@ def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=
     st = Setup(n, mode.m, mode.p, beam, z, mode.profile.radius(z), cp.q_ohmic, k_const,
                n_e * u.size, float(mode.omega.real), f_in,
                u0=np.repeat(u, n_e), w=np.repeat(w, n_e), velocity_spread=float(velocity_spread),
-               electron_model=electron_model)
+               electron_model=electron_model, rotation=rotation)
     return st, cp
 
 

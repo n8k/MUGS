@@ -845,7 +845,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             continue
         timed(name, runners[name])
     res.context.update(mode=state.get("mode"), beam=interaction_beam(),
-                       conductivity=conductivity)
+                       conductivity=conductivity, profile=state.get("profile"))
     return res
 
 

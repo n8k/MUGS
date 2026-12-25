@@ -40,7 +40,7 @@ Stored energy changes as (γ_t/2) d/dt ∫|A|² dζ = Im ∫ A* K S dζ − flux
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 from scipy.linalg import solve_banded
@@ -52,6 +52,7 @@ from .selfconsistent import SQRT_PI_8, Setup, _ax, _kz_branch, _rk4_update, _s
 
 
 TRACK_STEPS = 10   # carrier update interval [steps]
+TRACK_FLOOR = 1e-3   # multimode: carriers of modes below this fraction of the strongest stay put
 REBUILD_TOL = 1e-4  # relative change of V or I that rebuilds the beam (voltage ramps)
 
 
@@ -433,10 +434,325 @@ def gun_for(p, n_electrons=128, steps_per_unit=3.0, spread_classes=None, spread_
 
 
 # --------------------------------------------------------------------------- #
+# Several modes at once (M8 P3, R26)
+# --------------------------------------------------------------------------- #
+def azimuthal_index(st: Setup) -> int:
+    """ℓ: the field of the mode, seen from an electron whose guiding centre sits
+    at azimuth ψ, carries e^{iℓψ} (Graf's addition theorem for the synchronous
+    term: ℓ = m − n co-rotating, −(m + n) counter-rotating)."""
+    return st.m - st.n if st.rotation == "co" else -(st.m + st.n)
+
+
+def default_angles(sts) -> int:
+    """Guiding-centre angles for a mode list: 1 for one mode, else the smallest
+    prime from 7 that divides no difference of the modes' ℓ. Over N evenly
+    spaced angles Σ e^{i d ψ} vanishes unless N divides d, so the modes' cross
+    terms cancel exactly up to order N − 1 in the fields, as in a beam uniform
+    in ψ; cross-saturation (|A_j|² on mode i) has no ψ dependence and is kept.
+    The first term left is of order N: with 5 angles an established field of
+    0.07 held a suppressed mode at 1e-5 (W7-X, TE25,9 over TE28,8), with 7 at
+    about 1e-8."""
+    if len(sts) == 1:
+        return 1
+    ells = [azimuthal_index(st) for st in sts]
+    if len(set(ells)) < len(ells):
+        raise ValueError("two modes with the same ℓ: their coupling would depend on the "
+                         "beam's ψ distribution, which is not modelled")
+    diffs = {abs(a - b) for a in ells for b in ells if a != b}
+    n = 7
+    while any(d % n == 0 for d in diffs) or any(n % q == 0 for q in range(2, int(n**0.5) + 1)):
+        n += 1
+    return n
+
+
+def electrons_multi(sts, gs, As, b_t, theta, n_angles):
+    """Push the ensemble through several frozen fields (``electrons`` for one).
+
+    The ensemble is ``sts[0]``'s (phases, spread, electron model) at each of
+    ``n_angles`` guiding-centre angles ψ. The electrons' phase is taken against
+    the first mode's carrier; mode k's field reaches an electron with
+    e^{i(ℓ_k ψ − Θ_k − (Δ_k − Δ_0) ζ)}: Θ_k = ∫(ω_k − ω_0) dt between the carriers,
+    and the detuning difference carries the beat accumulated in transit, ζ from
+    the gun end. In ζ of the first mode the drive is weighted by s_k / s_0.
+    Relativistic electrons: the RF magnetic term takes each mode's dA/dζ_k with
+    the same factors (the beat's own z derivative left out, and the Bessel
+    factors are the first mode's: both small against the drive).
+
+    Returns ([S_k] on all nodes, η⊥, η⊥ per electron), each S_k without K_k.
+    """
+    st, g0 = sts[0], gs[0]
+    n, beam = st.n, st.beam
+    h = 2 * g0.h
+    steps = (As[0].size - 1) // 2
+    ne = st.n_electrons
+    u0 = np.ones(ne) if st.u0 is None else st.u0
+    w = np.ones(ne) if st.w is None else st.w
+    n_phase = ne // np.unique(u0).size
+    th0 = 2 * np.pi * (np.arange(ne) % n_phase) / n_phase
+    u0, w, th0 = (np.tile(x, n_angles) for x in (u0, w, th0))
+    psi = np.repeat(2 * np.pi * np.arange(n_angles) / n_angles, ne)
+    # entry phases relative to the strongest mode's field as each beamlet sees it
+    # (phase at the gun end plus ℓ ψ), as in ``electrons``: every beamlet is then
+    # an exact rotated copy for that mode, and its current cancels exactly in the
+    # others' sources. With a common phase set the discrete ensemble is not
+    # rotation symmetric and leaks (an established TE25,9 held TE28,8 at 3e-4
+    # with 64 phases when the phases followed the weaker mode)
+    d = int(np.argmax([abs(A).max() for A in As]))
+    phi = float(np.angle(As[d][0])) - theta[d] + azimuthal_index(sts[d]) * psi
+    a = (u0 * np.exp(1j * (th0 + phi) / n)).astype(complex)
+    rel = st.electron_model == "relativistic"
+    cold = st.u0 is None or st.velocity_spread == 0
+    delta = g0.delta(st, b_t)
+    zeta = np.arange(As[0].size) * g0.h
+    # per mode: angle factor (per electron) and node factor (per node)
+    ang = [np.exp(1j * azimuthal_index(s) * psi) for s in sts]
+    beat = [np.exp(-1j * (th + (g.delta(s, b_t) - delta) * zeta))
+            for s, g, th in zip(sts, gs, theta)]
+    node = [(g.s / g0.s) * f for g, f in zip(gs, beat)]
+    fields = [A * f for A, f in zip(As, node)]
+    if rel:
+        rk = relativistic.Constants(n, beam.beta_perp, beam.beta_par)
+        dfields = [np.gradient(A, g.h, edge_order=2) * f for A, g, f in zip(As, gs, node)]
+        a = (a, (1.0 / w).astype(float))
+    ik = 1j * (delta - u0**2) / n
+
+    def eff(fs, j):
+        out = fs[0][j] * ang[0]
+        for f, an in zip(fs[1:], ang[1:]):
+            out = out + f[j] * an
+        return out
+
+    def rhs(j, e):
+        A_e = eff(fields, j)
+        if rel:
+            da, dq, c = relativistic.rhs(rk, delta, A_e, eff(dfields, j), e[0], e[1])
+            return (da, dq), c
+        drive = A_e if n == 1 else A_e * np.conj(e) ** (n - 1)
+        da = e * (ik + (1j / n) * (e.real**2 + e.imag**2)) - 1j * drive
+        if cold:
+            return da, e**n
+        return w * da, w * e**n
+
+    m = len(sts)
+    src = np.zeros((m, As[0].size), dtype=complex)
+    conj_ang = [np.conj(an) for an in ang]
+
+    def deposit(j, c):
+        for k in range(m):
+            src[k, j] = (c * conj_ang[k]).mean() * np.conj(beat[k][j])
+
+    with np.errstate(over="ignore", invalid="ignore"):
+        for k in range(steps):
+            c1, s1 = rhs(2 * k, a)
+            deposit(2 * k, s1)
+            c2, _ = rhs(2 * k + 1, _ax(a, h / 2, c1))
+            c3, _ = rhs(2 * k + 1, _ax(a, h / 2, c2))
+            c4, _ = rhs(2 * k + 2, _ax(a, h, c3))
+            a = _rk4_update(a, h, c1, c2, c3, c4)
+        _, s_end = rhs(2 * steps, a)
+        deposit(2 * steps, s_end)
+        src[:, 1::2] = 0.5 * (src[:, 0:-1:2] + src[:, 2::2])
+        u_each = relativistic.u_of(rk, a[0], a[1]) if rel else u0**2 - (a.real**2 + a.imag**2)
+    return list(src), float(np.mean(u_each)), u_each
+
+
+@dataclass
+class MultiSeries:
+    """A multimode run's history; per-mode arrays are (records, modes)."""
+
+    labels: list
+    t: np.ndarray
+    current_a: np.ndarray
+    b_t: np.ndarray
+    frequency_hz: np.ndarray        # each mode's carrier
+    power_w: np.ndarray             # given by the beam to each mode
+    power_diffracted_w: np.ndarray
+    power_ohmic_w: np.ndarray
+    field_peak: np.ndarray          # max |A_k|
+    power_rf_w: np.ndarray          # given by the beam in all (η_el V I)
+    eta_el: np.ndarray
+    energy_error: np.ndarray        # relative error of the summed power balance
+    z: np.ndarray = field(repr=False, default=None)
+    field_profiles: list = field(repr=False, default=None)
+    steps: int = 0
+    dt_s: float = 0.0
+    n_angles: int = 1
+
+
+def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track=True,
+              record_every=1, beam_on=True, omega0s=None, n_angles=None,
+              progress_every=None) -> MultiSeries:
+    """Advance several modes of one cavity together (BDF2, as ``run``).
+
+    ``sts``: one Setup per mode on a common z grid (``setups_for``); the first
+    gives the electrons and the reference carrier. Each mode keeps its own
+    carrier (``track``), radiation ends, wall loss and normalised current K_k;
+    the beam couples them (``electrons_multi``). With one mode and one angle this
+    is ``run`` step for step. ``n_angles``: guiding-centre angles
+    (``default_angles``). ``dt_s``: default a tenth of the shortest cold field
+    time among the modes. No voltage ramps yet (``run(gun=)``).
+    """
+    import sys
+    import time
+
+    t_wall = time.perf_counter()
+    ramp = ramp or Ramp()
+    m = len(sts)
+    if any(s.z.size != sts[0].z.size or not np.allclose(s.z, sts[0].z) for s in sts):
+        raise ValueError("the modes need a common z grid (setups_for)")
+    n_angles = default_angles(sts) if n_angles is None else int(n_angles)
+    gs = [_Grid(s, s.omega_cold if omega0s is None else w0)
+          for s, w0 in zip(sts, omega0s or [None] * m)]
+    As = [np.asarray(A, dtype=complex).copy() for A in A0s]
+    As_old = None
+    if dt_s is None:
+        dt_s = min(_field_time(s, g, A if np.any(A) else seed_profile_like(s))
+                   for s, g, A in zip(sts, gs, As)) / 10
+    lefts = [{} for _ in range(m)]
+
+    def left_for(k, c):
+        if c not in lefts[k]:
+            lefts[k][c] = _left(gs[k], dt_s, c)
+        return lefts[k][c]
+
+    beam = sts[0].beam
+    el_per_perp = float(beam.electronic_efficiency(1.0))
+    n_steps = int(np.ceil(t_end_s / dt_s))
+    theta = np.zeros(m)
+    keys = ("t", "i", "b", "f", "pk", "dif", "ohm", "peak", "rf", "el", "err")
+    rec = {k: [] for k in keys}
+    t = 0.0
+    W_prev = None
+    since_track, turn = TRACK_STEPS // 2, np.zeros(m)
+
+    def push(fields, b, cur):
+        if beam_on:
+            return electrons_multi(sts, gs, fields, b, theta, n_angles)
+        return [np.zeros_like(A) for A in fields], 0.0, None
+
+    for step in range(n_steps + 1):
+        cur, b = ramp.at(t, beam.current_a, b_t)
+        Ks = [g.k_per_amp * cur for g in gs]
+        Ss, eta, _ = push(As, b, cur)
+        W = np.array([float(np.trapezoid(abs(A) ** 2, dx=g.h)) for A, g in zip(As, gs)])
+        flux = np.array([g.k_out.real * abs(A[-1]) ** 2 + g.k_in.real * abs(A[0]) ** 2
+                         for A, g in zip(As, gs)])
+        ohm = np.array([float(np.trapezoid(g.kap2.imag * abs(A) ** 2, dx=g.h))
+                        for A, g in zip(As, gs)])
+        gain = np.array([float(np.trapezoid((np.conj(A) * K * S).imag, dx=g.h))
+                         for A, K, S, g in zip(As, Ks, Ss, gs)])
+        if step % record_every == 0 or step == n_steps:
+            c_p = np.array([beam.voltage_v * cur * el_per_perp / (K / 2) if K else 0.0 for K in Ks])
+            omegas = np.array([g.omega for g in gs])
+            dWdt = np.full(m, np.nan) if W_prev is None or np.any(W_prev[2] != omegas) else \
+                (W - W_prev[0]) / (t - W_prev[1])
+            gam = np.array([g.gamma_t for g in gs])
+            bal = c_p * (gain - flux - ohm - gam / 2 * dWdt)
+            rec["t"].append(t), rec["i"].append(cur), rec["b"].append(b)
+            rec["f"].append(omegas / (2 * np.pi)), rec["pk"].append(c_p * gain)
+            rec["dif"].append(c_p * flux), rec["ohm"].append(c_p * ohm)
+            rec["peak"].append([float(abs(A).max()) for A in As])
+            rec["rf"].append(eta * el_per_perp * beam.voltage_v * cur)
+            rec["el"].append(eta * el_per_perp)
+            scale = max(float(np.sum(np.abs(c_p * gain))), float(np.sum(c_p * (flux + ohm))), 1e-300)
+            rec["err"].append(abs(float(np.sum(bal))) / scale)
+        W_prev = (W, t, np.array([g.omega for g in gs]))
+        if step == n_steps:
+            break
+        if progress_every and step and step % progress_every == 0:
+            el = time.perf_counter() - t_wall
+            pw = ", ".join(f"{x / 1e6:.3f}" for x in rec["pk"][-1]) if rec["pk"] else ""
+            print(f"timedep: step {step}/{n_steps}, t {t * 1e9:.0f} ns, B {b:.4f} T, "
+                  f"P [{pw}] MW, {el / 60:.1f} min, about {el / step * (n_steps - step) / 60:.0f} min left",
+                  file=sys.stderr, flush=True)
+        cur1, b1 = ramp.at(t + dt_s, beam.current_a, b_t)
+        K1 = [g.k_per_amp * cur1 for g in gs]
+        if As_old is None:
+            c, hist, ext = 1.0, [1j * g.gamma_t / dt_s * A for g, A in zip(gs, As)], As
+        else:
+            c = 1.5
+            hist = [1j * g.gamma_t / dt_s * (2.0 * A - 0.5 * Ao) for g, A, Ao in zip(gs, As, As_old)]
+            ext = [2.0 * A - Ao for A, Ao in zip(As, As_old)]
+        # the beat phases at the new time (carriers held over the step)
+        theta += np.array([g.omega - gs[0].omega for g in gs]) * dt_s
+        mats = [left_for(k, c) for k in range(m)]
+        if beam_on:
+            S_e, _, _ = push(ext, b1, cur1)
+            A_p = [solve_banded((1, 1), mt, hs + K * S) for mt, hs, K, S in zip(mats, hist, K1, S_e)]
+            S_p, _, _ = push(A_p, b1, cur1)
+            A_new = [solve_banded((1, 1), mt, hs + K * S) for mt, hs, K, S in zip(mats, hist, K1, S_p)]
+        else:
+            A_new = [solve_banded((1, 1), mt, hs) for mt, hs in zip(mats, hist)]
+        if track:
+            turn += np.array([np.angle(np.vdot(A, An)) for A, An in zip(As, A_new)])
+            since_track += 1
+            if since_track >= TRACK_STEPS:
+                peaks = np.array([abs(A).max() for A in A_new])
+                for k in range(m):
+                    if peaks[k] < TRACK_FLOOR * peaks.max():
+                        continue       # suppressed: its phase follows the forced response
+                    rate = turn[k] / (since_track * dt_s)
+                    if abs(rate) * dt_s > 1e-9:
+                        gs[k] = _Grid(sts[k], gs[k].omega - rate)
+                        lefts[k].clear()
+                since_track, turn = 0, np.zeros(m)
+        As_old, As = As, A_new
+        t += dt_s
+    arr = {k: np.array(v) for k, v in rec.items()}
+    return MultiSeries(
+        labels=[mode_label(s) for s in sts], t=arr["t"], current_a=arr["i"], b_t=arr["b"],
+        frequency_hz=arr["f"], power_w=arr["pk"], power_diffracted_w=arr["dif"],
+        power_ohmic_w=arr["ohm"], field_peak=arr["peak"], power_rf_w=arr["rf"],
+        eta_el=arr["el"], energy_error=arr["err"], z=sts[0].z.copy(), field_profiles=As,
+        steps=n_steps, dt_s=float(dt_s), n_angles=n_angles)
+
+
+def mode_label(st: Setup) -> str:
+    """TE28,8 co-rotating, TE-25,9 counter-rotating (``chain.competitor_key``)."""
+    return f"TE{'-' if st.rotation == 'counter' else ''}{st.m},{st.p}"
+
+
+def seed_profile_like(st: Setup):
+    """A unit field over the grid, for the field time of a mode started at zero."""
+    return np.ones(st.z.size, dtype=complex)
+
+
+def setups_for(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=None,
+               spread_phases=None):
+    """[(Setup, Coupled)] for the chain's operating mode followed by ``modes``
+    ((m, p, rotation) each, e.g. from ``chain.competitor_candidates``), all on
+    the operating mode's z grid. Each other mode is solved in the same cavity
+    (``chain.cavity_mode``) and coupled to the same beam with its rotation."""
+    from . import chain, selfconsistent
+
+    res = chain.run_chain(p, ("cavity",))
+    if res.errors:
+        raise RuntimeError(f"cavity stage failed: {res.errors}")
+    ctx = res.context
+    kw = dict(n_electrons=n_electrons, steps_per_unit=steps_per_unit,
+              conductivity=ctx["conductivity"], electron_model=p.electron_model)
+    if p.velocity_spread > 0:
+        kw.update(velocity_spread=p.velocity_spread,
+                  n_spread=spread_classes or chain.SC_SPREAD_CLASSES,
+                  distribution=p.spread_distribution,
+                  n_electrons=spread_phases or chain.SC_SPREAD_PHASES)
+    op = ctx["mode"]
+    st0, cp0 = selfconsistent.setup(ctx["beam"], op, **kw)
+    out = [(st0, cp0)]
+    for m, pp, rot in modes:
+        md = op if (m, pp) == (op.m, op.p) else chain.cavity_mode(ctx["profile"], op, m, pp)
+        st, cp = selfconsistent.setup(ctx["beam"], md, rotation=rot, **kw)
+        st = replace(st, z=st0.z.copy(), radius=md.profile.radius(st0.z))
+        out.append((st, cp))
+    return out
+
+
+# --------------------------------------------------------------------------- #
 # Run files and result records (R27)
 # --------------------------------------------------------------------------- #
 RUN_KEYS = {"name", "tube", "params", "b_t", "t_end_ns", "dt_fraction", "seed",
-            "record_every", "ramp", "spread_phases"}
+            "record_every", "ramp", "spread_phases", "modes", "competitors", "n_angles",
+            "n_electrons"}
 
 
 @dataclass(frozen=True)
@@ -456,6 +772,9 @@ class RunSpec:
     seed: float = 1e-3             # peak |A| of the initial cold-mode-shaped field
     record_every: int = 20
     spread_phases: int | None = None   # phases per spread class (default the chain's 64)
+    modes: tuple = ()              # other modes (m, p, rotation) run with the operating one (P3)
+    n_angles: int | None = None    # guiding-centre angles (default ``default_angles``)
+    n_electrons: int | None = None     # phases per beamlet without spread (default 128)
 
     def settings(self) -> dict:
         return dict(b_t=self.b_t, t_end_s=self.t_end_s, ramp_t_s=list(self.ramp_t_s),
@@ -463,7 +782,10 @@ class RunSpec:
                     ramp_b_t=None if self.ramp_b_t is None else list(self.ramp_b_t),
                     **({"ramp_voltage_v": list(self.ramp_voltage_v)} if self.ramp_voltage_v else {}),
                     dt_fraction=self.dt_fraction, seed=self.seed,
-                    **({"spread_phases": self.spread_phases} if self.spread_phases else {}))
+                    **({"spread_phases": self.spread_phases} if self.spread_phases else {}),
+                    **({"modes": [list(x) for x in self.modes]} if self.modes else {}),
+                    **({"n_angles": self.n_angles} if self.n_angles else {}),
+                    **({"n_electrons": self.n_electrons} if self.n_electrons else {}))
 
     def digest(self) -> str:
         """Record id: the run's name, the parameters' digest (inputs and chain
@@ -480,8 +802,11 @@ class RunSpec:
 def load_run(path) -> RunSpec:
     """Read a run file. Keys: name, tube (catalogue id or "w7x"), params (overrides),
     b_t (default the preset's), t_end_ns, dt_fraction, seed, record_every,
-    spread_phases, and [ramp] with t_ns and current_a, b_t and/or voltage_kv
-    lists (piecewise linear; a voltage ramp moves the beam through ``DiodeGun``)."""
+    spread_phases, n_electrons, and [ramp] with t_ns and current_a, b_t and/or
+    voltage_kv lists (piecewise linear; a voltage ramp moves the beam through
+    ``DiodeGun``). Several modes (M8 P3): ``modes`` = [[m, p, "co"|"counter"], ...]
+    and/or ``competitors`` = N (the first N of ``chain.competitor_candidates``),
+    run with the operating mode; ``n_angles`` guiding-centre angles."""
     import tomllib
     from pathlib import Path
 
@@ -511,6 +836,16 @@ def load_run(path) -> RunSpec:
     for k in ("current_a", "b_t", "voltage_kv"):
         if k in ramp and len(ramp[k]) != len(t):
             raise ValueError(f"ramp {k} needs one value per t_ns")
+    modes = []
+    for x in data.get("modes", []):
+        if len(x) != 3 or x[2] not in ("co", "counter"):
+            raise ValueError(f"mode {x!r}: use [m, p, \"co\" or \"counter\"]")
+        modes.append((int(x[0]), int(x[1]), str(x[2])))
+    if data.get("competitors"):
+        modes += [tuple(c[:3]) for c in _competitors(p)[:int(data["competitors"])]
+                  if tuple(c[:3]) not in modes]
+    if modes and "voltage_kv" in ramp:
+        raise ValueError("voltage ramps are not yet available with several modes")
     return RunSpec(
         name=str(data["name"]), params=p, b_t=float(data.get("b_t", p.b_cavity_t)),
         t_end_s=1e-9 * float(data["t_end_ns"]), ramp_t_s=t,
@@ -520,7 +855,19 @@ def load_run(path) -> RunSpec:
         else None,
         dt_fraction=float(data.get("dt_fraction", 0.1)), seed=float(data.get("seed", 1e-3)),
         record_every=int(data.get("record_every", 20)),
-        spread_phases=int(data["spread_phases"]) if "spread_phases" in data else None)
+        spread_phases=int(data["spread_phases"]) if "spread_phases" in data else None,
+        modes=tuple(modes), n_angles=int(data["n_angles"]) if "n_angles" in data else None,
+        n_electrons=int(data["n_electrons"]) if "n_electrons" in data else None)
+
+
+def _competitors(p):
+    """``chain.competitor_candidates`` for a parameter set's operating mode."""
+    from . import chain
+
+    res = chain.run_chain(p, ("cavity",))
+    if res.errors:
+        raise RuntimeError(f"cavity stage failed: {res.errors}")
+    return chain.competitor_candidates(res.context["mode"], p.beam_radius_m)
 
 
 def run_spec(spec: RunSpec):
@@ -531,7 +878,10 @@ def run_spec(spec: RunSpec):
     from .chain import ChainResult
 
     t0 = time.perf_counter()
-    st, cp = setup_for(spec.params, spread_phases=spec.spread_phases)
+    if spec.modes:
+        return _run_spec_modes(spec, t0)
+    st, cp = setup_for(spec.params, spread_phases=spec.spread_phases,
+                       **({"n_electrons": spec.n_electrons} if spec.n_electrons else {}))
     A0 = seed_profile(st, cp, spec.seed)
     dt = _field_time(st, _Grid(st, st.omega_cold), A0) * spec.dt_fraction
     ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t, spec.ramp_voltage_v)
@@ -566,6 +916,50 @@ def run_spec(spec: RunSpec):
     return res
 
 
+def _run_spec_modes(spec: RunSpec, t0):
+    """``run_spec`` for several modes (``run_modes``)."""
+    import os
+    import time
+
+    from .chain import ChainResult
+
+    pairs = setups_for(spec.params, spec.modes, spread_phases=spec.spread_phases,
+                       **({"n_electrons": spec.n_electrons} if spec.n_electrons else {}))
+    sts = [st for st, _ in pairs]
+    A0s = [seed_profile(st, cp, spec.seed) for st, cp in pairs]
+    dt = min(_field_time(st, _Grid(st, st.omega_cold), A) for st, A in zip(sts, A0s)) \
+        * spec.dt_fraction
+    ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t)
+    ms = run_modes(sts, spec.b_t, spec.t_end_s, A0s, dt_s=dt, ramp=ramp, n_angles=spec.n_angles,
+                   record_every=spec.record_every,
+                   progress_every=int(os.environ.get("MUGS_PROGRESS_EVERY", "1000")))
+    res = ChainResult(params=spec.params)
+    s, a = res.scalars, res.arrays
+    s.update(td_power_rf_w=float(ms.power_rf_w[-1]),
+             td_power_diffracted_w=float(ms.power_diffracted_w[-1].sum()),
+             td_power_ohmic_w=float(ms.power_ohmic_w[-1].sum()),
+             td_frequency_hz=float(ms.frequency_hz[-1, int(np.argmax(ms.power_w[-1]))]),
+             td_eta_el=float(ms.eta_el[-1]),
+             td_b_t_end=float(ms.b_t[-1]), td_current_a_end=float(ms.current_a[-1]),
+             td_t_end_s=float(ms.t[-1]), td_dt_s=ms.dt_s, td_steps=float(ms.steps),
+             td_electrons=float(sts[0].n_electrons * ms.n_angles), td_modes=float(len(sts)),
+             td_angles=float(ms.n_angles),
+             td_energy_error_max=float(np.nanmax(ms.energy_error[1:])) if ms.t.size > 1 else 0.0)
+    a.update(td_t=ms.t, td_b=ms.b_t, td_current=ms.current_a, td_power_rf=ms.power_rf_w,
+             td_power_diffracted=ms.power_diffracted_w.sum(1), td_power_ohmic=ms.power_ohmic_w.sum(1),
+             td_eta_el=ms.eta_el, td_z=ms.z,
+             td_frequency=ms.frequency_hz[np.arange(ms.t.size), np.argmax(ms.power_w, 1)],
+             td_field_abs=np.abs(ms.field_profiles[int(np.argmax(ms.power_w[-1]))]))
+    for k, lab in enumerate(ms.labels):
+        s[f"td_mode_{lab}_power_w"] = float(ms.power_w[-1, k])
+        s[f"td_mode_{lab}_frequency_hz"] = float(ms.frequency_hz[-1, k])
+        s[f"td_mode_{lab}_field_peak"] = float(ms.field_peak[-1, k])
+        a[f"td_mode_power_{lab}"] = ms.power_w[:, k]
+        a[f"td_mode_peak_{lab}"] = ms.field_peak[:, k]
+    res.timings["timedep"] = time.perf_counter() - t0
+    return res
+
+
 def svgs(res) -> dict:
     """Plots of a time-dependent record: power and frequency against time, and
     power against B when the field was swept."""
@@ -574,12 +968,25 @@ def svgs(res) -> dict:
     a = res.arrays
     t = a["td_t"] * 1e9
     out = {}
-    fig, ax = _fig("Time-dependent run (MUGS-4 P2)", "time [ns]", "power [MW]")
+    labels = [k.removeprefix("td_mode_power_") for k in a if k.startswith("td_mode_power_")]
+    fig, ax = _fig("Time-dependent run (MUGS-4 " + ("P3)" if labels else "P2)"), "time [ns]",
+                   "power [MW]")
     ax.plot(t, a["td_power_rf"] / 1e6, label="given by the beam")
     ax.plot(t, a["td_power_diffracted"] / 1e6, label="leaving the cavity")
+    for lab in labels:
+        ax.plot(t, a[f"td_mode_power_{lab}"] / 1e6, lw=1, ls="--",
+                label=f"to {lab.replace('TE-', 'TE')}" + (" (counter)" if "TE-" in lab else ""))
     ax.legend(loc="best", fontsize=8)
     out["td_power"] = to_svg(fig)
-    fig, ax = _fig("Frequency (the carrier follows the field)", "time [ns]", "frequency [GHz]")
+    if labels:
+        fig, ax = _fig("Mode amplitudes (competition)", "time [ns]", "peak |A| (normalised)")
+        for lab in labels:
+            ax.semilogy(t, np.maximum(a[f"td_mode_peak_{lab}"], 1e-20),
+                        label=lab.replace("TE-", "TE") + (" counter" if "TE-" in lab else ""))
+        ax.legend(loc="best", fontsize=8)
+        out["td_modes"] = to_svg(fig)
+    fig, ax = _fig("Frequency (the carrier follows the field" + (", strongest mode)" if labels else ")"),
+                   "time [ns]", "frequency [GHz]")
     ax.plot(t, a["td_frequency"] / 1e9)
     out["td_frequency"] = to_svg(fig)
     if "td_voltage" in a:
