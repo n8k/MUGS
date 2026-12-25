@@ -28,16 +28,26 @@
 {% if published %}
 <h2>Published values for this tube</h2>
 <table>
-  <thead><tr><th>Quantity</th><th>MUGS</th><th>Published</th><th>Source</th></tr></thead>
+  <thead><tr><th>Quantity</th><th>MUGS</th><th>Published</th><th class="num">Variance</th><th>Source</th></tr></thead>
   <tbody>
   {% for r in published %}
     <tr><td>{{ r.quantity }}</td><td class="num">{{ r.mugs }}</td><td class="num">{{ r.published }}</td>
-      <td>{{ r.source }}{% if r.note %}<br><span class="muted">{{ r.note }}</span>{% endif %}</td></tr>
+      <td class="num">{{ r.variance }}</td>
+      <td>{% for n in r.refs %}<a class="ref" href="#ref-{{ n }}">[{{ n }}]</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        {%- if r.note %}<br><span class="muted">{{ r.note }}</span>{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>
-<p class="muted">From <code>data/gyrotrons.toml</code>. Published values may be measured, design or
-  multimode calculations: see each note. MUGS is single-mode and steady-state.</p>
+<p class="muted">From <code>data/gyrotrons.toml</code>. <b>Variance</b>: (MUGS − published) / published,
+  from the unrounded values. Published values may be measured, design or multimode calculations:
+  see each note. MUGS is single-mode and steady-state.</p>
+{% if sources %}
+<h3>Sources</h3>
+<ol class="refs">
+  {% for s in sources %}<li id="ref-{{ s.n }}">{{ s.html | safe }}</li>
+  {% endfor %}
+</ol>
+{% endif %}
 {% endif %}
 {% include "_results.html" %}
 

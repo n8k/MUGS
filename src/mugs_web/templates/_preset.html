@@ -1,4 +1,5 @@
-{# Tube drop-down (R21) and, for a catalogue preset, where each input comes from. #}
+{# Tube drop-down (R21) and, for a catalogue preset, the Gyrotron Properties panel:
+   name, input counts and where each input comes from. #}
 <form action="/" method="get" class="tubes">
   <label for="tube-select" style="display:inline">Tube
     <select id="tube-select" name="tube">
@@ -10,14 +11,12 @@
     </select>
   </label>
   <button type="submit" class="secondary">Load</button>
-  <span class="muted">Every catalogue entry with everything at the cavity published
-    (<code>data/gyrotrons.toml</code>). <b>Measured</b>: experiments on the tube; <b>design</b>:
-    published design calculations; <b>mixed</b>: both.</span>
 </form>
 {% if preset %}
 <details{% if open_inputs %} open{% endif %}>
-  <summary><b>{{ preset.label }}</b>: {{ preset.assumed()|length }} assumed and
-    {{ preset.derived()|length }} derived input(s); where every input comes from</summary>
+  <summary><b>Gyrotron Properties</b></summary>
+  <p>Name: <b>{{ preset.label }}</b><br>
+    Inputs: {{ preset.assumed()|length }} assumed and {{ preset.derived()|length }} derived</p>
   <table>
     <thead><tr><th>Input</th><th>Value</th><th>Kind</th><th>Source</th><th>Affects</th></tr></thead>
     <tbody>

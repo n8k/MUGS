@@ -8,3 +8,4 @@ result
 result-*
 # copied from data/ by the package build (flake.nix)
 /src/mugs/gyrotrons.toml
+/src/mugs/references.bib
