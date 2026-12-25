@@ -8,16 +8,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Approvals and project admin
 
-- [x] Delete merged branches on GitHub (Nate, 2026-12-24; 44 deleted, and
-      "Automatically delete head branches" is on). `claude/tax-2013` kept until
-      its two unmerged commits land (this PR).
+- [ ] Update the GitHub about page: Abstract, About the Physics, About the
+      Code. (Nate)
 
 ## Milestones (next up)
 
-- [ ] Watch for missed pipelines: the #50 merge (9af0199) started no
-      Woodpecker pipeline (the NixOS merge a minute earlier did) and testing
-      needed a manual run. Check the Gitea mirror / webhook if it happens
-      again. (Nate)
 
 - [ ] **M8 MUGS-4 (approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
   - [x] P1 (R24, 2026-12-25, chain 0.8.0): `src/mugs/relativistic.py`,
@@ -30,10 +25,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         0.14 β⊥². Reported: MIT branch end 4.4034 → 4.3946 T (MAGY 4.37 T),
         best power 1.646 → 1.741 MW (`research/NOTES_MUGS4.md`).
   - [ ] P1 leftovers: a mugs-web control for the electron model (batch and
-        `GyrotronParams` only for now); a relativistic record per R27 (one
-        MUGS-4 run per phase), e.g. W7-X and MIT in a sweep file; start
-        currents and the competitor stage still use the slow equations.
-  - [ ] W7-X with relativistic electrons: branch maximum P_rf 1.126 MW, P_out
+        `GyrotronParams` only for now); start currents and the competitor
+        stage still use the slow equations. (The R27 records are the sweeps
+        `sweeps/mugs4_p1_*.toml`.)
+  - [x] W7-X with relativistic electrons: branch maximum P_rf 1.126 MW, P_out
         1.069 MW, about 7 percent above the slow model's 1.006 MW that matched
         TH1507's published 1 MW (M6). Decide whether the M6 benchmark is re-read
         with the relativistic model and what closes the new gap (spread,
@@ -63,6 +58,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         W7-X's 5.56 T reaches MUGS-3's 0.955 MW state (noise at fixed 81 kV:
         0.12 MW). Progress log for long runs (every 1000 steps).
   - [ ] P3 (R26): multimode, mode competition, start-up.
+        Candidate method: Phaedra's per-mode energy-conservation system
+        e_c,n(f₀, f₁, …) = 0 [@pagonakis2025phaedra] (MODEL.md §3.8).
 
 - [ ] **After M7** (left over from M7; none blocks M8):
   - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
@@ -126,9 +123,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         complete preset has a source that gives them (the only offset in the
         catalogue, `egyc-170-te32-9`'s 0.56/0.41 mm beam offset, is not a
         preset). Draw them when a preset gains one [@dumbrajs1997insert].
-  - [ ] Records on testing and production carry the schematic once re-swept
-        at 0.6.4; single-run records (`tools/publish_results.sh`) gain it
-        only when re-published. (Nate: check on testing.)
 
 - [ ] **After M6** (v1 leftovers; none blocks M7):
   - [ ] Self-consistent start currents for the counter-rotating mode and the
@@ -136,18 +130,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         with mode competition.
   - [ ] Collector depression for the series tubes: only the Maquette record's
         (25 or 26.3 kV) is in reference.py; find the TH1507 series value.
-  - [ ] Neutralisation for long pulses: with p⊥ kept, 60 % neutralisation
-        lowers P_out 11 %, which would put the prototype (11.7 s) at −7 %.
-        Needs the neutralised fraction and how the operator re-tuned.
+  - [ ] Neutralisation for long pulses: now an input (`neutralisation`, chain
+        0.8.1); with 60 percent the prototype (11.7 s) moves from +4.6 to −8.9
+        percent (slow) or +9.2 to −2.0 (relativistic,
+        research/NOTES_M6_RELATIVISTIC.md). Needs the published neutralised
+        fraction for TH1507's long pulses (requested: Schlaich et al. 2014,
+        Outreach).
   - [ ] Kalaria Fig. 2.6: MUGS-3 is 1.9 % low (Table 2.8 agrees); check the
         cold-cavity frequency against KIT's CAVITY and the field it implies
         (`research/NOTES_VALIDATION.md`).
 
-- [ ] M1 leftovers (not blocking M2):
-  - [ ] Clone the Gitea mirror to `/opt/cicd/mugs/repo`, if the pipeline-factory
-        layout is still wanted for mugs.
-  - [ ] Skeleton dry-run with `intake.json`; review; `--apply`. Blocked: the synced
-        pipeline-factory plugin ships only SKILL.md, no renderer or templates.
 
 ## Research
 
@@ -160,7 +152,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       corresponding author or request it via interlibrary loan. Cited in MODEL.md
       for the cavity type, Q.O. converter, window, grounded collector and the
       Maquette depression; the full text may settle 25 vs 26.3 kV and the
-      uptaper shape (issue #1). (Nate)
+      uptaper shape (issue #1). (Nate; requested from G. Gantenbein
+      2026-12-25, Outreach)
 - [x] Avramides et al. 2012 (EURIDICE) read in full 2026-12-18
       (`research/NOTES_AVRAMIDES_2012.md`); set its `mugs_status` to
       `fulltext` in Zotero [@avramides2012euridice]. (Nate)
@@ -199,11 +192,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       TE_mp indices, TE_0n vs whispering-gallery vs volume modes, cutoff,
       co- and counter-rotating modes) for a beginner. (Nate, 2026-12-18)
 - [ ] Borie 1991 (KfK 4898) being read (`research/NOTES_BORIE_1991.md`);
-      import `borie1991review` from the inbox and update its `mugs_status`
-      when finished [@borie1991review]. (Nate)
+      update its `mugs_status` (now `summary`) when finished
+      [@borie1991review]. (Nate)
 - [ ] Kern 1996 first pass (Chapters 1–3, 8) done 2026-12-20
-      (`research/NOTES_KERN_1996.md`) [@kern1996coaxial]. Next: import the
-      11 new inbox entries from its reading list (Nate); confirm which
+      (`research/NOTES_KERN_1996.md`) [@kern1996coaxial]. Next: confirm which
       Iatrou et al. 1995 Kern cites for the 65–70 % collector figure; find
       DOIs for `iatrou1995iterfeasibility` and `correa1993spacecharge`;
       Chapters 4–7 and appendices (English translation round 2, optional).
@@ -239,7 +231,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       the insert gives 169.983 vs 170.024 GHz and, with its 4 mm corner
       smoothing, Q 1673 vs 1662 (+0.7 %).
       Follow-ups:
-      - Later: a coaxial eigenvalue solver checked against App. A.1.
       - Add the coaxial limiting current (Eq. 3.44) to the C1 add-ons.
       - Digitise the measured and simulated mode sequences (Figs. 3.15,
         4.7–4.10) for C4.
@@ -250,7 +241,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       for a later coaxial eigenvalue solver.
       Follow-ups:
       - Read Rześnicki et al. 2010 (2.2 MW from the same 170 GHz coaxial
-        pre-prototype).
+        pre-prototype; requested from the author 2026-12-25, Outreach).
 - [ ] Kalaria et al. 2016 (KIT 236 GHz DEMO hollow cavity, TE43,15) read
       2026-12-21 (`research/NOTES_KALARIA_2016.md`). Full cavity with
       smoothing; MUGS-1 reproduces Q at all four multi-frequency modes within
@@ -291,20 +282,25 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       branch really folds at 4.401 T. Suspect: the weakly relativistic
       slow-variable equations at high efficiency; a first full-orbit check moves
       the edge only about 0.15 percent (research/NOTES_MUGS4.md). Tested in M8
-      (MUGS-4 P1 and P2).
+      (2026-12-25): relativistic electrons 4.395 T (P1), time dependence about
+      4.392 T (P2), B(z) 2 mT the other way (research/NOTES_BZ.md): 22 of the
+      33 mT left. Remaining suspects: MAGY's inputs (requested: Choi et al.
+      2004, Outreach) or the experiment's field calibration.
 - [ ] **Azimuthally nonuniform emission in MUGS-3** (research/NOTES_NUSINOVICH_2001.md):
       azimuthal beamlets as extra classes with their own current weight,
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
       Nusinovich et al. 2001 give 2–3 points of efficiency loss.
 
-- [ ] **Space-charge neutralisation input** (fraction, 0 by default): KIT/NKUA
+- [x] **Space-charge neutralisation input** (done 2026-12-25, chain 0.8.1,
+      `neutralisation`; #103) (fraction, 0 by default): KIT/NKUA
       long-pulse designs assume about 70 percent (research/NOTES_DELIPRIMIS_2025.md);
       today `depression_v` has to be lowered by hand. MUGS's depression formula
       is within 3–6 percent of their unneutralised values. Measured support:
       QST's TE31,8 best field moved from 6.63 to 6.69 T between short and long
       pulses (kasugai2004fec), which needs about 75–80 percent neutralisation by
       MUGS's formula (`qst-170-te31-8` notes).
-- [ ] **Wall-conductivity factor input** for ohmic Q (ideal copper today):
+- [x] **Wall-conductivity factor input** (done 2026-12-25, chain 0.8.1,
+      `wall_loss_factor`; published 1.7 for `ted-coax-170-2mw`; #103) for ohmic Q:
       published designs use 1.6–1.8 × ideal OFHC copper (250–350 C); QST's
       TE31,8 power balance implies about 1.8 (kasugai2008steady, an inference); Piosczyk
       2006 gives 1.7 kW/cm2 for rough Glidcop against 1 kW/cm2 for ideal copper
@@ -320,7 +316,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       Changes MODEL.md and probably ARCHITECTURE (needs approval).
       Prototype 2026-12-23 with Tax's digitised Fig. 3-3 (scratch, see the
       notes): removes the uptaper-length dependence; TE22,6 within 6 percent.
-      W7-X profile: D-Mag paper (jagielski2023dmag) Figs. 4–5 if Nate gets the PDF.
+      Checked on MIT and W7-X with both electron models 2026-12-25
+      (research/NOTES_BZ.md): under 0.6 percent in power, 2–3 mT on the MIT
+      branch end; so it matters only where a long uptaper is modelled (Tax).
+      W7-X profile: digitise the D-Mag paper's Figs. 4–5 (jagielski2023dmag,
+      full text in hand).
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 
@@ -328,11 +328,6 @@ Tube types MUGS cannot yet simulate. When a source covering one of these turns
 up, review it and add the physics to `docs/MODEL.md` (and the source to the
 bibliography), then update the item here.
 
-- [ ] **Coaxial cavities** (e.g. the 170 GHz, 2 MW EU ITER gyrotron): needs a
-      coaxial-insert mode solver (modes and cold cavity), and the insert's
-      ohmic losses. First source: EURIDICE treats coaxial cavities using
-      KIT's CHIMP eigenvalue code and a surface-impedance model for corrugated
-      inserts (its refs. 6–7) [@avramides2012euridice].
 - [ ] **Triode guns** (modulation anode): the `MagnetronInjectionGeometry`
       interface already has V_mod (MODEL.md §1); needs the electrode and
       supply model. G1 takes the cathode–anode gap voltage from the gun type
@@ -341,9 +336,6 @@ bibliography), then update the item here.
       guns [@w7x_2mw_te28_12_fed2025].
 - [ ] **Multi-stage depressed collectors:** K0 bookkeeping per stage, then
       trajectory-level sorting (K2). No source reviewed yet.
-- [ ] **Multi-mode / multi-frequency operation:** C4 (MUGS-4); Phaedra's
-      per-mode energy-conservation system e_c,n(f₀, f₁, …) = 0 is a candidate
-      method [@pagonakis2025phaedra] (MODEL.md §3.8).
 - [ ] **Low-power, very-high-frequency tubes** (e.g. 792 GHz DNP): no new
       module, but wall roughness and ohmic losses dominate; revisit the
       C1 ohmic model and fidelity choices.
@@ -359,19 +351,24 @@ bibliography), then update the item here.
       published design point (counter-rotating mode, reversed field)
       [@delpech2023west105]; cavity profile, beam radius and alpha still
       needed, possibly in [@leggieri2026th1511] (Nate searching).
-- [ ] Coaxial sources found 2026-12-18: Kern 1996 thesis (SELFT, coaxial
-      geometry; German) [@kern1996coaxial]; ROCK's TE₂₈,₁₆ coaxial benchmark
-      (Table 1) [@wu2025rock].
-      English: the IEEE MTT 1996 paper on corrugated inner conductors
-      [@iatrou1996corrugated] and the FZKA 5813 ITER coaxial final report
-      [@thumm1996itercoaxial] (2026-12-18). Kern thesis: Chapters 1–3 and 8
-      read in English (private translation, 2026-12-20); coaxial depression
-      and limiting current (Eqs. 2.26, 2.27) and the coaxial power bound
-      (2.31) noted in `research/NOTES_KERN_1996.md`; more coaxial sources in
-      the inbox (`nusinovich1994coaxial`, `barroso1992te427`,
-      `correa1993spacecharge`).
 
 ## Outreach
+
+- [ ] **Paper requests sent 2026-12-25** (published papers only; PDFs stay
+      out of the repo). Upgrade `mugs_status` and write notes as they arrive:
+      - `kit_thermal_neutralization` (Schlaich et al., ICOPS 2014): the
+        neutralised fraction in TH1507 long pulses.
+      - `avramidis2021multifaceted` (Avramidis et al., IEEE TED 2021): spreads,
+        neutralisation and thermal-expansion assumptions behind a published
+        code–experiment match; TH1507U parameters.
+      - `choi2004magy` (Choi et al., IVEC 2004): MAGY inputs for the MIT tube
+        (the 22 mT offset; the "5 percent" spread).
+      - `dammertz2002tps` and `w7x_longpulse_osti` (G. Gantenbein): W7-X
+        measured points and cavity; 25 vs 26.3 kV; uptaper (issue #1).
+      - `rzesnicki2010record` (Rzesnicki et al., IEEE TPS 2010): 2.2 MW
+        measured benchmark for `fzk-coax-170`.
+      - `ikeda2018fed` and `oda2019firstiter` (QST, one email): hard-excitation
+        start-up against a competing mode (P3); a QST ITER preset.
 
 - [ ] **Contact the Badodi et al. authors about permission to use the F4E data.**
       The paper's validation data (F4E FALCON facility at EPFL, 42 shots) are
@@ -402,9 +399,6 @@ bibliography), then update the item here.
 
 Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`.
 
-- [ ] One-time: Zotero + Better BibTeX; import `docs/references.bib`; check that
-      citation keys and `tex.mugs_*` fields survive; auto-export ("Keep updated")
-      over `docs/references.bib`; tests green; commit.
 - [ ] Work through `tools/bib_todo.py` (to-verify fields, `n.d.` years, DOIs).
 - [ ] Upgrade `mugs_status` as sources are actually read.
 - [ ] Import anything waiting in `docs/inbox/` (one file per entry; delete the file once imported).
