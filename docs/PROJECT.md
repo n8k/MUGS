@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22; M7 (R19–R23, 2026-12-22) approved 2026-12-22; M8 (R24–R27, 2026-12-23) approved 2026-12-24; R20 pitch-factor convention and three more presets (2026-12-24) approved 2026-12-24
+Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22; M7 (R19–R23, 2026-12-22) approved 2026-12-22; M8 (R24–R27, 2026-12-23) approved 2026-12-24; R20 pitch-factor convention and four more presets (2026-12-24) approved 2026-12-24; velocity spread as a Gaussian in alpha (2026-12-25) approved 2026-12-25
 
 ## Summary
 
@@ -222,6 +222,7 @@ after M7.
 | 2026-12-24 | FZK 140 GHz coaxial (`fzk-coax-140`) becomes a preset with beam radius 10.0 mm | Kern 1996 gives "about 10 mm", Re/Ro about 1/3 (p. 177) and draws the beam at Re/Ro 0.325–0.345 (Fig. 2.8); the TE28,16 coupling maximum is at 10.05 mm | Searching Piosczyk et al. (1996–97) for an exact value first |
 | 2026-12-24 | MIT 110 GHz with Choi's V-2005 cavity (`mit-110-te22-6-v2005`) becomes a preset (Nate, chat) | Everything at the cavity published or digitised (Fig. 2), alpha's convention assumed as R20 says; MUGS-1 matches Choi's five cold frequencies within 2 MHz and Q 837; MUGS-3 within 5 percent of MAGY (1.62 MW) and the measurement (1.67 MW) | Keeping it as a validation case only |
 | 2026-12-24 | The EU 2 MW 170 GHz coaxial industrial prototype (`ted-coax-170-2mw`, Piosczyk 2006) becomes the ninth preset, by R20 | Table I: same cavity, launcher and mirrors as `fzk-coax-170`, at 90 kV, 75 A, alpha 1.3, 10 mm, 6.87 T, so everything at the cavity is published; MUGS gives 1.76 MW out and 42.6 percent total at the design field against 2 MW and above 45 percent | Keeping the entry incomplete by leaving out the shared cavity (it is published for this tube) |
+| 2026-12-25 | MUGS-3 draws the velocity spread as a Gaussian in the pitch factor (25 equal-probability classes of 64 phases), as EURIDICE and TWANG do; a Gaussian in v⊥ stays as `spread_distribution = "perp"` (chain 0.7.0) | MUGS-3 lost about half the power other codes lose to a spread; not numerics and not the equations but the distribution (kalaria2017phd App. A.3). On Kalaria's W7-X benchmark (App. A.5) the alpha form loses 4.5 / 7.3 percent at 15 / 20 percent alpha spread against TWANG 4.3 / 7.1 and EURIDICE 6.1 / 10.4 (Gaussian in v⊥: 2.8 / 5.1; research/NOTES_SPREAD.md). Which shape is physical is not settled | Keeping the Gaussian in v⊥ and 9 classes |
 
 ## Sources
 

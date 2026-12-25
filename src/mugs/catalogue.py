@@ -62,6 +62,7 @@ AFFECTS = {
     "window_tan_delta": "output power (window absorption)",
     "collector_depression_v": "total efficiency",
     "velocity_spread": "self-consistent results (MUGS-3)",
+    "spread_distribution": "self-consistent results (MUGS-3)",
     "depression_v": "everything from the cavity on (beam energy in the cavity)",
 }
 EVERYTHING = "everything from the cavity on"
@@ -286,6 +287,13 @@ def preset(tube_id) -> Preset:
             f"alpha spread {spec['alpha_spread']:g} / (1 + alpha^2) ({cite('alpha_spread')})")
     else:
         put("velocity_spread", 0.0, ASSUMED, "not published: a cold beam")
+    if v["velocity_spread"] > 0:
+        put("spread_distribution", "alpha", ASSUMED,
+            "shape of the spread not published: a Gaussian in the pitch factor, as EURIDICE "
+            "and TWANG draw it (kalaria2017phd App. A.5); a Gaussian in v_perp of the same "
+            "rms costs about half as much efficiency (research/NOTES_SPREAD.md)")
+    else:
+        put("spread_distribution", "alpha", ASSUMED, "cold beam: not used")
 
     # --- magnet --------------------------------------------------------------
     if "b_gun_t" in spec:

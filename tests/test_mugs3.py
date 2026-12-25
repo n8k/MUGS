@@ -154,4 +154,8 @@ def test_velocity_spread_limits_and_balance(w7x):
 def test_velocity_spread_refuses_reflected_electrons(w7x):
     beam, mode, _ = w7x
     with pytest.raises(ValueError, match="reflected"):
+        sc.setup(beam, mode, velocity_spread=0.4, distribution="perp")
+    with pytest.raises(ValueError, match="alpha <= 0"):     # Gaussian in alpha: the low tail
         sc.setup(beam, mode, velocity_spread=0.4)
+    with pytest.raises(ValueError, match="not one of"):
+        sc.setup(beam, mode, velocity_spread=0.05, distribution="energy")

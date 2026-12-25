@@ -315,6 +315,36 @@ def test_m6_tolerance_at_the_w7x_branch_maximum():
     assert 0.45 <= s["out_best_eta_total"] <= 0.50
 
 
+def test_spread_benchmark_kalaria_w7x(monkeypatch):
+    """kalaria2017phd App. A.5, Fig. A.10: W7-X TE28,8 at a constant 5.59 T,
+    80 kV, 40 A, alpha 1.3, r_b 10.1 mm, sigma 1.4e7 S/m. Loss of output power
+    against the cold beam at 15 / 20 percent alpha spread: TWANG 4.3 / 7.1,
+    TWANG-PIC 4.2 / 7.1, EURIDICE 6.1 / 10.4 percent. MUGS-3 (chain 0.7.0,
+    Gaussian in alpha): 1027 kW cold, 4.5 / 7.3 percent; a Gaussian in v_perp
+    2.8 / 5.1 (research/NOTES_SPREAD.md)."""
+    import mugs.cavity as cv
+
+    monkeypatch.setattr(cv, "COPPER_CONDUCTIVITY", 1.4e7)
+    st = ("cavity", "interaction", "selfconsistent")
+    p = replace(w7x_params(), voltage_v=80e3, depression_v=0.0, alpha=1.3,
+                beam_radius_m=10.1e-3, b_cavity_t=5.59)
+
+    def out(q):
+        s = run_chain(q, st).scalars
+        return s["sc_power_rf_w"] - s["sc_power_ohmic_w"]
+
+    cold = out(p)
+    assert cold == pytest.approx(1.013e6, rel=0.03)         # the four codes: 1006-1020 kW
+
+    def loss(alpha_spread, dist="alpha"):
+        return 1 - out(replace(p, velocity_spread=alpha_spread / (1 + 1.3**2),
+                               spread_distribution=dist)) / cold
+
+    assert loss(0.15) == pytest.approx(0.043, abs=0.015)
+    assert loss(0.20) == pytest.approx(0.071, abs=0.015)
+    assert loss(0.20, "perp") < 0.75 * loss(0.20)
+
+
 def test_ted_coax_170_2mw_through_the_chain():
     """Piosczyk 2006 [@piosczyk2006fec] Table I: the 2 MW industrial prototype,
     same cavity as fzk-coax-170, at 90 kV, 75 A, alpha 1.3, 6.87 T; 2 MW out,
