@@ -232,9 +232,9 @@ effect above is a likely part of it (not checked).
 **Several stable states.** At W7-X's preset field (5.56 T) the run from
 noise settles on a weak state, 0.12 MW at 140.163 GHz, while MUGS-3's
 efficient state there (0.955 MW, 140.245 GHz) is also stable (started from
-it, the run stays). The efficient state is reached along a path (the sweep
-below, or a start from higher field), not from noise at that field. Which
-start-up path a tube takes is P3's question (with competing modes).
+it, the run stays). The efficient state is reached along a path, not from
+noise at that field: the voltage start-up below reaches it. Which start-up
+path survives competing modes is P3's question.
 
 **MIT downward field sweep** (slow electrons, 2.5 percent spread): settled at
 4.48 T, then B down to 4.34 T over 1500 ns (about 0.13 mT per field time),
@@ -257,8 +257,34 @@ the gap left is about 25 mT; what remains is MAGY's inputs or the
 experiment's field calibration, or P3 (mode competition can only end
 oscillation earlier, not later, so it cannot close this gap).
 
-The relativistic sweep was stopped after 78 CPU minutes in this workspace
-(1600 electrons); it is the run file's next step on the EliteDesk (TODO).
+**With relativistic electrons** (run on the EliteDesk, 2026-12-25,
+`timedep/manual/`): a trimmed sweep (settle at 4.48 T, quickly to 4.42 T,
+then 4.42 → 4.38 T at the 0.093 mT/ns of the full slow sweep) with 32 phases
+per spread class (800 electrons), and the same with slow electrons as a check:
+
+| | Best power | at | Last oscillating | Stops |
+|---|---|---|---|---|
+| slow, trimmed, 32 phases (check) | 1.6493 MW | 4.4034 T | 4.3985 T | 4.3983 T |
+| slow, full sweep, 64 phases (above) | 1.6471 MW | 4.4043 T | 4.3984 T | 4.3982 T |
+| relativistic, trimmed, 32 phases | 1.7385 MW | 4.3968 T | 4.3907 T | 4.3904 T |
+| MUGS-3 relativistic (P1) | 1.741 MW | 4.3964 T | branch end 4.3946 T | |
+| MAGY (anderson2004psfc) | | | | about 4.37 T |
+
+- The check matches the full slow sweep (stop within 0.1 mT, best power
+  0.1 percent), so neither the trimming nor 32 phases moves the answer.
+- With relativistic electrons the oscillation follows MUGS-3's relativistic
+  branch (best power −0.15 percent, 0.4 mT) and stops at 4.3904 T at this
+  rate, 4.2 mT below the steady branch end. If the sweep-rate correction is
+  the slow model's (+1.6 mT to the quasi-static limit; not measured for
+  relativistic electrons), the quasi-static stop is about 4.392 T, about
+  2.6 mT below MUGS-3's fold, against 1.5 mT for the slow model.
+- **MIT offset, all of M8 so far:** slow MUGS-3 4.401 T → relativistic
+  electrons 4.395 T (P1) → time dependence about 4.392 T (P2), against MAGY's
+  4.37 T: about 11 of the 33 mT explained, 22 mT left; B(z) moves it the
+  other way by 2 mT (research/NOTES_BZ.md).
+
+Cost on the EliteDesk: 6062 steps, 6 minutes (slow) and 41 minutes
+(relativistic), one core each.
 
 **Records (R27).** `timedep/mugs4_p2_w7x_startup.toml` (W7-X current ramp to
 5.60 T, about 20 s) and `timedep/mugs4_p2_mit_sweep.toml` (the sweep above,
@@ -268,3 +294,31 @@ time series (power, frequency, B, current), the final profile and four plots.
 
 **Cost.** Per step, two electron passes: W7-X 128 electrons slow about 6 ms,
 relativistic about 50 ms; MIT 1600 electrons slow about 60 ms.
+
+### Voltage ramps and the W7-X start-up (2026-12-25)
+
+**Beam against voltage.** A voltage ramp moves the cavity beam through a
+diode-gun model (`timedep.DiodeGun`), pinned to the preset's own (V, I, α,
+depression): p⊥ ∝ V (cathode field ∝ V, adiabatic invariant, as
+`validate.diode_alpha`), the depression from MUGS's formula (iterated with
+α) scaled so that it is the preset's at the preset's V and I, then the
+preset's neutralisation. When V or I has moved by 1e-4 (and at the ramp's
+end), the MUGS-3 Setup is rebuilt for the new beam and the field is
+interpolated onto its grid (the ζ scale moves with β⊥) and rescaled so that
+its physical energy density, c_P γ_t s |A|² per unit z, stays continuous.
+Without a voltage ramp a current ramp still changes only the drive.
+
+**W7-X start-up at the preset point** (5.56 T, 40 A), from a small seed:
+
+| Path | End state |
+|---|---|
+| fixed 81 kV | 0.12 MW at 140.163 GHz (the weak state) |
+| 70 → 81 kV over 50 ns | 0.9538 MW at 140.24459 GHz |
+| 60 → 81 kV over 100 ns | 0.9538 MW at 140.24459 GHz |
+| MUGS-3, most efficient state | 0.9546 MW at 140.24466 GHz |
+
+Raising the voltage reaches the efficient state (−0.08 percent in power,
+5e-7 in frequency); it is the hard-excitation path the steady solver cannot
+show. Also checked: 70 → 81 kV at 5.60 T ends on MUGS-3's state there
+(−0.08 percent). Run file: `timedep/mugs4_p2_w7x_voltage_startup.toml`
+(about 20 s).
