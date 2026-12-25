@@ -81,24 +81,8 @@ def _cmd_sweep(args) -> int:
     return 1 if failed else 0
 
 
-def _run_timedep(args):
-    path, out, force = args
-    from .results import record_path, write_record
-    from .timedep import load_run, run_spec, svgs
-
-    spec = load_run(path)
-    rid = spec.digest()
-    if not force and (record_path(out, rid) / "outputs.json").is_file():
-        return f"{rid}  {spec.name}: already recorded"
-    res = run_spec(spec)
-    write_record(res, out, svgs(res), sweep={"name": spec.name, "axes": []}, rid=rid)
-    s = res.scalars
-    return (f"{rid}  {spec.name}: {s['td_power_rf_w'] / 1e6:.4f} MW at "
-            f"{s['td_frequency_hz'] / 1e9:.5f} GHz ({res.timings['timedep']:.0f} s)")
-
-
 def _cmd_timedep(args) -> int:
-    from .timedep import load_run
+    from .timedep import load_run, run_file_job
 
     for f in args.file:      # all parsed before anything runs
         load_run(f)
@@ -108,11 +92,13 @@ def _cmd_timedep(args) -> int:
         from concurrent.futures import ProcessPoolExecutor
 
         with ProcessPoolExecutor(args.jobs, mp_context=mp.get_context("spawn")) as pool:
-            for line in pool.map(_run_timedep, jobs):
+            # the job function lives in mugs.timedep: spawned workers import it
+            # by name, and cannot from __main__
+            for line in pool.map(run_file_job, jobs):
                 print(line, flush=True)
     else:
         for j in jobs:
-            print(_run_timedep(j), flush=True)
+            print(run_file_job(j), flush=True)
     if args.prune:
         from .timedep import prune_runs
 

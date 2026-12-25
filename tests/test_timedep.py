@@ -141,3 +141,22 @@ def test_voltage_startup_reaches_the_efficient_state(w7x):
     assert ts.voltage_v[-1] == 81e3
     assert ts.power_rf_w[-1] == pytest.approx(best.power_rf_w, rel=0.01)
     assert ts.frequency_hz[-1] == pytest.approx(best.frequency_hz, rel=1e-4)
+
+
+def test_cli_runs_files_in_parallel(tmp_path):
+    """--jobs > 1 spawns workers, which import the job function by name: it must
+    not live in __main__ (CI pipeline 178 failed so)."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    for k in (1, 2):
+        (tmp_path / f"r{k}.toml").write_text(
+            f'name = "r{k}"\ntube = "w7x"\nb_t = 5.6\nt_end_ns = 1\n')
+    src = str(Path(td.__file__).resolve().parents[1])
+    out = subprocess.run([sys.executable, "-m", "mugs", "timedep", str(tmp_path / "r1.toml"),
+                          str(tmp_path / "r2.toml"), "--out", str(tmp_path / "res"),
+                          "--jobs", "2"], capture_output=True, text=True, timeout=300,
+                         env={**__import__("os").environ, "PYTHONPATH": src})
+    assert out.returncode == 0, out.stderr[-2000:]
+    assert out.stdout.count(" MW at ") == 2
