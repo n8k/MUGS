@@ -1,0 +1,14 @@
+# Check for mugs4_p2_mit_sweep_rel.toml: the same trimmed sweep and 32 phases per
+# spread class, with slow electrons. Compare its stop with the full slow sweep
+# (timedep/mugs4_p2_mit_sweep.toml: 4.3982 T at this rate, research/NOTES_MUGS4.md).
+# A few minutes.
+#   nix run .#mugs-cli -- timedep timedep/manual/mugs4_p2_mit_sweep_slow32.toml --out results
+name = "MUGS-4 P2: MIT sweep, slow electrons, 32 phases (check)"
+tube = "mit-110-te22-6"
+b_t = 4.48
+t_end_ns = 800
+spread_phases = 32
+
+[ramp]
+t_ns = [0, 150, 350, 780]
+b_t = [4.48, 4.48, 4.42, 4.38]

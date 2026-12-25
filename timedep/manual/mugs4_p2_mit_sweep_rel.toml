@@ -1,0 +1,22 @@
+# MUGS-4 P2, reported (not a criterion): where oscillation stops on the MIT
+# 1.5 MW tube with relativistic electrons (M8 P1). Not run by CI (timedep/manual/):
+#   nix run .#mugs-cli -- timedep timedep/manual/mugs4_p2_mit_sweep_rel.toml --out results
+# Settles at 4.48 T (soft excitation), moves quickly to 4.42 T (the slow-electron
+# sweep showed the branch above is stable), then 4.42 -> 4.38 T at the slow
+# sweep's 0.093 mT/ns, past the relativistic branch end (4.3946 T, MUGS-3).
+# 32 phases per spread class (800 electrons): about half the cost; check its
+# effect with mugs4_p2_mit_sweep_slow32.toml. About 30 minutes on one core
+# (0.3 s per step, 6060 steps, measured in the Claude workspace); a progress
+# line every 1000 steps (MUGS_PROGRESS_EVERY) says how far it is.
+name = "MUGS-4 P2: MIT sweep, relativistic electrons"
+tube = "mit-110-te22-6"
+b_t = 4.48
+t_end_ns = 800
+spread_phases = 32
+
+[params]
+electron_model = "relativistic"
+
+[ramp]
+t_ns = [0, 150, 350, 780]
+b_t = [4.48, 4.48, 4.42, 4.38]

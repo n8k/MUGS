@@ -198,13 +198,18 @@ def seed_profile(st: Setup, cp, eps=1e-4):
 
 
 def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=True,
-        record_every=1, beam_on=True, omega0=None) -> TimeSeries:
+        record_every=1, beam_on=True, omega0=None, progress_every=None) -> TimeSeries:
     """Advance one mode from the field ``A0`` to ``t_end_s`` (BDF2).
 
     ``dt_s``: default a tenth of the cold mode's field time Q/ω (Q from the
     radiation and wall loss of the grid). ``beam_on=False`` lets the field ring
     down (cold-cavity check). ``track``: the carrier follows the field.
+    ``progress_every``: print a line to stderr every that many steps (long runs).
     """
+    import sys
+    import time
+
+    t_wall = time.perf_counter()
     ramp = ramp or Ramp()
     g = _Grid(st, st.omega_cold if omega0 is None else omega0)
     A = np.asarray(A0, dtype=complex).copy()
@@ -252,6 +257,12 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
         W_prev = (W, t, g.omega)
         if step == n_steps:
             break
+        if progress_every and step and step % progress_every == 0:
+            el = time.perf_counter() - t_wall
+            print(f"timedep: step {step}/{n_steps} ({100 * step / n_steps:.0f} percent), "
+                  f"t {t * 1e9:.0f} ns, B {b:.4f} T, P {eta * el_per_perp * beam.voltage_v * cur / 1e6:.3f} MW, "
+                  f"{el / 60:.1f} min, about {el / step * (n_steps - step) / 60:.0f} min left",
+                  file=sys.stderr, flush=True)
         cur1, b1 = ramp.at(t + dt_s, beam.current_a, b_t)
         K1 = g.k_per_amp * cur1
         a = 1j * g.gamma_t / dt_s
@@ -322,7 +333,7 @@ def setup_for(p, n_electrons=128, steps_per_unit=3.0, spread_classes=None, sprea
 # Run files and result records (R27)
 # --------------------------------------------------------------------------- #
 RUN_KEYS = {"name", "tube", "params", "b_t", "t_end_ns", "dt_fraction", "seed",
-            "record_every", "ramp"}
+            "record_every", "ramp", "spread_phases"}
 
 
 @dataclass(frozen=True)
@@ -340,12 +351,14 @@ class RunSpec:
     dt_fraction: float = 0.1       # time step / the cold field time Q/ω
     seed: float = 1e-3             # peak |A| of the initial cold-mode-shaped field
     record_every: int = 20
+    spread_phases: int | None = None   # phases per spread class (default the chain's 64)
 
     def settings(self) -> dict:
         return dict(b_t=self.b_t, t_end_s=self.t_end_s, ramp_t_s=list(self.ramp_t_s),
                     ramp_current_a=None if self.ramp_current_a is None else list(self.ramp_current_a),
                     ramp_b_t=None if self.ramp_b_t is None else list(self.ramp_b_t),
-                    dt_fraction=self.dt_fraction, seed=self.seed)
+                    dt_fraction=self.dt_fraction, seed=self.seed,
+                    **({"spread_phases": self.spread_phases} if self.spread_phases else {}))
 
     def digest(self) -> str:
         """Record id: the parameters' digest (inputs and chain version) and the run settings."""
@@ -396,22 +409,25 @@ def load_run(path) -> RunSpec:
         ramp_current_a=tuple(map(float, ramp["current_a"])) if "current_a" in ramp else None,
         ramp_b_t=tuple(map(float, ramp["b_t"])) if "b_t" in ramp else None,
         dt_fraction=float(data.get("dt_fraction", 0.1)), seed=float(data.get("seed", 1e-3)),
-        record_every=int(data.get("record_every", 20)))
+        record_every=int(data.get("record_every", 20)),
+        spread_phases=int(data["spread_phases"]) if "spread_phases" in data else None)
 
 
 def run_spec(spec: RunSpec):
     """Run a spec; returns a ``chain.ChainResult`` (stage "timedep") for ``results``."""
+    import os
     import time
 
     from .chain import ChainResult
 
     t0 = time.perf_counter()
-    st, cp = setup_for(spec.params)
+    st, cp = setup_for(spec.params, spread_phases=spec.spread_phases)
     A0 = seed_profile(st, cp, spec.seed)
     dt = _field_time(st, _Grid(st, st.omega_cold), A0) * spec.dt_fraction
     ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t)
     ts = run(st, spec.b_t, spec.t_end_s, A0, dt_s=dt, ramp=ramp,
-             record_every=spec.record_every)
+             record_every=spec.record_every,
+             progress_every=int(os.environ.get("MUGS_PROGRESS_EVERY", "1000")))
     res = ChainResult(params=spec.params)
     s, a = res.scalars, res.arrays
     s.update(td_power_rf_w=float(ts.power_rf_w[-1]),
