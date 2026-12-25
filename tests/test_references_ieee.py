@@ -38,3 +38,12 @@ def test_every_catalogue_citation_formats_without_tex():
         text = b.ieee(k)
         assert not any(c in text for c in "{}\\$"), (k, text)
         assert b.entries()[k].get("title") and "“" in text or "<i>" in text, k
+
+
+def test_citations_number_once_per_page():
+    c = b.Citations()
+    assert c.number("choi2006v2005") == 1 and c.number("anderson2004psfc") == 2
+    text = c.link("1.4 (anderson2004psfc; choi2006v2005): R20 <x>")
+    assert text == ('1.4 (<a class="ref" href="#ref-2">[2]</a>, <a class="ref" href="#ref-1">[1]</a>)'
+                    ": R20 &lt;x&gt;")
+    assert [s["n"] for s in c.sources({"choi2006v2005", "anderson2004psfc"})] == [1, 2]

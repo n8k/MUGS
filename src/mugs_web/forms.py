@@ -238,8 +238,10 @@ def tube_of(p: GyrotronParams) -> tuple[str | None, str | None]:
 SPREAD_SHAPES = {"alpha": "Gaussian in α", "perp": "Gaussian in v⊥"}
 
 
-def input_rows(pr: catalogue.Preset) -> list[dict]:
-    """The preset's inputs for the page, in form order, in form units."""
+def input_rows(pr: catalogue.Preset, cites) -> tuple[list[dict], list[dict]]:
+    """The preset's inputs for the page, in form order, in form units, with the
+    citation keys in each source replaced by numbers from ``cites``
+    (a ``mugs.bibliography.Citations``); and the sources they cite."""
     rows = []
     for inp in pr.inputs.values():
         f = PARAM_FORM.get(inp.name)
@@ -259,7 +261,17 @@ def input_rows(pr: catalogue.Preset) -> list[dict]:
             value = f"{x:.6g} {unit}".strip()
         rows.append(dict(order=order, label=label, value=value,
                          kind=inp.kind, source=inp.source, affects=inp.affects))
-    return sorted(rows, key=lambda r: r["order"])
+    rows.sort(key=lambda r: r["order"])
+    for r in rows:      # numbered in table order
+        r["source_html"] = cites.link(r["source"], anchor="input-ref")
+    return rows, cites.sources(_keys_in(rows))
+
+
+def _keys_in(rows) -> set:
+    from mugs.bibliography import _TOKEN, entries
+
+    known = entries()
+    return {t for r in rows for t in _TOKEN.findall(r["source"]) if t in known}
 
 
 def tube_choices() -> list[tuple[str, list]]:

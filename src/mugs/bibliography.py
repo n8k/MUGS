@@ -209,3 +209,35 @@ def ieee(key: str) -> str:
 def split_keys(value: str) -> list[str]:
     """Citation keys in a catalogue ``cite`` value ("a; b" or "a, b")."""
     return [k for k in re.split(r"[;,\s]+", value or "") if k]
+
+
+_TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9_:\-]*[A-Za-z0-9]")
+
+
+class Citations:
+    """Numbers sources in order of first use, so one page cites each source by one
+    number: ``number(key)``, ``link(text)`` for free text that names keys, and
+    ``sources()`` for the reference list."""
+
+    def __init__(self, anchor: str = "ref"):
+        self.anchor = anchor
+        self.numbers: dict[str, int] = {}
+
+    def number(self, key: str) -> int:
+        return self.numbers.setdefault(key, len(self.numbers) + 1)
+
+    def ref(self, key: str, anchor: str | None = None) -> str:
+        n = self.number(key)
+        return f'<a class="ref" href="#{anchor or self.anchor}-{n}">[{n}]</a>'
+
+    def link(self, text: str, anchor: str | None = None) -> str:
+        """``text`` escaped, with every citation key in it replaced by its number."""
+        known = entries()
+        out = _TOKEN.sub(lambda m: self.ref(m.group(0), anchor) if m.group(0) in known
+                         else m.group(0), html.escape(text))
+        return re.sub(r"(</a>);\s*(?=<a class=\"ref\")", r"\1, ", out)
+
+    def sources(self, keys=None) -> list[dict]:
+        """``[{"n", "key", "html"}]`` in number order, for all keys or only ``keys``."""
+        wanted = self.numbers if keys is None else {k: self.numbers[k] for k in keys}
+        return [dict(n=n, key=k, html=ieee(k)) for k, n in sorted(wanted.items(), key=lambda x: x[1])]

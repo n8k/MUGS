@@ -23,12 +23,19 @@
     {% for r in rows %}
       <tr><td>{{ r.label }}</td><td class="num">{{ r.value }}</td>
         <td><span class="kind kind-{{ r.kind }}">{{ r.kind }}</span></td>
-        <td>{{ r.source }}</td><td class="muted">{{ r.affects }}</td></tr>
+        <td>{{ r.source_html | safe }}</td><td class="muted">{{ r.affects }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
-  <p class="muted"><b>Published</b>: a catalogue value with its citation key (<code>docs/references.bib</code>).
+  <p class="muted"><b>Published</b>: a catalogue value, with its source numbered below.
     <b>Derived</b>: a stated formula applied to published values. <b>Assumed</b>: no source; a stated default.
     Changing a number in the form makes a custom run from this tube.</p>
+  {% if input_sources %}
+  <h3>Sources</h3>
+  <ol class="refs">
+    {% for s in input_sources %}<li value="{{ s.n }}" id="input-ref-{{ s.n }}">{{ s.html | safe }}</li>
+    {% endfor %}
+  </ol>
+  {% endif %}
 </details>
 {% endif %}

@@ -99,35 +99,40 @@ def variance(mugs: float | None, published: float) -> str:
     return ("0.00" if float(text) == 0 else text).replace("-", "−") + " %"
 
 
-def published_rows(tube, scalars) -> tuple[list[dict], list[dict]]:
+def published_rows(tube, scalars, cites) -> tuple[list[dict], list[dict]]:
     """The catalogue's published results for this tube next to MUGS's, and the
-    sources they cite, numbered in order of first use (IEEE style)."""
+    sources they cite, numbered in order of first use on the page (IEEE style)."""
     from mugs import bibliography, catalogue
 
     entry = catalogue.entries()[tube]
     spec, cite, notes = entry.get("specs", {}), entry.get("cite", {}), entry.get("notes", {})
-    rows, numbers = [], {}
+    rows, used = [], []
     for key, label, out, scale, unit, fmt in PUBLISHED:
         if key not in spec:
             continue
         m = scalars.get(out)
         if m is None or not math.isfinite(m) or (out.startswith("sc_") and not m):
             m = None
-        refs = [numbers.setdefault(k, len(numbers) + 1)
-                for k in bibliography.split_keys(cite.get(key, cite.get("*", "")))]
+        keys = bibliography.split_keys(cite.get(key, cite.get("*", "")))
+        used += [k for k in keys if k not in used]
+        refs = [cites.number(k) for k in keys]
         rows.append(dict(quantity=label,
                          mugs="—" if m is None else f"{m * scale:{fmt}} {unit}".strip(),
                          published=f"{spec[key] * scale:.6g} {unit}".strip(),
                          variance=variance(m, spec[key]), refs=refs, note=notes.get(key, "")))
-    sources = [dict(n=n, key=k, html=bibliography.ieee(k)) for k, n in numbers.items()]
-    return rows, sources
+    return rows, cites.sources(used)
 
 
-def _tube_context(values: dict) -> dict:
-    """What the form and the preset panel need, for the tube named in ``values``."""
+def _tube_context(values: dict, cites=None) -> dict:
+    """What the form and the preset panel need, for the tube named in ``values``.
+    ``cites`` numbers the panel's sources together with the rest of the page."""
+    from mugs.bibliography import Citations
+
     tube = values.get("tube")
     pr = presets().get(tube) if tube else None
-    return dict(tube=tube, preset=pr, rows=input_rows(pr) if pr else [],
+    cites = cites or Citations()
+    rows, input_sources = input_rows(pr, cites) if pr else ([], [])
+    return dict(tube=tube, preset=pr, rows=rows, input_sources=input_sources,
                 choices=tube_choices(),
                 coaxial=values.get("insert_radius_mm") is not None,
                 profile=pr is not None and pr.params.cavity_profile_m is not None)
@@ -183,9 +188,13 @@ async def run(request: Request):
         return _form_page(request, _query(request), [("run", str(exc))], status=500)
     if form is None:
         return _form_page(request, _query(request), errors, status=422)
+    from mugs.bibliography import Citations
+
     values = form.model_dump()
-    ctx = _tube_context(values)
-    published, sources = published_rows(ctx["tube"], out.scalars) if ctx["tube"] else ([], [])
+    cites = Citations()
+    published, sources = published_rows(values.get("tube"), out.scalars, cites) \
+        if values.get("tube") else ([], [])
+    ctx = _tube_context(values, cites)
     tube, reading = tube_of(out.params)
     other = None
     if tube is not None:

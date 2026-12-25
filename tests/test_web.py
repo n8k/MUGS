@@ -195,7 +195,8 @@ def test_preset_run_page_shows_published_values_and_the_other_reading(client, tm
     assert r.status_code == 200
     assert "Published values for this tube" in r.text and "837" in r.text
     assert "<th class=\"num\">Variance</th>" in r.text and 'href="#ref-1">[1]</a>' in r.text
-    assert '<li id="ref-1">' in r.text and "Physics of Plasmas" in r.text
+    assert '<li value="1" id="ref-1">' in r.text and "Physics of Plasmas" in r.text
+    assert 'id="input-ref-1"' in r.text          # the panel reuses the page's numbers
     assert "Comparison with the published W7-X values" not in r.text
     assert "Run that reading" in r.text and "the catalogue sweep gives" in r.text
     assert f"/results/{alt.digest()}" in r.text
@@ -211,6 +212,8 @@ def test_about_page_and_main_page_text(client):
     assert "Runs the MUGS chain live" not in r.text and "experiments on the tube" not in r.text
     assert "<b>Gyrotron Properties</b>" in r.text and "where every input comes from" not in r.text
     assert "Shape of the spread" in r.text and "Gaussian in α" in r.text
+    assert 'href="#input-ref-1">[1]</a>' in r.text and 'id="input-ref-1"' in r.text
+    assert "<td>rzesnicki2007fzka7299</td>" not in r.text and "T. Rzesnicki, “Analyse" in r.text
     assert "Cavity wall" not in r.text                   # no digitised wall on this tube
     assert "Name: <b>FZK 170 GHz" in r.text and "Inputs: " in r.text and 'href="/about"' in r.text
 
