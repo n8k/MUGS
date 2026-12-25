@@ -286,6 +286,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       4.392 T (P2), B(z) 2 mT the other way (research/NOTES_BZ.md): 22 of the
       33 mT left. Remaining suspects: MAGY's inputs (requested: Choi et al.
       2004, Outreach) or the experiment's field calibration.
+- [ ] **Complex-profile phase convention in MUGS-2** (research/NOTES_TORREZAN_2010.md):
+      for the MIT 330 GHz tube, MUGS-2 puts the lowest start current of
+      axial modes q ≥ 2 on the forward-wave side (lower B), while the thesis
+      and the experiment have them at higher B (backward wave). Using
+      conj(f) reproduces the thesis order. Check the e^{−iωt} convention of
+      cavity.py against interaction.py's phase (Δ → Δ − κ), with a uniform
+      cavity and a pure travelling wave of known direction; then rerun the
+      start-current and P2 tests.
 - [ ] **Azimuthally nonuniform emission in MUGS-3** (research/NOTES_NUSINOVICH_2001.md):
       azimuthal beamlets as extra classes with their own current weight,
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
