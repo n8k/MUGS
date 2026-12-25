@@ -1,14 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Run{% endblock %}
 {% block body %}
-<p>
-  Runs the MUGS chain live: an invented two-coil <b>magnet</b> tuned to the two fields,
-  adiabatic <b>beam</b> compression, a Boris-tracked <b>orbit</b> from the cathode,
-  the TE<sub>m,p</sub> <b>mode</b> and its coupling to the beam, and the
-  <b>cold cavity</b> eigenmode (frequency and diffractive Q) of a tapered, digitised or coaxial cavity,
-  the self-consistent operating point (MUGS-3), and the converter, window and collector.
-  Pick a tube from the catalogue, or change any number for a custom run.
-</p>
 {% if errors %}
 <div class="errors" role="alert">
   <b>Not run:</b>

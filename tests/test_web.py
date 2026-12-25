@@ -194,6 +194,31 @@ def test_preset_run_page_shows_published_values_and_the_other_reading(client, tm
         client.app.state.records = None
     assert r.status_code == 200
     assert "Published values for this tube" in r.text and "837" in r.text
+    assert "<th class=\"num\">Variance</th>" in r.text and 'href="#ref-1">[1]</a>' in r.text
+    assert '<li id="ref-1">' in r.text and "Physics of Plasmas" in r.text
     assert "Comparison with the published W7-X values" not in r.text
     assert "Run that reading" in r.text and "the catalogue sweep gives" in r.text
     assert f"/results/{alt.digest()}" in r.text
+
+
+def test_about_page_and_main_page_text(client):
+    r = client.get("/about")
+    assert r.status_code == 200
+    for link in ("docs/MODEL.md", "docs/ARCHITECTURE.md", "blob/main/LICENSE", "data/gyrotrons.toml"):
+        assert link in r.text
+    assert "Mostly Unified Gyrotron Simulator" in r.text and "<b>mixed</b>" in r.text
+    r = client.get("/?tube=fzk-coax-170")
+    assert "Runs the MUGS chain live" not in r.text and "experiments on the tube" not in r.text
+    assert "<b>Gyrotron Properties</b>" in r.text and "where every input comes from" not in r.text
+    assert "Shape of the spread" in r.text and "Gaussian in α" in r.text
+    assert "Cavity wall" not in r.text                   # no digitised wall on this tube
+    assert "Name: <b>FZK 170 GHz" in r.text and "Inputs: " in r.text and 'href="/about"' in r.text
+
+
+def test_variance_wording():
+    from mugs_web.app import variance
+
+    assert variance(1.05, 1.0) == "+5.0 %"
+    assert variance(0.9, 1.0) == "−10.0 %"
+    assert variance(236.054, 236.1) == "−0.02 %" and variance(1.00001, 1.0) == "0.00 %"
+    assert variance(None, 1.0) == variance(1.0, 0) == "—"

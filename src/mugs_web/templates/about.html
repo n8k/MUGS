@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block body %}
+<h2>About MUGS</h2>
+<p>
+  <b>MUGS</b> (Mostly Unified Gyrotron Simulator) is an open-source learning project that models a
+  gyrotron from end to end, chaining simple models of each part of the tube and checking them
+  against published measurements and design calculations.
+</p>
+<p>
+  The simulator runs the MUGS chain live:
+</p>
+<ul>
+  <li>an invented two-coil <b>magnet</b>, tuned to the gun and cavity fields;</li>
+  <li>adiabatic <b>beam</b> compression, and a Boris-tracked <b>orbit</b> from the cathode;</li>
+  <li>the TE<sub>m,p</sub> <b>mode</b> and its coupling to the beam;</li>
+  <li>the <b>cold cavity</b> eigenmode (frequency and diffractive Q) of a tapered, digitised or
+    coaxial cavity;</li>
+  <li>the <b>self-consistent operating point</b>, where the beam shapes the cavity field (MUGS-3);</li>
+  <li>the mode <b>converter</b>, output <b>window</b> and depressed <b>collector</b>.</li>
+</ul>
+<p>Pick a tube from the list on the <a href="/">Run</a> page, or change any number for a custom run.</p>
+
+<h3>The tube list</h3>
+<p>
+  The list holds every entry of the gyrotron catalogue
+  (<a href="{{ repo }}/blob/main/data/gyrotrons.toml"><code>data/gyrotrons.toml</code></a>) whose
+  cavity inputs are all published. Each tube is labelled by where its numbers come from:
+</p>
+<ul>
+  <li><b>measured</b>: experiments on the tube;</li>
+  <li><b>design</b>: published design calculations;</li>
+  <li><b>mixed</b>: both.</li>
+</ul>
+
+<h3>More</h3>
+<ul>
+  <li>About gyrotron physics: <a href="{{ repo }}/blob/main/docs/MODEL.md">MODEL.md</a></li>
+  <li>About the MUGS software model: <a href="{{ repo }}/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a></li>
+  <li>License: <a href="{{ repo }}/blob/main/LICENSE">MIT</a></li>
+</ul>
+{% endblock %}
