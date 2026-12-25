@@ -38,6 +38,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         TH1507's published 1 MW (M6). Decide whether the M6 benchmark is re-read
         with the relativistic model and what closes the new gap (spread,
         neutralisation, the real pitch factor). (Nate)
+        Checked 2026-12-25 (`research/NOTES_M6_RELATIVISTIC.md`): with M6's
+        inputs the relativistic model fails the prototype (+11.4 percent);
+        with real copper (1.7 x), the gun's 2 percent spread and 60 percent
+        neutralisation on the long pulse it lands both measured points in
+        the band (+0.6 / −2.0) and the slow model drops out (−5.0 / −8.9).
+        Against the four codes and KIT's 236 GHz design it is not closer, so
+        under the replacement rule the slow model stays the default.
   - [ ] P2 (R25): time-dependent single mode.
   - [ ] P3 (R26): multimode, mode competition, start-up.
 
