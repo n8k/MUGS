@@ -624,3 +624,21 @@ def prune_runs(specs, out, log=print) -> list[str]:
         removed.append(entry.name)
         log(f"pruned {entry.name}")
     return removed
+
+
+def run_file_job(args) -> str:
+    """One run file into a results directory: ``(path, out, force)`` → a summary
+    line (``python -m mugs timedep``; a module-level function so that spawned
+    worker processes can import it)."""
+    path, out, force = args
+    from .results import record_path, write_record
+
+    spec = load_run(path)
+    rid = spec.digest()
+    if not force and (record_path(out, rid) / "outputs.json").is_file():
+        return f"{rid}  {spec.name}: already recorded"
+    res = run_spec(spec)
+    write_record(res, out, svgs(res), sweep={"name": spec.name, "axes": []}, rid=rid)
+    s = res.scalars
+    return (f"{rid}  {spec.name}: {s['td_power_rf_w'] / 1e6:.4f} MW at "
+            f"{s['td_frequency_hz'] / 1e9:.5f} GHz ({res.timings['timedep']:.0f} s)")
