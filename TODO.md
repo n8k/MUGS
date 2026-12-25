@@ -28,6 +28,20 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] `mit-110-te22-6` spread (2026-12-24): Anderson 2004 p. 4 gives
         delta v_perp / v_perp = 2.5 percent, so it moved from `alpha_spread` to
         `beta_perp_spread_rms`. Best power 1.657 to 1.653 MW.
+  - [x] Velocity-spread discrepancy (2026-12-25, chain 0.7.0,
+        `research/NOTES_SPREAD.md`): MUGS-3 lost about half the power other
+        codes lose to a spread. Not numerics and not the equations (a spread
+        class rescales exactly into the cold-beam equation): the distribution.
+        EURIDICE and TWANG draw a Gaussian in alpha (kalaria2017phd App. A.3);
+        MUGS drew a Gaussian in v_perp, 9 classes. Now Gaussian in alpha, 25
+        classes of 64 phases (`spread_distribution`; "perp" keeps the old
+        form). Kalaria's W7-X benchmark (App. A.5): MUGS-3 loses 4.5 / 7.3
+        percent at 15 / 20 percent alpha spread, TWANG 4.3 / 7.1 (test).
+  - [ ] Choi's MAGY "5 percent" spread costs 14 percent (choi2006v2005);
+        MUGS about 4 percent in any reading. Find what MAGY's "5 percent" is
+        (energy spread too? a fixed field?) before tuning to it.
+  - [ ] mugs-web: offer `spread_distribution` (Gaussian in alpha or v_perp) in
+        the form; it uses the default (alpha) and the label says so.
   - [ ] Catalogue windows that are not diamond (MIT: fused quartz) run with a
         diamond disc resonant at the operating frequency (marked assumed):
         window.py has no quartz values yet.

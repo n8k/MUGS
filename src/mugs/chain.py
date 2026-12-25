@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.6.4"
+__version__ = "0.7.0"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -81,6 +81,8 @@ SC_END_POINTS = 8   # the branch's lower end (efficiency peak) resolved to step/
 SC_END_EXTEND = 12  # repeats of the lower-end refinement while it gets lower
 SC_SPREAD_STEPS = 3      # continuation steps from the cold beam to the entered spread
 SC_SPREAD_ELECTRONS = 16  # phases per spread class in the intermediate steps
+SC_SPREAD_CLASSES = 25    # equal-probability spread classes (more than 9 for the tails)
+SC_SPREAD_PHASES = 64     # phases per spread class at the entered spread (25 x 64: within 0.1 points of 25 x 128)
 SC_WINDOW = 3.0  # accepted states lie within 3 cold bandwidths f/Q of the cold mode:
                  # further away is another axial mode (e.g. 141.04 GHz at 5.64 T, 60 A)
 
@@ -97,6 +99,7 @@ class GyrotronParams:
     alpha: float = 1.3
     beam_radius_m: float = 10.1e-3
     velocity_spread: float = 0.0  # rms perpendicular velocity spread δv⊥/v⊥ (MUGS-3 only)
+    spread_distribution: str = "alpha"  # Gaussian in "alpha" (EURIDICE, TWANG) or "perp" (v⊥)
     # magnet (invented geometry, tuned to these two fields)
     b_cavity_t: float = 5.56
     b_gun_t: float = 0.237
@@ -435,8 +438,10 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
     def run_selfconsistent():
         bm, mode = state["beam"], state["mode"]
-        spread = dict(velocity_spread=p.velocity_spread)
-        st, _ = selfconsistent.setup(bm, mode, **SC_KW, **spread)
+        spread = dict(velocity_spread=p.velocity_spread, n_spread=SC_SPREAD_CLASSES,
+                      distribution=p.spread_distribution)
+        st, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_SPREAD_PHASES}, **spread) \
+            if p.velocity_spread > 0 else selfconsistent.setup(bm, mode, **SC_KW)
         # With a velocity spread the branch is found for the cold beam first and
         # then carried to the spread in SC_SPREAD_STEPS batched solves
         # (continuation in the spread): followed directly, the branch loses its
@@ -460,7 +465,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                     break
                 st_k = st if sigma == p.velocity_spread else selfconsistent.setup(
                     bm, mode, **{**SC_KW, "n_electrons": SC_SPREAD_ELECTRONS},
-                    velocity_spread=float(sigma))[0]
+                    **{**spread, "velocity_spread": float(sigma)})[0]
                 new = selfconsistent.solve_many(st_k, [out[i].b_t for i in k],
                                                 [(out[i].frequency_hz, out[i].eps) for i in k],
                                                 max_iter=SC_START_ITER, tol=1e-6)
