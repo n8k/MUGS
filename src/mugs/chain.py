@@ -288,7 +288,9 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
     state = {}
 
     def run_magnet():
-        mag = magnet.illustrative_w7x_magnet(p.b_cavity_t, p.b_gun_t, z_gun)
+        mag, (length, gun_r) = magnet.magnet_for_beam(p.b_cavity_t, p.b_gun_t, z_gun,
+                                                      p.beam_radius_m)
+        s["magnet_main_coil_length_m"], s["magnet_gun_coil_radius_m"] = length, gun_r
         z = np.linspace(z_gun - 0.05, 0.25, 600)
         a["magnet_z"], a["magnet_b"] = z, mag.on_axis(z)
         for c in mag.coils:

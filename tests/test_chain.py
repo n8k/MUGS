@@ -398,15 +398,14 @@ def test_fzk_coax_140_through_the_chain():
 
 def test_kit_demo_238_through_the_chain():
     # M7 R19 (1): KIT's 238 GHz coaxial DEMO design. Published (Franck Tab. 2.4,
-    # multimode with 6 % spread): 1.9 MW, eta_el 0.33. The invented magnet cannot
-    # carry the 50:1 compression, so the illustrative beam stage reports that;
-    # nothing after the cavity depends on it.
+    # multimode with 6 % spread): 1.9 MW, eta_el 0.33. The 50:1 compression needs
+    # the shorter invented magnet (magnet.magnet_for_beam); nothing after the
+    # cavity depends on it.
     from mugs.chain import kit_demo_238_params
 
     r = run_chain(kit_demo_238_params())
     s = r.scalars
-    assert set(r.errors) == {"beam", "orbit"}
-    assert "compression" in r.errors["beam"]
+    assert r.errors == {}
     assert s["cavity_frequency_hz"] == pytest.approx(237.5e9, rel=2e-3)
     assert s["sc_converged"] == 1
     assert s["sc_eta_el"] == pytest.approx(0.33, abs=0.05)
