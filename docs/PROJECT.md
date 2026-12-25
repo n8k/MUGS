@@ -1,6 +1,6 @@
 # MUGS — Mostly Unified Gyrotron Simulator
 
-Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22; M7 (R19–R23, 2026-12-22) approved 2026-12-22; M8 (R24–R27, 2026-12-23) approved 2026-12-24; R20 pitch-factor convention and three more presets (2026-12-24) approved 2026-12-24
+Status: Approved 2026-12-20; M5 transport decision (2026-12-21) approved 2026-12-22; M7 (R19–R23, 2026-12-22) approved 2026-12-22; M8 (R24–R27, 2026-12-23) approved 2026-12-24; R20 pitch-factor convention and four more presets (2026-12-24) approved 2026-12-24; velocity spread as a Gaussian in alpha (2026-12-25) approved 2026-12-25
 
 ## Summary
 
