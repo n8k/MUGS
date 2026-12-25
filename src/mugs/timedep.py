@@ -466,12 +466,14 @@ class RunSpec:
                     **({"spread_phases": self.spread_phases} if self.spread_phases else {}))
 
     def digest(self) -> str:
-        """Record id: the parameters' digest (inputs and chain version) and the run settings."""
+        """Record id: the run's name, the parameters' digest (inputs and chain
+        version) and the run settings. The name is in it so that two run files
+        never share a record (parallel workers would write the same one)."""
         import hashlib
         import json
 
-        blob = json.dumps({"p": self.params.digest(), "timedep": self.settings()},
-                          sort_keys=True).encode()
+        blob = json.dumps({"name": self.name, "p": self.params.digest(),
+                           "timedep": self.settings()}, sort_keys=True).encode()
         return hashlib.sha256(blob).hexdigest()[:16]
 
 
