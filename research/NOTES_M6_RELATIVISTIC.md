@@ -100,3 +100,15 @@ rather than chosen.
    the four-code case is a direct test of P1).
 4. P2: MIT's branch end is a time-dependence question as much as an electron
    one (research/NOTES_BZ.md).
+
+## Addendum 2026-12-25: a published neutralised fraction
+
+Avramidis et al. 2018 (research/NOTES_AVRAMIDIS_2018.md) give ARIADNE's
+70–75 percent long-pulse neutralisation for the EU 170 GHz ITER gyrotron, a
+tube of the TH1507 family. With it, on the prototype point (wall 1.7 ×,
+spread 2 percent, now through the chain inputs of #103): slow −10.9 / −11.9
+percent, relativistic −3.9 / −4.9 percent at 70 / 75 percent. The
+relativistic model stays in the band, the slow model does not. Not decisive:
+the fraction is another tube's, and the same paper shows long-pulse thermal
+expansion lowering power by 15 percent there through Q, which MUGS does not
+model.
