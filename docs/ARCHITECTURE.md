@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) approved 2026-12-24
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) approved 2026-12-24; web About page and numbered sources (2026-12-25) approved 2026-12-25
 
 ## Overview
 
@@ -149,13 +149,17 @@ chain (MODEL.md §1.5):
     what the form cannot show (a digitised wall), a coaxial tube adds the
     insert fields, and changed numbers make a custom run "from" that tube. A
     preset's run page shows the catalogue's published results next to
-    MUGS's and, where alpha's convention is assumed, the other reading's
+    MUGS's, with the relative difference ("Variance") and the cited sources as
+    a numbered IEEE-style list (`mugs.bibliography`, from the bibliography
+    packaged with the library), and, where alpha's convention is assumed, the other reading's
     power from the `catalogue = "alternatives"` sweep's record (with a link
     to run it live)
   - `GET /run?…` run chain, return HTML page (query
     parameters, not `POST`: a run is a read-only computation, its URL can be
     shared, and no form-body parser is needed)
   - `GET /results`, `GET /results/{id}` precomputed records (M5)
+  - `GET /about` what MUGS is, how the tube list is chosen, and links to
+    MODEL.md, ARCHITECTURE.md and LICENSE on GitHub
   - `GET /healthz` health (returns version, stage list and whether a run is busy)
   - `GET /api/run?…` JSON result of a light run (read-only)
 - Run control: one live run at a time (semaphore), per-run timeout (90 s on

@@ -26,10 +26,11 @@
       }));
 
       # Only what the installed package needs, so doc, CI or test edits do not change the
-      # package or the image.
+      # package or the image (except the bibliography, which the web page cites from).
       pkgSrc = lib.fileset.toSource {
         root = ./.;
-        fileset = lib.fileset.unions [ ./pyproject.toml ./src ./data/gyrotrons.toml ];
+        fileset = lib.fileset.unions [ ./pyproject.toml ./src ./data/gyrotrons.toml
+                                       ./docs/references.bib ./docs/inbox ];
       };
 
       libDeps = ps: with ps; [ numpy scipy matplotlib ];
@@ -58,16 +59,23 @@
           src = pkgSrc;
           build-system = [ pkgs.python3Packages.setuptools ];
           dependencies = libDeps pkgs.python3Packages;
-          # The catalogue (R20) ships inside the package: the installed CLI and the web
-          # image have no repository to read data/gyrotrons.toml from.
-          postPatch = "cp data/gyrotrons.toml src/mugs/gyrotrons.toml";
+          # The catalogue (R20) and the bibliography (the web page's numbered sources) ship
+          # inside the package: the installed CLI and the web image have no repository to
+          # read data/gyrotrons.toml or docs/references.bib from.
+          postPatch = ''
+            cp data/gyrotrons.toml src/mugs/gyrotrons.toml
+            shopt -s nullglob
+            cat docs/references.bib docs/inbox/*.bib > src/mugs/references.bib
+          '';
           doCheck = false;
           pythonImportsCheck = [ "mugs" "mugs.chain" ];
           # Fail the build, not the deploy, if the packaged catalogue cannot be read
           # (postFixup: buildPythonPackage skips install checks when doCheck is false).
           postFixup = ''
             (cd "$(mktemp -d)" && PYTHONPATH="$out/${pkgs.python3.sitePackages}:$PYTHONPATH" \
-              ${pkgs.python3.interpreter} -c "from mugs import catalogue; print(len(catalogue.complete_presets()), 'presets from', catalogue.PATH)")
+              ${pkgs.python3.interpreter} -c "from mugs import catalogue; print(len(catalogue.complete_presets()), 'presets from', catalogue.PATH)" && \
+              PYTHONPATH="$out/${pkgs.python3.sitePackages}:$PYTHONPATH" \
+              ${pkgs.python3.interpreter} -c "from mugs import bibliography as b; n = len(b.entries()); assert n, 'no bibliography'; print(n, 'references')")
           '';
         };
 

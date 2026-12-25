@@ -235,21 +235,43 @@ def tube_of(p: GyrotronParams) -> tuple[str | None, str | None]:
     return catalogue.tube_of(p)
 
 
-def input_rows(pr: catalogue.Preset) -> list[dict]:
-    """The preset's inputs for the page, in form order, in form units."""
+SPREAD_SHAPES = {"alpha": "Gaussian in α", "perp": "Gaussian in v⊥"}
+
+
+def input_rows(pr: catalogue.Preset, cites) -> tuple[list[dict], list[dict]]:
+    """The preset's inputs for the page, in form order, in form units, with the
+    citation keys in each source replaced by numbers from ``cites``
+    (a ``mugs.bibliography.Citations``); and the sources they cite."""
     rows = []
     for inp in pr.inputs.values():
         f = PARAM_FORM.get(inp.name)
-        if f is None:                       # the digitised wall
+        order = list(LABELS).index(f) if f else 10
+        if inp.name == "cavity_profile_m":   # the digitised wall
             label, value = "Cavity wall", f"digitised, {len(inp.value)} points"
+        elif inp.name == "spread_distribution":
+            label = "Shape of the spread"
+            value = SPREAD_SHAPES.get(inp.value, str(inp.value))
+            order = list(LABELS).index("velocity_spread_pct") + 0.5
+        elif f is None:
+            label, value = inp.name, str(inp.value)
         else:
             label, unit = LABELS[f]
             scale = FIELD_MAP[f][1]
             x = inp.value * scale
             value = f"{x:.6g} {unit}".strip()
-        rows.append(dict(order=list(LABELS).index(f) if f else 10, label=label, value=value,
+        rows.append(dict(order=order, label=label, value=value,
                          kind=inp.kind, source=inp.source, affects=inp.affects))
-    return sorted(rows, key=lambda r: r["order"])
+    rows.sort(key=lambda r: r["order"])
+    for r in rows:      # numbered in table order
+        r["source_html"] = cites.link(r["source"], anchor="input-ref")
+    return rows, cites.sources(_keys_in(rows))
+
+
+def _keys_in(rows) -> set:
+    from mugs.bibliography import _TOKEN, entries
+
+    known = entries()
+    return {t for r in rows for t in _TOKEN.findall(r["source"]) if t in known}
 
 
 def tube_choices() -> list[tuple[str, list]]:

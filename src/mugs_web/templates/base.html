@@ -48,18 +48,22 @@
   figure.schematic svg { width:100%; height:auto; }
   footer { margin-top:2rem; font-size:.85rem; color:var(--muted); border-top:1px solid var(--line); padding-top:.6rem; }
   code { font-size:.9em; }
+  ol.refs { padding-left:2.2rem; font-size:.9rem; }
+  ol.refs li { margin:.2rem 0; }
+  ol.refs li::marker { content:"[" counter(list-item) "]  "; }
+  a.ref { text-decoration:none; }
 </style>
 </head>
 <body>
 <header>
   <h1><a href="/">MUGS</a> <span class="muted" style="font-weight:400">Mostly Unified Gyrotron Simulator</span></h1>
-  <nav><a href="/">Run</a> · <a href="/results">Results</a></nav>
+  <nav><a href="/">Run</a> · <a href="/results">Results</a> · <a href="/about">About</a></nav>
   <span class="tier">{{ tier }}</span>
 </header>
 {% block body %}{% endblock %}
 <footer>
   mugs-web {{ version }} · chain {{ chain_version }} ·
-  <a href="https://github.com/n8k/mugs">source</a> ·
+  <a href="{{ repo }}">source</a> ·
   A learning project: reduced models, checked against published values. Not a design tool.
 </footer>
 </body>

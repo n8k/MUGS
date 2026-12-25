@@ -7,6 +7,7 @@ Endpoints (ARCHITECTURE.md, mugs-web):
   GET /run?...   validate, run the light stages, show plots and the W7-X comparison
   GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs;
                  a non-finite scalar, e.g. an infinite start current, is null)
+  GET /about     what MUGS is, the tube list, links to MODEL.md, ARCHITECTURE.md, LICENSE
   GET /healthz   {"status": "ok", "version", "tier", "stages", "busy"}
   GET /results   precomputed result records (M5), grouped by sweep
   GET /results/{id}  one record: the same page as a live run, from disk
@@ -41,9 +42,10 @@ from .records import RecordIndex
 from .runner import Busy, Runner, RunTimeout
 
 TIER = os.environ.get("APP_TIER", "dev")
+REPO = "https://github.com/n8k/MUGS"
 templates = Jinja2Templates(directory=str(files("mugs_web") / "templates"))
 templates.env.globals.update(tier=TIER, version=__version__, chain_version=chain_version,
-                             form_groups=GROUPS, w7x_name=W7X_140GHZ["name"])
+                             form_groups=GROUPS, w7x_name=W7X_140GHZ["name"], repo=REPO)
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -87,29 +89,50 @@ PUBLISHED = [
 ]
 
 
-def published_rows(tube, scalars) -> list[dict]:
-    """The catalogue's published results for this tube next to MUGS's."""
-    from mugs import catalogue
+def variance(mugs: float | None, published: float) -> str:
+    """MUGS against the published value, (MUGS - published) / published, as a signed
+    percentage; a dash when MUGS has no value or the published one is zero."""
+    if mugs is None or not published:
+        return "—"
+    pct = (mugs - published) / published * 100
+    text = f"{pct:+.2f}" if abs(pct) < 1 else f"{pct:+.1f}"
+    return ("0.00" if float(text) == 0 else text).replace("-", "−") + " %"
+
+
+def published_rows(tube, scalars, cites) -> tuple[list[dict], list[dict]]:
+    """The catalogue's published results for this tube next to MUGS's, and the
+    sources they cite, numbered in order of first use on the page (IEEE style)."""
+    from mugs import bibliography, catalogue
 
     entry = catalogue.entries()[tube]
     spec, cite, notes = entry.get("specs", {}), entry.get("cite", {}), entry.get("notes", {})
-    rows = []
+    rows, used = [], []
     for key, label, out, scale, unit, fmt in PUBLISHED:
         if key not in spec:
             continue
         m = scalars.get(out)
-        mugs = "—" if m is None or not math.isfinite(m) or (out.startswith("sc_") and not m) \
-            else f"{m * scale:{fmt}} {unit}".strip()
-        rows.append(dict(quantity=label, mugs=mugs, published=f"{spec[key] * scale:.6g} {unit}".strip(),
-                         source=cite.get(key, cite.get("*", "")), note=notes.get(key, "")))
-    return rows
+        if m is None or not math.isfinite(m) or (out.startswith("sc_") and not m):
+            m = None
+        keys = bibliography.split_keys(cite.get(key, cite.get("*", "")))
+        used += [k for k in keys if k not in used]
+        refs = [cites.number(k) for k in keys]
+        rows.append(dict(quantity=label,
+                         mugs="—" if m is None else f"{m * scale:{fmt}} {unit}".strip(),
+                         published=f"{spec[key] * scale:.6g} {unit}".strip(),
+                         variance=variance(m, spec[key]), refs=refs, note=notes.get(key, "")))
+    return rows, cites.sources(used)
 
 
-def _tube_context(values: dict) -> dict:
-    """What the form and the preset panel need, for the tube named in ``values``."""
+def _tube_context(values: dict, cites=None) -> dict:
+    """What the form and the preset panel need, for the tube named in ``values``.
+    ``cites`` numbers the panel's sources together with the rest of the page."""
+    from mugs.bibliography import Citations
+
     tube = values.get("tube")
     pr = presets().get(tube) if tube else None
-    return dict(tube=tube, preset=pr, rows=input_rows(pr) if pr else [],
+    cites = cites or Citations()
+    rows, input_sources = input_rows(pr, cites) if pr else ([], [])
+    return dict(tube=tube, preset=pr, rows=rows, input_sources=input_sources,
                 choices=tube_choices(),
                 coaxial=values.get("insert_radius_mm") is not None,
                 profile=pr is not None and pr.params.cavity_profile_m is not None)
@@ -165,8 +188,13 @@ async def run(request: Request):
         return _form_page(request, _query(request), [("run", str(exc))], status=500)
     if form is None:
         return _form_page(request, _query(request), errors, status=422)
+    from mugs.bibliography import Citations
+
     values = form.model_dump()
-    ctx = _tube_context(values)
+    cites = Citations()
+    published, sources = published_rows(values.get("tube"), out.scalars, cites) \
+        if values.get("tube") else ([], [])
+    ctx = _tube_context(values, cites)
     tube, reading = tube_of(out.params)
     other = None
     if tube is not None:
@@ -180,7 +208,7 @@ async def run(request: Request):
         request, "run.html",
         dict(values=values, out=out, p=out.params, is_w7x=out.params.name == W7X_140GHZ["name"],
              api_url="/api/run?" + urlencode(_clean(values)), named_tube=tube, reading=reading,
-             other=other, published=published_rows(ctx["tube"], out.scalars) if ctx["tube"] else [],
+             other=other, published=published, sources=sources,
              run_hint=run_hint(request.app.state.runner.typical_seconds), **ctx),
     )
 
@@ -264,6 +292,11 @@ async def result_record(request: Request, rid: str):
         request, "record.html",
         dict(rec=rec, o=o, out=out, p=rec.params, run_url=run_url,
              is_w7x=rec.params.name == W7X_140GHZ["name"]))
+
+
+@app.get("/about", response_class=HTMLResponse)
+async def about(request: Request):
+    return templates.TemplateResponse(request, "about.html", dict(repo=REPO))
 
 
 @app.get("/healthz")
