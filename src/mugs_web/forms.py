@@ -236,6 +236,8 @@ def tube_of(p: GyrotronParams) -> tuple[str | None, str | None]:
 
 
 SPREAD_SHAPES = {"alpha": "Gaussian in α", "perp": "Gaussian in v⊥"}
+ELECTRON_MODELS = {"slow": "slow-variable (Danly and Temkin)",
+                   "relativistic": "relativistic, gyro-averaged (M8 P1)"}
 
 
 def input_rows(pr: catalogue.Preset, cites) -> tuple[list[dict], list[dict]]:
@@ -252,6 +254,10 @@ def input_rows(pr: catalogue.Preset, cites) -> tuple[list[dict], list[dict]]:
             label = "Shape of the spread"
             value = SPREAD_SHAPES.get(inp.value, str(inp.value))
             order = list(LABELS).index("velocity_spread_pct") + 0.5
+        elif inp.name == "electron_model":
+            label = "Electron model (MUGS-3)"
+            value = ELECTRON_MODELS.get(inp.value, str(inp.value))
+            order = list(LABELS).index("velocity_spread_pct") + 0.6
         elif f is None:
             label, value = inp.name, str(inp.value)
         else:

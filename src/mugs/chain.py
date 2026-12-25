@@ -38,7 +38,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -100,6 +100,7 @@ class GyrotronParams:
     beam_radius_m: float = 10.1e-3
     velocity_spread: float = 0.0  # rms perpendicular velocity spread δv⊥/v⊥ (MUGS-3 only)
     spread_distribution: str = "alpha"  # Gaussian in "alpha" (EURIDICE, TWANG) or "perp" (v⊥)
+    electron_model: str = "slow"  # MUGS-3 electrons: "slow" (Danly-Temkin) or "relativistic" (M8 P1)
     # magnet (invented geometry, tuned to these two fields)
     b_cavity_t: float = 5.56
     b_gun_t: float = 0.237
@@ -438,16 +439,17 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
     def run_selfconsistent():
         bm, mode = state["beam"], state["mode"]
+        sc_kw = {**SC_KW, "electron_model": p.electron_model}
         spread = dict(velocity_spread=p.velocity_spread, n_spread=SC_SPREAD_CLASSES,
                       distribution=p.spread_distribution)
-        st, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_SPREAD_PHASES}, **spread) \
-            if p.velocity_spread > 0 else selfconsistent.setup(bm, mode, **SC_KW)
+        st, _ = selfconsistent.setup(bm, mode, **{**sc_kw, "n_electrons": SC_SPREAD_PHASES}, **spread) \
+            if p.velocity_spread > 0 else selfconsistent.setup(bm, mode, **sc_kw)
         # With a velocity spread the branch is found for the cold beam first and
         # then carried to the spread in SC_SPREAD_STEPS batched solves
         # (continuation in the spread): followed directly, the branch loses its
         # efficient lower end (research/NOTES_ANDERSON_2004.md).
-        st_b = selfconsistent.setup(bm, mode, **SC_KW)[0] if p.velocity_spread > 0 else st
-        st_start, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_START_ELECTRONS})
+        st_b = selfconsistent.setup(bm, mode, **sc_kw)[0] if p.velocity_spread > 0 else st
+        st_start, _ = selfconsistent.setup(bm, mode, **{**sc_kw, "n_electrons": SC_START_ELECTRONS})
         f0 = st.omega_cold / (2 * np.pi)
         window = SC_WINDOW * f0 / mode.q_diffractive
         grid = state["int_b"]
@@ -464,7 +466,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                 if not k:
                     break
                 st_k = st if sigma == p.velocity_spread else selfconsistent.setup(
-                    bm, mode, **{**SC_KW, "n_electrons": SC_SPREAD_ELECTRONS},
+                    bm, mode, **{**sc_kw, "n_electrons": SC_SPREAD_ELECTRONS},
                     **{**spread, "velocity_spread": float(sigma)})[0]
                 new = selfconsistent.solve_many(st_k, [out[i].b_t for i in k],
                                                 [(out[i].frequency_hz, out[i].eps) for i in k],
@@ -615,7 +617,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             s["sc_eta_el"] = 0.0
             s["sc_power_rf_w"] = 0.0
         # Start current with the beam shaping the field (research/NOTES_MUGS3.md)
-        st_ist, _ = selfconsistent.setup(bm, mode, **{**SC_KW, "n_electrons": SC_IST_ELECTRONS},
+        st_ist, _ = selfconsistent.setup(bm, mode, **{**sc_kw, "n_electrons": SC_IST_ELECTRONS},
                                          **spread)
         b_ist = state["b_grid"]
         ist, ist_f, ist_x, ist_fx = selfconsistent.start_current_curve(

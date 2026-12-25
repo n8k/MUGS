@@ -1,0 +1,10 @@
+# MUGS-4 P1 (R24, R27): the W7-X preset with relativistic gyro-averaged
+# electrons, against the slow-electron point of w7x_field_current.toml (5.56 T,
+# 40 A). Expected: P_rf about 2.7 percent higher (research/NOTES_MUGS4.md, P1).
+#   nix run .#mugs-cli -- sweep sweeps/mugs4_p1_w7x.toml --out results --jobs 6
+name = "MUGS-4 P1: W7-X with relativistic electrons"
+preset = "w7x"
+stages = ["modes", "cavity", "interaction", "competitors", "selfconsistent", "output"]
+
+[axes]
+electron_model = ["relativistic"]
