@@ -215,7 +215,13 @@ def test_about_page_and_main_page_text(client):
     assert 'href="#input-ref-1">[1]</a>' in r.text and 'id="input-ref-1"' in r.text
     assert "<td>rzesnicki2007fzka7299</td>" not in r.text and "T. Rzesnicki, “Analyse" in r.text
     assert "Cavity wall" not in r.text                   # no digitised wall on this tube
-    assert "Name: <b>FZK 170 GHz" in r.text and "Inputs: " in r.text and 'href="/about"' in r.text
+    assert "Name: <b>FZK 170 GHz" in r.text and "Inputs: " in r.text
+    from mugs import catalogue
+    pr = catalogue.preset("fzk-coax-170")
+    line = (f"Inputs: {len(pr.published())} published, {len(pr.assumed())} assumed\n"
+            f"    and {len(pr.derived())} derived")
+    assert line in r.text
+    assert len(pr.published()) + len(pr.assumed()) + len(pr.derived()) == len(pr.inputs) and 'href="/about"' in r.text
 
 
 def test_variance_wording():
