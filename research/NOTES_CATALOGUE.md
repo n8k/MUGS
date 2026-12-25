@@ -26,7 +26,7 @@ published; today exactly the nine of PROJECT.md M7 (2). Chain 0.6.3,
 | Gaussian content | `gaussian_content` | the TH1507 prototype's (assumed) |
 | collector depression | `body_voltage_v` | 0: the run reports the highest depression without reflected electrons |
 
-## Results (chain 0.6.3)
+## Results (chain 0.6.3; presets with a velocity spread re-run with chain 0.7.0)
 
 "At entry" is the catalogue's operating field; "best" is the branch maximum
 over B (what an operator would tune to). Generated RF power P_rf, electronic
@@ -35,14 +35,14 @@ efficiency η_el, output power after converter and window P_out.
 | Preset | Cold f, Q | At entry: P_rf, η_el | Best: B, P_rf, η_el, P_out | Alpha read before depression: best P_rf | Published |
 |---|---|---|---|---|---|
 | th1507 | 140.201 GHz, 854 | 0.955 MW, 0.317 | 5.537 T, 1.059 MW, 0.352, 1.006 MW | 1.273 MW | Q 855; 1 MW, η_el 0.35 (M6) |
-| eu170-1995 | 170.017 GHz, 979 | 1.117 MW, 0.423 | 6.672 T, 1.119 MW, 0.423, 1.060 MW | (convention stated) | Q 1220; 1.164 MW at the cavity exit, η_el 0.44, 1.016 MW out |
-| kit-demo-236 | 236.028 GHz, 1428 | 0.961 MW, 0.366 | 9.145 T, 0.998 MW, 0.380, 0.940 MW | 1.218 MW | Q 1443; 0.92 MW with spreads, 0.96 MW ideal beam, η 0.36 |
-| mit-110-te22-6 | 110.082 GHz, 924 | none at 4.3 T | 4.402 T, 1.653 MW, 0.455, 1.563 MW | 1.801 MW | 110.08 GHz, Q 935; measured 1.4 MW at 4.36 T |
+| eu170-1995 | 170.017 GHz, 979 | 1.119 MW, 0.424 | 6.670 T, 1.119 MW, 0.424, 1.061 MW | (convention stated) | Q 1220; 1.164 MW at the cavity exit, η_el 0.44, 1.016 MW out |
+| kit-demo-236 | 236.028 GHz, 1428 | 0.943 MW, 0.360 | 9.148 T, 0.974 MW, 0.371, 0.917 MW | 1.162 MW | Q 1443; 0.92 MW with spreads, 0.96 MW ideal beam, η 0.36 |
+| mit-110-te22-6 | 110.082 GHz, 924 | none at 4.3 T | 4.405 T, 1.643 MW, 0.453, 1.553 MW | 1.791 MW | 110.08 GHz, Q 935; measured 1.4 MW at 4.36 T |
 | mit-110-te22-6-v2005 | 110.074 GHz, 833 | none at 4.3 T | 4.404 T, 1.682 MW, 0.464, 1.589 MW | 1.827 MW | 110.069 GHz, Q 837; MAGY 1.62 MW, measured 1.67 MW |
-| fzk-coax-140 | 139.954 GHz, 1648 | 1.522 MW, 0.356 | 5.590 T, 1.778 MW, 0.416, 1.689 MW | 1.819 MW | 139.96 GHz; single-mode 1.72 MW, 0.401; multimode at 5.62 T 1.67 MW, 0.380 |
-| fzk-coax-170 | 169.988 GHz, 1646 | none at 6.67 T (start current 96 A) | 6.694 T, 2.618 MW, 0.455, 2.487 MW | 2.769 MW | 170.024 GHz, Q 1662; Rześnicki Fig. 3.15b about 2.6 MW at 6.716 T |
+| fzk-coax-140 | 139.954 GHz, 1648 | 1.520 MW, 0.356 | 5.590 T, 1.741 MW, 0.408, 1.654 MW | 1.776 MW | 139.96 GHz; single-mode 1.72 MW, 0.401; multimode at 5.62 T 1.67 MW, 0.380 |
+| fzk-coax-170 | 169.988 GHz, 1646 | none at 6.67 T (start current 96 A) | 6.694 T, 2.610 MW, 0.454, 2.479 MW | 2.751 MW | 170.024 GHz, Q 1662; Rześnicki Fig. 3.15b about 2.6 MW at 6.716 T |
 | ted-coax-170-2mw | 169.988 GHz, 1646 | 1.854 MW, 0.275; 1.758 MW out, 42.6 percent total at 35 kV | 6.795 T, 2.860 MW, 0.437, 2.716 MW | 2.968 MW | 2 MW out, above 45 percent total (design, Piosczyk 2006) |
-| kit-demo-238 | 237.430 GHz, 2837 | 1.779 MW, 0.300 | 9.529 T, 2.277 MW, 0.384, 2.158 MW | (convention stated) | 1.9 MW, η_el 0.33 (multimode) |
+| kit-demo-238 | 237.430 GHz, 2837 | 1.797 MW, 0.303 | 9.531 T, 2.233 MW, 0.377, 2.117 MW | (convention stated) | 1.9 MW, η_el 0.33 (multimode) |
 
 - Every published input is the catalogue's; W7-X's preset is identical to
   `w7x_params()` (test), so the M6 numbers stand.
@@ -66,6 +66,11 @@ efficiency η_el, output power after converter and window P_out.
   (it was filed as an alpha spread, 0.0085 in v_perp). Its row above is
   re-run with 0.025: best power 1.657 to 1.653 MW, the before-depression
   reading 1.827 to 1.801 MW.
+- **Spread as a Gaussian in alpha (chain 0.7.0, 2026-12-25):** the six
+  presets with a spread (eu170-1995, kit-demo-236, mit-110-te22-6,
+  fzk-coax-140, fzk-coax-170, kit-demo-238) re-run. Kalaria's tube now gives
+  0.917 MW out, her 0.92 MW "with spreads" (was 0.940); the others move by
+  0.1–2 percent (`research/NOTES_SPREAD.md`).
 - **Kalaria (kit-demo-236):** only the cavity energy (61 keV) is published,
   so the voltage is derived as 61 kV + 7.67 kV of space charge. Output and
   total efficiencies use that voltage.

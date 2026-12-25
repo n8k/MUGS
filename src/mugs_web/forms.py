@@ -29,7 +29,7 @@ GROUPS = [
         ("depression_kv", "Space-charge depression in the cavity", "kV", "0.01"),
         ("alpha", "Pitch factor α in the cavity", "", "0.01"),
         ("beam_radius_mm", "Guiding-centre radius in the cavity", "mm", "0.01"),
-        ("velocity_spread_pct", "rms spread of v⊥ (MUGS-3; 0 = cold beam)", "%", "0.1"),
+        ("velocity_spread_pct", "rms spread of v⊥, drawn as a Gaussian in α (MUGS-3; 0 = cold beam)", "%", "0.1"),
     ]),
     ("magnet", "Magnet (invented two-coil set, tuned to these fields)", [
         ("b_cavity_t", "Field in the cavity", "T", "0.001"),

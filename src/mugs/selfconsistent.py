@@ -69,9 +69,10 @@ continuation in B). Several steady states can exist at one B (W7-X at
 none is found from it, e.g. beyond the end of a branch.
 
 Velocity spread (optional, ``velocity_spread`` in ``setup``): the electrons
-get a Gaussian spread of perpendicular velocity at fixed energy, rms
-δv⊥/v⊥, represented by ``n_spread`` equal-probability classes, each with the
-full set of phases. Electron j starts with |a| = u_j = β⊥j/β⊥0 and moves
+get a spread of perpendicular velocity at fixed energy, rms δv⊥/v⊥, drawn as
+a Gaussian in the pitch factor (default, as EURIDICE and TWANG) or in v⊥
+(``spread_classes``), represented by ``n_spread`` equal-probability classes,
+each with the full set of phases. Electron j starts with |a| = u_j = β⊥j/β⊥0 and moves
 along z at β∥j = (β² − β⊥j²)^½, so its equation is scaled by
 w_j = β∥0/β∥j (time spent per unit length) and its relativistic term is
 measured from its own start, i(Δ − u_j² + |a|²)/n. The beam's transverse
@@ -123,17 +124,38 @@ class Setup:
     velocity_spread: float = 0.0
 
 
-def spread_classes(beam: Beam, velocity_spread, n_spread=9):
+SPREAD_DISTRIBUTIONS = ("alpha", "perp")
+
+
+def spread_classes(beam: Beam, velocity_spread, n_spread=25, distribution="alpha"):
     """(u, w) of ``n_spread`` equal-probability classes of a Gaussian spread.
 
-    u = β⊥j/β⊥0 = 1 + σ x_k with x_k the class mid-quantiles of the standard
-    normal; w = β∥0/β∥j at the same total velocity. Raises ValueError when a
-    class would have β⊥ ≥ β (it would be reflected before the cavity).
+    ``velocity_spread`` is the rms δv⊥/v⊥ in both cases; x_k are the class
+    mid-quantiles of the standard normal.
+
+    - ``"alpha"`` (default): Gaussian in the pitch factor, α_k = α0 (1 + (1 +
+      α0²) σ x_k), the rms α spread (1 + α0²) σ of Kalaria's Eq. 1.12, as
+      EURIDICE and TWANG draw it [@kalaria2017phd, App. A.3, A.5].
+    - ``"perp"``: Gaussian in v⊥, u = 1 + σ x_k (MUGS before chain 0.7.0).
+
+    u = β⊥j/β⊥0 and w = β∥0/β∥j at the same total velocity. At the same rms
+    the α form has a long tail of slow, high-α electrons and costs about
+    twice the efficiency (research/NOTES_SPREAD.md). Raises ValueError when a
+    class would have α ≤ 0 or β⊥ ≥ β (reflected before the cavity).
     """
     if velocity_spread <= 0:
         return np.ones(1), np.ones(1)
+    if distribution not in SPREAD_DISTRIBUTIONS:
+        raise ValueError(f"spread distribution {distribution!r} not one of {SPREAD_DISTRIBUTIONS}")
     x = ndtri((np.arange(n_spread) + 0.5) / n_spread)
-    u = 1.0 + velocity_spread * x
+    if distribution == "alpha":
+        a_k = beam.alpha * (1.0 + (1.0 + beam.alpha**2) * velocity_spread * x)
+        if np.any(a_k <= 0):
+            raise ValueError(f"velocity spread {velocity_spread} too large for alpha {beam.alpha}: "
+                             "some classes would have alpha <= 0")
+        u = a_k / np.sqrt(1.0 + a_k**2) * beam.beta / beam.beta_perp
+    else:
+        u = 1.0 + velocity_spread * x
     bp = beam.beta_perp * u
     if np.any(u <= 0) or np.any(bp >= beam.beta):
         raise ValueError(f"velocity spread {velocity_spread} too large for alpha {beam.alpha}: "
@@ -142,11 +164,12 @@ def spread_classes(beam: Beam, velocity_spread, n_spread=9):
 
 
 def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=10.0,
-          conductivity=None, velocity_spread=0.0, n_spread=9):
+          conductivity=None, velocity_spread=0.0, n_spread=25, distribution="alpha"):
     """A Setup and MUGS-2's ``Coupled`` for a cold mode (``cavity.CavityMode``).
 
     ``velocity_spread`` (rms δv⊥/v⊥, default 0) splits the beam into
-    ``n_spread`` classes of ``n_electrons`` phases each (module docstring).
+    ``n_spread`` classes of ``n_electrons`` phases each, drawn as a Gaussian
+    in ``distribution`` ("alpha" or "perp", ``spread_classes``).
 
     Defaults (converged, W7-X at 5.56 T, against 512 electrons and 40 steps per
     unit ζ): 128 electrons, η_el within 0.002 and Q within 6; the step barely
@@ -158,7 +181,7 @@ def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=
     z = np.linspace(zp[0], zp[-1], 2 * steps + 1)
     k_const = normalised_current(1.0, 1.0, beam.gamma, beam.beta_perp, 1.0, 1.0, n, cp.coupling)
     f_in = float(abs(np.asarray(cp.profile.f(cp.profile.start))))
-    u, w = spread_classes(beam, velocity_spread, n_spread)
+    u, w = spread_classes(beam, velocity_spread, n_spread, distribution)
     n_e = int(n_electrons)
     st = Setup(n, mode.m, mode.p, beam, z, mode.profile.radius(z), cp.q_ohmic, k_const,
                n_e * u.size, float(mode.omega.real), f_in,
@@ -415,7 +438,7 @@ def solve(beam: Beam, mode, b_t, n=1, rotation="co", guess=None, **kw) -> Steady
     ``converged`` is False if none is found from it.
     """
     skw = {k: kw.pop(k) for k in ("n_electrons", "steps_per_unit", "conductivity",
-                                  "velocity_spread", "n_spread") if k in kw}
+                                  "velocity_spread", "n_spread", "distribution") if k in kw}
     st, cp = setup(beam, mode, n=n, rotation=rotation, **skw)
     g = fixed_field_guesses(st, cp, b_t) if guess is None else [guess]
     return solve_many(st, [b_t], g, **kw)[0]

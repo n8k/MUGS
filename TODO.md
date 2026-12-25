@@ -28,6 +28,20 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] `mit-110-te22-6` spread (2026-12-24): Anderson 2004 p. 4 gives
         delta v_perp / v_perp = 2.5 percent, so it moved from `alpha_spread` to
         `beta_perp_spread_rms`. Best power 1.657 to 1.653 MW.
+  - [x] Velocity-spread discrepancy (2026-12-25, chain 0.7.0,
+        `research/NOTES_SPREAD.md`): MUGS-3 lost about half the power other
+        codes lose to a spread. Not numerics and not the equations (a spread
+        class rescales exactly into the cold-beam equation): the distribution.
+        EURIDICE and TWANG draw a Gaussian in alpha (kalaria2017phd App. A.3);
+        MUGS drew a Gaussian in v_perp, 9 classes. Now Gaussian in alpha, 25
+        classes of 64 phases (`spread_distribution`; "perp" keeps the old
+        form). Kalaria's W7-X benchmark (App. A.5): MUGS-3 loses 4.5 / 7.3
+        percent at 15 / 20 percent alpha spread, TWANG 4.3 / 7.1 (test).
+  - [ ] Choi's MAGY "5 percent" spread costs 14 percent (choi2006v2005);
+        MUGS about 4 percent in any reading. Find what MAGY's "5 percent" is
+        (energy spread too? a fixed field?) before tuning to it.
+  - [ ] mugs-web: offer `spread_distribution` (Gaussian in alpha or v_perp) in
+        the form; it uses the default (alpha) and the label says so.
   - [ ] Catalogue windows that are not diamond (MIT: fused quartz) run with a
         diamond disc resonant at the operating frequency (marked assumed):
         window.py has no quartz values yet.
@@ -36,28 +50,6 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         power wobbles by up to 1 percent between neighbouring alphas up to
         1.55 and up to 3 percent above 1.6, from resolving the fold edge.
         None affects a current preset's operating point.
-  - [ ] **Before M8: velocity-spread discrepancy.** MUGS-3 loses about 3
-        percent of power to a 5 percent spread on the MIT V-2005 cavity; MAGY
-        loses 14 percent (choi2006v2005). Find out whether it is the
-        definition (rms or full width; spread of v_perp, alpha or energy),
-        MUGS's model (v_perp only at fixed energy, 9 classes) or physics; check
-        against Kalaria (0.96 to 0.92 MW with spreads), Nusinovich and Choi.
-        P2 and P3 depend on it.
-        Findings 2026-12-24 (chain 0.6.4):
-        - kalaria2017phd Tables 2.6–2.7 (same definition as MUGS: rms v_perp,
-          alpha spread = (1 + alpha^2) times it): 6 / 8 percent cost 5.8 / 10
-          percent of output. MUGS-3 on `kit-demo-236`: 3.2 / 4.8 percent at the
-          best field, 2.9–3.4 / 4.9–7.1 percent at fixed fields along the
-          branch: 55–70 percent of KIT's loss. choi2006v2005 (MAGY, "5
-          percent", undefined): 14 percent; MUGS 3.3 percent.
-        - Not the numerics: phases per class in the spread continuation (16,
-          32, 64) change nothing; 9 classes carry 93 percent of the rms
-          (about a seventh of the gap).
-        - The model scales the whole electron equation by w_j (detuning too)
-          and keeps fixed energy, as documented in selfconsistent.py.
-        - Next: an independent check with `fullorbit` (a fixed field, one
-          full-orbit run per spread class at fixed energy, against MUGS's
-          classes), and how Kalaria's code puts the spread in (thesis Ch. 2).
   - [ ] **Before M8 P1: B(z) on the MIT branch end.** Prototype the
         z-dependent field (Tax notes: up to 30 percent on Tax's tube) on MIT's
         V-2003 branch end (MUGS-3 4.401 T, MAGY 4.37 T); if MAGY used the real
