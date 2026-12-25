@@ -1,0 +1,13 @@
+# MUGS-4 P1 (R24, R27): MUGS-3 with relativistic gyro-averaged electrons
+# (research/NOTES_MUGS4.md, P1). The MIT V-2003 preset with both electron models
+# side by side: the relativistic branch ends lower (MAGY: about 4.37 T) and
+# gives more power. Two points, under a minute (chain 0.8.0).
+#   nix run .#mugs-cli -- sweep sweeps/mugs4_p1_relativistic.toml --out results --jobs 6
+# W7-X with relativistic electrons: sweeps/mugs4_p1_w7x.toml (its slow-electron
+# point belongs to w7x_field_current.toml; a record belongs to one sweep).
+name = "MUGS-4 P1: MIT 110 GHz, slow and relativistic electrons"
+preset = "mit-110-te22-6"
+stages = ["modes", "cavity", "interaction", "competitors", "selfconsistent", "output"]
+
+[axes]
+electron_model = ["slow", "relativistic"]

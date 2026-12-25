@@ -97,6 +97,7 @@ import numpy as np
 from scipy.special import ndtri
 
 from .constants import C, E_CHARGE, M_E
+from . import relativistic
 from .interaction import Beam, couple, normalised_current, operating_curve
 from .modes import chi_prime
 
@@ -122,6 +123,7 @@ class Setup:
     u0: np.ndarray = None    # |a| at the gun end per electron: β⊥j/β⊥0 (1 without spread)
     w: np.ndarray = None     # β∥0/β∥j per electron (1 without spread)
     velocity_spread: float = 0.0
+    electron_model: str = "slow"   # or "relativistic" (``relativistic``, M8 P1)
 
 
 SPREAD_DISTRIBUTIONS = ("alpha", "perp")
@@ -164,12 +166,17 @@ def spread_classes(beam: Beam, velocity_spread, n_spread=25, distribution="alpha
 
 
 def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=10.0,
-          conductivity=None, velocity_spread=0.0, n_spread=25, distribution="alpha"):
+          conductivity=None, velocity_spread=0.0, n_spread=25, distribution="alpha",
+          electron_model="slow"):
     """A Setup and MUGS-2's ``Coupled`` for a cold mode (``cavity.CavityMode``).
 
     ``velocity_spread`` (rms δv⊥/v⊥, default 0) splits the beam into
     ``n_spread`` classes of ``n_electrons`` phases each, drawn as a Gaussian
     in ``distribution`` ("alpha" or "perp", ``spread_classes``).
+
+    ``electron_model``: "slow" (Danly and Temkin's equations, MUGS-3 as built in
+    M6) or "relativistic" (gyro-averaged, exact γ, RF magnetic force: module
+    ``relativistic``, M8 P1).
 
     Defaults (converged, W7-X at 5.56 T, against 512 electrons and 40 steps per
     unit ζ): 128 electrons, η_el within 0.002 and Q within 6; the step barely
@@ -182,10 +189,14 @@ def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=
     k_const = normalised_current(1.0, 1.0, beam.gamma, beam.beta_perp, 1.0, 1.0, n, cp.coupling)
     f_in = float(abs(np.asarray(cp.profile.f(cp.profile.start))))
     u, w = spread_classes(beam, velocity_spread, n_spread, distribution)
+    if electron_model not in relativistic.ELECTRON_MODELS:
+        raise ValueError(f"electron model {electron_model!r} not one of "
+                         f"{relativistic.ELECTRON_MODELS}")
     n_e = int(n_electrons)
     st = Setup(n, mode.m, mode.p, beam, z, mode.profile.radius(z), cp.q_ohmic, k_const,
                n_e * u.size, float(mode.omega.real), f_in,
-               u0=np.repeat(u, n_e), w=np.repeat(w, n_e), velocity_spread=float(velocity_spread))
+               u0=np.repeat(u, n_e), w=np.repeat(w, n_e), velocity_spread=float(velocity_spread),
+               electron_model=electron_model)
     return st, cp
 
 
@@ -237,11 +248,21 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True)
     a = np.broadcast_to(u0 * np.exp(1j * th0 / n), omega.shape + (st.n_electrons,)).astype(complex)
     ik = 1j * (delta[..., None] - u0**2) / n
     cold = st.u0 is None or st.velocity_spread == 0
+    rel = getattr(st, "electron_model", "slow") == "relativistic"
+    if rel:
+        rk = relativistic.Constants(n, beam.beta_perp, beam.beta_par)
+        a = (a, np.broadcast_to(1.0 / w, a.shape).astype(float))     # (a, q = β∥j/β∥0)
     with_ohmic = ohmic
     ohmic = np.zeros(omega.shape)
     hist = [A] if history else None
 
+    def rhs_rel(A, P, e, k2):
+        da, dq, c = relativistic.rhs(rk, delta, A, P, e[0], e[1])
+        return P, K * c.mean(axis=-1) - k2 * A, (da, dq)
+
     def rhs(A, P, a, k2):
+        if rel:
+            return rhs_rel(A, P, a, k2)
         drive = A[..., None] if n == 1 else A[..., None] * np.conj(a) ** (n - 1)
         da = a * (ik + (1j / n) * (a.real**2 + a.imag**2)) - 1j * drive
         if cold:
@@ -252,34 +273,53 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True)
         for k in range(steps):
             k2a, k2m, k2b = kap2[2 * k], kap2[2 * k + 1], kap2[2 * k + 2]
             p1, q1, c1 = rhs(A, P, a, k2a)
-            p2, q2, c2 = rhs(A + h / 2 * p1, P + h / 2 * q1, a + he / 2 * c1, k2m)
-            p3, q3, c3 = rhs(A + h / 2 * p2, P + h / 2 * q2, a + he / 2 * c2, k2m)
-            p4, q4, c4 = rhs(A + h * p3, P + h * q3, a + he * c3, k2b)
+            p2, q2, c2 = rhs(A + h / 2 * p1, P + h / 2 * q1, _ax(a, he / 2, c1), k2m)
+            p3, q3, c3 = rhs(A + h / 2 * p2, P + h / 2 * q2, _ax(a, he / 2, c2), k2m)
+            p4, q4, c4 = rhs(A + h * p3, P + h * q3, _ax(a, he, c3), k2b)
             A_new = A + h / 6 * (p1 + 2 * p2 + 2 * p3 + p4)
             if with_ohmic:
                 Am = A + h / 2 * p1 + h**2 / 8 * q1           # midpoint, for Simpson
                 ohmic = ohmic + h / 6 * (k2a.imag * abs(A) ** 2 + 4 * k2m.imag * abs(Am) ** 2
                                          + k2b.imag * abs(A_new) ** 2)
             P = P + h / 6 * (q1 + 2 * q2 + 2 * q3 + q4)
-            a = a + he / 6 * (c1 + 2 * c2 + 2 * c3 + c4)
+            a = _rk4_update(a, he, c1, c2, c3, c4)
             A = A_new
             if history:
                 hist.append(A)
         kout = _kz_branch(kap2[-1])
         r = (P - 1j * kout * A) / (P + 1j * kout * A)
         # a diverging trial shot overflows here too; it is rejected by its r
-        eta_perp = (u0**2).mean() - (a.real**2 + a.imag**2).mean(axis=-1)
+        if rel:
+            u_each = relativistic.u_of(rk, a[0], a[1])
+            eta_perp = u_each.mean(axis=-1)
+        else:
+            u_each = u0**2 - (a.real**2 + a.imag**2)
+            eta_perp = (u0**2).mean() - (a.real**2 + a.imag**2).mean(axis=-1)
         flux = (np.conj(A) * P).imag - (eps * (-1j * kin * eps)).imag  # Im(A*A'), out − in
     r = np.where(np.isfinite(r), r, 10.0)
     out = dict(r=r, eta_perp=eta_perp, flux=flux, ohmic=ohmic, K=K, s=s, delta=delta)
     if history:
         out["A"] = np.array(hist)
         with np.errstate(over="ignore", invalid="ignore"):
-            out["eta_perp_each"] = u0**2 - (a.real**2 + a.imag**2)   # per electron, S + (N_e,)
+            out["eta_perp_each"] = u_each   # per electron, S + (N_e,)
         out["zeta"] = (st.z[::2] - st.z[0]).reshape(grid) * s
     if scalar:      # batch axis: last for node-wise arrays, first for per-electron ones
         out = {k: (v[0] if k == "eta_perp_each" else v[..., 0]) for k, v in out.items()}
     return out
+
+
+def _ax(a, h, c):
+    """a + h c for the electron state: an array (slow) or a tuple (relativistic)."""
+    if isinstance(a, tuple):
+        return tuple(ai + h * ci for ai, ci in zip(a, c))
+    return a + h * c
+
+
+def _rk4_update(a, h, c1, c2, c3, c4):
+    if isinstance(a, tuple):
+        return tuple(_ax(ai, h / 6, k1 + 2 * k2 + 2 * k3 + k4)
+                     for ai, k1, k2, k3, k4 in zip(a, c1, c2, c3, c4))
+    return a + h / 6 * (c1 + 2 * c2 + 2 * c3 + c4)
 
 
 def _newton(fun, x, aux, max_iter=40, tol=1e-10, clip=(2.0, 1.0)):
@@ -438,7 +478,8 @@ def solve(beam: Beam, mode, b_t, n=1, rotation="co", guess=None, **kw) -> Steady
     ``converged`` is False if none is found from it.
     """
     skw = {k: kw.pop(k) for k in ("n_electrons", "steps_per_unit", "conductivity",
-                                  "velocity_spread", "n_spread", "distribution") if k in kw}
+                                  "velocity_spread", "n_spread", "distribution", "electron_model")
+           if k in kw}
     st, cp = setup(beam, mode, n=n, rotation=rotation, **skw)
     g = fixed_field_guesses(st, cp, b_t) if guess is None else [guess]
     return solve_many(st, [b_t], g, **kw)[0]

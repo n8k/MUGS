@@ -68,3 +68,107 @@ its peak (interpolated).
   field (ΔB/B = β⊥²/2 · ΔΔ): again far below the 0.9 percent MIT offset.
 - These became the revised M8 criteria (PROJECT.md, 2026-12-24).
 
+
+## P1: relativistic gyro-averaged electrons (2026-12-25, chain 0.8.0)
+
+`src/mugs/relativistic.py`; in MUGS-3 as `GyrotronParams.electron_model =
+"relativistic"` (default `"slow"`, MUGS-3 as validated in M6).
+
+**Equations.** The probe field of `fullorbit` (and the field every MUGS cavity
+model uses) is the one Graf term synchronous with harmonic n, centred on the
+guiding centre. Holding the guiding centre fixed, the electron moves on the
+circle ρ = r_L = p⊥/(eB₀) and the Lorentz force on it contains only that one
+frequency, so "gyro-averaging" is exact apart from the guiding-centre drift.
+Written for (p⊥, p∥, θ) in MUGS's ζ, A, A' (equations in the module
+docstring): exact γ, the RF magnetic force (the A' terms, B⊥ from the axial
+variation of the field, and B_z next to the radial electric force), J_n and
+J_n' of k⊥r_L in full. As β⊥ → 0 they become Danly and Temkin's term by
+term. The beam drives the field with K⟨c⟩, c the electron's share of the
+transverse RF current, for which du/dζ = 2 Im(A* c) holds exactly, so the
+energy balance of MUGS-3 is untouched (4e-7 for W7-X at the default step,
+against 1e-6). Cost: about 5 times the slow push (Bessel functions from a
+table).
+
+**Two numerical traps found on the way** (both now in the test setup):
+
+- *Ensemble noise.* With 63 electrons η⊥ jumps by up to 0.01 between
+  detunings 0.002 apart in the strongly bunched, low-Δ part of the plateau
+  (electrons pass through p⊥ ≈ 0 and their phase jumps), in every model.
+  The first comparison showed a plateau "gap" of 0.006–0.007 there at all β⊥,
+  even β⊥ 0.15, where the slow model had the same gap: noise, not physics.
+  With 511 electrons the full orbit and the relativistic push agree to 1e-4
+  at the same points. The same holds in MUGS-3: with its default 128
+  electrons, η⊥ at 0.54 carries about 1 percent of noise, so model-to-model
+  comparisons use 512.
+- *Cut window.* Danly and Temkin's Gaussian ends at its e⁻³ points, a 5
+  percent field jump. The full orbit does not converge on it in its time step
+  (η⊥ at β⊥ 0.15 went 0.2805, 0.2844, 0.2834, 0.2794, 0.2776 for 40 to 640
+  steps per period). With the window at ±1.6 μ (e⁻¹⁰) it converges, to 6e-4 at
+  320 steps. The earlier tables of this note used 63 electrons, the cut window
+  and 40 steps; their conclusions on the slow model stand, their small
+  numbers do not.
+
+**Against the full orbit** (criterion: η⊥ within 0.005 where above half its
+peak, edge within 0.002 in Δ). Reference: `data/reference/fullorbit_gaussian.csv`
+(`tools/fullorbit_reference.py`: 511 electrons, window ±1.6 μ, 320 steps per
+period, 320 against 640 within 3e-5), Δ 0.16–0.64 in steps of 0.02, alpha 1.4,
+511 electrons in every model:
+
+| μ, F | β⊥ | Plateau gap rel / slow | Edge shift rel / slow | Peak η⊥ over slow: full orbit / rel |
+|---|---|---|---|---|
+| 16, 0.08 | 0.15 | 0.0001 / 0.0077 | 0.0000 / −0.0007 | +0.28 / +0.29 % |
+| | 0.20 | 0.0000 / 0.0137 | 0.0000 / −0.0013 | +0.51 / +0.51 % |
+| | 0.30 | 0.0000 / 0.0312 | 0.0000 / −0.0029 | +1.14 / +1.15 % |
+| | 0.43 | 0.0004 / 0.0651 | −0.0001 / −0.0065 | +2.34 / +2.36 % |
+| | 0.45 | 0.0004 / 0.0714 | −0.0001 / −0.0072 | +2.56 / +2.58 % |
+| 20, 0.06 | 0.15 | 0.0000 / 0.0045 | 0.0000 / −0.0008 | +0.22 / +0.22 % |
+| | 0.20 | 0.0000 / 0.0080 | 0.0000 / −0.0015 | +0.47 / +0.47 % |
+| | 0.30 | 0.0000 / 0.0181 | 0.0000 / −0.0035 | +1.19 / +1.20 % |
+| | 0.43 | 0.0003 / 0.0706 | 0.0000 / −0.0067 | +2.57 / +2.58 % |
+| | 0.45 | 0.0003 / 0.0773 | 0.0000 / −0.0072 | +2.83 / +2.84 % |
+
+The relativistic push passes by a factor of ten or more everywhere; the slow
+model fails the plateau from β⊥ 0.2 and the edge from 0.3. Its peak gain over
+the slow model follows the full orbit's to 0.02 percentage points, growing as
+β⊥² (about 12.5 β⊥² percent).
+
+**MUGS-3, low β⊥ and β⊥² scaling.** Compared on one normalised problem:
+W7-X's, carried to other β⊥ at the same alpha with the field equation in ζ
+unchanged (axial grid stretched by s_ref/s, wall radius chosen so k_z/s is
+W7-X's, Q_ohm scaled, current for the same K, field for the same Δ). The slow
+model then gives the same η⊥ (0.5423) at every β⊥, and every relativistic
+correction, the n∥β∥ of the travelling output wave included, scales as β⊥²
+(`tests/test_relativistic.py::_same_normalised_problem`). 512 electrons:
+
+| β⊥ | 0.02 | 0.05 | 0.15 | 0.30 | 0.45 |
+|---|---|---|---|---|---|
+| relativistic / slow − 1 | +0.006 % | +0.035 % | +0.317 % | +1.258 % | +2.808 % |
+| gap / β⊥² | 0.14 | 0.14 | 0.141 | 0.140 | 0.139 |
+
+Criterion: within 0.5 percent at 0.15 (0.32), growing as β⊥² (constant to 1
+percent). W7-X itself (β⊥ 0.389): P_rf 0.955 → 0.981 MW (+2.7 percent),
+η_el 0.317 → 0.326, Q 1238 → 1244, frequency +6 MHz.
+At the branch maximum (the M6 benchmark point, chain run) the gain is larger,
+because the maximum moves to a lower field: P_rf 1.059 → 1.126 MW (+6.3
+percent), P_out 1.006 → 1.069 MW (records of `sweeps/mugs4_p1_w7x.toml`
+against `w7x_field_current.toml`). The M6 benchmark stays defined with the
+slow model, which TH1507's published 1 MW matched; with relativistic electrons
+W7-X sits about 7 percent above it, a gap that spread, neutralisation or the
+real pitch factor would have to explain (TODO).
+
+**MIT 1.5 MW branch end (reported, not a criterion).** Alpha 1.4, 96 kV,
+40 A, chain at 512 electrons (128 gives the same fields):
+
+| | Branch end | Best power | at |
+|---|---|---|---|
+| slow (MUGS-3, M6) | 4.4034 T | 1.646 MW | 4.4052 T |
+| relativistic | 4.3946 T | 1.741 MW | 4.3964 T |
+| MAGY (anderson2004psfc) | about 4.37 T | | |
+| measured | | 1.4 MW (best point 4.35–4.36 T) | |
+
+The branch end moves 8.8 mT (0.20 percent) towards MAGY: about a quarter of
+the 33 mT gap, a little more than the fixed-field estimate above (0.07–0.15
+percent), the rest presumably from the self-consistent field and the
+travelling wave's RF magnetic force. The power rises 5.8 percent, further
+above the measurement. So the relativistic electrons explain part of MAGY's
+lower branch end, not most of it; time dependence (P2) is next.

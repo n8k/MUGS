@@ -19,6 +19,28 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       needed a manual run. Check the Gitea mirror / webhook if it happens
       again. (Nate)
 
+- [ ] **M8 MUGS-4 (approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
+  - [x] P1 (R24, 2026-12-25, chain 0.8.0): `src/mugs/relativistic.py`,
+        gyro-averaged electrons with exact γ, RF magnetic force and full
+        Bessel functions; in MUGS-3 as `GyrotronParams.electron_model =
+        "relativistic"` (default stays `"slow"`). Criterion (1) met: against
+        the full orbit (`data/reference/fullorbit_gaussian.csv`, 511 electrons)
+        plateau within 0.0004, edge within 0.0001 in Δ, β⊥ 0.15–0.45, both
+        profiles; MUGS-3 within 0.32 percent of the slow model at β⊥ 0.15, gap
+        0.14 β⊥². Reported: MIT branch end 4.4034 → 4.3946 T (MAGY 4.37 T),
+        best power 1.646 → 1.741 MW (`research/NOTES_MUGS4.md`).
+  - [ ] P1 leftovers: a mugs-web control for the electron model (batch and
+        `GyrotronParams` only for now); a relativistic record per R27 (one
+        MUGS-4 run per phase), e.g. W7-X and MIT in a sweep file; start
+        currents and the competitor stage still use the slow equations.
+  - [ ] W7-X with relativistic electrons: branch maximum P_rf 1.126 MW, P_out
+        1.069 MW, about 7 percent above the slow model's 1.006 MW that matched
+        TH1507's published 1 MW (M6). Decide whether the M6 benchmark is re-read
+        with the relativistic model and what closes the new gap (spread,
+        neutralisation, the real pitch factor). (Nate)
+  - [ ] P2 (R25): time-dependent single mode.
+  - [ ] P3 (R26): multimode, mode competition, start-up.
+
 - [ ] **After M7** (left over from M7; none blocks M8):
   - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
         `coax` row; Rześnicki Eq. 3.44): the depression is an input for now.

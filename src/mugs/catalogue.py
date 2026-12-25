@@ -63,6 +63,7 @@ AFFECTS = {
     "collector_depression_v": "total efficiency",
     "velocity_spread": "self-consistent results (MUGS-3)",
     "spread_distribution": "self-consistent results (MUGS-3)",
+    "electron_model": "self-consistent results (MUGS-3)",
     "depression_v": "everything from the cavity on (beam energy in the cavity)",
 }
 EVERYTHING = "everything from the cavity on"
@@ -294,6 +295,9 @@ def preset(tube_id) -> Preset:
             "rms costs about half as much efficiency (research/NOTES_SPREAD.md)")
     else:
         put("spread_distribution", "alpha", ASSUMED, "cold beam: not used")
+    put("electron_model", "slow", ASSUMED,
+        "a model choice, not tube data: MUGS-3's slow-variable electrons as validated in M6 "
+        "(\"relativistic\": gyro-averaged electrons, M8 P1, research/NOTES_MUGS4.md)")
 
     # --- magnet --------------------------------------------------------------
     if "b_gun_t" in spec:
