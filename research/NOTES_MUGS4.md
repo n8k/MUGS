@@ -172,3 +172,99 @@ percent), the rest presumably from the self-consistent field and the
 travelling wave's RF magnetic force. The power rises 5.8 percent, further
 above the measurement. So the relativistic electrons explain part of MAGY's
 lower branch end, not most of it; time dependence (P2) is next.
+
+## P2: time-dependent single mode (2026-12-25, `timedep`)
+
+**Model.** The steady field equation of MUGS-3 with a slow envelope around a
+carrier ω_c (waves as e^{−iωt}): A'' + κ²(ω_c) A + i γ_t ∂A/∂t = K S, with
+γ_t = 2k_c/(c s²). Field on MUGS-3's grid, advanced by BDF2; the electrons
+cross the frozen field twice per step (predictor–corrector), with either
+electron model and the preset's spread. The carrier follows the field's
+frequency (its |A|²-weighted turning rate, every 10 steps), so at a steady
+state the radiation ends, κ² and the detuning are those of the actual
+frequency. Time step: a tenth of the cold field time Q/ω (W7-X 96 ps, MIT
+132 ps).
+
+**Three numerical findings**, each found by a check that failed first:
+
+- **Sign.** MUGS's radiation conditions (A' = +ik A outgoing) and wall loss
+  (+i k²/Q) mean e^{−iωt}; the first version took e^{+iωt} and a cold
+  cavity's field grew instead of decaying.
+- **Crank–Nicolson flicker.** Started from noise, CN settled on "steady"
+  states 0.3–0.9 percent below MUGS-3, depending on the time step. The field
+  was not stationary: a step-to-step sign flip of relative size 1e-4, the
+  undamped stiff components (CN's amplification factor → −1) of the steeply
+  evanescent cut-off sections. BDF2 (L-stable) damps them; its steady state
+  solves the steady equation whatever the step.
+- **Ensemble phase.** With 128 evenly spaced entry phases the beam's
+  efficiency depends on the field's absolute phase: η_el 0.2261 / 0.2251 /
+  0.2238 / 0.2238 / 0.2261 over one phase spacing (W7-X, 5.60 T). MUGS-3 always
+  works at the phase where A is real at the gun end; the time-dependent field
+  has an arbitrary phase. The entry phases are now taken relative to the
+  field's at the gun end, which makes the beam exactly symmetric under a
+  rotation of the field and identical to MUGS-3's ensemble.
+
+**Checks.**
+
+| Check | Result |
+|---|---|
+| Cold ringdown, W7-X (beam off) | Q 852 / 872 at Δt = Q/ω ÷ 40 / ÷ 10 against 846 (second order); frequency within 3e-5 |
+| MUGS-3 state as the start, W7-X 5.60 T | stays: power +0.07 percent, power balance with dW/dt to 1e-11 |
+| Grid 3 / 6 / 12 steps per unit ζ (W7-X 5.60 T, from noise) | power +0.02 / +0.10 / −0.16 percent against MUGS-3 on the same grid; frequency 1.6e-6 / 7e-7 / 2e-7 |
+
+**M8 criterion (2): settling on MUGS-3** from a small cold-mode-shaped seed
+at soft-excitation points away from the fold (MUGS-2 start current below the
+40 A beam), 150 ns. MUGS-3 at the same field, solved from its standard starts
+or (MIT, where those find none at 4.48 T) from the time-dependent state:
+
+| Tube, field, electrons | Power, time-dep. against MUGS-3 | Frequency | Tolerance |
+|---|---|---|---|
+| W7-X 5.60 T, slow | 0.6813 / 0.6811 MW (+0.02 percent) | +1.6e-6 | 1 percent, 1e-4 |
+| W7-X 5.60 T, relativistic | 0.6872 / 0.6873 MW (−0.01 percent) | +1.6e-6 | |
+| MIT 4.48 T, slow (2.5 percent spread) | 0.6622 / 0.6660 MW (−0.57 percent) | −1.9e-6 | |
+| MIT 4.48 T, relativistic | 0.6703 / 0.6722 MW (−0.28 percent) | −1.5e-6 | |
+
+**Met.** W7-X with a current ramp from 0 to 40 A over 30 ns ends on the
+same state (test). The MIT offsets are larger than W7-X's; the 25 spread
+classes of 64 phases are each a small ensemble, so the phase-discretisation
+effect above is a likely part of it (not checked).
+
+**Several stable states.** At W7-X's preset field (5.56 T) the run from
+noise settles on a weak state, 0.12 MW at 140.163 GHz, while MUGS-3's
+efficient state there (0.955 MW, 140.245 GHz) is also stable (started from
+it, the run stays). The efficient state is reached along a path (the sweep
+below, or a start from higher field), not from noise at that field. Which
+start-up path a tube takes is P3's question (with competing modes).
+
+**MIT downward field sweep** (slow electrons, 2.5 percent spread): settled at
+4.48 T, then B down to 4.34 T over 1500 ns (about 0.13 mT per field time),
+and at half that rate. Oscillation follows MUGS-3's branch, through its
+maximum, and stops at the fold:
+
+| | Best power | at | Last oscillating |
+|---|---|---|---|
+| sweep, 0.093 mT/ns | 1.6471 MW | 4.4043 T | 4.3984 T, stops 4.3982 T |
+| sweep, 0.047 mT/ns | 1.6464 MW | 4.4043 T | 4.3992 T, stops 4.3990 T |
+| MUGS-3 (steady branch) | 1.643 MW | 4.4046 T | branch end 4.4013 T |
+| MAGY (anderson2004psfc) | | | about 4.37 T |
+
+Halving the rate moves the stop 0.8 mT up; extrapolated to a quasi-static
+sweep, about 4.3998 T, 1.5 mT below MUGS-3's fold. So **every state on the
+MUGS-3 branch down to its end is stable**, and time dependence does not move
+the end towards MAGY: of the 33 mT gap it explains nothing. With P1's
+relativistic electrons (fold 4.3946 T) and the B(z) check (research/NOTES_BZ.md)
+the gap left is about 25 mT; what remains is MAGY's inputs or the
+experiment's field calibration, or P3 (mode competition can only end
+oscillation earlier, not later, so it cannot close this gap).
+
+The relativistic sweep was stopped after 78 CPU minutes in this workspace
+(1600 electrons); it is the run file's next step on the EliteDesk (TODO).
+
+**Records (R27).** `timedep/mugs4_p2_w7x_startup.toml` (W7-X current ramp to
+5.60 T, about 20 s) and `timedep/mugs4_p2_mit_sweep.toml` (the sweep above,
+about 17 minutes) run with `python -m mugs timedep`; CI runs them after the
+sweeps (`tools/ci_sweep.sh`), skipping recorded ones. Each record holds the
+time series (power, frequency, B, current), the final profile and four plots.
+
+**Cost.** Per step, two electron passes: W7-X 128 electrons slow about 6 ms,
+relativistic about 50 ms; MIT 1600 electrons slow about 60 ms.

@@ -122,11 +122,13 @@ def _finite_or_none(v):
 # Writing and reading
 # --------------------------------------------------------------------------- #
 def write_record(res: ChainResult, root, svgs: dict | None = None, sweep: dict | None = None,
-                 commit: str | None = None) -> Path:
+                 commit: str | None = None, rid: str | None = None) -> Path:
     """Write ``res`` as ``<root>/<id>/`` and return that path.
 
     svgs: name -> SVG text (``plots.chain_svgs(res)``); None renders them here.
     sweep: {"name": ..., "axes": [param names]} for a sweep point.
+    rid: the record id (default the parameters' digest; a time-dependent run
+    adds its settings, ``timedep.RunSpec.digest``).
     An existing record with the same id is replaced.
     """
     if svgs is None:
@@ -135,7 +137,7 @@ def write_record(res: ChainResult, root, svgs: dict | None = None, sweep: dict |
         svgs = chain_svgs(res)
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
-    rid = res.params.digest()
+    rid = rid or res.params.digest()
     outputs = dict(
         format=FORMAT,
         id=rid,

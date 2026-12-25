@@ -1,5 +1,6 @@
 #!/bin/sh
-# Run every sweep in sweeps/ into a tier's results directory (CI: cd.yaml, release.yaml).
+# Run every sweep in sweeps/ and every time-dependent run in timedep/ into a tier's
+# results directory (CI: cd.yaml, release.yaml).
 #
 #   tools/ci_sweep.sh <results-dir>
 #
@@ -20,4 +21,6 @@ dir=${1:?usage: tools/ci_sweep.sh <results-dir>}
 owner=$(stat -c %u:%g "$dir")
 trap 'chown -R "$owner" "$dir"' EXIT
 nix run .#mugs-cli -- sweep sweeps/*.toml --out "$dir" --jobs "${MUGS_JOBS:-6}" --prune
+# time-dependent runs (M8 P2, R27): skipped when recorded, as the sweep points
+nix run .#mugs-cli -- timedep timedep/*.toml --out "$dir" --jobs "${MUGS_JOBS:-6}" --prune
 nix run .#mugs-cli -- list "$dir" | head -n 5
