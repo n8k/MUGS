@@ -44,7 +44,7 @@
 {% if sources %}
 <h3>Sources</h3>
 <ol class="refs">
-  {% for s in sources %}<li id="ref-{{ s.n }}">{{ s.html | safe }}</li>
+  {% for s in sources %}<li value="{{ s.n }}" id="ref-{{ s.n }}">{{ s.html | safe }}</li>
   {% endfor %}
 </ol>
 {% endif %}
