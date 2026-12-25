@@ -322,3 +322,59 @@ Raising the voltage reaches the efficient state (−0.08 percent in power,
 show. Also checked: 70 → 81 kV at 5.60 T ends on MUGS-3's state there
 (−0.08 percent). Run file: `timedep/mugs4_p2_w7x_voltage_startup.toml`
 (about 20 s).
+
+## P3 step 1: competitors by frequency and coupling (2026-12-25, chain 0.8.2)
+
+**Why.** The `competitors` stage looked only at the co-rotating neighbours
+TE_{m±1,p}. MIT's V-2003 cavity lost its efficient region to the
+counter-rotating TE19,7 (choi2006v2005, Figs. 5–6, 10), which that list
+cannot contain. P3's multimode runs need the same list of modes.
+
+**Selection** (`chain.competitor_candidates`):
+- every TE_{m,p}, both rotations, whose cut-off eigenvalue is within 3 percent
+  of the operating mode's. Their resonances then lie inside the scanned field
+  range, which runs from about −5 to +8 percent in B;
+- coupling at the beam radius at least half the operating mode's co-rotating
+  coupling (start current ∝ 1/(C Q));
+- at most 8, strongest coupling first.
+
+Eigenvalues and couplings are those of the cross section where the operating
+mode peaks (hollow cavity) or of the midsection (coaxial). Each selected mode
+is then solved in the cavity by one secant refinement from the scaled
+frequency (`chain.cavity_mode`), and its start current is computed against B,
+as before.
+
+**Cost.**
+- Modes with m − 1 more than 3 m^{1/3} above k⊥r_b cannot couple
+  (J_{m∓1} is evanescent at the beam), so the search stops there. Checked:
+  the cut drops no mode that passes the filter, on any of the nine presets.
+- Coaxial roots below the window are only counted, not refined
+  (`coax.eigenvalues(exact_above=)`).
+- The stage takes 1–2 s for hollow cavities. For coaxial ones it takes
+  10–20 s, up from 7 s for two modes; kit-demo-238 has 53 candidates.
+
+**Results.**
+- W7-X: TE27,8 and TE29,8 are still selected (TE27,8's start current at
+  5.56 T is unchanged, 84.7 A). The strongest competitor at 5.56 T is the
+  counter-rotating TE25,9, 0.4 percent below TE28,8 in frequency: 26.9 A,
+  below the 40 A beam (TE28,8's own is 20.2 A). Linear start currents cannot
+  say whether TE28,8, once oscillating, suppresses it; that is P3's multimode
+  question.
+- MIT: TE19,7 (counter-rotating) is now selected. Its start current against
+  TE22,6's (minima over B, both near 4.48–4.50 T):
+
+| rb/a | V-2003 TE22,6 | V-2003 TE−19,7 | V-2005 TE22,6 | V-2005 TE−19,7 | ratio (both) |
+|---|---|---|---|---|---|
+| 0.46 | 10.97 A | 6.75 A | 9.30 A | 5.72 A | 0.62 |
+| 0.48 | 6.72 | 5.20 | 5.70 | 4.40 | 0.77 |
+| 0.50 | 5.15 | 5.30 | 4.37 | 4.49 | 1.03 |
+| 0.52 | 5.20 | 8.03 | 4.41 | 6.81 | 1.55 |
+
+The couplings cross near rb/a = 0.5, as in Choi's Fig. 9. But the check that
+TODO set, TE19,7 below TE22,6 at rb/a 0.48 for V-2003 and **not** for V-2005,
+is not met: the ratio is the same in both cavities to two decimals. The
+coupling sets it, and each cavity changes both modes' start currents alike.
+No linear start-current check can therefore separate the cavities. Choi's
+V-2005 keeping TE22,6 has to come from the start-up path (α(V) during the
+voltage rise, Fig. 10) and nonlinear competition, which is P3 step 3.
+

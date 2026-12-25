@@ -1180,7 +1180,9 @@ boundary for the W7-X operating point, and which neighbouring modes could
 start first — mode-competition insight without C4. Check: Danly and Temkin's
 Gaussian-profile I_ST (Eq. 17) and the universal curve of their Eq. 20 /
 Fig. 12 [@danly1986generalized]. Added to M4 as R18 (should), 2026-12-18.
-Mode selection matters for designing a *new* tube;
+Since chain 0.8.2 (M8 P3 step 1) the competitors are chosen by frequency
+and coupling, in both rotations, not only TE_{m±1,p}
+(research/NOTES_MUGS4.md, P3 step 1). Mode selection matters for designing a *new* tube;
 for W7-X the mode is given, so it is post-v1 (G7, other gyrotrons).
 
 **E3 — Simplification ladder.** Full equations (their Eqs. 1–5) keep the axial

@@ -10,7 +10,9 @@ v1 stages are algebraic, steady-state maps run in sequence (ARCHITECTURE.md):
   interaction  the beam in that fixed cold field (MUGS-2, fundamental): steady
           state F² = η⊥ I at the entered field and current, efficiency and
           power against B, start currents of the mode (both rotations)
-  competitors  start currents of the azimuthal neighbours TE_{m±1,p} against B
+  competitors  start currents against B of the modes that could compete: within
+          3 percent in cut-off eigenvalue, either rotation, coupling at least half
+          the operating mode's (at most 8, ``competitor_candidates``; M8 P3)
   selfconsistent  the beam shapes the field (MUGS-3): steady state at the entered
           field (frequency, η_el, power, self-consistent Q, field profile) and
           the branch through it over B
@@ -38,7 +40,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
                selfconsistent, window)
 
-__version__ = "0.8.1"
+__version__ = "0.8.2"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -51,6 +53,15 @@ DELTA_RANGE = (-0.6, 1.0)
 N_FIELD = 49
 N_FIELD_START = 241
 CURVE_KW = dict(n_F=12, n_refine=5, screen_electrons=8, n_electrons=64, steps_per_unit=10.0)
+# Competitors stage (M8 P3 step 1): modes within COMP_BAND of the operating
+# mode's cut-off eigenvalue (their resonances then lie inside the scanned field
+# range: DELTA_RANGE spans about −5 to +8 percent in B), coupling at least
+# COMP_MIN_COUPLING of its co-rotating coupling (start current goes as 1/(C Q)),
+# at most COMP_MAX of them, strongest first (research/NOTES_MUGS4.md, P3).
+COMP_BAND = 0.03
+COMP_MIN_COUPLING = 0.5
+COMP_MAX = 8
+COMP_M_MARGIN = 3.0
 # Self-consistent stage (research/NOTES_MUGS3.md). Its cost is the number of
 # sequential shots (each a ~100-step RK4 sweep of small-array NumPy calls), not
 # their batch size or the electron count. 3 RK4 steps per unit ζ put η_el within
@@ -242,25 +253,108 @@ def _thin(*arrays, n=MAX_POINTS):
     return [np.asarray(a)[idx] for a in arrays]
 
 
-def neighbour_mode(profile, mode, m):
-    """TE_{m,p} in the same cavity as the solved ``mode`` (same p).
+def cavity_mode(profile, mode, m, p, scale=None):
+    """TE_{m,p} in the same cavity as the solved ``mode``.
 
-    Neighbouring modes have nearly the same axial shape, so the secant starts
-    from the solved mode's frequency scaled by χ'_{m,p}/χ'_{m0,p} and its Q
-    (one refinement, ~1/15 of ``solve_mode``'s scan). Falls back to the full
-    search if that lands on another axial mode.
+    Modes near the solved one have nearly its axial shape, so the secant starts
+    from its frequency scaled by the cut-off eigenvalue (χ'_{m,p}/χ'_{m0,p0};
+    in a coaxial cavity the local χ at the midsection, on the mode's equivalent
+    hollow profile) and from its Q: one refinement, a fraction of
+    ``solve_mode``'s scan. Falls back to the full search if that lands on another
+    axial mode. ``scale``, if known (``competitor_candidates``), is that ratio.
     """
-    if getattr(mode, "coax", None) is not None:      # coaxial: its own eigenvalues
-        return coax.solve_mode(mode.coax, m, mode.p).mode
-    scale = cavity.chi_prime(m, mode.p) / cavity.chi_prime(mode.m, mode.p)
+    cav = getattr(mode, "coax", None)
+    if cav is not None:
+        if scale is None:
+            zc = cav.midsection()[0]
+            scale = cav.section(m, p, zc)[0] / cav.section(mode.m, mode.p, zc)[0]
+        prof = coax.equivalent_profile(cav, m, p)[0]
+    else:
+        scale = scale or cavity.chi_prime(m, p) / cavity.chi_prime(mode.m, mode.p)
+        prof = profile
+    guess = mode.frequency * scale
     try:
-        nb = cavity.refine_mode(profile, m, mode.p, mode.frequency * scale, mode.q_diffractive)
-        if (abs(nb.frequency / (mode.frequency * scale) - 1) < 2e-3
-                and 0.5 < nb.q_diffractive / mode.q_diffractive < 2):
+        nb = cavity.refine_mode(prof, m, p, guess, mode.q_diffractive)
+        if abs(nb.frequency / guess - 1) < 2e-3 and 0.5 < nb.q_diffractive / mode.q_diffractive < 2:
+            if cav is not None:
+                nb.coax = cav
             return nb
     except RuntimeError:
         pass
-    return cavity.solve_mode(profile, m, mode.p)
+    return coax.solve_mode(cav, m, p).mode if cav is not None else cavity.solve_mode(profile, m, p)
+
+
+def neighbour_mode(profile, mode, m):
+    """TE_{m,p} in the same cavity as the solved ``mode``, same p (``cavity_mode``)."""
+    return cavity_mode(profile, mode, m, mode.p)
+
+
+def competitor_candidates(mode, beam_radius_m, band=COMP_BAND, min_coupling=COMP_MIN_COUPLING,
+                          limit=COMP_MAX):
+    """The modes that could compete with the solved ``mode``: every TE_{m,p}, either
+    rotation, whose cut-off eigenvalue is within ``band`` of the operating mode's
+    (so its resonance lies in the scanned field range) and whose coupling to the
+    beam is at least ``min_coupling`` of the operating mode's co-rotating one.
+    The operating mode itself is left out (the interaction stage gives both its
+    rotations). Returns at most ``limit`` of them, strongest coupling first, as
+    (m, p, rotation, χ/χ0 − 1, C/C0).
+
+    The eigenvalues and couplings are those of the cross section where the
+    operating mode peaks (hollow) or of the midsection (coaxial); the start
+    currents then come from each mode's own cold profile.
+    """
+    cav = getattr(mode, "coax", None)
+    if cav is not None:
+        zc = cav.midsection()[0]
+        chi0, ratio, ro = cav.section(mode.m, mode.p, zc)
+        d, fl = cav.corrugation_depth, cav.fill
+
+        def roots(m):
+            return coax.eigenvalues(m, ratio, d, fl, chi_max=chi0 * (1 + band), r_outer=ro,
+                                    exact_above=chi0 * (1 - band) - 2 * coax.SCAN_STEP).modes
+
+        def coupling(m, p, chi, rot):
+            return float(coax.coupling_factor(m, chi, ratio, beam_radius_m, d, fl, ro, rotation=rot))
+    else:
+        z_peak = mode.z[int(np.argmax(np.abs(mode.f)))]
+        ro = float(np.interp(z_peak, mode.profile.z, mode.profile.r))
+        chi0 = cavity.chi_prime(mode.m, mode.p)
+
+        def roots(m):
+            out = []
+            for p in range(1, 400):
+                x = cavity.chi_prime(m, p)
+                if x > chi0 * (1 + band):
+                    return out
+                out.append(x)
+            return out
+
+        def coupling(m, p, chi, rot):
+            return float(modes.coupling_factor(m, p, ro, beam_radius_m, rotation=rot))
+    c0 = coupling(mode.m, mode.p, chi0, "co")
+    found = []
+    # J_{m∓1}(k⊥ r_b) is evanescent at the beam once m − 1 exceeds x_b = k⊥ r_b by a
+    # few m^{1/3} (Bessel transition region), so such modes cannot couple; the
+    # cut keeps M_MARGIN of those widths (checked against the uncut search)
+    x_b = chi0 * (1 + band) * beam_radius_m / ro
+    m_max = min(chi0 * (1 + band), x_b + 1 + COMP_M_MARGIN * max(x_b, 1) ** (1 / 3))
+    m = 0
+    while m <= m_max:                      # and χ_{m,1} > m: no higher m in the band
+        for p, chi in enumerate(roots(m), start=1):
+            if abs(chi / chi0 - 1) > band or (m, p) == (mode.m, mode.p):
+                continue
+            for rot in ("co", "counter") if m else ("co",):
+                c = coupling(m, p, chi, rot) / c0
+                if c >= min_coupling:
+                    found.append((m, p, rot, float(chi / chi0 - 1), c))
+        m += 1
+    found.sort(key=lambda x: -x[4])
+    return found[:limit]
+
+
+def competitor_key(m, p, rotation):
+    """Record key of a competitor: TE27,8 co-rotating, TE-26,9 counter-rotating."""
+    return f"TE{'-' if rotation == 'counter' else ''}{m},{p}"
 
 
 def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
@@ -447,17 +541,24 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
     def run_competitors():
         b, bm = state["b_grid"], state["beam"]
-        for dm in (-1, 1):
-            m = p.mode_m + dm
-            if m < 0:
-                continue
-            mode = neighbour_mode(state["profile"], state["mode"], m)
-            cp = interaction.couple(bm, mode, rotation="co", conductivity=conductivity)
+        lowest = (np.inf, "")
+        for m, mp, rot, dchi, ratio in competitor_candidates(state["mode"], p.beam_radius_m):
+            mode = cavity_mode(state["profile"], state["mode"], m, mp, scale=1 + dchi)
+            cp = interaction.couple(bm, mode, rotation=rot, conductivity=conductivity)
             ist = interaction.start_current_amps(cp, np.r_[b, p.b_cavity_t])
-            key = f"TE{m},{p.mode_p}"
+            key = competitor_key(m, mp, rot)
             a[f"comp_ist_{key}"] = ist[:-1]
             s[f"comp_{key}_frequency_hz"] = float(mode.frequency)
             s[f"comp_{key}_start_current_a"] = float(ist[-1])
+            s[f"comp_{key}_coupling_ratio"] = ratio
+            lowest = min(lowest, (float(ist[-1]), key))
+        s["comp_count"] = float(sum(k.startswith("comp_ist_") for k in a))
+        # the lowest competitor start current at the entered field, and how many
+        # competitors the beam current exceeds there (each could start alone)
+        s["comp_min_start_current_a"] = lowest[0]
+        s["comp_above_start"] = float(sum(
+            v < p.current_a for k, v in s.items()
+            if k.startswith("comp_TE") and k.endswith("_start_current_a")))
 
     def run_selfconsistent():
         bm, mode = state["beam"], state["mode"]

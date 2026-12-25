@@ -91,5 +91,8 @@ gives), all five modes are within 2 MHz of Choi's cold-cavity code:
   rising voltage) shows TE19,7 reached first in V-2003 at rb/a = 0.48, and
   TE22,6 first in V-2005 even there. Start currents from MAGY cold fields, an
   ideal beam.
-- MUGS's `competitors` stage checks only TE_{m±1,p}, so it would miss
-  TE19,7 (TODO.md).
+- MUGS's `competitors` stage checked only TE_{m±1,p}, so it missed TE19,7.
+  Since chain 0.8.2 it selects competitors by frequency and coupling, in both
+  rotations: TE19,7 is selected, and the couplings cross near rb/a 0.5. But
+  the start-current ratio is the same in both cavities, so the difference has
+  to come from the start-up (research/NOTES_MUGS4.md, P3 step 1).

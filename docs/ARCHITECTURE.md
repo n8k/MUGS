@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) approved 2026-12-24; web About page and numbered sources (2026-12-25) approved 2026-12-25; loss inputs neutralisation and wall_loss_factor (2026-12-25) approved 2026-12-25; timedep (M8 P2, 2026-12-25) draft, awaiting approval
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) approved 2026-12-24; web About page and numbered sources (2026-12-25) approved 2026-12-25; loss inputs neutralisation and wall_loss_factor (2026-12-25) approved 2026-12-25; timedep (M8 P2, 2026-12-25) approved 2026-12-25
 
 ## Overview
 
