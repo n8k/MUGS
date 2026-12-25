@@ -722,7 +722,7 @@ Sources:
 - [@chen_plasma] — adiabatic invariants, magnetic mirrors (ch. 2).
 - [@avramidis_towards15mw] — TH1507U: gun-exit spreads, neutralisation, beam-tunnel design and parasitic-mode benchmark.
 - [@chelis2015nestor] — NESTOR method.
-- [@gantenbein2010parasitic] — parasitic RF oscillations in high-power gyrotrons (W7-X).
+- [@gantenbein2010parasitic] — W7-X beam-tunnel parasitics: TE0,p backward waves, corrugated-tunnel fix.
 
 Open questions:
 - W7-X beam-tunnel geometry (radius profile, ring layout, ceramic material),
@@ -735,8 +735,12 @@ Open questions:
   Emitter roughness and non-uniform emission add to the spread
   [@thumm2018operational].
 - NESTOR: method reference found [@chelis2015nestor]; not yet read.
-- W7-X beam-tunnel parasitics: the peer-reviewed account of the experiments
-  is [@gantenbein2010parasitic] (to read).
+- W7-X beam-tunnel parasitics: **mechanism known** [@gantenbein2010parasitic]
+  (read in full): symmetric TE0,p gyro-backward waves at the tunnel exit,
+  barely damped by the BeO rings; removed by irregular corrugations in the
+  copper rings. A simplified periodic geometry is given (a 16.2 mm, period
+  6.4 mm, BeO 1.9 mm, ε 25 − j1.0); the full tunnel profile is still
+  unpublished (research/NOTES_GANTENBEIN_2010.md).
 - Whether reflected/trapped electrons need their own model or only a flag.
   Starting point: Pagonakis et al., "Electron trapping mechanisms in
   magnetron injection guns", Phys. Plasmas 23, 023105 (2016) — the adiabatic
