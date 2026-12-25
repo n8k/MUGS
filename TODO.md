@@ -38,6 +38,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         TH1507's published 1 MW (M6). Decide whether the M6 benchmark is re-read
         with the relativistic model and what closes the new gap (spread,
         neutralisation, the real pitch factor). (Nate)
+        Checked 2026-12-25 (`research/NOTES_M6_RELATIVISTIC.md`): with M6's
+        inputs the relativistic model fails the prototype (+11.4 percent);
+        with real copper (1.7 x), the gun's 2 percent spread and 60 percent
+        neutralisation on the long pulse it lands both measured points in
+        the band (+0.6 / −2.0) and the slow model drops out (−5.0 / −8.9).
+        Against the four codes and KIT's 236 GHz design it is not closer, so
+        under the replacement rule the slow model stays the default.
   - [ ] P2 (R25): time-dependent single mode.
   - [ ] P3 (R26): multimode, mode competition, start-up.
 
@@ -72,11 +79,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         power wobbles by up to 1 percent between neighbouring alphas up to
         1.55 and up to 3 percent above 1.6, from resolving the fold edge.
         None affects a current preset's operating point.
-  - [ ] **Before M8 P1: B(z) on the MIT branch end.** Prototype the
-        z-dependent field (Tax notes: up to 30 percent on Tax's tube) on MIT's
-        V-2003 branch end (MUGS-3 4.401 T, MAGY 4.37 T); if MAGY used the real
-        field profile, part of the 0.9 percent offset may be B(z), which the
-        relativistic model (about 0.07 percent) cannot explain.
+  - [x] **B(z) on the MIT branch end** (2026-12-25, `research/NOTES_BZ.md`):
+        checked with both electron models (Tax's MIT magnet shape; W7-X with
+        the invented magnet's shape). With the peak on the straight section
+        the best power changes under 0.6 percent and the MIT branch end moves
+        2–3 mT up, away from MAGY; off-peak placement raises it further. Not
+        the cause of the MIT offset, nor of the relativistic W7-X overshoot.
   - [ ] Competitor check misses the mode that matters for MIT: the
         `competitors` stage only looks at TE_{m±1,p} (co-rotating), but the
         V-2003 cavity lost its efficient region to the counter-rotating
