@@ -51,12 +51,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         0.6 percent, frequency 2e-6. MIT downward sweep (slow electrons): stops
         at about 4.3998 T (quasi-static), 1.5 mT below MUGS-3's fold; the whole
         branch is stable; MAGY's 4.37 T not approached. Records: timedep/*.toml.
-  - [ ] P2 leftovers: the MIT sweep with relativistic electrons (stopped here
-        after 78 CPU minutes; on the EliteDesk, a run file like
-        timedep/mugs4_p2_mit_sweep.toml with electron_model = "relativistic",
-        about 2 hours on one core; trimmed version timedep/manual/, running on
-        the EliteDesk 2026-12-25); whether the MIT 0.3–0.6 percent offset is
-        the spread classes' phase discretisation.
+  - [x] P2: the MIT sweep with relativistic electrons (EliteDesk, 2026-12-25,
+        timedep/manual/): follows the relativistic branch (1.7385 MW at
+        4.3968 T) and stops at 4.3904 T, about 4.392 T quasi-static, 2.6 mT
+        below MUGS-3's relativistic fold; 22 mT of MAGY's 33 mT offset left
+        after P1 and P2 (research/NOTES_MUGS4.md).
+  - [ ] Whether the MIT 0.3–0.6 percent settling offset is the spread
+        classes' phase discretisation (P2).
   - [x] Voltage ramps (2026-12-25, `timedep.DiodeGun`): p_perp ∝ V, depression
         from MUGS's formula scaled to the preset's; a 70 → 81 kV start-up at
         W7-X's 5.56 T reaches MUGS-3's 0.955 MW state (noise at fixed 81 kV:
