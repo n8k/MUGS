@@ -96,6 +96,9 @@ def test_run_file_and_record(tmp_path, w7x):
     rec = read_record(tmp_path / "out", path.name)
     assert rec.id == spec.digest() and "td_power" in rec.svgs()
     assert rec.scalars["td_steps"] == run_spec_short.scalars["td_steps"]
+    f.write_text('name = "t"\nt_end_ns = 1\n[ramp]\nt_ns = [0, 1]\nvoltage_kv = [80]\n')
+    with pytest.raises(ValueError, match="one value per t_ns"):
+        td.load_run(f)
     f.write_text('name = "t"\nt_end_ns = 1\nbogus = 1\n')
     with pytest.raises(ValueError, match="unknown run key"):
         td.load_run(f)
@@ -105,3 +108,36 @@ def _on_grid(st, profile):
     """A on the even nodes (MUGS-3) -> all nodes of the Setup grid."""
     z = st.z[::2]
     return (CubicSpline(z, profile.real)(st.z) + 1j * CubicSpline(z, profile.imag)(st.z))
+
+
+def test_diode_gun_is_the_chain_beam_at_the_preset(w7x):
+    p, st, cp = w7x
+    bm = td.DiodeGun(p).beam(p.voltage_v, p.current_a)
+    assert bm.voltage_v == pytest.approx(st.beam.voltage_v, rel=1e-9)
+    assert bm.alpha == pytest.approx(st.beam.alpha, rel=1e-9)
+    lower = td.DiodeGun(p).beam(70e3, p.current_a)           # p_perp ∝ V
+    from mugs.beam import split_momentum
+    assert (split_momentum(lower.voltage_v, lower.alpha)[0]
+            / split_momentum(bm.voltage_v, bm.alpha)[0]) == pytest.approx(70 / 81, rel=1e-6)
+
+
+def test_voltage_startup_reaches_the_efficient_state(w7x):
+    """At W7-X's preset 5.56 T a small seed at fixed 81 kV settles on a weak state;
+    raising the voltage from 70 kV over 50 ns reaches MUGS-3's 0.955 MW state."""
+    p, st, cp = w7x
+    b = p.b_cavity_t
+    starts = sc.fixed_field_guesses(st, cp, b)
+    best = max((x for x in sc.solve_many(st, [b] * len(starts), starts) if x.converged),
+               key=lambda x: x.eta_el)
+    T = td._field_time(st, td._Grid(st, st.omega_cold), td.seed_profile(st, cp, 1.0))
+    seed = td.seed_profile(st, cp, 1e-3)
+    fixed = td.run(st, b, 100e-9, seed, dt_s=T / 10, record_every=50)
+    assert fixed.power_rf_w[-1] < 0.3 * best.power_rf_w
+    gun, rebuild = td.gun_for(p)
+    st70 = rebuild(gun.beam(70e3, p.current_a))
+    ts = td.run(st70, b, 120e-9, td._regrid(st.z, seed, st70.z), dt_s=T / 10,
+                ramp=td.Ramp(t=(0.0, 50e-9), voltage_v=(70e3, 81e3)), gun=(gun, rebuild),
+                record_every=50)
+    assert ts.voltage_v[-1] == 81e3
+    assert ts.power_rf_w[-1] == pytest.approx(best.power_rf_w, rel=0.01)
+    assert ts.frequency_hz[-1] == pytest.approx(best.frequency_hz, rel=1e-4)

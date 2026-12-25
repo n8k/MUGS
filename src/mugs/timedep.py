@@ -52,6 +52,7 @@ from .selfconsistent import SQRT_PI_8, Setup, _ax, _kz_branch, _rk4_update, _s
 
 
 TRACK_STEPS = 10   # carrier update interval [steps]
+REBUILD_TOL = 1e-4  # relative change of V or I that rebuilds the beam (voltage ramps)
 
 
 @dataclass
@@ -61,11 +62,51 @@ class Ramp:
     t: tuple = (0.0,)
     current_a: tuple | None = None   # None: the Setup beam's current throughout
     b_t: tuple | None = None         # None: the run's fixed field
+    voltage_v: tuple | None = None   # accelerating voltage; needs a gun model (``run(gun=)``)
 
     def at(self, t, default_i, default_b):
         i = default_i if self.current_a is None else float(np.interp(t, self.t, self.current_a))
         b = default_b if self.b_t is None else float(np.interp(t, self.t, self.b_t))
         return i, b
+
+    def voltage(self, t, default_v):
+        return default_v if self.voltage_v is None else float(np.interp(t, self.t, self.voltage_v))
+
+
+class DiodeGun:
+    """The cavity beam against accelerating voltage and current, for ramps.
+
+    A diode gun with fixed coils: the cathode field scales with the voltage, so
+    p⊥ in the cavity does (adiabatic invariant), as in ``validate.diode_alpha``.
+    The space-charge depression follows ``beam.space_charge_depression``
+    (iterated with α), scaled so that at the preset's voltage and current it is
+    the preset's ``depression_v``; the preset's neutralisation is then applied
+    (``beam.neutralise``). At the preset's (V, I) this is the chain's beam.
+    """
+
+    def __init__(self, p):
+        from .beam import split_momentum, space_charge_depression
+
+        self.p = p
+        self._vsc = lambda v, i, a: space_charge_depression(
+            v, i, a, p.beam_radius_m, p.cavity_radius_m, inner_radius_m=p.insert_radius_m)
+        ref = self._vsc(p.voltage_v, p.current_a, p.alpha)
+        self.scale = p.depression_v / ref if ref > 0 else 0.0
+        self.p_perp = split_momentum(p.voltage_v - p.depression_v, p.alpha)[0]
+
+    def beam(self, voltage_v, current_a):
+        from .beam import momentum_from_kinetic, neutralise
+        from .interaction import Beam
+
+        p = self.p
+        pp = self.p_perp * voltage_v / p.voltage_v
+        a = p.alpha
+        for _ in range(30):
+            dep = self.scale * self._vsc(voltage_v, current_a, a)
+            a = float(pp / np.sqrt(momentum_from_kinetic(voltage_v - dep) ** 2 - pp**2))
+        dep = self.scale * self._vsc(voltage_v, current_a, a)
+        dep_c, a_c = neutralise(voltage_v, dep, a, p.neutralisation)
+        return Beam(voltage_v - dep_c, a_c, p.beam_radius_m, current_a)
 
 
 @dataclass
@@ -86,6 +127,7 @@ class TimeSeries:
     field_profile: np.ndarray = field(repr=False, default=None)   # final A on z
     steps: int = 0
     dt_s: float = 0.0
+    voltage_v: np.ndarray = field(repr=False, default=None)   # with a gun model
 
 
 class _Grid:
@@ -198,13 +240,19 @@ def seed_profile(st: Setup, cp, eps=1e-4):
 
 
 def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=True,
-        record_every=1, beam_on=True, omega0=None, progress_every=None) -> TimeSeries:
+        record_every=1, beam_on=True, omega0=None, progress_every=None,
+        gun=None) -> TimeSeries:
     """Advance one mode from the field ``A0`` to ``t_end_s`` (BDF2).
 
     ``dt_s``: default a tenth of the cold mode's field time Q/ω (Q from the
     radiation and wall loss of the grid). ``beam_on=False`` lets the field ring
     down (cold-cavity check). ``track``: the carrier follows the field.
     ``progress_every``: print a line to stderr every that many steps (long runs).
+    ``gun``: (``DiodeGun``, rebuild) for a voltage ramp; ``rebuild(beam)`` gives the
+    Setup for a new cavity beam. The beam then follows the ramped voltage and
+    current (energy, α, depression), and on each rebuild the field is rescaled
+    so that its physical energy density stays continuous. Without it, a current
+    ramp changes only the drive (the beam's energy and α stay the Setup's).
     """
     import sys
     import time
@@ -226,12 +274,35 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
     beam = st.beam
     el_per_perp = float(beam.electronic_efficiency(1.0))
     n_steps = int(np.ceil(t_end_s / dt_s))
+    v_acc = gun[0].p.voltage_v if gun else None
+    built = (v_acc, beam.current_a)          # (V, I) the Setup was built for
+    rec_v = []
+
+    def energy_density(st_, g_):
+        """Physical stored energy per |A|² per unit z (up to a constant)."""
+        c_p = 2 * st_.beam.voltage_v * float(st_.beam.electronic_efficiency(1.0)) / g_.k_per_amp
+        return c_p * g_.gamma_t * g_.s
     rec = {k: [] for k in ("t", "i", "b", "f", "rf", "dif", "ohm", "el", "peak", "err")}
     t = 0.0
     W_prev = None
     since_track, turn = TRACK_STEPS // 2, 0.0   # updates fall between records
     for step in range(n_steps + 1):
-        cur, b = ramp.at(t, beam.current_a, b_t)
+        cur, b = ramp.at(t, built[1] if gun else beam.current_a, b_t)
+        if gun:
+            v_now = ramp.voltage(t, gun[0].p.voltage_v)
+            moved = abs(v_now / built[0] - 1) > REBUILD_TOL or abs(cur / built[1] - 1) > REBUILD_TOL
+            settled = t >= ramp.t[-1] and (v_now, cur) != built     # the ramp's end values
+            if moved or settled:
+                st_new = gun[1](gun[0].beam(v_now, cur))
+                g_new = _Grid(st_new, g.omega)
+                k = np.sqrt(energy_density(st, g) / energy_density(st_new, g_new))
+                A = _regrid(st.z, A, st_new.z) * k      # the ζ grid moves with the beam
+                A_old = None if A_old is None else _regrid(st.z, A_old, st_new.z) * k
+                st, g, beam = st_new, g_new, st_new.beam
+                el_per_perp = float(beam.electronic_efficiency(1.0))
+                lefts.clear()
+                built = (v_now, cur)
+                W_prev = None
         K = g.k_per_amp * cur
         if beam_on:
             S, eta, _ = electrons(st, g, A, b, cur)
@@ -249,6 +320,7 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
                 (W - W_prev[0]) / (t - W_prev[1])
             bal = gain - flux - ohm - g.gamma_t / 2 * dWdt
             rec["t"].append(t), rec["i"].append(cur), rec["b"].append(b)
+            rec_v.append(built[0] if gun else np.nan)
             rec["f"].append(g.omega / (2 * np.pi)), rec["el"].append(eta * el_per_perp)
             rec["rf"].append(eta * el_per_perp * beam.voltage_v * cur)
             rec["dif"].append(c_p * flux), rec["ohm"].append(c_p * ohm)
@@ -263,7 +335,9 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
                   f"t {t * 1e9:.0f} ns, B {b:.4f} T, P {eta * el_per_perp * beam.voltage_v * cur / 1e6:.3f} MW, "
                   f"{el / 60:.1f} min, about {el / step * (n_steps - step) / 60:.0f} min left",
                   file=sys.stderr, flush=True)
-        cur1, b1 = ramp.at(t + dt_s, beam.current_a, b_t)
+        cur1, b1 = ramp.at(t + dt_s, built[1] if gun else beam.current_a, b_t)
+        if gun:
+            cur1 = cur      # the beam was built for this step's current
         K1 = g.k_per_amp * cur1
         a = 1j * g.gamma_t / dt_s
         if A_old is None:              # backward Euler
@@ -297,7 +371,16 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
         power_diffracted_w=np.array(rec["dif"]), power_ohmic_w=np.array(rec["ohm"]),
         eta_el=np.array(rec["el"]), field_peak=np.array(rec["peak"]),
         energy_error=np.array(rec["err"]), z=st.z.copy(), field_profile=A,
-        steps=n_steps, dt_s=float(dt_s))
+        steps=n_steps, dt_s=float(dt_s), voltage_v=np.array(rec_v))
+
+
+def _regrid(z_old, A, z_new):
+    """Complex field from one grid to another (cubic in z)."""
+    from scipy.interpolate import CubicSpline
+
+    if z_old.size == z_new.size and np.allclose(z_old, z_new):
+        return A
+    return CubicSpline(z_old, A.real)(z_new) + 1j * CubicSpline(z_old, A.imag)(z_new)
 
 
 def _field_time(st, g, A):
@@ -329,6 +412,26 @@ def setup_for(p, n_electrons=128, steps_per_unit=3.0, spread_classes=None, sprea
     return selfconsistent.setup(ctx["beam"], ctx["mode"], **kw)
 
 
+def gun_for(p, n_electrons=128, steps_per_unit=3.0, spread_classes=None, spread_phases=None):
+    """(DiodeGun, rebuild) for a voltage ramp: ``rebuild(beam)`` is the Setup of
+    the chain's cold mode for another cavity beam, built as ``setup_for``."""
+    from . import chain, selfconsistent
+
+    res = chain.run_chain(p, ("cavity",))
+    if res.errors:
+        raise RuntimeError(f"cavity stage failed: {res.errors}")
+    ctx = res.context
+    kw = dict(n_electrons=n_electrons, steps_per_unit=steps_per_unit,
+              conductivity=ctx["conductivity"], electron_model=p.electron_model)
+    if p.velocity_spread > 0:
+        kw.update(velocity_spread=p.velocity_spread,
+                  n_spread=spread_classes or chain.SC_SPREAD_CLASSES,
+                  distribution=p.spread_distribution,
+                  n_electrons=spread_phases or chain.SC_SPREAD_PHASES)
+    mode = ctx["mode"]
+    return DiodeGun(p), (lambda beam: selfconsistent.setup(beam, mode, **kw)[0])
+
+
 # --------------------------------------------------------------------------- #
 # Run files and result records (R27)
 # --------------------------------------------------------------------------- #
@@ -348,6 +451,7 @@ class RunSpec:
     ramp_t_s: tuple = (0.0,)
     ramp_current_a: tuple | None = None
     ramp_b_t: tuple | None = None
+    ramp_voltage_v: tuple | None = None   # with the diode-gun model (DiodeGun)
     dt_fraction: float = 0.1       # time step / the cold field time Q/ω
     seed: float = 1e-3             # peak |A| of the initial cold-mode-shaped field
     record_every: int = 20
@@ -357,6 +461,7 @@ class RunSpec:
         return dict(b_t=self.b_t, t_end_s=self.t_end_s, ramp_t_s=list(self.ramp_t_s),
                     ramp_current_a=None if self.ramp_current_a is None else list(self.ramp_current_a),
                     ramp_b_t=None if self.ramp_b_t is None else list(self.ramp_b_t),
+                    **({"ramp_voltage_v": list(self.ramp_voltage_v)} if self.ramp_voltage_v else {}),
                     dt_fraction=self.dt_fraction, seed=self.seed,
                     **({"spread_phases": self.spread_phases} if self.spread_phases else {}))
 
@@ -372,8 +477,9 @@ class RunSpec:
 
 def load_run(path) -> RunSpec:
     """Read a run file. Keys: name, tube (catalogue id or "w7x"), params (overrides),
-    b_t (default the preset's), t_end_ns, dt_fraction, seed, record_every, and
-    [ramp] with t_ns and current_a and/or b_t lists (piecewise linear)."""
+    b_t (default the preset's), t_end_ns, dt_fraction, seed, record_every,
+    spread_phases, and [ramp] with t_ns and current_a, b_t and/or voltage_kv
+    lists (piecewise linear; a voltage ramp moves the beam through ``DiodeGun``)."""
     import tomllib
     from pathlib import Path
 
@@ -397,10 +503,10 @@ def load_run(path) -> RunSpec:
     if data.get("params"):
         p = params_from_dict(data["params"], p)
     ramp = data.get("ramp", {})
-    if extra := set(ramp) - {"t_ns", "current_a", "b_t"}:
+    if extra := set(ramp) - {"t_ns", "current_a", "b_t", "voltage_kv"}:
         raise ValueError(f"unknown ramp key(s): {', '.join(sorted(extra))}")
     t = tuple(1e-9 * float(x) for x in ramp.get("t_ns", [0.0]))
-    for k in ("current_a", "b_t"):
+    for k in ("current_a", "b_t", "voltage_kv"):
         if k in ramp and len(ramp[k]) != len(t):
             raise ValueError(f"ramp {k} needs one value per t_ns")
     return RunSpec(
@@ -408,6 +514,8 @@ def load_run(path) -> RunSpec:
         t_end_s=1e-9 * float(data["t_end_ns"]), ramp_t_s=t,
         ramp_current_a=tuple(map(float, ramp["current_a"])) if "current_a" in ramp else None,
         ramp_b_t=tuple(map(float, ramp["b_t"])) if "b_t" in ramp else None,
+        ramp_voltage_v=tuple(1e3 * float(x) for x in ramp["voltage_kv"]) if "voltage_kv" in ramp
+        else None,
         dt_fraction=float(data.get("dt_fraction", 0.1)), seed=float(data.get("seed", 1e-3)),
         record_every=int(data.get("record_every", 20)),
         spread_phases=int(data["spread_phases"]) if "spread_phases" in data else None)
@@ -424,8 +532,15 @@ def run_spec(spec: RunSpec):
     st, cp = setup_for(spec.params, spread_phases=spec.spread_phases)
     A0 = seed_profile(st, cp, spec.seed)
     dt = _field_time(st, _Grid(st, st.omega_cold), A0) * spec.dt_fraction
-    ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t)
-    ts = run(st, spec.b_t, spec.t_end_s, A0, dt_s=dt, ramp=ramp,
+    ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t, spec.ramp_voltage_v)
+    gun = None
+    if spec.ramp_voltage_v:
+        gun = gun_for(spec.params, spread_phases=spec.spread_phases)
+        i0, _ = ramp.at(0.0, spec.params.current_a, spec.b_t)
+        z_preset = st.z
+        st = gun[1](gun[0].beam(ramp.voltage(0.0, spec.params.voltage_v), i0))
+        A0 = _regrid(z_preset, A0, st.z)          # the seed on the ramp start's grid
+    ts = run(st, spec.b_t, spec.t_end_s, A0, dt_s=dt, ramp=ramp, gun=gun,
              record_every=spec.record_every,
              progress_every=int(os.environ.get("MUGS_PROGRESS_EVERY", "1000")))
     res = ChainResult(params=spec.params)
@@ -442,6 +557,9 @@ def run_spec(spec: RunSpec):
              td_power_rf=ts.power_rf_w, td_power_diffracted=ts.power_diffracted_w,
              td_power_ohmic=ts.power_ohmic_w, td_eta_el=ts.eta_el,
              td_z=ts.z, td_field_abs=np.abs(ts.field_profile))
+    if gun:
+        a["td_voltage"] = ts.voltage_v
+        s["td_voltage_v_end"] = float(ts.voltage_v[-1])
     res.timings["timedep"] = time.perf_counter() - t0
     return res
 
@@ -462,6 +580,10 @@ def svgs(res) -> dict:
     fig, ax = _fig("Frequency (the carrier follows the field)", "time [ns]", "frequency [GHz]")
     ax.plot(t, a["td_frequency"] / 1e9)
     out["td_frequency"] = to_svg(fig)
+    if "td_voltage" in a:
+        fig, ax = _fig("Voltage ramp", "time [ns]", "accelerating voltage [kV]")
+        ax.plot(t, a["td_voltage"] / 1e3)
+        out["td_voltage"] = to_svg(fig)
     if np.ptp(a["td_b"]) > 0:
         fig, ax = _fig("Field sweep", "B [T]", "power given by the beam [MW]")
         ax.plot(a["td_b"], a["td_power_rf"] / 1e6)

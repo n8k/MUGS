@@ -54,9 +54,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] P2 leftovers: the MIT sweep with relativistic electrons (stopped here
         after 78 CPU minutes; on the EliteDesk, a run file like
         timedep/mugs4_p2_mit_sweep.toml with electron_model = "relativistic",
-        about 2 hours on one core); a voltage ramp (current and field only so
-        far); a progress log for long runs; whether the MIT 0.3–0.6 percent
-        offset is the spread classes' phase discretisation.
+        about 2 hours on one core; trimmed version timedep/manual/, running on
+        the EliteDesk 2026-12-25); whether the MIT 0.3–0.6 percent offset is
+        the spread classes' phase discretisation.
+  - [x] Voltage ramps (2026-12-25, `timedep.DiodeGun`): p_perp ∝ V, depression
+        from MUGS's formula scaled to the preset's; a 70 → 81 kV start-up at
+        W7-X's 5.56 T reaches MUGS-3's 0.955 MW state (noise at fixed 81 kV:
+        0.12 MW). Progress log for long runs (every 1000 steps).
   - [ ] P3 (R26): multimode, mode competition, start-up.
 
 - [ ] **After M7** (left over from M7; none blocks M8):

@@ -232,9 +232,9 @@ effect above is a likely part of it (not checked).
 **Several stable states.** At W7-X's preset field (5.56 T) the run from
 noise settles on a weak state, 0.12 MW at 140.163 GHz, while MUGS-3's
 efficient state there (0.955 MW, 140.245 GHz) is also stable (started from
-it, the run stays). The efficient state is reached along a path (the sweep
-below, or a start from higher field), not from noise at that field. Which
-start-up path a tube takes is P3's question (with competing modes).
+it, the run stays). The efficient state is reached along a path, not from
+noise at that field: the voltage start-up below reaches it. Which start-up
+path survives competing modes is P3's question.
 
 **MIT downward field sweep** (slow electrons, 2.5 percent spread): settled at
 4.48 T, then B down to 4.34 T over 1500 ns (about 0.13 mT per field time),
@@ -268,3 +268,31 @@ time series (power, frequency, B, current), the final profile and four plots.
 
 **Cost.** Per step, two electron passes: W7-X 128 electrons slow about 6 ms,
 relativistic about 50 ms; MIT 1600 electrons slow about 60 ms.
+
+### Voltage ramps and the W7-X start-up (2026-12-25)
+
+**Beam against voltage.** A voltage ramp moves the cavity beam through a
+diode-gun model (`timedep.DiodeGun`), pinned to the preset's own (V, I, α,
+depression): p⊥ ∝ V (cathode field ∝ V, adiabatic invariant, as
+`validate.diode_alpha`), the depression from MUGS's formula (iterated with
+α) scaled so that it is the preset's at the preset's V and I, then the
+preset's neutralisation. When V or I has moved by 1e-4 (and at the ramp's
+end), the MUGS-3 Setup is rebuilt for the new beam and the field is
+interpolated onto its grid (the ζ scale moves with β⊥) and rescaled so that
+its physical energy density, c_P γ_t s |A|² per unit z, stays continuous.
+Without a voltage ramp a current ramp still changes only the drive.
+
+**W7-X start-up at the preset point** (5.56 T, 40 A), from a small seed:
+
+| Path | End state |
+|---|---|
+| fixed 81 kV | 0.12 MW at 140.163 GHz (the weak state) |
+| 70 → 81 kV over 50 ns | 0.9538 MW at 140.24459 GHz |
+| 60 → 81 kV over 100 ns | 0.9538 MW at 140.24459 GHz |
+| MUGS-3, most efficient state | 0.9546 MW at 140.24466 GHz |
+
+Raising the voltage reaches the efficient state (−0.08 percent in power,
+5e-7 in frequency); it is the hard-excitation path the steady solver cannot
+show. Also checked: 70 → 81 kV at 5.60 T ends on MUGS-3's state there
+(−0.08 percent). Run file: `timedep/mugs4_p2_w7x_voltage_startup.toml`
+(about 20 s).
