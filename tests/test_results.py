@@ -262,3 +262,22 @@ def test_params_toml_round_trip_with_profile_and_spread():
                 cavity_profile_m=((0.0, 0.0194), (0.01, 0.0198), (0.03, 0.021)))
     q = rs.params_from_toml(rs.params_to_toml(p))
     assert q == p and q.digest() == p.digest()
+
+
+def test_concurrent_writers_of_one_record(tmp_path):
+    """Several writers of the same record id at once (threads; CI pipeline 179
+    had two worker processes): all succeed, one record is left."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(6) as ex:
+        list(ex.map(_write_w7x_record, [str(tmp_path)] * 12))
+    names = [p.name for p in tmp_path.iterdir()]
+    assert len(names) == 1 and not names[0].startswith(".")
+
+
+def _write_w7x_record(root):
+    from mugs.chain import ChainResult, w7x_params
+    from mugs.results import write_record
+
+    res = ChainResult(params=w7x_params(), scalars={"x": 1.0})
+    return str(write_record(res, root, svgs={}, commit="test"))

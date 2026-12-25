@@ -163,14 +163,26 @@ def write_record(res: ChainResult, root, svgs: dict | None = None, sweep: dict |
             (tmp / f"{name}.svg").write_text(text, encoding="utf-8")
         os.chmod(tmp, 0o755)
         final = root / rid
-        if final.exists():
-            old = root / f".{rid}.old"
-            shutil.rmtree(old, ignore_errors=True)
-            final.rename(old)
-            tmp.rename(final)
-            shutil.rmtree(old, ignore_errors=True)
+        # Another writer (a parallel worker) may write the same record meanwhile:
+        # retry the swap; if it keeps losing, the other writer's record stands.
+        for _ in range(20):
+            old = None
+            try:
+                if final.exists():
+                    old = Path(tempfile.mkdtemp(prefix=f".{rid}.old.", dir=root))
+                    old.rmdir()
+                    final.rename(old)
+                tmp.rename(final)
+                break
+            except OSError:
+                continue
+            finally:
+                if old is not None:
+                    shutil.rmtree(old, ignore_errors=True)
         else:
-            tmp.rename(final)
+            if not final.exists():
+                raise OSError(f"could not write record {rid}")
+            shutil.rmtree(tmp, ignore_errors=True)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
