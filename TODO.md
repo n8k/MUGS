@@ -101,8 +101,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           end, 798 kW, 140.2875 GHz (EVRIDIKI 753 kW, 140.304; SELFT 763 kW,
           140.276; measured 140.297, corridor 711–820 kW); TE28,8's rise inside
           the band of KIT's two codes; transients differ, as they do between
-          those codes. Criterion with tolerances proposed in the notes, for
-          approval. Left: the run with the 8 percent α spread
+          those codes. Tolerances approved 2026-12-26 (PROJECT.md decision
+          log); the cold run meets them. Left: the run with the 8 percent α spread
           (`timedep/manual/mugs4_p3_w7x_schlaich_startup_spread.toml`, EliteDesk)
           and both records published (R27).
     - [ ] Extra test, outcome open (not a criterion): Tax 2013's measured

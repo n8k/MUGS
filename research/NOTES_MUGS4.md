@@ -882,8 +882,8 @@ diffracted plus 12.1 kW ohmic (0.6 percent).
   813 kW given, 140.2875 GHz. TE28,8 passes 10 kW at 1214 ns instead of
   1259 ns, and the transients reshuffle (TE29,8 co 15.7 kW at 1784 ns).
 
-**Criterion.** PROJECT.md asks for one published start-up scenario
-"reproduced" with no tolerance. Proposed (for approval):
+**Criterion.** PROJECT.md asked for one published start-up scenario
+"reproduced" with no tolerance. Approved 2026-12-26 (PROJECT.md decision log):
 1. the same end mode, alone (others below 1 percent);
 2. end power inside the measured corridor and within 10 percent of both KIT
    codes;
