@@ -186,9 +186,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Neutralisation for long pulses: now an input (`neutralisation`, chain
         0.8.1); with 60 percent the prototype (11.7 s) moves from +4.6 to −8.9
         percent (slow) or +9.2 to −2.0 (relativistic,
-        research/NOTES_M6_RELATIVISTIC.md). Needs the published neutralised
-        fraction for TH1507's long pulses (requested: Schlaich et al. 2014,
-        Outreach). Time scale: TH1507U's frequency settles within about
+        research/NOTES_M6_RELATIVISTIC.md). Published value now in hand:
+        about 57 percent in steady state for SN2i at 500 kW, time constant
+        about 30 ms, plus thermal expansion of about 20 µm with about 140 ms
+        (schlaich2015timedependent Ch. 7, research/NOTES_SCHLAICH_2015.md).
+        Next: rerun the prototype point with 0.57. Time scale: TH1507U's frequency settles within about
         20 ms of the pulse start, attributed to neutralisation
         (ponomarenko2024edl). For the EU 170 GHz tube ARIADNE gives 70–75 percent
         (avramidis2018thermal): prototype −10.9 / −11.9 (slow), −3.9 / −4.9
@@ -451,18 +453,30 @@ bibliography), then update the item here.
       [@delpech2023west105]; cavity profile, beam radius and alpha still
       needed, possibly in [@leggieri2026th1511] (Nate searching).
 
+- [ ] **SN6 mode switch as a P3 test** (schlaich2015timedependent Figs.
+      3.1, 5.7): at 5.604 T the tube leaves TE28,8 for TE27,8 (about
+      137.5 GHz) between V_b = 81.8 and 82.3 kV, where KIT's codes keep
+      TE28,8. Run `timedep.run_modes` along the digitised sweep
+      (`data/reference/schlaich2015_sn6_sweep.csv`) with TE27,8 in the list.
+- [ ] Read Schlaich 2015 Ch. 6 (W7-X parasitic oscillations, beam tunnel
+      and after-cavity) beside `gantenbein2010parasitic`.
+
 ## Outreach
 
 - [ ] **Paper requests sent 2026-12-25** (published papers only; PDFs stay
       out of the repo). Upgrade `mugs_status` and write notes as they arrive:
-      - `kit_thermal_neutralization` (Schlaich et al., ICOPS 2014): the
-        neutralised fraction in TH1507 long pulses.
+      - `kit_thermal_neutralization` (Schlaich et al., ICOPS 2014): answered
+        by Schlaich's thesis (`schlaich2015timedependent`, read 2026-12-26):
+        about 57 percent. No longer needed.
       - `avramidis2021multifaceted`: received and read 2026-12-25
         (research/NOTES_AVRAMIDIS_2021.md); no cavity profile in it.
       - `choi2004magy` (Choi et al., IVEC 2004): MAGY inputs for the MIT tube
         (the 22 mT offset; the "5 percent" spread).
       - `dammertz2002tps` and `w7x_longpulse_osti` (G. Gantenbein): W7-X
         measured points and cavity; 25 vs 26.3 kV; uptaper (issue #1).
+        Partly answered: Schlaich's thesis has a measured SN6 voltage sweep
+        (digitised; MUGS-3 matches it, research/NOTES_SCHLAICH_2015.md). The
+        uptaper, the body voltage question and long-pulse points still open.
       - `rzesnicki2010record` (Rzesnicki et al., IEEE TPS 2010): 2.2 MW
         measured benchmark for `fzk-coax-170`.
       - `ikeda2018fed` and `oda2019firstiter` (QST, one email): hard-excitation
