@@ -172,8 +172,8 @@ chain (MODEL.md §1.5):
     with the library; the page says so when the running chain is a newer version.
     Each compared row is green, amber or red by its class's limits
     (`validation.CLASSES`, PROJECT.md decision 2026-12-26). CI's `validate` step
-    recomputes the rows when `src/mugs` or the catalogue changes and fails on a
-    change the file does not record; storing a worse status needs
+    recomputes the rows and fails on a change the file does not record. It runs on
+    `main` after a merge, so it stops the deploy, not the merge; storing a worse status needs
     `--accept "reason"`, which the page shows
   - `GET /robots.txt` (production: everything but runs; other tiers: nothing),
     `/favicon.svg`, `/favicon.ico`
