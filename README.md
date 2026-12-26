@@ -130,7 +130,8 @@ them into that tier's results with the deployed commit (`tools/ci_sweep.sh`).
 The manual commands above are for other sweeps and single runs. Don't publish
 these with `--delete` from a directory that lacks the automatic sweeps' records:
 that would remove them until the next deploy.
-Deployed on the EliteDesk as `mugs.testing` and `mugs.production` (LAN only) by the
+Live at **https://mugs.n8k.org** (production). Deployed on the EliteDesk as `mugs.testing`
+(LAN only) and `mugs.production` by the
 pipeline in `PIPELINE.md`; the image is `nix build .#image`.
 
 ## Layout
