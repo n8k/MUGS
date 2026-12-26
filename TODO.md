@@ -80,6 +80,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           choi2005_fig5_v2003_modemap.csv), with power against field for both
           (choi2005_fig3.csv). Test: TE19,7 near the TE22,6 optimum for V-2003,
           absent for V-2005.
+          The V-2003 map's measured points (anderson2004psfc Fig. 3, lower
+          and upper cathode-field limits per mode) agree with Choi's lines
+          within 2 mT; with them come the probe and EGUN α along the TE22,6
+          sweep (Fig. 6) and the 4.4 T voltage scan (Fig. 8)
+          (`data/reference/anderson2004_*.csv`, NOTES_ANDERSON_2004.md). The
+          cathode field maps to α and beam radius through the report's Eq. 2,
+          anchored at the best TE22,6 point.
     - [ ] Step 4: one published start-up scenario. Candidate: tax2013startup
           (research/NOTES_TAX_2013.md), the MIT V-2005 tube: backward-wave
           TE21,6,4, TE21,6,3, TE22,6,2 before TE22,6,1 during the voltage rise,

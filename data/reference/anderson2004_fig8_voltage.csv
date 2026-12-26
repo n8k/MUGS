@@ -1,0 +1,14 @@
+# Anderson, Shapiro, Temkin, Mastovsky, Cauffman, 'Studies of the 1.5-MW, 110-GHz Gyrotron Experiment', MIT PSFC/JA-04-8 (2004), anderson2004psfc, Fig. 8: mode and measured alpha as the beam voltage is varied
+# at B = 4.4 T, 40 A (alpha about 1.2 at 96 kV). Marker centres;
+# axis fit residuals 3e-02 keV, 1e-03. tools/digitise_anderson2004.py
+mode,beam_energy_kev,alpha_measured
+"TE23,6",66.42,0.836
+"TE23,6",70.12,0.885
+"TE23,6",75.59,0.929
+"TE23,6",77.40,0.951
+"TE22,6",81.11,0.993
+"TE22,6",83.01,0.997
+"TE22,6",86.72,1.049
+"TE22,6",90.29,1.086
+"TE22,6",95.90,1.202
+"TE21,6",99.60,1.241

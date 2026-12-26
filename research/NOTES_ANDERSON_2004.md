@@ -264,3 +264,51 @@ same change (TODO.md).
   MAGY's field convention: the best source for the field offset.
 - Nusinovich et al. 2001 (Phys. Plasmas 8, 3473) for emission nonuniformity.
 - The 0.9 percent field offset (TODO).
+
+## Figs. 3, 6 and 8 digitised (2026-12-26, for M8 P3)
+
+Read from the report's vector drawing (`tools/digitise_anderson2004.py`, needs
+the PDF; numbers only). Each axis is fitted to its tick marks, and the marker
+centres are mapped through the fit. Residuals: 1e-4 T (Fig. 3), 5e-5 T and
+6e-4 in α (Fig. 6), 0.03 keV and 1e-3 in α (Fig. 8).
+
+- `data/reference/anderson2004_fig3_modemap.csv`: the mode map at 96 kV and
+  40 A. For each mode (TE19,7, TE20,7, TE21,6, TE22,6, TE23,6), the measured
+  lower and upper cathode-field limit at each cavity field: 84 points, plus
+  the two highest-efficiency points. TE22,6's is (4.3638 T, 0.1852 T), the
+  text's "B = 4.36 T". The regions' curves in the figure are splines through
+  these points. Choi et al. 2005 Fig. 5 reproduces the same V-2003 map,
+  digitised as boundary lines in `choi2005_fig5_v2003_modemap.csv`. The
+  markers lie on those lines to within 0.1–0.5 mT (median per mode), and 2 mT
+  at most, so the two digitisations confirm each other. The markers are the
+  measured points; for V-2005 only Choi's map exists. Unlabelled areas are unstable or oscillating between modes;
+  below the band the beam reflects, above it the body current rises.
+- `anderson2004_fig6_alpha.csv`: α along the TE22,6 field sweep. Probe:
+  1.33 at 4.36 T, falling to 1.04 at 4.46 T. EGUN: 1.47 to 1.20. The probe
+  reads about 10 percent below EGUN throughout; the text gives 1.33 against
+  1.45 at the best point.
+- `anderson2004_fig8_voltage.csv`: mode and probe α against beam energy at
+  4.4 T. TE23,6 from 66 to 77 keV (α 0.84–0.95), TE22,6 from 81 to 96 keV
+  (0.99–1.20), TE21,6 at 99.6 keV (1.24). The cathode field for this scan is
+  not given.
+
+**Cathode field to α and beam radius** (for running the map). Eq. 2 of the
+report, at fixed voltage: β⊥ ∝ B_cav^{1/2} B_cath^{−3/2}, and the beam radius
+goes as (B_cath/B_cav)^{1/2}. Anchored at the best TE22,6 point (EGUN α 1.47),
+the middle of the TE22,6 band at 4.46 T (0.198 T) gives α 1.16; Fig. 6's
+EGUN curve gives 1.20 there. So the scaling holds along the band.
+
+The gun paper's design numbers (compression 22.13 at 4.3 T, α 1.4) do not fit
+this anchor: scaled the same way they would give α 1.86 at the best point. The
+map's cathode field also includes the gun coil, so only the anchor is used.
+
+**Physics in the map.**
+- The TE_{m,6} modes lie along a rising band, with TE19,7 and TE20,7 below
+  it: lower cathode field means higher α and a smaller beam radius.
+- The highest efficiencies sit at each mode's low-field edge.
+- The discussion (p. 14) says α could not be raised towards the design value
+  by lowering the cathode field, because the tube then moved to TE19,7. That
+  is Choi's V-2003 result, and why M8 P3 step 3 asks MUGS for it.
+- "Very little evidence was found for multi-moding": at its optimum, TE22,6
+  ran pure.
+
