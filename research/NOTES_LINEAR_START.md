@@ -127,11 +127,15 @@ the paper's: higher q at higher field.
 These are from the prototype; its full solve failed to converge for q = 1
 and q = 2.
 
-The order is right, but the spacing is about 20 mT per q, against 2–6 mT read
-from MIT's Fig. 7. The Doppler shift of the backward component alone gives
-about 13 mT per q for this beam (k_q v∥/ω = 2.7e-3 at q = 2), and Hornstein's
-MIT linear theory for TE5,2,q has 40–70 mT spacing. So re-reading Fig. 7 is
-the next step; this is not resolved.
+The order is right. The spacing is about 20 mT per q, against 2–6 mT in MIT's
+Fig. 7 (linear theory, fixed axial field per mode; the reading was confirmed
+on a clean copy 2026-12-26). The same paper's MAGY run (Fig. 10,
+self-consistent) has its q = 1, 2, 3 power peaks at about 9.694, 9.728 and
+9.742 T (34 and 14 mT apart), and the measured frequency (Fig. 9) climbs
+0.27 GHz over 9.70–9.75 T, which spans q = 1 to 3. The Doppler shift of the
+backward component gives about 13 mT per q for this beam
+(k_q v∥/ω = 2.7e-3 at q = 2), and Hornstein's MIT linear theory for TE5,2,q has
+40–70 mT. So Fig. 7 is the outlier, not MUGS (research/NOTES_JAWLA_2020.md).
 
 ## What changes in the chain (0.9.0)
 

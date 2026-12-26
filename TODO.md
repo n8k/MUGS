@@ -368,9 +368,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       on the backward lobe at higher field: Li 2016 q = 2–4 at 21.6, 31.8,
       42.7 mA, 6.039, 6.051, 6.062 T; on W7-X it matches MUGS-3 to 0.5 percent.
       The chain's competitors use it.
-  - [ ] **527 GHz spacing**: about 20 mT per axial mode in MUGS against 2–6 mT
-        read from jawla2020dnp527 Fig. 7; the Doppler estimate (13 mT per q) and
-        Hornstein's 40–70 mT for TE5,2,q side with MUGS. Re-read Fig. 7.
+  - [x] **527 GHz spacing** (2026-12-26): Fig. 7's 2–6 mT reading is right,
+        but the paper's own MAGY run (Fig. 10: q = 1, 2, 3 at about 9.694,
+        9.728, 9.742 T) and the measured tuning (Fig. 9) put the axial modes
+        tens of mT apart, as MUGS does (about 20 mT per q). Fig. 7's fixed-field
+        linear theory is the outlier (research/NOTES_JAWLA_2020.md).
   - [ ] **Velocity spread in `linear.py`** (MUGS-3's `sc_ist` has it; the
         competitors are cold-beam).
   - [ ] **W7-X high-field branch**: above about 5.69 T the followed q = 1

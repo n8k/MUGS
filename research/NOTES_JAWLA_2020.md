@@ -47,5 +47,18 @@ periscope, fused-quartz window 3.352 mm × 42 mm; about 84 percent HE11.
 
 - Self-consistent linear start currents (2026-12-26): q = 3, 4 at 9.753 and
   9.77 T (30.1, 37.2 mA); first order q = 2–4 at 9.737, 9.7545, 9.772 T. The
-  order is right; the spacing (about 20 mT per q) is still wider than read from
-  Fig. 7 (research/NOTES_LINEAR_START.md).
+  order is right. The spacing (about 20 mT per q) is wider than Fig. 7's linear
+  theory (2–6 mT, confirmed on a clean copy of the figure 2026-12-26) but
+  matches the paper's own MAGY run and the measured tuning (below).
+- **Axial-mode spacing, MAGY and experiment** (read by eye, 2026-12-26).
+  Fig. 10 (MAGY, self-consistent, 16.7 kV, 110 mA, alpha 1.85, 5 percent
+  spread): power peaks labelled q = 1, 2, 3 at about 9.694, 9.728 and
+  9.742 T, so 34 and 14 mT apart; frequency 527.25 to 527.62 GHz over
+  9.694–9.75 T. Fig. 9 (measured, 90 mA): frequency 527.22 to 527.49 GHz over
+  9.70–9.75 T, with plateaus near 9.71–9.715 and 9.72–9.725 T. Both put the
+  axial modes tens of mT apart, as MUGS's self-consistent start currents do.
+  Fig. 7's linear theory is described as a fixed axial field structure per
+  mode with the cold-cavity profile; MUGS-2 with the field amplitude |f| alone
+  (phase dropped) gives similar few-mT spacing (q = 2–4 at 9.710, 9.713,
+  9.7165 T) but also spurious 7 mA lobes, so that reading is a guess, not a
+  finding.
