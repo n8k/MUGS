@@ -313,6 +313,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       4.392 T (P2), B(z) 2 mT the other way (research/NOTES_BZ.md): 22 of the
       33 mT left. Remaining suspects: MAGY's inputs (requested: Choi et al.
       2004, Outreach) or the experiment's field calibration.
+      For scale: KIT allows 0.1 percent for magnet coil-current uncertainty
+      in its pre-prototype match (avramidis2021multifaceted), far below the
+      0.9 percent here.
 - [ ] **Azimuthally nonuniform emission in MUGS-3** (research/NOTES_NUSINOVICH_2001.md):
       azimuthal beamlets as extra classes with their own current weight,
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
@@ -385,9 +388,8 @@ bibliography), then update the item here.
       out of the repo). Upgrade `mugs_status` and write notes as they arrive:
       - `kit_thermal_neutralization` (Schlaich et al., ICOPS 2014): the
         neutralised fraction in TH1507 long pulses.
-      - `avramidis2021multifaceted` (Avramidis et al., IEEE TED 2021): spreads,
-        neutralisation and thermal-expansion assumptions behind a published
-        code–experiment match; TH1507U parameters.
+      - `avramidis2021multifaceted`: received and read 2026-12-25
+        (research/NOTES_AVRAMIDIS_2021.md); no cavity profile in it.
       - `choi2004magy` (Choi et al., IVEC 2004): MAGY inputs for the MIT tube
         (the 22 mT offset; the "5 percent" spread).
       - `dammertz2002tps` and `w7x_longpulse_osti` (G. Gantenbein): W7-X

@@ -266,6 +266,10 @@ efficiency_total_measured = "ponomarenko2024edl"
 ohmic_loss_measured_w = "ponomarenko2024edl"
 
 [th1507u.notes]
+beam_radius_m = "avramidis2021multifaceted (ESRAY, pre-prototype, no neutralisation, 0.5 ms): 10.32 mm at 5.54 T, 10.30 mm at 5.50 T, 10.19 mm at 5.56 T, uniform guiding-centre spread 0.35 mm"
+beta_perp_spread_rms = "design gun-exit value. avramidis2021multifaceted Fig. 1 (approximate, at the cavity): rms alpha spread about 3.5-5 percent, about 1.6 percent in beta_perp at alpha 1.2; rms energy spread about 0.3-0.4 percent"
+cavity_radius_m = "avramidis2021multifaceted: the pre-prototype's measured frequency is about 110 MHz below simulation, removed by a 19 micrometre larger midsection radius (tolerance 20 micrometres)"
+stray_fraction = "mirror-box stray. avramidis2021multifaceted Table II (pre-prototype, TE28,10 at 140.25 GHz), uptaper to window: launcher Ohmic 1.32, mirrors 0.35, stray 1.65, mode conversion 0.24, Infrasil window absorption 1.86, reflection 0.007; total 5.43 percent"
 accelerating_voltage_v = "design. 82 kV assumes about 70 percent space-charge neutralisation in long pulses. Tests: TE28,10 excited at 66-80 kV (short pulses) and up to 83.5 kV (long pulses)"
 power_cavity_exit_w = "end of uptaper, with beam spreads; 1.9 MW for an ideal beam"
 alpha = "design. Tests: pitch factor 1.1 to 1.35, field 5.49 to 5.53 T (main coil 85-86 A, gun coil 2.5-3.6 A)"
