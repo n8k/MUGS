@@ -42,6 +42,19 @@ def test_spec_fields_are_defined():
         assert not bad_notes, f"{tid}: notes for unknown fields: {sorted(bad_notes)}"
 
 
+def test_compare_entries_are_well_formed():
+    _, tubes = load()
+    for tid, tube in tubes.items():
+        for key, ref in tube.get("compare", {}).items():
+            assert key in tube["specs"], f"{tid}.compare.{key}: no such spec"
+            assert set(ref) <= {"kind", "at", "bound"}, f"{tid}.compare.{key}: {ref}"
+            assert ref["kind"] in {"measured", "calculated", "target"}
+            assert ref.get("bound", "lower") == "lower"
+            # a target is not a result: it is compared nowhere; a result says where
+            assert (ref["kind"] == "target") == ("at" not in ref), f"{tid}.compare.{key}"
+            assert ref.get("at", "cold") in {"cold", "point", "best"}
+
+
 def test_every_spec_has_a_source_in_the_bibliography():
     _, tubes = load()
     keys = all_entries()

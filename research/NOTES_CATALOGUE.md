@@ -23,7 +23,8 @@ published wall loss factor 1.7, 2026-12-25).
 | cavity | radius, length, both tapers' angles and lengths (roundings 0 if absent, assumed), or `cavity_profile_table` + radius | refused |
 | insert | radius, `insert_taper_deg`, `insert_groove_depth_m`, and `insert_groove_fraction` or count × width / (2π R_i) | refused |
 | window | a diamond disc's `window_thickness_m` | diamond, the half-wavelength multiple nearest 1.80 mm at the operating frequency (a non-diamond published window is not modelled: assumed diamond) |
-| converter loss, stray | — | the TH1507 prototype's (assumed) |
+| cavity field | `b_cavity_t` | where MUGS has no steady state there: a field on MUGS's own branch (`OPEN_FIELD_T`, assumed; both MIT tubes 4.41 T, fzk-coax-170 6.70 T) |
+| converter loss, stray | — | 0 for axial output (`output_coupling`, derived: no internal converter); else the TH1507 prototype's (assumed) |
 | Gaussian content | `gaussian_content` | the TH1507 prototype's (assumed) |
 | collector depression | `body_voltage_v` | 0: the run reports the highest depression without reflected electrons |
 
@@ -31,7 +32,10 @@ published wall loss factor 1.7, 2026-12-25).
 
 "At entry" is the catalogue's operating field; "best" is the branch maximum
 over B (what an operator would tune to). Generated RF power P_rf, electronic
-efficiency η_el, output power after converter and window P_out.
+efficiency η_el, output power after converter and window P_out. The P_out of the
+three axial-output tubes (both MIT tubes, fzk-coax-140) still includes the
+TH1507 converter's 3.8 percent loss, which the presets no longer apply
+(2026-12-26).
 
 | Preset | Cold f, Q | At entry: P_rf, η_el | Best: B, P_rf, η_el, P_out | Alpha read before depression: best P_rf | Published |
 |---|---|---|---|---|---|

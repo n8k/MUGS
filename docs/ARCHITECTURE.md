@@ -149,7 +149,11 @@ chain (MODEL.md §1.5):
     what the form cannot show (a digitised wall), a coaxial tube adds the
     insert fields, and changed numbers make a custom run "from" that tube. A
     preset's run page shows the catalogue's published results next to
-    MUGS's, with the relative difference ("Variance") and the cited sources as
+    MUGS's, each marked measured, calculated or target and compared where the
+    catalogue's `[<tube>.compare]` says (`catalogue.references`: the cold cavity,
+    the published field, or MUGS's branch maximum for measurements; a target gets
+    no difference), with the relative difference ("Variance"; a second column for
+    the other reading of alpha) and the cited sources as
     a numbered IEEE-style list (`mugs.bibliography`, from the bibliography
     packaged with the library), and, where alpha's convention is assumed, the other reading's
     power from the `catalogue = "alternatives"` sweep's record (with a link
@@ -183,7 +187,10 @@ every chain input, its value and its kind (published with its citation, derived
 with its formula, or assumed), and refuses an entry whose cavity-side inputs are
 incomplete (R20). A pitch factor of unstated convention is taken as the cavity
 value after depression and marked assumed; `Preset.alternatives` holds the
-inputs for the other reading (R20 as amended 2026-12-24). Gun field and
+inputs for the other reading (R20 as amended 2026-12-24). Where MUGS has no steady
+state at the published cavity field, the preset opens on MUGS's own branch
+(`catalogue.OPEN_FIELD_T`, marked assumed); a tube with axial output gets no
+converter loss. Gun field and
 cathode-to-cavity distance only affect the illustrative magnet and the beam and
 orbit plots; mugs-web lists them under those plots.
 

@@ -28,19 +28,26 @@
 {% if published %}
 <h2>Published values for this tube</h2>
 <table>
-  <thead><tr><th>Quantity</th><th>MUGS</th><th>Published</th><th class="num">Variance</th><th>Source</th></tr></thead>
+  <thead><tr><th>Quantity</th><th>MUGS</th><th>Published</th><th>Compared as</th><th class="num">Variance</th>
+    {%- if other and not other.back %}<th class="num">Variance, α read before depression</th>{% endif %}<th>Source</th></tr></thead>
   <tbody>
   {% for r in published %}
     <tr><td>{{ r.quantity }}</td><td class="num">{{ r.mugs }}</td><td class="num">{{ r.published }}</td>
+      <td><b>{{ r.kind }}</b><br><span class="muted">{{ r.place }}</span></td>
       <td class="num">{{ r.variance }}</td>
+      {%- if other and not other.back %}<td class="num">{{ r.other_variance }}</td>{% endif %}
       <td>{% for n in r.refs %}<a class="ref" href="#ref-{{ n }}">[{{ n }}]</a>{% if not loop.last %}, {% endif %}{% endfor %}
         {%- if r.note %}<br><span class="muted">{{ r.note }}</span>{% endif %}</td></tr>
   {% endfor %}
   </tbody>
 </table>
 <p class="muted">From <code>data/gyrotrons.toml</code>. <b>Variance</b>: (MUGS − published) / published,
-  from the unrounded values. Published values may be measured, design or multimode calculations:
-  see each note. MUGS is single-mode and steady-state.</p>
+  from the unrounded values. <b>Measured</b>: MUGS at its best field, as an operator tunes the tube.
+  <b>Calculated</b>: a published code's result, often multimode; MUGS at the same field, or the cold
+  cavity. <b>Target</b>: a nominal or specified value, not a result, so no variance.
+  {% if other and not other.back %}The two variance columns are the two readings of α; the truth may lie between
+  them{% if not other.record %} (the second needs the catalogue sweep's record, not found here){% endif %}. {% endif -%}
+  MUGS is single-mode and steady-state.</p>
 {% if sources %}
 <h3>Sources</h3>
 <ol class="refs">
