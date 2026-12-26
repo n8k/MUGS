@@ -76,7 +76,9 @@ thesis does not say which conductivity its start currents used):
 | 330 TE−4,3,1 | 31 mA / 33 and 21 mA | 25.1 mA at 6.001 T |
 | 460 TE11,2,1 | 27 mA / 27 mA | 24.7 mA at 8.414 T |
 
-**Open: the lobe order of higher axial modes.** In the thesis (Fig. 3-5,
+**The lobe order of higher axial modes** (cause found 2026-12-26: the
+fixed-field balance, not a sign; research/NOTES_LINEAR_START.md, not rerun on
+this cavity). In the thesis (Fig. 3-5,
 linear theory and MAGY) and in the experiment (Fig. 4-6: frequency rises
 with B across the start-current window), modes q ≥ 2 start at successively
 *higher* field, through backward-wave interaction; read off Fig. 3-5,

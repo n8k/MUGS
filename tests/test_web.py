@@ -1,6 +1,7 @@
 """mugs-web: form validation, runner and endpoints (M3)."""
 
 import asyncio
+import math
 from urllib.parse import urlencode
 
 import pytest
@@ -102,7 +103,10 @@ def test_run_w7x_html_and_json(client):
     assert j["scalars"]["cavity_frequency_hz"] / 1e9 == pytest.approx(140.201, abs=0.002)
     assert {r["kind"] for r in j["comparison"]} >= {"independent check"}
     assert j["scalars"]["best_eta_el"] == pytest.approx(0.28, abs=0.01)
-    assert j["scalars"]["comp_TE29,8_start_current_a"] is None  # inf -> null
+    # non-finite scalars (e.g. an infinite start current) are sent as null
+    assert all(v is None or math.isfinite(v) for v in j["scalars"].values())
+    # chain 0.9.0: self-consistent linear start current (inf in fixed field)
+    assert j["scalars"]["comp_TE29,8_start_current_a"] == pytest.approx(200, rel=0.05)
 
 
 def test_run_hint_wording():

@@ -90,11 +90,15 @@ def test_stage_records_the_competitors(w7x):
     ist = {k: s[f"comp_{k}_start_current_a"] for k in keys}
     assert s["comp_min_start_current_a"] == min(ist.values())
     assert s["comp_above_start"] == sum(v < 40.0 for v in ist.values())
-    # unchanged from the TE_{m±1,p}-only stage
-    assert s["comp_TE27,8_start_current_a"] == pytest.approx(84.7, rel=0.05)
-    # TE-25,9 is the strongest competitor at 5.56 T: its start current, 27 A,
-    # is below the 40 A beam (TE28,8's own is 20 A)
-    assert ist["TE-25,9"] == pytest.approx(26.9, rel=0.05)
+    # Self-consistent linear start currents (chain 0.9.0, linear.py). At 5.56 T
+    # five competitors start below the 40 A beam, the lowest TE-24,9 at 20.9 A
+    # (no start in the fixed field before), TE-25,9 at 26.4 A (26.9); TE28,8's
+    # own is 28.1 A, as MUGS-3's sc_start_current_a (fixed field 20 A).
+    assert s["lin_start_current_a"] == pytest.approx(28.1, rel=0.01)
+    assert ist["TE-24,9"] == pytest.approx(20.9, rel=0.02)
+    assert ist["TE-25,9"] == pytest.approx(26.4, rel=0.02)
+    assert ist["TE27,8"] == pytest.approx(29.1, rel=0.02)
+    assert s["comp_above_start"] == 5
     assert all(s[f"comp_{k}_coupling_ratio"] >= chain.COMP_MIN_COUPLING for k in keys)
 
 
@@ -110,7 +114,7 @@ def test_mit_coupling_crossover(preset):
     # cross near rb/a = 0.5; below it TE19,7 starts at the lower current.
     def mins(rb_a):
         a = _mit(preset, rb_a).arrays
-        return np.nanmin(a["int_ist_co"]), np.nanmin(a["comp_ist_TE-19,7"])
+        return np.nanmin(a["lin_ist_co"]), np.nanmin(a["comp_ist_TE-19,7"])
     te22, te19 = mins(0.48)
     assert te19 < te22
     te22, te19 = mins(0.52)

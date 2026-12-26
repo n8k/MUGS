@@ -62,7 +62,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         e_c,n(f₀, f₁, …) = 0 [@pagonakis2025phaedra] (MODEL.md §3.8).
     - [x] Step 1: competitors by frequency and coupling (2026-12-25, chain
           0.8.2). W7-X: the counter-rotating TE25,9 starts at 26.9 A at
-          5.56 T, below the 40 A beam. MIT: TE19,7 selected; the V-2003 against
+          5.56 T, below the 40 A beam. (Chain 0.9.0: self-consistent linear
+          start currents; five competitors below 40 A, lowest TE-24,9 at 20.9 A;
+          research/NOTES_LINEAR_START.md.) MIT: TE19,7 selected; the V-2003 against
           V-2005 difference does not show in start currents.
     - [x] Step 2: multimode core in `timedep` (2026-12-25, `run_modes`,
           research/NOTES_MUGS4.md P3 step 2). One mode reproduces `run`
@@ -355,24 +357,28 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
       Nusinovich et al. 2001 give 2–3 points of efficiency loss.
 
-- [ ] **Axial-mode start currents in MUGS-2: lobe order and spacing**
-      (research/NOTES_TORREZAN_2010.md, NOTES_LI_2016.md, NOTES_JAWLA_2020.md,
-      NOTES_HORNSTEIN_2005.md). For axial modes q ≥ 2 MUGS-2 puts the lowest
-      start current on the forward-wave side (lower B); five independent
-      sources have higher q at higher B (backward wave): the Torrezan 330 GHz
-      thesis and experiment, the MIT 110 GHz start-up (tax2013startup), the
-      0.33 THz simulation of li2016thz330 (which writes its field as
-      exp(+iω0 t)) and MIT's linear theory for the 527 GHz tube
-      (jawla2020dnp527 Fig. 7) and the 460 GHz TE5,2,q (hornstein2005phd
-      Fig. 5-17). Using conj(f) reproduces the order (Torrezan; Li 2016:
-      25.7 mA 6.041 T, 38.8 mA 6.052 T, 56.6 mA 6.063 T for q = 2–4) but not
-      MIT's spacing: for the 527 GHz tube conj(f) puts q = 2–4 at 9.737, 9.754,
-      9.772 T against MIT's 9.714, 9.716, 9.721 T (q = 1 at 9.708 T in both).
-      So the cause may be more than a sign. Check the e^{−iωt} convention of
-      cavity.py against interaction.py's phase (Δ → Δ − κ) with a uniform
-      cavity and a pure travelling wave of known direction, then how the
-      travelling-wave part of the profile is weighted; target these cases
-      (order and spacing), then rerun the start-current and P2 tests.
+- [x] **Axial-mode start currents in MUGS-2: lobe order and spacing**
+      (done 2026-12-26, chain 0.9.0, `linear.py`; research/NOTES_LINEAR_START.md).
+      Not a sign error: the conventions are consistent. MUGS-2's fixed-field
+      energy balance (∫f* j over ∫|f|²) is exact only for a closed cavity; the
+      near-cutoff modes carry a large forward-travelling part (forward/backward
+      1.27 at q = 2 in li2016thz330), and the beam reshapes the field at first
+      order. The self-consistent linear start current (field equation with the
+      beam's exact linear response, eigenvalue followed in current) puts q ≥ 2
+      on the backward lobe at higher field: Li 2016 q = 2–4 at 21.6, 31.8,
+      42.7 mA, 6.039, 6.051, 6.062 T; on W7-X it matches MUGS-3 to 0.5 percent.
+      The chain's competitors use it.
+  - [ ] **527 GHz spacing**: about 20 mT per axial mode in MUGS against 2–6 mT
+        read from jawla2020dnp527 Fig. 7; the Doppler estimate (13 mT per q) and
+        Hornstein's 40–70 mT for TE5,2,q side with MUGS. Re-read Fig. 7.
+  - [ ] **Velocity spread in `linear.py`** (MUGS-3's `sc_ist` has it; the
+        competitors are cold-beam).
+  - [ ] **W7-X high-field branch**: above about 5.69 T the followed q = 1
+        eigenvalue falls to 8.5 A (5.75 T), with a 0.1 GHz frequency jump near
+        5.66–5.69 T (mixing with a neighbour); not from the uptaper. Check
+        against a published self-consistent start-current curve.
+  - [ ] **Competitors-stage time**: 0.65 → 5.5 s on the build machine (9 modes
+        followed together); measure on the EliteDesk and the Pi.
 
 - [x] **Space-charge neutralisation input** (done 2026-12-25, chain 0.8.1,
       `neutralisation`; #103) (fraction, 0 by default): KIT/NKUA
