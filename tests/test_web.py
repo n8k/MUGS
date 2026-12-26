@@ -329,7 +329,7 @@ def test_validation_page(client):
     for label in (validation.INDEPENDENT, validation.GEOMETRY, validation.INFERRED,
                   validation.NOT_COMPARED):
         assert label in r.text
-    assert "Largest misses" in r.text and "−19.8 %" in r.text      # EU 170 cold Q
+    assert "Amber and red" in r.text and "Cold frequency" in r.text and "−19.8 %" in r.text      # EU 170 cold Q
     assert "no steady state" in r.text
     assert 'href="#ref-1">[1]</a>' in r.text and 'id="ref-1"' in r.text
     # every citation on the page is in the bibliography
@@ -350,8 +350,8 @@ def test_validation_rows():
             assert (r["deviation"] is not None) == compared, r["point"]
             if compared:
                 assert r["deviation"] == pytest.approx(r["mugs"] / r["published"] - 1, abs=2e-4)
-    devs = [abs(r["deviation"]) for r in validation.misses(data)]
-    assert devs == sorted(devs, reverse=True) and min(devs) > 0.05
+            else:
+                assert r["status"] is None
 
 
 def test_validation_page_says_when_it_is_older_than_the_chain(client, monkeypatch):

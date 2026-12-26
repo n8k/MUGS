@@ -389,7 +389,9 @@ async def validation_page(request: Request):
 
     data = validation.load()
     return templates.TemplateResponse(request, "validation.html", dict(
-        v=data, misses=validation.misses(data), cites=Citations(), difference=difference))
+        v=data, attention=validation.attention(data), cites=Citations(), difference=difference,
+        classes=validation.CLASSES, statuses=validation.STATUSES, counts=validation.counts,
+        total=validation.counts(validation.rows(data)), all_rows=validation.rows(data)))
 
 
 # Runs cost a few seconds of the one run slot each, so crawlers stay out of them; only

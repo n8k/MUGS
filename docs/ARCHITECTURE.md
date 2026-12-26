@@ -169,7 +169,12 @@ chain (MODEL.md §1.5):
   - `GET /validation` MUGS against published values, each row labelled by what it is
     worth and the misses listed first. The numbers are `src/mugs/validation.json`,
     computed by `python -m mugs validate --write` (`mugs.validation`) and packaged
-    with the library; the page says so when the running chain is a newer version
+    with the library; the page says so when the running chain is a newer version.
+    Each compared row is green, amber or red by its class's limits
+    (`validation.CLASSES`, PROJECT.md decision 2026-12-26). CI's `validate` step
+    recomputes the rows and fails on a change the file does not record. It runs on
+    `main` after a merge, so it stops the deploy, not the merge; storing a worse status needs
+    `--accept "reason"`, which the page shows
   - `GET /robots.txt` (production: everything but runs; other tiers: nothing),
     `/favicon.svg`, `/favicon.ico`
   - The pages answer `HEAD` too; `/run` and `/api/run` do not (it would cost a run)

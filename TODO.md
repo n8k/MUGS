@@ -102,6 +102,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           axial modes far from cutoff in the mode list, and probably the
           phase-convention item below settled first.
 
+- [ ] **Validation rows still to add** (`src/mugs/validation.py`): the efficiencies,
+      operating frequencies and Q with the beam that the run page compares
+      (`[<tube>.compare]`), so every published point has a status.
+
 - [ ] **After M7** (left over from M7; none blocks M8):
   - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
         `coax` row; Rześnicki Eq. 3.44): the depression is an input for now.
@@ -515,6 +519,8 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-26 — **Validation status and CI gate:** green / amber / red per row,
+      `python -m mugs validate --check` in CI (PROJECT.md decision).
 - [x] 2026-12-26 — **mugs-web for public visitors:** `/validation` (numbers from
       `python -m mugs validate --write`, `src/mugs/validation.json`; rerun it when the
       chain's results change), known limits, contact and citation on `/about`,

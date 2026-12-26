@@ -1,0 +1,111 @@
+"""Validation status, the CI gate and recorded changes (src/mugs/validation.py)."""
+
+import copy
+
+import pytest
+
+from mugs import validation as va
+
+STORED = va.load()
+
+
+def _data(dev, cls="code-stated", version="1"):
+    r = va._row(cls, "x", "X", "power", 1 + dev, 1.0, "MW", va.INDEPENDENT, [])
+    return {**{g: [] for g in va.GROUPS}, "codes": [r], "chain_version": version, "computed": "d"}
+
+
+def _first(dev, **kw):
+    d = _data(dev, **kw)
+    va.record(None, d)
+    return d
+
+
+def test_thresholds():
+    for key, c in va.CLASSES.items():
+        assert 0 < c.drift < c.green < c.amber, key
+        assert [c.status(s * x) for x in (c.green, c.amber, c.amber * 1.01) for s in (1, -1)] == [
+            va.GREEN, va.GREEN, va.AMBER, va.AMBER, va.RED, va.RED]
+
+
+def test_stored_rows_are_consistent():
+    rows = va.rows(STORED)
+    assert len({r["id"] for r in rows}) == len(rows)
+    for r in rows:
+        want = None if r["deviation"] is None else va.CLASSES[r["cls"]].status(r["deviation"])
+        assert r["status"] == want, r["id"]
+        if want in (va.AMBER, va.RED):
+            assert r["note"], f"{r['id']}: say why it is {want}"
+        if r["change"] and va._worse(r["status"], r["change"]["status"]):
+            assert r["change"]["reason"], f"{r['id']}: fell without a reason"
+    assert va.check(STORED, copy.deepcopy(STORED)) == []
+
+
+def test_summary_counts_every_class():
+    lines = va.summary(STORED).splitlines()
+    sums = [sum(int(x.split()[i]) for x in lines[1:1 + len(va.CLASSES)]) for i in (-3, -2, -1)]
+    assert sums == list(va.counts(va.rows(STORED)).values())
+    assert sum(sums) == sum(r["deviation"] is not None for r in va.rows(STORED))
+
+
+def test_check_reports_any_unrecorded_change():
+    base = _first(-0.020)
+    assert va.check(base, _data(-0.024)) == []                       # within the drift, still green
+    assert va.check(base, _data(-0.012))[0].startswith("moved:")     # better, but not recorded
+    assert va.check(base, _data(-0.026))[0].startswith("worse:")     # small, but now amber
+    gone = {**_data(0), "codes": []}
+    assert "no longer computed" in va.check(base, gone)[0]
+    assert "not stored" in va.check(gone, base)[0]
+    none = _data(0)
+    none["codes"][0].update(mugs=None, deviation=None, status=None)  # no steady state any more
+    assert va.check(base, none)[0].startswith("worse:")
+
+
+def test_a_fall_needs_a_reason():
+    base = _first(-0.020)
+    with pytest.raises(va.Fell, match="code-stated/x"):
+        va.record(base, _data(-0.030))
+    with pytest.raises(va.Fell):
+        va.record(base, _data(-0.030), "  ")
+    with pytest.raises(va.Fell, match="no longer computed"):
+        va.record(base, {**_data(0), "codes": []})
+    new = _data(-0.030, version="2")
+    assert len(va.record(base, new, "better electrons")) == 1
+    change = new["codes"][0]["change"]
+    assert change == dict(deviation=-0.02, status="green", chain_version="2", date="d",
+                          reason="better electrons")
+    # nothing moves: the change stays on record
+    again = _data(-0.030, version="3")
+    assert va.record(new, again) == [] and again["codes"][0]["change"] == change
+    # an improvement needs none, and is recorded too
+    better = _data(-0.010, version="4")
+    va.record(again, better)
+    assert better["codes"][0]["change"]["status"] == "amber"
+    assert better["codes"][0]["change"]["reason"] is None
+
+
+def test_small_steps_add_up_to_a_recorded_change():
+    d = _first(0.000)
+    said = []
+    for dev in (0.004, 0.008):          # each step is within the drift of 0.005
+        new = _data(dev)
+        said.append(va.record(d, new))
+        d = new
+    assert [len(x) for x in said] == [0, 1]
+    assert d["codes"][0]["change"]["deviation"] == 0.0
+
+
+def test_page_shows_status_and_changes(monkeypatch):
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from mugs_web.app import app
+
+    data = copy.deepcopy(STORED)
+    row = data["codes"][0]
+    row.update(status="amber", deviation=-0.03, change=dict(
+        deviation=-0.01, status="green", chain_version="9.9", date="d", reason="a <reason>"))
+    monkeypatch.setattr(va, "load", lambda: data)
+    text = TestClient(app).get("/validation").text
+    n = va.counts(va.rows(data))
+    assert f"<b>{n['red']}</b> <span class=\"status status-red\">red</span>" in text
+    assert "▼ worse, was −1.0 %" in text and "a &lt;reason&gt;" in text

@@ -3,7 +3,7 @@
     python -m mugs run   [--tube ID] [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
     python -m mugs sweep SWEEP.toml [...] --out DIR [--jobs N] [--force] [--prune] [--dry-run]
     python -m mugs list  DIR
-    python -m mugs validate [--jobs N] [--sensitivity | --write]
+    python -m mugs validate [--jobs N] [--sensitivity | --check | --write [--accept REASON]]
     python -m mugs timedep RUN.toml [...] --out DIR [--jobs N] [--force] [--prune]
 
 `run` starts from the W7-X preset (or the catalogue preset --tube, R20), applies
@@ -13,7 +13,8 @@ sweep file (``mugs.sweep``) or several; --prune then removes that sweep's
 records that are no longer among its points (an older chain version). `list`
 prints the records in a directory. `validate` runs the measured W7-X operating
 points (``mugs.validate``) and prints MUGS against them; --write instead recomputes
-the numbers of mugs-web's /validation page (``mugs.validation``). `timedep` runs
+the numbers of mugs-web's /validation page (``mugs.validation``), and --check
+compares them with the stored ones, as CI does. `timedep` runs
 time-dependent run files (``mugs.timedep``, M8 P2), one record each, skipping
 those already recorded unless --force.
 With the flake: ``nix run .#mugs-cli -- sweep ...`` (records the git commit).
@@ -119,11 +120,28 @@ def _cmd_list(args) -> int:
 
 
 def _cmd_validate(args) -> int:
+    if args.accept and not args.write:
+        raise ValueError("--accept goes with --write")
     if args.write:
         from . import validation
 
-        print(validation.write(jobs=args.jobs))
+        for line in validation.write(jobs=args.jobs, reason=args.accept):
+            print("changed:", line)
+        print(validation.summary(validation.load()))
         return 0
+    if args.check:
+        from . import validation
+
+        fresh = validation.compute(args.jobs)
+        print(validation.summary(fresh))
+        problems = validation.check(validation.load(), fresh)
+        for line in problems:
+            print(line, file=sys.stderr)
+        if problems:
+            print("validation.json does not describe these results. If the change is meant, run\n"
+                  "  python -m mugs validate --write [--accept REASON]\n"
+                  "and commit it; a worse status needs the reason.", file=sys.stderr)
+        return 1 if problems else 0
     from .validate import (benchmark_kalaria, benchmark_w7x_codes, budget_ratio, format_rows,
                            validate_w7x)
 
@@ -172,10 +190,15 @@ def main(argv=None) -> int:
     li.set_defaults(fn=_cmd_list)
     v = sub.add_parser("validate", help="compare with the measured W7-X operating points")
     v.add_argument("--jobs", type=int, default=1, help="parallel processes")
-    v.add_argument("--sensitivity", action="store_true",
+    mode = v.add_mutually_exclusive_group()
+    mode.add_argument("--sensitivity", action="store_true",
                    help="also vary each input and fit α per point (a few minutes)")
-    v.add_argument("--write", action="store_true",
-                   help="recompute src/mugs/validation.json, the /validation page's numbers")
+    mode.add_argument("--write", action="store_true",
+                      help="recompute src/mugs/validation.json, the /validation page's numbers")
+    mode.add_argument("--check", action="store_true",
+                      help="recompute them and fail if the stored ones differ (CI)")
+    v.add_argument("--accept", metavar="REASON",
+                   help="with --write: store a worse status, with this reason")
     v.set_defaults(fn=_cmd_validate)
     td = sub.add_parser("timedep", help="time-dependent runs (M8 P2), one record each")
     td.add_argument("file", nargs="+", help="run file(s), e.g. timedep/*.toml")
