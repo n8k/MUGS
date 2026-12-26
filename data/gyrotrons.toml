@@ -198,7 +198,6 @@ frequency_measured_hz = "thummStateoftheArtHighPowerGyroDevices2024"
 power_measured_max_w = "thummStateoftheArtHighPowerGyroDevices2024"
 efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
 pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
-general = "gantenbein2010parasitic"
 
 [th1507.notes]
 internal_mirrors = "rippled-wall launcher and three mirrors (docs/MODEL.md, Q.O. converter)"
