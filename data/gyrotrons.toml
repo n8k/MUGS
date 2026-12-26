@@ -194,10 +194,10 @@ efficiency_electronic = "gantenbein_w7x_iaea"
 efficiency_output = "dammertz2002tps"
 efficiency_total = "dammertz2002tps"
 gun_type = "dammertz2002tps"
-frequency_measured_hz = "thummStateoftheArtHighPowerGyroDevices2024"
-power_measured_max_w = "thummStateoftheArtHighPowerGyroDevices2024"
-efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
-pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
+frequency_measured_hz = "thumm2025stateoftheart"
+power_measured_max_w = "thumm2025stateoftheart"
+efficiency_total_measured = "thumm2025stateoftheart"
+pulse_length_measured_max_s = "thumm2025stateoftheart"
 
 [th1507.notes]
 internal_mirrors = "rippled-wall launcher and three mirrors (docs/MODEL.md, Q.O. converter)"
@@ -211,7 +211,7 @@ beam_radius_m = "erckmann2007ecrh: S/N 1 excites TE28,8 only for cavity beam rad
 b_cavity_t = "erckmann2007ecrh: S/N 1 output rose slightly from 5.52 to 5.56 T; voltage then set to keep B/gamma constant, higher voltage excites neighbouring modes"
 efficiency_total = "45-50 percent with the depressed collector. erckmann2007ecrh: S/N 1 gave 1.0 MW at 40 A and 1.15 MW at 50 A in ms pulses (31 and 30 percent without depression); 920 kW at 45 percent for 3 min with 25-30 kV collector depression; 0.92 MW in the directed beam (0.87 MW in the load) for 30 min at IPP"
 has_cavity_profile = "angles, lengths and roundings published, not the non-linear uptaper shape"
-pulse_length_measured_max_s = "Thumm 2024 Tables 4-5: 1.0 MW at 50 percent (SDC) for 12 s; 0.92 MW at 44 percent for 1800 s. Table 8 also lists a two-frequency tube from the same group: 103.8 GHz TE21,6 (0.41 MW, 27 percent SDC, 10 s) and 140.0 GHz TE28,8 (0.92 MW, 44 percent, 1800 s)"
+pulse_length_measured_max_s = "Thumm 2025 Tables 4 and 6: 1.0 MW at 50 percent (SDC) for 12 s; 0.92 MW at 44 percent for 1800 s. Table 8 also lists a three-frequency tube from the same group: 103.8/101.25 GHz TE21,6/TE20,6 (0.41/0.31 MW, 27 percent SDC, 10/0.06 s), 140.0 GHz TE28,8 (0.92 MW, 44 percent, 1800 s) and 171/174 GHz TE33,10/TE34,10 (0.4 MW, 30 percent, 0.01 s)"
 general = "beam-tunnel parasitics in the series tubes at 120-130 GHz, roughly 1-5 kW (beam-tunnel calorimetry); they forced lower-efficiency settings to keep the mode in long pulses, and opened tubes had cracked BeO rings near the cavity. Not every series tube was affected. Mechanism: symmetric TE0,p gyro-backward waves at the tunnel exit, barely damped by the ceramic; fix: irregular corrugations in the copper rings (tested on the KIT D-band step-tunable tube)"
 
 # ---------------------------------------------------------------------------
@@ -253,6 +253,7 @@ frequency_measured_hz = 140.098e9
 power_measured_max_w = 1.48e6
 efficiency_total_measured = 0.466
 ohmic_loss_measured_w = 37e3
+pulse_length_measured_max_s = 580
 has_cavity_profile = false
 has_gun_geometry = false
 has_start_currents = false
@@ -266,10 +267,12 @@ frequency_measured_hz = "ponomarenko2024edl"
 power_measured_max_w = "ponomarenko2024edl"
 efficiency_total_measured = "ponomarenko2024edl"
 ohmic_loss_measured_w = "ponomarenko2024edl"
+pulse_length_measured_max_s = "thumm2025stateoftheart"
 window_thickness_m = "aiello2025w7xwindow"
 window_diameter_m = "aiello2025w7xwindow"
 
 [th1507u.notes]
+pulse_length_measured_max_s = "1.2 MW at 45 percent (SDC) for 580 s, Thumm 2025 Tables 4 and 6; the abstract gives 1.2 MW for 6 min (360 s) and 1.3 MW for 3 min"
 window_thickness_m = "aiello2025w7xwindow: edge-cooled CVD diamond disc brazed to copper cuffs; measured tan delta 2.1e-5 (D50) to 3.5e-5 (D90) averaged over 25 W7-X discs. Peak disc temperature at 1.5 kW absorbed: 173 C with water, 278 C with the present silicone oil (limit 250 C); the paper recommends water"
 beam_radius_m = "avramidis2021multifaceted (ESRAY, pre-prototype, no neutralisation, 0.5 ms): 10.32 mm at 5.54 T, 10.30 mm at 5.50 T, 10.19 mm at 5.56 T, uniform guiding-centre spread 0.35 mm"
 beta_perp_spread_rms = "design gun-exit value. avramidis2021multifaceted Fig. 1 (approximate, at the cavity): rms alpha spread about 3.5-5 percent, about 1.6 percent in beta_perp at alpha 1.2; rms energy spread about 0.3-0.4 percent"
@@ -284,7 +287,7 @@ power_measured_max_w = "short pulse at 60 A, on the window (1.41 MW in the load)
 efficiency_total_measured = "LC regime, 79 kV, 40 A, 964 kW; 45.9 percent at 1309 kW (HVLC: 83.5 kV, 53.2 A); 40.4 percent at 1239 kW (LVHC: 75 kV, 62.4 A)"
 ohmic_loss_measured_w = "cavity and mirror M1 together, HVLC regime; 30 kW in LC, 34 kW in LVHC (Table II)"
 status = "frequency drift under 350 MHz over 360 s pulses; automated mode recovery re-excites the nominal mode within about 1 ms. Deliprimis et al. 2025 (w7x_2mw_te28_12_fed2025): 1.5 MW confirmed in 1 ms pulses; 1.3 MW at 45.9 percent total efficiency for up to three minutes; 1.2 MW for 580 s; delivered April 2024"
-general = "Thumm 2024 lists 140.3 GHz TE28,10 at 1.7/1.5 MW, 43/45 percent (SDC), 1 ms in Table 4, but 1.5 MW, 45 percent in Table 5. The 1.7 MW is not in ponomarenko2024edl; source not checked. KIT short-pulse pre-prototype of the same design (ioannidis2021preprototype, 0.5 ms, no neutralisation, beam radius about 10.3 mm): 1.4 MW, 31 percent at 5.560 T, 54.5 A, about 85.5 kV, alpha 1.15; 1.5 MW, 32 percent at 5.520 T, 55-59 A, about 82 kV; 1.6 MW, 30 percent at 5.500 T, 63-65 A, about 81 kV (no depression). With depression (1 ms): 1.5 MW at 44 percent (5.500 T), over 1.1 MW at up to 48 percent (5.560 T). Short-pulse space-charge depression about 8 kV (MUGS's formula: 8.2-8.4 kV)"
+general = "Thumm 2025 Tables 4 and 6: 140.3 GHz TE28,10 at 1.6, 1.3 and 1.2 MW, 47/46/45 percent (SDC), for 1 ms, 180 s and 580 s; its abstract says 1.3 MW for 3 min and 1.2 MW for 6 min, so the 1.2 MW pulse is 580 s in the tables and 360 s in the abstract. (The 2023 update had 1.7/1.5 MW at 1 ms.) KIT short-pulse pre-prototype of the same design (ioannidis2021preprototype, 0.5 ms, no neutralisation, beam radius about 10.3 mm): 1.4 MW, 31 percent at 5.560 T, 54.5 A, about 85.5 kV, alpha 1.15; 1.5 MW, 32 percent at 5.520 T, 55-59 A, about 82 kV; 1.6 MW, 30 percent at 5.500 T, 63-65 A, about 81 kV (no depression). With depression (1 ms): 1.5 MW at 44 percent (5.500 T), over 1.1 MW at up to 48 percent (5.560 T). Short-pulse space-charge depression about 8 kV (MUGS's formula: 8.2-8.4 kV)"
 
 # ---------------------------------------------------------------------------
 [w7x-2mw-te28-12]
@@ -538,7 +541,7 @@ power_measured_max_w = "1.17 MW at 27.2 percent; below simulation, attributed to
 voltage_depression_v = "not used in the comparison: poor vacuum, space charge partly neutralised"
 beam_radius_m = "approximate: Kern p. 177 gives an electron beam radius of about 10 mm, Re/Ro about 1/3, and Fig. 2.8 (p. 23) draws the beam at Re/Ro 0.325-0.345 (9.7-10.3 mm); no exact value in Tables 7.1-7.3 or Figs. 7.2-7.3. The TE28,16 co-rotating coupling maximum at 29.81 mm is 10.05 mm"
 limiting_current_a = "coaxial; the same cavity without inner conductor would have 80 A and over 10 kV depression"
-general = "Single-mode operation also in TE-25,14 (123.03 GHz), TE-27,15, TE-32,18 (158.93 GHz, 1.16 MW) and TE-33,18 by tuning B from 4.84 to 6.50 T (Kern Table 7.3). Stability regions (Figs. 7.4-7.6) and measured vs simulated power against U_B (Fig. 7.7). A 165 GHz TE-31,17 cavity was also built. ROCK benchmark (wu2025rock): 1.73 MW / 139.967 GHz single-mode vs SELFT 1.72 MW.. Thumm 2024 Table 4 agrees (139.96 GHz TE28,16, 1.17 MW, 27.2 percent, under 10 ms). The EGYC 141.3 GHz TE28,16 tube with 1.8 MW, 26 percent (Table 9) is a different tube of very similar design"
+general = "Single-mode operation also in TE-25,14 (123.03 GHz), TE-27,15, TE-32,18 (158.93 GHz, 1.16 MW) and TE-33,18 by tuning B from 4.84 to 6.50 T (Kern Table 7.3). Stability regions (Figs. 7.4-7.6) and measured vs simulated power against U_B (Fig. 7.7). A 165 GHz TE-31,17 cavity was also built. ROCK benchmark (wu2025rock): 1.73 MW / 139.967 GHz single-mode vs SELFT 1.72 MW.. Thumm 2025 Table 5 agrees (139.96 GHz TE28,16, 1.17 MW, 27.2 percent, under 10 ms). The EGYC 141.3 GHz TE28,16 tube with 1.8 MW, 26 percent (Table 9) is a different tube of very similar design"
 
 # ---------------------------------------------------------------------------
 [tcv-dual]
@@ -586,7 +589,7 @@ b_cavity_t = "hogge2019tcvmw"
 cavity_radius_m = "hogge2019tcvmw"
 has_start_currents = "hogge2019tcvmw"
 has_startup = "hogge2019tcvmw"
-pulse_length_measured_max_s = "hogge2019tcvmw; thummStateoftheArtHighPowerGyroDevices2024"
+pulse_length_measured_max_s = "hogge2019tcvmw; thumm2025stateoftheart"
 
 [tcv-dual.notes]
 frequency_hz = "the 126 GHz (X3) setting. The 84 GHz (X2) setting: TE17,5 (hogge2019tcvmw Table 1 and abstract; alberti2019tcvlong's Table 1 says TE17,6, a typo: TE17,6 would cut off at 91.7 GHz in a 20.54 mm cavity, TE17,5 at 83.5 GHz), 3.27 T, 80 kV cathode, 78 kV beam energy, 44 kV anode, 40 A, 1.09 MW in the cavity, 35 percent electronic, 0.93 MW in the load for 1.1 s, cavity losses 32 kW, stray 60 kW, frequency shift 180 MHz"
@@ -603,7 +606,7 @@ collector_stages = "no depressed collector in these tests; over 50 percent total
 power_measured_max_w = "in the load, 1.2 s pulse; frequency shift 350 MHz during the pulse"
 has_start_currents = "time-dependent start currents during the anode-voltage ramp (Fig. 3), with the measured spectrogram: TE+25,7 (123.37 GHz) from about 10 ms, then TE+26,7 from about 15 ms. A counter-rotating TE-23,8 (125.75 GHz) appeared before the beam radius was optimised"
 status = "monomode TWANG simulations agree well with power against cathode and anode voltage; no parasitic oscillations within 20 GHz below the nominal modes"
-general = "Thumm 2024 Table 8: 84 GHz TE17,5 0.97 MW, 31 percent, 1.1 s; 126 GHz TE26,7 1.03 MW, 31 percent, 1.2 s (no depressed collector)"
+general = "Thumm 2025 Table 8: 84 GHz TE17,5 0.97 MW, 31 percent, 1.1 s; 126 GHz TE26,7 1.03 MW, 31 percent, 1.2 s (no depressed collector)"
 
 # ---------------------------------------------------------------------------
 [dnp-792]
@@ -858,14 +861,14 @@ insert_groove_depth_m = 0.44e-3
 output_coupling = "radial"
 [fzk-coax-170.cite]
 "*" = "rzesnicki2007fzka7299"
-power_measured_max_w = "thummStateoftheArtHighPowerGyroDevices2024; rzesnicki2010record"
-efficiency_output_measured = "thummStateoftheArtHighPowerGyroDevices2024"
-efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
-pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
+power_measured_max_w = "thumm2025stateoftheart; rzesnicki2010record"
+efficiency_output_measured = "thumm2025stateoftheart"
+efficiency_total_measured = "thumm2025stateoftheart"
+pulse_length_measured_max_s = "thumm2025stateoftheart"
 
 [fzk-coax-170.notes]
 output_coupling = "quasi-optical launcher and mirrors (Ch. 5-6); the mirror count is not recorded here"
-collector_stages = "none in the 2007 tests (rzesnicki2007fzka7299); the later EGYC/KIT tests in Thumm 2024 Table 5 used a single-stage depressed collector"
+collector_stages = "none in the 2007 tests (rzesnicki2007fzka7299); the later EGYC/KIT tests in Thumm 2025 Table 5 used a single-stage depressed collector"
 output_power_w = "1.5 MW target at FZK (magnet limited to about 6.72 T); the ITER tube: 2 MW CW, 90 kV, 6.87 T, at least 45 percent with a depressed collector"
 pulse_length_s = "under 10 ms"
 alpha = "design (Tab. 3.1); gun codes give 1.31 (ESRAY) and 1.42 (EPOSR). Convention not stated"
@@ -873,14 +876,14 @@ limiting_current_a = "worked example of Eq. 3.44 with beta0 0.28, Ra/RB 3, RB/Ri
 cavity_inner_radius_m = "7.86 mm as marked in the schematic Fig. 3.13, read as the radius near the middle of the cylinder (z = 30 mm, insert_radius_ref_z_m): with it MUGS gives App. A.1's frequencies and Q (research/NOTES_COAX.md). The insert tapers at 1 degree over the whole cavity (radius falling towards the collector) and has 75 longitudinal grooves, 0.35 mm wide and 0.44 mm deep"
 q_diffractive = "App. A.1 (cold, with insert). MUGS-1 without the insert, with 4 mm smoothing at both corners: 169.983 GHz, Q 1673 (sharp corners: Q 1986). MUGS coaxial solver (chain 0.6.0, corrugated insert, 7.86 mm read at the middle of the cylinder): 169.988 GHz, Q 1646"
 wall_loading_peak_w_per_cm2 = "outer wall, ideal room-temperature copper; about 2 kW/cm2 allowing for temperature and roughness. Insert below 0.1 kW/cm2"
-power_measured_max_w = "later EGYC/KIT experiments on this pre-prototype (Thumm 2024 Table 9: 2.2 MW, 30 percent, 1 ms, no depression; Table 5: 2.1 MW at 48 percent with SDC, 1 ms; 2.1 and 1.5 MW at 11 and 35 ms, 47 and 42 percent). In 2007 (rzesnicki2007fzka7299): 1.15 MW at 6.716 T and about 74 kV, alpha about 1.1; TE33,19 takes over above that voltage, which the simulation did not predict"
-efficiency_output_measured = "30 percent at 2.2 MW (Thumm 2024 Table 9). In 2007: about 20 percent, best near 60 A; simulations expected over 30 percent"
+power_measured_max_w = "later EGYC/KIT experiments on this pre-prototype (Thumm 2025 Table 9: 2.2 MW, 30 percent, 1 ms, no depression; Table 5: 2.1 MW at 48 percent with SDC, 1 ms; 2.1 and 1.5 MW at 11 and 35 ms, 47 and 42 percent). In 2007 (rzesnicki2007fzka7299): 1.15 MW at 6.716 T and about 74 kV, alpha about 1.1; TE33,19 takes over above that voltage, which the simulation did not predict"
+efficiency_output_measured = "30 percent at 2.2 MW (Thumm 2025 Table 9). In 2007: about 20 percent, best near 60 A; simulations expected over 30 percent"
 has_startup = "simulated mode sequence at 6.667 and 6.716 T (Fig. 3.15) and measured sequences (Figs. 4.7-4.10), as figures only"
 general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised). gantenbein2010parasitic: a weak beam-tunnel parasitic near 159 GHz with the original tunnel; a corrugated beam tunnel removed it, after which the tube reached 2.2 MW at 30 percent without depression"
 
 # ===========================================================================
-# Entries below come from the performance tables of Thumm 2024
-# (thummStateoftheArtHighPowerGyroDevices2024, KIT Scientific Reports 7765, CC BY-SA 4.0), Tables 2-9.
+# Entries below come from the performance tables of Thumm 2025
+# (thumm2025stateoftheart, J. Infrared Millim. Terahertz Waves 46:35, CC BY 4.0), Tables 2-9.
 # Those tables give frequency, mode, power, efficiency and pulse length only:
 # no geometry, beam or field data. The report does not say what each tube is
 # for, except where a note says so; names are by institution, frequency and
@@ -990,17 +993,17 @@ power_measured_max_w = 1.5e6
 efficiency_output_measured = 0.33
 efficiency_total_measured = 0.50
 gaussian_content_measured = 0.97
-pulse_length_measured_max_s = 1570
+pulse_length_measured_max_s = 1580
 has_cavity_profile = false
 has_gun_geometry = false
 
 [egyc-170-te32-9.cite]
 "*" = "gantenbein2017euiter"
 frequency_measured_hz = "gantenbein2017euiter"
-power_measured_max_w = "thummStateoftheArtHighPowerGyroDevices2024"
-efficiency_output_measured = "thummStateoftheArtHighPowerGyroDevices2024"
-efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
-pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
+power_measured_max_w = "thumm2025stateoftheart"
+efficiency_output_measured = "thumm2025stateoftheart"
+efficiency_total_measured = "thumm2025stateoftheart"
+pulse_length_measured_max_s = "thumm2025stateoftheart"
 q_diffractive = "avramidis2018thermal"
 alpha_spread = "avramidis2018thermal"
 
@@ -1012,8 +1015,8 @@ status = "ioannidis2019egyc (short-pulse modular prototype, KIT): low-voltage po
 frequency_hz = "design, both operating points (Table 1). Measured: starts near 170.300 GHz and drops to 169.950 GHz within 500 ms at 650-700 kW"
 accelerating_voltage_v = "high-voltage operating point (HVOP): 79.5 kV, depression 35 kV, 40 A, 6.78 T, alpha 1.29. Low-voltage point (LVOP): 71.0 kV, depression 30 kV, 45.3 A, 6.69 T, alpha 1.22. Both: beam radius 9.44 mm, 1 MW at the window"
 efficiency_total = "design: over 50 percent with the depressed collector; 32 percent without; interaction efficiency 35 percent"
-power_measured_max_w = "1.5 MW in 1 ms (Thumm 2024 Table 4), probably the short-pulse prototype or a later shot; not checked. The CW industrial prototype in 2016 at KIT (gantenbein2017euiter): 930 kW at 26 percent in short pulses without depression; 811 kW at 36 percent with depression in long pulses; 0.8 MW for 180 s at 38 percent (LVOP) and 35 percent (HVOP). The 2015 short-pulse prototype gave over 1.2 MW at 40 percent with SDC"
-pulse_length_measured_max_s = "Thumm 2024 Table 4: 0.96, 0.56 and 0.47 MW for 1000, 485 and 1570 s, 38/41 percent with SDC (Table 5: 0.96 MW, 37 percent, 1000 s). At KIT in 2016 the power supply limited pulses to 180 s"
+power_measured_max_w = "1.5 MW in 1 ms (Thumm 2025 Table 4), probably the short-pulse prototype or a later shot; not checked. The CW industrial prototype in 2016 at KIT (gantenbein2017euiter): 930 kW at 26 percent in short pulses without depression; 811 kW at 36 percent with depression in long pulses; 0.8 MW for 180 s at 38 percent (LVOP) and 35 percent (HVOP). The 2015 short-pulse prototype gave over 1.2 MW at 40 percent with SDC"
+pulse_length_measured_max_s = "Thumm 2025 Table 4: 1.02, 0.96 and 0.70 MW for 100, 1000 and 1580 s at 41/38/41 percent with SDC (Table 6: 1.0, 0.96 and 0.7 MW, same pulses). The 2023 update had 0.96, 0.56 and 0.47 MW for 1000, 485 and 1570 s. At KIT in 2016 the power supply limited pulses to 180 s"
 beam_radius_m = "design. Long pulses ran best at 9.50 mm beam radius and a field angle of -3 degrees at the emitter (operational map, Fig. 2). Alignment check: about (0.56, 0.41) mm offset of the beam against the cavity axis"
 gaussian_content_measured = "at least 97 percent (phase retrieval from thermal images)"
 cavity_type = "conventional hollow cavity (gantenbein2017euiter). Design based on the short-pulse modular prototype and the W7-X TH1507"
@@ -1049,7 +1052,7 @@ has_gun_geometry = false
 
 [qst-170-te31-8.cite]
 beam_radius_m = "sakamoto2015tst"
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 cavity_radius_m = "sakamoto2008jaeaitc18"
 q_diffractive = "sakamoto2008jaeaitc18"
 gun_type = "sakamoto2008jaeaitc18"
@@ -1062,12 +1065,12 @@ b_cavity_t = "kasugai2004fec (IAEA FEC, FT/1-1Rb): the best cavity field rose fr
 accelerating_voltage_v = "kasugai2008steady (journal record of the 1 MW, 800 s, 55 percent result): 72.8 kV, 38 A, 24.5 kV collector depression. Oscillation starts in the soft-excitation range at 6.70 T with 40 kV anode-cathode voltage; raising it to 42 kV (higher pitch factor) and lowering the cavity field to 6.625 T reaches the hard-excitation, high-efficiency point, as MUGS-3 finds its efficiency peak at the low-field end of the branch. Power balance: 1850 kW from the supply (48.4 kV x 38.3 A), 1110 kW generated, 34.5 kW cavity loss of 87.2 kW RF loss inside the tube, 1020 kW out of the window, 742 kW to the collector; stray radiation about 2 percent. With the catalogue Q 1530 and the cavity loss all ohmic, the ohmic Q is about 48,000 against MUGS 85,000 for ideal room-temperature copper (factor 1.8: hot, rough copper; an inference). Also 0.6 MW for 1 h at 45 percent (27 kV, 30 A), 59 percent best at about 20 A, short pulses at most 30 percent"
 beam_radius_m = "sakamoto2015tst: 9.13 mm, the same for every TE31,p mode, so gun, beam tunnel and collector carry over to TE31,11; MUGS puts the TE31,8 coupling maximum at 17.9 mm at 9.133 mm (test). Emitter belt diameter 93 mm, 400 mm from gun to cavity. Repetition test: 800 kW, 600 s at 52-57 percent with about 67 kV, 34 A and 24 kV collector depression, 72 of 88 shots full length. sakamoto2015tst Table 2 also lists TE31,9 (1 MW, 1 ms, 32 percent non-depressed) and TE31,12 (1.56 MW, 1 ms, 27 percent non-depressed; 0.94 MW, 50 s at NFRI) tubes"
 general = "Why it was replaced (kajiwara2025fec): after the 1 MW, 800 s result the cavity was damaged by overheating when the beam current exceeded its target early in a pulse, so QST moved to the larger 20.87 mm TE31,11 cavity. History: depressed collector 1994, diamond window 1997 (with FZK), ceramic beam tunnel against parasitic oscillation, quasi-optical mode converter (losses from 20 to 5 percent)"
-power_measured_max_w = "1.3 MW at 32 percent without depression, 1.2 MW at 57 percent with SDC, 3 ms (Thumm 2024 Table 4). sakamoto2008jaeaitc18: 1 MW for 800 s at 55 percent; power balance of a 1 MW shot: window 1020 kW, collector 742 kW, stray 24 kW, ohmic 63 kW; ten 400 s shots at 0.8 MW every 30 min at about 56 percent"
-pulse_length_measured_max_s = "0.8 MW at 57 percent for 1 hour, beam current about 30 A (sakamoto2008jaeaitc18 Fig. 4; Thumm 2024 Tables 4-5). Reliability test (sakamoto2010fec): 0.8 MW for 600 s repeated every 20-30 min over 8 days, 52-57 percent electrical efficiency; 72 of 88 shots ran the full 600 s (82 percent), the rest stopped by interlocks (photo-signal rise, often a mode transition; beam-current jumps). 1 MW needs about 70 kV and 40 A in this tube"
+power_measured_max_w = "1.3 MW at 32 percent without depression, 1.2 MW at 57 percent with SDC, 3 ms (Thumm 2025 Table 4). sakamoto2008jaeaitc18: 1 MW for 800 s at 55 percent; power balance of a 1 MW shot: window 1020 kW, collector 742 kW, stray 24 kW, ohmic 63 kW; ten 400 s shots at 0.8 MW every 30 min at about 56 percent"
+pulse_length_measured_max_s = "0.8 MW at 57 percent for 1 hour, beam current about 30 A (sakamoto2008jaeaitc18 Fig. 4; Thumm 2025 Tables 4 and 6). Reliability test (sakamoto2010fec): 0.8 MW for 600 s repeated every 20-30 min over 8 days, 52-57 percent electrical efficiency; 72 of 88 shots ran the full 600 s (82 percent), the rest stopped by interlocks (photo-signal rise, often a mode transition; beam-current jumps). 1 MW needs about 70 kV and 40 A in this tube"
 efficiency_total_measured = "about 60 percent at 0.6 MW, at about 72 kV beam voltage, pulses over 5 min, anode voltage, collector voltage and field optimised per point in the hard-excitation region (Fig. 3)"
 cavity_radius_m = "confirmed as a radius in sakamoto2012jaeaeps ('resonator (cavity) radius a' 17.9 mm). sakamoto2008jaeaitc18 says the resonator 'diameter' goes from 17.9 mm (TE31,8) to 21.84 mm (TE31,12); these must be radii: the TE31,8 cutoff at 170 GHz needs R = 17.90 mm and TE31,12 needs 21.83 mm (Claude). Cavity profile not published there; Sakamoto et al. Nucl. Fusion 43, 729 (2003) is cited for the tube design"
 gun_type = "triode MIG; the pitch factor is set with the anode voltage during the pulse. Conical SiC rings in the beam tunnel suppress parasitic oscillations"
-status = "fast frequency control and power modulation (sakamoto2012jaeaeps): 170 to 167 GHz (TE31,8 to TE30,8) with a superconducting inner coil, 615 kW at 32 percent and 538 kW at 27 percent; full beam-current modulation at 5 kHz between 1.16 MW and 0 for 60 s, 48 percent at 1.16 MW. thummStateoftheArtHighPowerGyroDevices2024 (Sec. 2, text after Table 8) calls the TE31,8 tube 'the Japan 1 MW ITER gyrotron'. Later sources (ikeda2023multifreq) show the ITER production tubes use the TE31,11 design (qst-170-te31-11), so this was the ITER-relevant demonstration tube, not the production one; it also ran at 167 GHz in TE30,8 (538 kW, 27 percent, no SDC). Mode converter designed with CCR-LOT and Surf3D, 4 mirrors. 5 kHz full-power modulation for 60 s at about 1.1 MW with an IGBT anode switch that shorts cathode to anode, so the beam current drops to zero between pulses (body 24.3 kV, cathode -45.2 kV, at least 50 A) (sakamoto2010fec); modulating the body supply alone at 5 kHz modulated the RF but hardly the current, so the collector load stayed high"
+status = "fast frequency control and power modulation (sakamoto2012jaeaeps): 170 to 167 GHz (TE31,8 to TE30,8) with a superconducting inner coil, 615 kW at 32 percent and 538 kW at 27 percent; full beam-current modulation at 5 kHz between 1.16 MW and 0 for 60 s, 48 percent at 1.16 MW. thumm2025stateoftheart (Sec. 2, text after Table 8) calls the TE31,8 tube 'the Japan 1 MW ITER gyrotron'. Later sources (ikeda2023multifreq) show the ITER production tubes use the TE31,11 design (qst-170-te31-11), so this was the ITER-relevant demonstration tube, not the production one; it also ran at 167 GHz in TE30,8 (538 kW, 27 percent, no SDC). Mode converter designed with CCR-LOT and Surf3D, 4 mirrors. 5 kHz full-power modulation for 60 s at about 1.1 MW with an IGBT anode switch that shorts cathode to anode, so the beam current drops to zero between pulses (body 24.3 kV, cathode -45.2 kV, at least 50 A) (sakamoto2010fec); modulating the body supply alone at 5 kHz modulated the RF but hardly the current, so the collector load stayed high"
 
 # ---------------------------------------------------------------------------
 [qst-170-te31-12]
@@ -1090,12 +1093,12 @@ pulse_length_measured_max_s = 50
 
 [qst-170-te31-12.cite]
 "*" = "sakamoto2008jaeaitc18"
-efficiency_output_measured = "thummStateoftheArtHighPowerGyroDevices2024"
-pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
+efficiency_output_measured = "thumm2025stateoftheart"
+pulse_length_measured_max_s = "thumm2025stateoftheart"
 
 [qst-170-te31-12.notes]
 cavity_radius_m = "given as a 'diameter' in sakamoto2008jaeaitc18; the TE31,12 cutoff at 170 GHz puts it at a radius of 21.83 mm (Claude). Same gun as the TE31,8 tube; the larger cavity lowers the wall loading"
-power_measured_max_w = "about 1.57 MW, short pulse (sakamoto2008jaeaitc18); Thumm 2024 Table 4: 1.56 MW at 27 percent for 1 ms, 0.94 MW for 50 s"
+power_measured_max_w = "about 1.57 MW, short pulse (sakamoto2008jaeaitc18); Thumm 2025 Table 4: 1.56 MW at 27 percent for 1 ms, 0.94 MW for 50 s"
 
 # ---------------------------------------------------------------------------
 [qst-110-te22-6]
@@ -1122,12 +1125,12 @@ collector_stages = 1
 
 [qst-110-te22-6.cite]
 "*" = "sakamoto2008jaeaitc18"
-efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
-pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
+efficiency_total_measured = "thumm2025stateoftheart"
+pulse_length_measured_max_s = "thumm2025stateoftheart"
 
 [qst-110-te22-6.notes]
-power_measured_max_w = "1.5 MW for 1 s at 86 kV beam voltage, 62.8 A, collector depression about 26 kV (sakamoto2008jaeaitc18); Thumm 2024 Table 3: 1.5 MW at 45 percent (SDC) for 4 s, 1.0 MW at 38 percent for 70 s"
-status = "first designed in 1998 from the 170 GHz tube's results; same basic configuration. Upgrades aimed at 100 s for JT-60SA. Thumm 2024 Table 8 lists a later QST three-frequency tube (82/110/138 GHz), see qst-3f-138"
+power_measured_max_w = "1.5 MW for 1 s at 86 kV beam voltage, 62.8 A, collector depression about 26 kV (sakamoto2008jaeaitc18); Thumm 2025 Table 3: 1.5 MW at 45 percent (SDC) for 4 s, 1.0 MW at 38 percent for 70 s"
+status = "first designed in 1998 from the 170 GHz tube's results; same basic configuration. Upgrades aimed at 100 s for JT-60SA. Thumm 2025 Table 8 lists a later QST three-frequency tube (82/110/138 GHz), see qst-3f-138"
 
 # ---------------------------------------------------------------------------
 [qst-170-te31-11]
@@ -1157,7 +1160,7 @@ current_a = 47.9
 power_measured_max_w = 1.3e6
 efficiency_output_measured = 0.279
 efficiency_total_measured = 0.51
-pulse_length_measured_max_s = 2000
+pulse_length_measured_max_s = 1000
 collector_stages = 1
 has_cavity_profile = false
 has_gun_geometry = false
@@ -1172,8 +1175,8 @@ b_cavity_t = "ikeda2023multifreq"
 accelerating_voltage_v = "ikeda2023multifreq"
 current_a = "ikeda2023multifreq"
 efficiency_output_measured = "ikeda2023multifreq"
-efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
-pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
+efficiency_total_measured = "thumm2025stateoftheart"
+pulse_length_measured_max_s = "thumm2025stateoftheart"
 
 [qst-170-te31-11.notes]
 alpha = "sakamoto2015tst Table 3: typical design pitch factor 1.35 at 72 kV beam voltage for TE31,11, TE37,13 and TE25,9 (1.32 for TE19,7), anode-cathode voltages 42 kV (170 GHz), 49, 36 and 28 kV; before or after space-charge depression not stated (R20: assumed after). Still no cavity profile, so not a preset"
@@ -1185,10 +1188,10 @@ efficiency_output_measured = "ikeda2023multifreq calls it oscillation efficiency
 b_cavity_t = "6.64 T is the design field in sakamoto2012jaeaeps Table 1"
 general = "the ITER production tubes share the prototype's gun, cavity, mode converter and four internal mirrors (ikeda2023multifreq Sec. 1); the earlier TE31,8 tube (qst-170-te31-8) was the first ITER-relevant demonstration, not the production design. All eight ITER units (kajiwara2025fec): averaged over 20 shots of 300 s each, cathode -44.4 kV, anode -1.5 kV, body 31.7 kV (spread between units 4.4, 4.6 and 5.9 kV), beam current 47.3 A (spread 5.5 A); output power scatters by plus or minus 46 kW and frequency by plus or minus 82 MHz (about 169.85-169.95 GHz) even though the design is identical, because each tube's optimum parameters differ. The larger cavity lowers the peak wall loading at 1 MW from 2 to 1.45 kW/cm2, but makes the hard-excitation (high-efficiency) region narrower because of a counter-rotating competitor; careful beam-radius and voltage-timing control reached 50 percent at 1 MW in 2015 (Ikeda et al., Fusion Eng. Des. 128, 23 (2018)). oda2017qst (2017 status): TE31,11 1.23 MW at 47 percent (2 s), 1.17 MW at 45 percent (5 s), 1.02 MW at 46 percent (300 s); TE25,9 (137 GHz) 1.01 MW, 41 percent, 6 s; TE19,7 (104 GHz) 1 MW, 41 percent, 2 s and 0.93 MW, 37 percent, 5 s; TE37,13 (202.96 GHz) 0.9 MW in 0.3 ms at 75 kV, 65 A, 7.94 T and 0.42 MW, 38 percent, 4.8 s at 72 kV (collector depression 25 kV), 25 A. Its page 2 swaps the frequencies of TE19,7 and TE25,9 (cutoffs in this cavity: 103.9 and 136.9 GHz)"
 status = "oda2012dualfreq: the dual-frequency design pairs TE31,11 (170 GHz) and TE25,9 (137 GHz) for the same cavity, the same radiation angle from the mode converter and the 1.85 mm window. Long pulses into a dummy load with one matching-optics setup: 760 kW for 60 s at 170 GHz, 540 kW for 20 s at 137 GHz. HE11 content at 1 m after the matching optics 96.0 and 93.9 percent. Design paper: Kajiwara et al., Appl. Phys. Express 4, 126001 (2011). eight ITER units (#1-8) delivered and tested at 1 MW for successive 300 s pulses; their heat-load ranges are in shinya2026highfreq Table 1 (cavity 3.0-4.3 percent of output, mode converter 1.5-2.4, matching optics 2.8-5.2). A prototype with a new MIG ran at 203 and 236 GHz (qst-3f-236)"
-frequency_measured_hz = "four-frequency tube, one cavity and mode converter (Table 1 of sakamoto2012jaeaeps: beam radius and cavity field per mode): TE37,13 203 GHz, 9.1 mm, 7.93 T; TE31,11 170 GHz, 9.14 mm, 6.64 T; TE25,9 137 GHz, 9.19 mm, 5.35 T; TE19,7 104 GHz, 9.25 mm, 4.06 T. The modes share an azimuthal bounce angle of about 65.3 degrees, so one converter serves all, and sit near transmission peaks of the 1.853 mm diamond window. Thumm 2024 Table 8: 104.1 GHz TE19,7 0.9 MW, 41 percent, 300 s; 136.8 GHz TE25,9 1.0 MW, 44 percent, 300 s; 203 GHz TE37,13 1.0 and 0.6 MW, 50 percent, 3 and 10 s"
+frequency_measured_hz = "four-frequency tube, one cavity and mode converter (Table 1 of sakamoto2012jaeaeps: beam radius and cavity field per mode): TE37,13 203 GHz, 9.1 mm, 7.93 T; TE31,11 170 GHz, 9.14 mm, 6.64 T; TE25,9 137 GHz, 9.19 mm, 5.35 T; TE19,7 104 GHz, 9.25 mm, 4.06 T. The modes share an azimuthal bounce angle of about 65.3 degrees, so one converter serves all, and sit near transmission peaks of the 1.853 mm diamond window. Thumm 2025 Table 8: 104.1 GHz TE19,7 0.9 MW, 41 percent, 300 s; 136.8 GHz TE25,9 1.0 MW, 44 percent, 300 s; 203 GHz TE37,13 1.0 and 0.6 MW, 50 percent, 3 and 10 s"
 q_diffractive = "'unloaded Q-value' 1740 at 170 GHz in sakamoto2012jaeaeps; MUGS-style check (Claude): the TE31,11 cutoff in a 20.87 mm radius is 169.93 GHz and the caustic 8.70 mm for all four modes, beam radii 0.4-0.55 mm outside it"
 power_measured_max_w = "over 1.3 MW at 170 and 137 GHz in short pulses (sakamoto2012jaeaeps). Long pulses at 170 GHz in 2012: 1.1 MW for 5 s and 900 kW for 70 s, both 45 percent. HE11 content after the matching optics: 96 percent at 170 GHz, 94 percent at 137 GHz. First dual-frequency short pulses (about 0.5 ms, no depression, sakamoto2010fec): up to 1.3 MW, and 1 MW at over 30 percent oscillation efficiency at both 170 GHz (71-72 kV) and 136.8 GHz (68-69 kV); beam radius set by the cavity-to-gun field ratio, pitch factor by the anode voltage"
-pulse_length_measured_max_s = "Thumm 2024 Table 4: 1.23, 1.05 and 0.6 MW for 2, 300 and 1000 s (47/51/46 percent, SDC); Table 8: 1.2, 1.0 and 0.6 MW for 5, 300 and 2000 s (47/46/46 percent). The two tables differ"
+pulse_length_measured_max_s = "Thumm 2025 Tables 4 and 6: 1.23 and 1.05 MW for 2 and 1000 s (47/51 percent, SDC); Table 8: 1.2 and 1.0 MW for 5 and 1000 s (47/50 percent). The 2023 update had 2000 s in Table 8"
 cavity_radius_m = "17.9 mm for the TE31,8 tube; the larger cavity lowers the peak ohmic loading by a factor of about 1.4"
 
 # ---------------------------------------------------------------------------
@@ -1216,13 +1219,13 @@ collector_stages = 1
 cavity_radius_m = "sakamoto2015tst"
 window_material = "sakamoto2015tst"
 window_thickness_m = "sakamoto2015tst"
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 
 [qst-3f-138.notes]
 cavity_radius_m = "sakamoto2015tst (JT-60SA dual-frequency tube): TE22,8 at 110 GHz and TE27,10 at 137.5 GHz; MUGS cutoffs at 22.8 mm 110.20 and 137.80 GHz. 1 MW, 100 s at both; oscillation efficiencies 34 and 32 percent (total below 50 percent because the supply cannot go below about 62 kV)"
 window_thickness_m = "2.29 mm: MUGS W1 resonances 82.5, 110.0 and 137.5 GHz (N = 3, 4, 5), the three frequencies of this tube (test)"
 pulse_length_measured_max_s = "137.6 GHz TE27,10: 1.9, 1.3 and 1.0 MW for 1, 1.3 and 100 s at 43 percent (SDC) (Table 8)"
-frequency_measured_hz = "three-frequency tube (Table 8): also 110 GHz TE22,8 (1.9/1.5/1.0 MW, 47/45 percent, 1/5/100 s) and 82 GHz TE17,6 (1.0/0.4 MW, 35 percent, 1/2 s). Tables 3 and 5 list 138 GHz TE27,10 at 1.0 MW, 43-44 percent, 100 s"
+frequency_measured_hz = "three-frequency tube (Table 8): also 110 GHz TE22,8 (1.9/1.5/1.0 MW, 47/45 percent, 1/5/100 s) and 82 GHz TE17,6 (1.0/0.4 MW, 35 percent, 1/2 s). Tables 3 and 6 list 138 GHz TE27,10 at 1.0 MW, 43-44 percent, 100 s"
 
 # ---------------------------------------------------------------------------
 [gycom-170-te25-10]
@@ -1243,10 +1246,10 @@ pulse_length_measured_max_s = 1000
 collector_stages = 1
 
 [gycom-170-te25-10.cite]
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 
 [gycom-170-te25-10.notes]
-pulse_length_measured_max_s = "1.2 MW at 53 percent for 100 s; 0.96 MW at 57 percent for 1000 s (Tables 4-5); Table 8 lists 0.96 MW at 58 percent for 1000 s as one frequency of a two-frequency tube"
+pulse_length_measured_max_s = "1.2 MW at 53 percent for 100 s; 0.96 MW at 57 percent for 1000 s (Tables 4 and 6); Table 8 lists 0.96 MW at 58 percent for 1000 s as one frequency of a two-frequency tube"
 
 # ---------------------------------------------------------------------------
 [gycom-170-te28-12]
@@ -1267,10 +1270,10 @@ pulse_length_measured_max_s = 500
 collector_stages = 1
 
 [gycom-170-te28-12.cite]
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 
 [gycom-170-te28-12.notes]
-pulse_length_measured_max_s = "1.75, 1.5 and 1.2 MW for 0.1, 2.3 (Table 4) or 2.5 (Table 5) and 500 s; efficiency given as 53/47 percent (SDC) for the three, so which value goes with which pulse is not clear"
+pulse_length_measured_max_s = "1.75, 1.5 and 1.2 MW for 0.1, 2.3 (Table 4) or 2.5 (Table 6) and 500 s; efficiency given as 53/47 percent (SDC) for the three, so which value goes with which pulse is not clear"
 
 # ---------------------------------------------------------------------------
 [gycom-140-te22-8]
@@ -1291,11 +1294,11 @@ efficiency_total_measured = 0.68
 collector_stages = 1
 
 [gycom-140-te22-8.cite]
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 
 [gycom-140-te22-8.notes]
 power_measured_max_w = "1.7 MW at 42 percent and 1.2 MW at 68 percent with SDC, both 0.1 ms (Table 4)"
-general = "long pulses: 1.14, 0.95 and 0.7 MW at 59/52/49 percent (SDC) for 10, 300 and 3000 s (Table 4) or 10, 300 and 1000 s (Table 5). The tables differ, so pulse_length_measured_max_s is left out. Table 8 also lists 140.1 GHz TE22,8 with 105.1 GHz TE17,6 as a two-frequency tube"
+general = "long pulses: 1.14, 0.95 and 0.7 MW at 59/52/49 percent (SDC) for 10, 300 and 3000 s (Table 4) or 10, 300 and 1000 s (Table 6). The tables differ, so pulse_length_measured_max_s is left out. Table 8 also lists 140.1 GHz TE22,8 with 105.1 GHz TE17,6 as a two-frequency tube"
 
 # ---------------------------------------------------------------------------
 [cpi-140-te28-7]
@@ -1328,7 +1331,7 @@ pulse_length_measured_max_s = 1800
 collector_stages = 1
 
 [cpi-140-te28-7.cite]
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 frequency_hz = "erckmann2007ecrh"
 output_power_w = "erckmann2007ecrh"
 accelerating_voltage_v = "erckmann2007ecrh"
@@ -1344,7 +1347,7 @@ window_diameter_m = "erckmann2007ecrh"
 
 [cpi-140-te28-7.notes]
 status = "polei2026lowfield: the W7-X CPI tube (E5, VGT-8141A S/N 003) is the 140 / 104 GHz dual-frequency type, TE28,7 at 140 GHz; detuned to 101.25 GHz in TE21,5 it gives about 300 kW near the window in 50 ms pulses (70 ms limit from collector outgassing), duty 1:300"
-mode_m = "Thumm 2024 Table 4 says TE28,7, Table 5 TE27,8. Erckmann 2007 Table II gives TE28,7 with a 19.26 mm cavity radius: TE28,7 cuts off at 140.0 GHz there, TE27,8 at 145.9 GHz, so TE28,7 (test_cpi_te28_7_cutoff_matches_design_radius)"
+mode_m = "Thumm 2025 Table 4 says TE28,7, Table 6 TE27,8 (as in the 2023 update). Erckmann 2007 Table II gives TE28,7 with a 19.26 mm cavity radius: TE28,7 cuts off at 140.0 GHz there, TE27,8 at 145.9 GHz, so TE28,7 (test_cpi_te28_7_cutoff_matches_design_radius)"
 current_a = "design table gives less than 45 A; upper bound"
 efficiency_total = "design table gives more than 40 percent (depressed collector, depression below 30 kV); lower bound"
 general = "erckmann2007ecrh: same diode-type, single-stage depressed collector concept as the TED tube; in the 2005 IPP acceptance test it ran 30 min at about 0.9 MW in the directed beam (0.83 MW reaching the load, about 70 kW lost in an imperfectly matched beam optics unit), then developed a collector vacuum leak and went back to CPI for repair"
@@ -1369,7 +1372,7 @@ pulse_length_measured_max_s = 15
 collector_stages = 1
 
 [cpi-170-te31-8.cite]
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 
 [cpi-170-te31-8.notes]
 pulse_length_measured_max_s = "1.0 MW at 35 percent (SDC) for 2 ms; 0.6 MW at 26 percent for 15 s (Table 4)"
@@ -1393,7 +1396,7 @@ efficiency_total_measured = 0.48
 collector_stages = 1
 
 [kit-coax-165.cite]
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 
 [kit-coax-165.notes]
 power_measured_max_w = "2.2 MW at 28 percent with single-beam output; 1.5 MW at 30 percent, and 48 percent with SDC (Table 5). Table 9 lists 165.1 GHz at 1.24 MW, 26.3 percent (41 percent with SDC), 1 ms"
@@ -1418,7 +1421,7 @@ pulse_length_measured_max_s = 1800
 collector_stages = 1
 
 [nifs-154-te28-8.cite]
-"*" = "thummStateoftheArtHighPowerGyroDevices2024"
+"*" = "thumm2025stateoftheart"
 
 [nifs-154-te28-8.notes]
 pulse_length_measured_max_s = "1.25 MW at 37 percent (SDC) for 4 ms; 0.35 MW at 39 percent for 1800 s (Table 4)"
@@ -1539,7 +1542,7 @@ beta_perp_spread_rms = "anderson2004psfc; anderson2002gun"
 output_coupling = "short-pulse axial-output experiment, no internal converter (general note)"
 cavity_profile_table = "Fig. 2 digitised every 1 mm (read-off radius 19.806 mm); the preset scales it to 19.80 mm"
 cavity_uptaper_deg = "the V-2003 cavity (choi2006v2005): linear 1.2 deg uptaper, 1.8 cm straight section, 2.5 deg downtaper, then a non-linear uptaper (CASCADE). Replaced by the lower-loss V-2005 cavity, mit-110-te22-6-v2005"
-general = "Anderson et al., PSFC/JA-04-8 (2004): short-pulse axial-output experiment, diode MIG, no depressed collector, no internal converter. First internal-converter tests (anderson2005phd, ch. 6): only 460 kW in TE22,6, mirrors misaligned. The 2010 internal-converter configuration (tax2010imc): dimpled launcher from a 20.96 mm radius, 164 mm, 0.35 deg, and four smooth mirrors to a side window; Gaussian content 95.3 percent cold, 96.3 percent hot at 98 kV, 43 A, 1.2 MW (the 96 kV / 40 A point being at the edge of stable operation). The later dual-frequency rebuild with a new cavity is mit-dual-110-124 (Tax 2013). Thumm's tables (thummStateoftheArtHighPowerGyroDevices2024, Table 7) list step tuning with a plane window: 107.1 GHz TE21,6 1.1 MW, 113.0 GHz TE23,6 1.1 MW, 124.5 GHz TE24,7 1.0 MW"
+general = "Anderson et al., PSFC/JA-04-8 (2004): short-pulse axial-output experiment, diode MIG, no depressed collector, no internal converter. First internal-converter tests (anderson2005phd, ch. 6): only 460 kW in TE22,6, mirrors misaligned. The 2010 internal-converter configuration (tax2010imc): dimpled launcher from a 20.96 mm radius, 164 mm, 0.35 deg, and four smooth mirrors to a side window; Gaussian content 95.3 percent cold, 96.3 percent hot at 98 kV, 43 A, 1.2 MW (the 96 kV / 40 A point being at the edge of stable operation). The later dual-frequency rebuild with a new cavity is mit-dual-110-124 (Tax 2013). Thumm's tables (thumm2025stateoftheart, Table 7) list step tuning with a plane window: 107.1 GHz TE21,6 1.1 MW, 113.0 GHz TE23,6 1.1 MW, 124.5 GHz TE24,7 1.0 MW"
 frequency_cold_hz = "Fig. 2 and Table 2. Table 2 also lists cold-cavity vs measured frequencies for TE17,7, TE18,7, TE21,6, TE19,7, TE20,7, TE23,6, TE21,7, TE22,7 (a MUGS-1 test)"
 alpha = "Table 1 design value at the cavity; whether before or after depression is not stated. Alpha probe (plus or minus 10 percent; about 20 percent per anderson2005phd): 1.33 at the best point (4.36 T), 1.2 at 4.4 T; the EGUN value is 1.43. genoud2016linspec used 0.7 at 50 kV. Preset convention (R20, 2026-12-24): unstated, so assumed after depression. Read as before depression (about 5.5 kV), alpha 1.4 becomes 1.55 in the cavity and MUGS-3 gives 1.82 MW instead of 1.64 MW (1.65 MW from chain 0.6.2)"
 beta_perp_spread_rms = "perpendicular velocity spread from gun optics, delta v_perp / v_perp = 2.5 percent (anderson2004psfc p. 4; rms not stated, taken as rms; filed as alpha_spread until 2026-12-24); anderson2002gun predicts about 5 percent in total (surface roughness 4.2, machining 0.9, thermal 0.6)"
