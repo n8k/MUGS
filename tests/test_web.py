@@ -80,6 +80,14 @@ def test_index_has_w7x_values(client):
     assert 'name="cavity_radius_mm"' in r.text and 'value="20.48"' in r.text
 
 
+def test_dark_theme_by_default_with_a_toggle(client):
+    page = client.get("/").text
+    assert '<html lang="en" data-theme="dark">' in page
+    assert 'id="theme-toggle"' in page
+    assert ':root[data-theme="dark"]' in page and ':root[data-theme="light"]' in page
+    assert 'localStorage.getItem("mugs-theme")' in page   # a chosen theme is remembered
+
+
 def test_run_rejects_bad_input(client):
     r = client.get("/run?" + urlencode({**W7X, "alpha": 7}))
     assert r.status_code == 422
