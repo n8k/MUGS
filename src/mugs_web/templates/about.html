@@ -33,6 +33,44 @@
   <li><b>mixed</b>: both.</li>
 </ul>
 
+<h3 id="limits">Known limits</h3>
+<p>MUGS is a learning project, not a design tool. What to keep in mind when reading a result:</p>
+<ul>
+  <li><b>One mode, steady state.</b> The live runs ignore mode competition and start-up. The best power over the
+    field is an upper limit that a real tube may not reach. A time-dependent, multimode solver is in progress and
+    runs in batch only.</li>
+  <li><b>The beam is an input.</b> There is no gun model: the pitch factor, its spread and the beam radius come from
+    the source or are assumed. Uneven emission around the cathode is not modelled.</li>
+  <li><b>The magnet is invented</b>, tuned to the cavity and gun fields. The interaction uses a uniform field along
+    the cavity.</li>
+  <li><b>No heating.</b> Long-pulse cavity expansion and its drop in frequency and power are not modelled.</li>
+  <li><b>Coaxial cavities are approximate.</b> The insert is turned into an equivalent hollow cavity, so it cannot
+    convert one mode into another; Q runs 6–17 % high for some modes close to the insert.</li>
+  <li><b>Output losses are the W7-X prototype's</b> for every tube, including axial-output tubes that have no
+    converter. All windows are modelled as diamond.</li>
+  <li><b>The collector</b> is energy bookkeeping only, so the highest safe depression is an upper bound.</li>
+  <li><b>Fundamental harmonic and co-rotating operating modes only.</b></li>
+</ul>
+<p>How far this puts MUGS from published values: <a href="/validation">Validation</a>.</p>
+
+<h3 id="contact">Contact</h3>
+<p>
+  MUGS is written by Nathan Kemppainen. Corrections, missing sources and questions are welcome{% if contact %}:
+  <a href="{{ contact.href }}">{{ contact.text }}</a>, or{% else %} as{% endif %}
+  <a href="{{ repo }}/issues">GitHub issues</a>.
+</p>
+
+<h3 id="cite">How to cite</h3>
+<p>Give the version, since results change between versions. Please also cite the original source of any published
+  tube data; each run page lists them.</p>
+<pre class="cite">@software{mugs,
+  author  = {Kemppainen, Nathan},
+  title   = {{ "{{MUGS}: Mostly Unified Gyrotron Simulator}" }},
+  version = {{ "{" ~ chain_version ~ "}" }},
+  year    = {2026},
+  url     = {https://mugs.n8k.org}
+}</pre>
+
 <h3>Logs</h3>
 <p>
   Each request is logged with its page, your network (the address cut to its /24 or /48, not
@@ -44,6 +82,7 @@
 <ul>
   <li>About gyrotron physics: <a href="{{ repo }}/blob/main/docs/MODEL.md">MODEL.md</a></li>
   <li>About the MUGS software model: <a href="{{ repo }}/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a></li>
+  <li>Citation file: <a href="{{ repo }}/blob/main/CITATION.cff">CITATION.cff</a></li>
   <li>License: <a href="{{ repo }}/blob/main/LICENSE">MIT</a></li>
 </ul>
 {% endblock %}

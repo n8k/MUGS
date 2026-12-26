@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}MUGS{% endblock %} · mugs-web</title>
-<script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script nonce="{{ csp_nonce(request) }}">
   // Theme: dark by default, light if chosen before (kept in this browser only).
   try { var t = localStorage.getItem("mugs-theme");
         if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
@@ -72,12 +73,14 @@
   ol.refs li { margin:.2rem 0; }
   ol.refs li::marker { content:"[" counter(list-item) "]  "; }
   a.ref { text-decoration:none; }
+  .scroll { overflow-x:auto; }
+  pre.cite { overflow-x:auto; padding:.6rem .8rem; border:1px solid var(--line); border-radius:6px; background:var(--surface); }
 </style>
 </head>
 <body>
 <header>
   <h1><a href="/">MUGS</a> <span class="muted" style="font-weight:400">Mostly Unified Gyrotron Simulator</span></h1>
-  <nav><a href="/">Run</a> · <a href="/results">Results</a> · <a href="/about">About</a></nav>
+  <nav><a href="/">Run</a> · <a href="/results">Results</a> · <a href="/validation">Validation</a> · <a href="/about">About</a></nav>
   <span class="tier">{{ tier }}</span>
   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch colour theme"></button>
 </header>
@@ -87,7 +90,7 @@
   <a href="{{ repo }}">source</a> ·
   A learning project: reduced models, checked against published values. Not a design tool.
 </footer>
-<script>
+<script nonce="{{ csp_nonce(request) }}">
   (function () {
     var root = document.documentElement, b = document.getElementById("theme-toggle");
     function label() { b.textContent = root.dataset.theme === "dark" ? "☀ Light" : "☾ Dark"; }

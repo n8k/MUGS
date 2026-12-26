@@ -1,0 +1,238 @@
+"""The numbers of mugs-web's /validation page: MUGS against published values.
+
+    python -m mugs validate --write [--jobs N]
+
+computes every row with the current chain and writes ``validation.json`` next to
+this module; mugs-web shows that file, with the chain version it was computed
+with, and says so when the running chain is another version. Run it again when
+the chain's results change (a few minutes).
+
+Published numbers are not repeated here: they come from the catalogue
+(``data/gyrotrons.toml``) and ``reference.py``. This module only says which of
+them are compared, with which MUGS output, and what the comparison is worth:
+
+* INDEPENDENT  every input that matters is published, and none was chosen by
+               looking at this result;
+* GEOMETRY     part of the cavity shape is MUGS's reading of the source;
+* INFERRED     part of the beam or operating point is not published and is
+               assumed, scaled from another point, or read from another paper;
+* NOT_COMPARED the published number belongs to other conditions (a target, or
+               another voltage or current): shown, no difference given.
+
+Powers are compared at the same place in the tube: "cavity exit" (diffracted
+power, before the converter) or "window" (after converter and window).
+"""
+
+from __future__ import annotations
+
+import json
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+import multiprocessing as mp
+
+PATH = Path(__file__).resolve().parent / "validation.json"
+
+INDEPENDENT = "independent check"
+GEOMETRY = "depends on modelled geometry"
+INFERRED = "inputs partly inferred"
+NOT_COMPARED = "not comparable"
+
+STAGES = ("cavity", "interaction", "selfconsistent", "output")
+
+# Cold cavity: tube -> (kind of the frequency row, kind of the Q row, note)
+COLD = {
+    "th1507": (None, GEOMETRY, "the corner rounding is one reading of the paper; Q moves by "
+                               "more than 10 percent with another"),
+    "eu170-1995": (None, GEOMETRY, "the paper's 4 mm smoothing convention is unclear: sharp "
+                                   "corners give 1345 (+10 percent)"),
+    "kit-demo-236": (None, INDEPENDENT, "every dimension published"),
+    "mit-110-te22-6": (GEOMETRY, GEOMETRY, "wall digitised from a figure; its radius was set "
+                                           "from the published frequencies"),
+    "mit-110-te22-6-v2005": (GEOMETRY, GEOMETRY, "wall digitised from a figure; its radius was "
+                                                 "set from the published frequencies"),
+    "fzk-coax-170": (GEOMETRY, GEOMETRY, "the axial position of the insert's quoted radius was "
+                                         "chosen to match this source's frequencies and Q"),
+}
+
+# Power of each preset at its own field: tube -> (catalogue key, place, what the number is,
+# kind, note)
+POWER = {
+    "th1507": ("output_power_w", "window", "rating", INFERRED,
+               "the field of the rated point is not published; see the measured points above"),
+    "eu170-1995": ("power_cavity_exit_w", "cavity exit", "design calculation", GEOMETRY,
+                   "cold Q is 20 percent low (smoothing convention unclear)"),
+    "kit-demo-236": ("output_power_w", "cavity exit", "design calculation with spreads", INFERRED,
+                     "velocity spread as published; the beam's radial width is not modelled"),
+    "kit-demo-238": ("output_power_w", "cavity exit", "multimode simulation", INFERRED,
+                     "unexplained; MUGS runs one mode, and models the uptaper as linear"),
+    "fzk-coax-140": ("power_cavity_exit_w", "cavity exit", "multimode simulation", INFERRED,
+                     "the preset applies a 1.6 kV space-charge depression that the source's "
+                     "comparison did not use; see the re-run below"),
+    "fzk-coax-170": ("output_power_w", "window", "target", NOT_COMPARED,
+                     "a project target. No steady state at the preset's field and voltage"),
+    "ted-coax-170-2mw": ("output_power_w", "window", "design value", INFERRED,
+                         "very sensitive to the space-charge depression, which is not published"),
+    "mit-110-te22-6": ("output_power_w", "window", "design value", NOT_COMPARED,
+                       "no steady state at the design field of 4.3 T; the best measured point "
+                       "is at 4.36 T and MUGS's branch starts near 4.40 T (open question)"),
+    "mit-110-te22-6-v2005": ("output_power_w", "window", "design value", NOT_COMPARED,
+                             "no steady state at the design field of 4.3 T, as for the V-2003 "
+                             "cavity"),
+}
+
+MEASURED_NOTE = {
+    "fzk-coax-140": "the source's own simulation is also far above it (1.67 MW)",
+    "fzk-coax-170": "reached with a stronger beam than the preset's (2.2 MW at 30 percent is "
+                    "about 7.3 MW of beam power, against 6.0 MW)",
+}
+
+
+def _rerun_cases():
+    """Runs at a source's own conditions where they differ from the preset's."""
+    from .catalogue import preset
+
+    no_converter = dict(converter_loss=0.0, converter_stray=0.0)
+    return [
+        dict(tube="fzk-coax-140", label="FZK 140 GHz coaxial, no space-charge depression",
+             params=replace(preset("fzk-coax-140").params, depression_v=0.0),
+             key="power_cavity_exit_w", place="cavity exit", at="field",
+             note="against the source's multimode simulation at 5.62 T"),
+        dict(tube="mit-110-te22-6-v2005",
+             label="MIT V-2005 at the measured 97 kV, 41 A, α 1.35, no converter",
+             params=replace(preset("mit-110-te22-6-v2005").params, voltage_v=97e3, current_a=41.0,
+                            alpha=1.35, **no_converter),
+             key="power_measured_max_w", place="window", at="best",
+             note="MUGS at its best field, 4.41 T; measured near 4.37 T. α is a probe reading, "
+                  "10-15 percent uncertain; axial output, so no converter"),
+    ]
+
+
+def _run(p):
+    from .chain import run_chain
+
+    r = run_chain(p, STAGES)
+    if r.errors:
+        raise RuntimeError(f"{p.name}: {r.errors}")
+    return r.scalars
+
+
+def _power(s, place, at="field"):
+    """MUGS's power [W] at the field entered or at the branch maximum; None: no state."""
+    out = s.get("out_power_w" if at == "field" else "out_best_power_w")
+    if not out:
+        return None
+    if place == "window":
+        return out
+    if at == "field":
+        return s["out_qo_in_w"]
+    # converter and window take the same fraction at both fields (to about 1e-3)
+    return out * s["out_qo_in_w"] / s["out_power_w"] if s.get("out_power_w") else None
+
+
+def _row(point, quantity, mugs, published, unit, kind, cite, note=""):
+    dev = None
+    if mugs is not None and published and kind != NOT_COMPARED:
+        dev = float(f"{mugs / published - 1:.4g}")
+    return dict(point=point, quantity=quantity, unit=unit, kind=kind, note=note, cite=list(cite),
+                mugs=None if mugs is None else float(f"{mugs:.6g}"),
+                published=float(f"{published:.6g}"), deviation=dev)
+
+
+def compute(jobs=1) -> dict:
+    """Every table of the page, computed with the current chain."""
+    from . import bibliography, validate
+    from .catalogue import complete_presets, entries, preset
+    from .chain import __version__
+
+    tubes = complete_presets()
+    missing = set(tubes) ^ set(POWER)
+    if missing:
+        raise RuntimeError(f"validation.POWER does not match the presets: {sorted(missing)}")
+    reruns = _rerun_cases()
+    params = [preset(t).params for t in tubes] + [c["params"] for c in reruns]
+    if jobs > 1:
+        with ProcessPoolExecutor(jobs, mp_context=mp.get_context("spawn")) as pool:
+            out = list(pool.map(_run, params))
+    else:
+        out = [_run(p) for p in params]
+    scalars = dict(zip(tubes, out))
+
+    def cite(tube, key):
+        c = entries()[tube]["cite"]
+        return bibliography.split_keys(c.get(key, c.get("*", "")))
+
+    kal, wcite = ["kalaria2017phd"], ["dammertz_w7x_kit"]
+    codes = [_row(r.point.replace("Kalaria table-2.8", "KIT 236 GHz design, Table 2.8")
+                  .replace("Kalaria fig-2.6", "KIT 236 GHz design, Fig. 2.6"),
+                  "power at the cavity exit" if r.quantity == "output power" else
+                  "interaction efficiency", r.mugs, r.reference, r.unit, INDEPENDENT, kal,
+                  "read from the end of a 99-mode start-up run" if "2.6" in r.point else "")
+             for r in validate.benchmark_kalaria()]
+    codes += [_row(r.point, "power at the cavity exit", r.mugs, r.reference, r.unit, GEOMETRY, kal,
+                   "same beam and field; the codes used the real cavity, MUGS its reconstruction")
+              for r in validate.benchmark_w7x_codes()]
+
+    w7x = []
+    fixed = validate.validate_w7x(jobs=jobs)
+    for r in validate.validate_w7x(jobs=jobs, alpha_model="diode") + fixed:
+        kit = r.point.startswith("KIT")
+        name = {"maquette-record": "Maquette, 84 kV, 40 A", "prototype-970kw":
+                "Prototype, 80.1 kV, 41 A"}.get(r.point.split(" (")[0], r.point)
+        note = ("80 keV in the cavity, read from another KIT calculation" if kit else
+                "α scaled from the design point with the gun voltage" if "diode" in r.point else
+                "α 1.3 for every point")
+        w7x.append(_row(name, r.quantity, r.mugs, r.reference, r.unit, INFERRED, wcite, note))
+
+    cold = []
+    for t, (kf, kq, note) in COLD.items():
+        spec, label = entries()[t]["specs"], preset(t).label
+        if kf and "frequency_cold_hz" in spec:
+            cold.append(_row(label, "frequency", scalars[t]["cavity_frequency_hz"] / 1e9,
+                             spec["frequency_cold_hz"] / 1e9, "GHz", kf,
+                             cite(t, "frequency_cold_hz"), note))
+        cold.append(_row(label, "diffractive Q", scalars[t]["cavity_q_diffractive"],
+                         spec["q_diffractive"], "", kq, cite(t, "q_diffractive"), note))
+
+    power = []
+    for t in tubes:
+        key, place, origin, kind, note = POWER[t]
+        spec, s, p = entries()[t]["specs"], scalars[t], preset(t).params
+        row = _row(preset(t).label, f"{origin}, {place}", (_power(s, place) or 0) / 1e6 or None,
+                   spec[key] / 1e6, "MW", kind, cite(t, key), note)
+        best = _power(s, place, "best")
+        row.update(tube=t, b_t=p.b_cavity_t, best=None if best is None else round(best / 1e6, 4),
+                   best_b_t=round(s["out_best_b_t"], 4),
+                   measured=spec.get("power_measured_max_w", 0) / 1e6 or None,
+                   measured_note=MEASURED_NOTE.get(t, ""))
+        power.append(row)
+
+    rerun = []
+    for c, s in zip(reruns, out[len(tubes):]):
+        rerun.append(_row(c["label"], f"power, {c['place']}",
+                          _power(s, c["place"], c["at"]) / 1e6,
+                          entries()[c["tube"]]["specs"][c["key"]] / 1e6, "MW", INFERRED,
+                          cite(c["tube"], c["key"]), c["note"]))
+
+    return dict(chain_version=__version__,
+                computed=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+                codes=codes, w7x=w7x, cold=cold, power=power, rerun=rerun)
+
+
+def write(path=PATH, jobs=1) -> Path:
+    path = Path(path)
+    path.write_text(json.dumps(compute(jobs), indent=1, ensure_ascii=False) + "\n",
+                    encoding="utf-8")
+    return path
+
+
+def load(path=PATH) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def misses(data, limit=0.05) -> list[dict]:
+    """The compared rows further than ``limit`` from the published value, worst first."""
+    rows = [r for k in ("codes", "w7x", "cold", "power", "rerun") for r in data[k]
+            if r["deviation"] is not None and abs(r["deviation"]) > limit]
+    return sorted(rows, key=lambda r: -abs(r["deviation"]))

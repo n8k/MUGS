@@ -8,12 +8,12 @@
   {%- elif tube %}<b>Custom parameters</b> from {{ preset.label }}.
   {%- else %}<b>Custom parameters</b>.{% endif %}
   Run <code>{{ out.digest }}</code> in {{ "%.1f"|format(out.seconds) }} s{% if out.cached %} (cached){% endif %}.
-  <a href="{{ api_url }}">JSON</a>
+  <a href="{{ api_url }}" rel="nofollow">JSON</a>
 </p>
 {% if other %}
 <p class="note">
   {% if other.back %}
-  <a href="{{ other.url }}">Back to the preset's reading</a> (α as the cavity value after depression).
+  <a href="{{ other.url }}" rel="nofollow">Back to the preset's reading</a> (α as the cavity value after depression).
   {% else %}
   The source does not say whether α = {{ preset.params.alpha }} is the cavity value after the space-charge
   depression; this run assumes it is (R20). Read as the value before it, α would be
@@ -21,7 +21,7 @@
   <b>{{ "%.2f"|format(other.power_w / 1e6) }} MW</b> output at the branch maximum
   ({{ "%.2f"|format(other.power_rf_w / 1e6) }} MW generated, η<sub>el</sub> {{ "%.3f"|format(other.eta_el) }};
   <a href="{{ other.record }}">record</a>){% endif %}.
-  <a href="{{ other.url }}">Run that reading</a>.
+  <a href="{{ other.url }}" rel="nofollow">Run that reading</a>.
   {% endif %}
 </p>
 {% endif %}

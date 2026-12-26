@@ -158,8 +158,16 @@ chain (MODEL.md §1.5):
     parameters, not `POST`: a run is a read-only computation, its URL can be
     shared, and no form-body parser is needed)
   - `GET /results`, `GET /results/{id}` precomputed records (M5)
-  - `GET /about` what MUGS is, how the tube list is chosen, and links to
-    MODEL.md, ARCHITECTURE.md and LICENSE on GitHub
+  - `GET /about` what MUGS is, how the tube list is chosen, known limits, contact
+    (`MUGS_CONTACT`, an e-mail address or URL, plus GitHub issues), how to cite, and
+    links to MODEL.md, ARCHITECTURE.md, CITATION.cff and LICENSE on GitHub
+  - `GET /validation` MUGS against published values, each row labelled by what it is
+    worth and the misses listed first. The numbers are `src/mugs/validation.json`,
+    computed by `python -m mugs validate --write` (`mugs.validation`) and packaged
+    with the library; the page says so when the running chain is a newer version
+  - `GET /robots.txt` (production: everything but runs; other tiers: nothing),
+    `/favicon.svg`, `/favicon.ico`
+  - The pages answer `HEAD` too; `/run` and `/api/run` do not (it would cost a run)
   - `GET /healthz` health (returns version, stage list and whether a run is busy)
   - `GET /api/run?…` JSON result of a light run (read-only)
 - Run control: one live run at a time (semaphore), per-run timeout (90 s on
@@ -335,6 +343,10 @@ prototype's collector depression that `w7x_params` already used).
 - Inputs: only numeric parameters and preset names, validated by pydantic with
   physical bounds (e.g. 0 < B ≤ 15 T, 1 kV ≤ V ≤ 200 kV, 0 < α < 3, small mode
   indices). No file paths, code or formulas accepted from users.
+- Response headers (`mugs_web/security.py`), on every response: a content security
+  policy (scripts only with the request's nonce, nothing loaded from elsewhere, no
+  framing), `nosniff`, a referrer policy and a permissions policy.
+  Strict-Transport-Security is left to Cloudflare.
 - Abuse: worst case is CPU exhaustion; mitigated by the single-run semaphore
   (one run at a time, a busy page after the queue wait), the timeout, the cache
   and, in production, Cloudflare's per-client rate limit on run requests. A
