@@ -27,13 +27,23 @@ linear theory (their Eq. 2.19, Gaussian profile); Fig. 4-5 from MAGY
 MUGS-2 here: the digitised Anderson cavity (R 19.80 mm), the same inputs,
 `interaction.start_current_amps`, B from 4.40 to 4.80 T.
 
-- **MUGS agrees with MAGY on the field scale**: TE22,6 within 0.01–0.02 T
+- **Corrected 2026-12-26: the comparison below has to be redone.** These MUGS-2
+  start currents keep the cold field shape, which is unreliable in an open
+  cavity (research/NOTES_LINEAR_START.md). Self-consistently (`linear.py`,
+  same inputs) the minimum nearest MAGY's is, for TE22,6, 4.553 T and 8.2 A
+  without depression and 4.518 T and 8.0 A with 5.0 kV (MAGY about 4.52 T,
+  6 A), and for TE23,6 4.683 T and 6.4 A or 4.648 T and 6.2 A (MAGY about
+  4.62 T, 6 A). Each curve has several minima, and TE21,6's was not scanned
+  far enough to match one, so agreement on the field scale is not
+  established.
+- **As first read (2026-12-23), MUGS agrees with MAGY on the field scale**: TE22,6 within 0.01–0.02 T
   (0.3 percent) and the minimum start current within 0.3 A; TE23,6 within
   0.03 T. The authors' own single-mode theory sits about 0.1 T (2 percent)
   above MAGY.
 - Which depression MAGY used is not stated; MUGS brackets MAGY with and
   without it.
-- **Consequence for the 0.9 percent offset** (TODO): the linear (start-up)
+- **Consequence for the 0.9 percent offset** (TODO; rests on the fixed-field
+  match, so open again): the linear (start-up)
   physics puts MUGS and MAGY at the same field. The offset seen in the power
   curve is therefore at the **lower end of the high-efficiency branch**: MAGY
   (time-dependent) carries the oscillation down to about 4.37 T, MUGS-3's

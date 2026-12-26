@@ -47,13 +47,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         research/NOTES_MUGS4.md P2). Settles on MUGS-3 from noise at soft
         points (W7-X 5.60 T, MIT 4.48 T, both electron models): power within
         0.6 percent, frequency 2e-6. MIT downward sweep (slow electrons): stops
-        at about 4.3998 T (quasi-static), 1.5 mT below MUGS-3's fold; the whole
+        at about 4.4004 T (quasi-static), 1 mT below MUGS-3's fold; the whole
         branch is stable; MAGY's 4.37 T not approached. Records: timedep/*.toml.
   - [x] P2: the MIT sweep with relativistic electrons (EliteDesk, 2026-12-25,
         timedep/manual/): follows the relativistic branch (1.7385 MW at
-        4.3968 T) and stops at 4.3904 T, about 4.392 T quasi-static, 2.6 mT
-        below MUGS-3's relativistic fold; 22 mT of MAGY's 33 mT offset left
-        after P1 and P2 (research/NOTES_MUGS4.md).
+        4.3968 T) and stops at 4.3904 T, about 4.393 T quasi-static, 2 mT
+        below MUGS-3's relativistic fold (numerical: the steady states are the
+        same). Time dependence explains none of MAGY's 33 mT offset; about
+        25 mT is left after P1 (research/NOTES_MUGS4.md, corrected 2026-12-26).
   - [ ] Whether the MIT 0.3–0.6 percent settling offset is the spread
         classes' phase discretisation (P2).
   - [x] Voltage ramps (2026-12-25, `timedep.DiodeGun`): p_perp ∝ V, depression
@@ -144,6 +145,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         power wobbles by up to 1 percent between neighbouring alphas up to
         1.55 and up to 3 percent above 1.6, from resolving the fold edge.
         None affects a current preset's operating point.
+        2026-12-26: the chain's branch end can stop early by about 10 mT, and a
+        small change of alpha moves it (research/NOTES_MUGS4.md, "Review").
+        `tools/fine_fold.py` follows the branch in fine steps with retries;
+        build that into the chain's lower-end search.
   - [x] **B(z) on the MIT branch end** (2026-12-25, `research/NOTES_BZ.md`):
         checked with both electron models (Tax's MIT magnet shape; W7-X with
         the invented magnet's shape). With the peak on the straight section
@@ -336,17 +341,21 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       preset (TH1507U gun: 2 percent rms, Avramidis) — preset unchanged so far.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
-      2026-12-23 (research/NOTES_ANDERSON_2005.md): MUGS-2 start currents match
-      MAGY's field scale within 0.3 percent, so the offset is at the lower end of
-      the high-efficiency branch (MAGY reaches 4.37 T, MUGS-3's branch ends at
-      4.40 T). Fixed-field solves below it find no efficient state: the steady
+      2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
+      4.37 T, MUGS-3's branch ends at 4.40 T), because MUGS-2 start currents
+      matched MAGY's field scale within 0.3 percent. That match used fixed-field
+      start currents and has to be redone with `linear.py` for all three modes
+      (research/NOTES_ANDERSON_2005.md). Fixed-field solves below it find no efficient state: the steady
       branch really folds at 4.401 T. Suspect: the weakly relativistic
       slow-variable equations at high efficiency; a first full-orbit check moves
       the edge only about 0.15 percent (research/NOTES_MUGS4.md). Tested in M8
-      (2026-12-25): relativistic electrons 4.395 T (P1), time dependence about
-      4.392 T (P2), B(z) 2 mT the other way (research/NOTES_BZ.md): 22 of the
+      (2026-12-25): relativistic electrons 4.395 T (P1), time dependence nothing
+      (P2), B(z) 2 mT the other way (research/NOTES_BZ.md): about 25 of the
       33 mT left. Remaining suspects: MAGY's inputs (requested: Choi et al.
-      2004, Outreach) or the experiment's field calibration.
+      2004, Outreach) or the experiment's field calibration. Against the
+      measured edges, TE22,6's fold is 16–32 mT high and TE23,6's 69–88 mT,
+      depending on alpha's convention and the electron model
+      (`tools/fine_fold.py`): no common shift explains both.
       For scale: KIT allows 0.1 percent for magnet coil-current uncertainty
       in its pre-prototype match (avramidis2021multifaceted), far below the
       0.9 percent here. But MIT's cavity field is measured only to about
@@ -463,7 +472,7 @@ bibliography), then update the item here.
       - `avramidis2021multifaceted`: received and read 2026-12-25
         (research/NOTES_AVRAMIDIS_2021.md); no cavity profile in it.
       - `choi2004magy` (Choi et al., IVEC 2004): MAGY inputs for the MIT tube
-        (the 22 mT offset; the "5 percent" spread).
+        (the 25 mT offset; the "5 percent" spread).
       - `dammertz2002tps` and `w7x_longpulse_osti` (G. Gantenbein): W7-X
         measured points and cavity; 25 vs 26.3 kV; uptaper (issue #1).
       - `rzesnicki2010record` (Rzesnicki et al., IEEE TPS 2010): 2.2 MW
