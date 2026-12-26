@@ -647,3 +647,41 @@ lever: the cavity profile. It is digitised from Anderson's Fig. 2 (MUGS's Q
 924 against 935 measured and Choi's 934; Choi's Table 1 gives V-2003 a
 1.79 cm length and a 1.2° nonlinear uptaper). The tapers' several radial
 modes in MAGY is the other candidate. Not yet tested.
+
+### The fold against the cavity profile (2026-12-26)
+
+Variants of the digitised V-2003 wall (`ANDERSON_2004_FIG2`: 16 mm straight
+section, downtaper from z 10 mm, uptaper from z 38 mm), each rescaled in
+radius so that TE22,6 stays at 110.0816 GHz. MUGS-3 folds at the best points'
+beams: TE22,6 at α 1.45, TE23,6 at α 1.08.
+
+| Wall | Q (TE22,6) | TE22,6 fold | TE23,6 fold |
+|---|---|---|---|
+| digitised (preset) | 924 | 4.4005 T | 4.5661 T |
+| straight section +1 mm | 1030 | 4.3936 T | 4.5589 T |
+| straight section +2 mm | 1145 | 4.3968 T | 4.5526 T |
+| uptaper rise ×1.5 | 1008 | 4.3950 T | 4.5615 T |
+| uptaper rise ×0.6 | 785 | no branch found | 4.5724 T |
+| downtaper drop ×0.7 | 997 | 4.3957 T | 4.5616 T |
+| downtaper drop ×1.4 | 866 | 4.3986 T | 4.5721 T |
+| V-2005 wall (`CHOI_2006_FIG2`) | 833 | 4.3993 T | 4.5706 T |
+| measured edge (V-2003; V-2005 the same, choi2005iter120 Fig. 3) | 935 | 4.364 T | 4.478 T |
+
+**The profile is not the lever.** Over Q 785–1145, with straight sections,
+uptapers and downtapers well outside the digitising error, TE22,6's fold
+stays within 4.393–4.401 T and TE23,6's within 4.553–4.572 T: at most 8 mT
+and 20 mT of the 37 and 88 mT. The V-2005 wall gives the same fold as V-2003,
+and the measurements put both at 4.36 T. With MUGS's model the fold sits at
+Δ about 0.53, whatever the wall; the tube runs to about 0.61. So the
+difference is in the physics, not the inputs MUGS has.
+
+Two candidates remain, both beyond MUGS's present model:
+- the field in the tapers carried as several coupled radial modes (MAGY),
+  not one;
+- something that acts as an extra fractional shift between B and the
+  cyclotron resonance. A pure energy offset would need about 5 kV less
+  cavity energy for TE22,6, but it would shift TE23,6 by the same fraction
+  (38 mT), not 88. So it cannot be the whole story.
+
+MAGY's inputs (Anderson's thesis, `anderson2005phd`) would settle whether
+MAGY sees the same fold at the same beam.
