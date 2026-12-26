@@ -250,13 +250,15 @@ def test_published_rows_compare_like_with_like():
         return {r["quantity"]: r for r in got}
 
     s = {"sc_eta_el": 0.33, "sc_best_eta_el": 0.40, "out_power_w": 1.9e6, "out_best_power_w": 2.2e6,
-         "out_best_b_t": 9.53, "sc_frequency_hz": 237.5e9}
+         "out_best_b_t": 9.53, "sc_frequency_hz": 237.5e9, "sc_power_diffracted_w": 1.9e6}
     # a calculation: MUGS at the published field, not at its best one
-    r = rows("kit-demo-238", s)["Output power"]
+    # (an interaction code's power is taken before the converter)
+    r = rows("kit-demo-238", {**s, "out_power_w": 1.8e6})["Power leaving the cavity"]
     assert (r["kind"], r["variance"], r["mugs"]) == ("calculated", "0.00 %", "1.900 MW")
-    assert "W7-X's converter loss" in r["note"]
+    assert "converter loss" not in r["note"]
+    assert "W7-X's converter loss" in rows("eu170-1995", s)["Output power"]["note"]
     # ... and no difference from a run at another field
-    r = rows("kit-demo-238", s, b_cavity_t=9.5)["Output power"]
+    r = rows("kit-demo-238", s, b_cavity_t=9.5)["Power leaving the cavity"]
     assert r["variance"] == "—" and "published at 9.58 T" in r["note"]
     # a measurement: MUGS at its best field, with the other reading of alpha
     s = {"out_best_power_w": 1.54e6, "out_best_b_t": 4.405, "out_power_w": 1.5e6}
@@ -333,7 +335,7 @@ def test_validation_page(client):
     # every citation on the page is in the bibliography
     from mugs.bibliography import entries
 
-    keys = {k for g in ("codes", "w7x", "cold", "power", "rerun") for x in data[g]
+    keys = {k for g in validation.GROUPS for x in data[g]
             for k in x["cite"]}
     assert keys and keys <= set(entries())
 
@@ -342,7 +344,7 @@ def test_validation_rows():
     from mugs import validation
 
     data = validation.load()
-    for g in ("codes", "w7x", "cold", "power", "rerun"):
+    for g in validation.GROUPS:
         for r in data[g]:
             compared = r["mugs"] is not None and r["kind"] != validation.NOT_COMPARED
             assert (r["deviation"] is not None) == compared, r["point"]

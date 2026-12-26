@@ -135,11 +135,13 @@ class Reference:
     at: str | None = None     # COLD cavity, POINT (the published field) or BEST (branch
                               # maximum: the field an operator tunes to); None for a target
     lower_bound: bool = False # published as "above" this value
+    cavity: bool = False      # an output power taken at the cavity exit, before any converter
 
 
 def references(tube_id) -> dict:
     """The ``Reference`` of each published result listed in ``[<tube>.compare]``."""
-    return {k: Reference(k, r["kind"], r.get("at"), r.get("bound") == "lower")
+    return {k: Reference(k, r["kind"], r.get("at"), r.get("bound") == "lower",
+                         r.get("place") == "cavity")
             for k, r in entries()[tube_id].get("compare", {}).items()}
 
 

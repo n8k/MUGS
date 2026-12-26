@@ -152,6 +152,8 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
         if key not in spec or key not in refs:
             continue
         ref, extra = refs[key], []
+        if ref.cavity:      # an interaction code's power: compared before the converter
+            label, where = "Power leaving the cavity", {"point": "sc_power_diffracted_w"}
         target = ref.kind == catalogue.TARGET
         at = ref.at or ("best" if "best" in where else "point")
         m, alt = _scalar(scalars, where[at]), _scalar(other, where[at])
@@ -173,7 +175,7 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
             diff, alt_diff = variance(m, spec[key]), variance(alt, spec[key])
             if at == "point" and m is None:
                 extra.append("no steady state in MUGS at this field")
-        if borrowed_loss and key in AFTER_CONVERTER and not target:
+        if borrowed_loss and key in AFTER_CONVERTER and not target and not ref.cavity:
             extra.append("MUGS's output uses W7-X's converter loss, not this tube's")
         keys = bibliography.split_keys(cite.get(key, cite.get("*", "")))
         used += [k for k in keys if k not in used]

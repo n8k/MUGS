@@ -390,20 +390,18 @@
    "point": "W7-X 140 GHz / 1 MW (TH1507)",
    "quantity": "rating, window",
    "unit": "MW",
-   "kind": "inputs partly inferred",
-   "note": "the field of the rated point is not published; see the measured points above",
+   "kind": "not comparable",
+   "note": "a nominal rating; see the measured points above",
    "cite": [
     "dammertz_w7x_kit"
    ],
    "mugs": 0.904795,
    "published": 1.0,
-   "deviation": -0.09521,
+   "deviation": null,
    "tube": "th1507",
    "b_t": 5.56,
    "best": 1.0055,
-   "best_b_t": 5.5369,
-   "measured": 1.0,
-   "measured_note": ""
+   "best_b_t": 5.5369
   },
   {
    "point": "EU 170 GHz 1 MW design, 1995 (TE28,8)",
@@ -420,9 +418,7 @@
    "tube": "eu170-1995",
    "b_t": 6.67,
    "best": 1.103,
-   "best_b_t": 6.67,
-   "measured": null,
-   "measured_note": ""
+   "best_b_t": 6.67
   },
   {
    "point": "FZK 140 GHz coaxial experiment (TE28,16)",
@@ -439,9 +435,7 @@
    "tube": "fzk-coax-140",
    "b_t": 5.62,
    "best": 1.7199,
-   "best_b_t": 5.5899,
-   "measured": 1.17,
-   "measured_note": "the source's own simulation is also far above it (1.67 MW)"
+   "best_b_t": 5.5899
   },
   {
    "point": "KIT 238 GHz coaxial DEMO design (TE49,29)",
@@ -458,16 +452,14 @@
    "tube": "kit-demo-238",
    "b_t": 9.58,
    "best": 2.2025,
-   "best_b_t": 9.5309,
-   "measured": null,
-   "measured_note": ""
+   "best_b_t": 9.5309
   },
   {
    "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
    "quantity": "target, window",
    "unit": "MW",
    "kind": "not comparable",
-   "note": "a project target. No steady state at the preset's field and voltage",
+   "note": "a project target. No steady state at the published field and voltage",
    "cite": [
     "rzesnicki2007fzka7299"
    ],
@@ -477,32 +469,28 @@
    "tube": "fzk-coax-170",
    "b_t": 6.67,
    "best": 2.4794,
-   "best_b_t": 6.6942,
-   "measured": 2.2,
-   "measured_note": "reached with a stronger beam than the preset's (2.2 MW at 30 percent is about 7.3 MW of beam power, against 6.0 MW)"
+   "best_b_t": 6.6942
   },
   {
    "point": "EU 2 MW 170 GHz coaxial industrial prototype (TE34,19)",
-   "quantity": "design value, window",
+   "quantity": "target, window",
    "unit": "MW",
-   "kind": "inputs partly inferred",
-   "note": "very sensitive to the space-charge depression, which is not published",
+   "kind": "not comparable",
+   "note": "a specification. MUGS's value is very sensitive to the space-charge depression, which is not published: 2.29 MW with none",
    "cite": [
     "piosczyk2006fec"
    ],
    "mugs": 1.76011,
    "published": 2.0,
-   "deviation": -0.1199,
+   "deviation": null,
    "tube": "ted-coax-170-2mw",
    "b_t": 6.87,
    "best": 2.6845,
-   "best_b_t": 6.7971,
-   "measured": null,
-   "measured_note": ""
+   "best_b_t": 6.7971
   },
   {
    "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
-   "quantity": "design value, window",
+   "quantity": "target, window",
    "unit": "MW",
    "kind": "not comparable",
    "note": "no steady state at the design field of 4.3 T; the best measured point is at 4.36 T and MUGS's branch starts near 4.40 T (open question)",
@@ -514,14 +502,12 @@
    "deviation": null,
    "tube": "mit-110-te22-6",
    "b_t": 4.3,
-   "best": 1.553,
-   "best_b_t": 4.4046,
-   "measured": 1.4,
-   "measured_note": ""
+   "best": 1.6143,
+   "best_b_t": 4.4046
   },
   {
    "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
-   "quantity": "design value, window",
+   "quantity": "target, window",
    "unit": "MW",
    "kind": "not comparable",
    "note": "no steady state at the design field of 4.3 T, as for the V-2003 cavity",
@@ -533,10 +519,8 @@
    "deviation": null,
    "tube": "mit-110-te22-6-v2005",
    "b_t": 4.3,
-   "best": 1.5894,
-   "best_b_t": 4.4039,
-   "measured": 1.67,
-   "measured_note": ""
+   "best": 1.6522,
+   "best_b_t": 4.4039
   },
   {
    "point": "KIT 236 GHz hollow-cavity DEMO design (TE43,15)",
@@ -554,9 +538,75 @@
    "tube": "kit-demo-236",
    "b_t": 9.165,
    "best": 0.9585,
-   "best_b_t": 9.1478,
-   "measured": null,
-   "measured_note": ""
+   "best_b_t": 9.1478
+  }
+ ],
+ "measured": [
+  {
+   "point": "W7-X 140 GHz / 1 MW (TH1507)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "the W7-X points above give the voltage and current of each measurement",
+   "cite": [
+    "thumm2025stateoftheart"
+   ],
+   "mugs": 1.0055,
+   "published": 1.0,
+   "deviation": 0.005503
+  },
+  {
+   "point": "FZK 140 GHz coaxial experiment (TE28,16)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "the source's own simulation is also far above it (1.67 MW)",
+   "cite": [
+    "kern1996coaxial"
+   ],
+   "mugs": 1.71931,
+   "published": 1.17,
+   "deviation": 0.4695
+  },
+  {
+   "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "reached with a stronger beam than the preset's (2.2 MW at 30 percent is about 7.3 MW of beam power, against 6.0 MW)",
+   "cite": [
+    "thumm2025stateoftheart",
+    "rzesnicki2010record"
+   ],
+   "mugs": 2.47942,
+   "published": 2.2,
+   "deviation": 0.127
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.4 is the design value; the probe read about 1.33 at the best point. Mode competition cost this cavity its most efficient region",
+   "cite": [
+    "anderson2004psfc"
+   ],
+   "mugs": 1.61432,
+   "published": 1.4,
+   "deviation": 0.1531
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "measured at 97 kV and 41 A, MUGS at 96 kV and 40 A; see the re-run below",
+   "cite": [
+    "choi2006v2005"
+   ],
+   "mugs": 1.65219,
+   "published": 1.67,
+   "deviation": -0.01067
   }
  ],
  "rerun": [
@@ -574,11 +624,11 @@
    "deviation": -0.003083
   },
   {
-   "point": "MIT V-2005 at the measured 97 kV, 41 A, α 1.35, no converter",
+   "point": "MIT V-2005 at the measured 97 kV, 41 A, α 1.35",
    "quantity": "power, window",
    "unit": "MW",
    "kind": "inputs partly inferred",
-   "note": "MUGS at its best field, 4.41 T; measured near 4.37 T. α is a probe reading, 10-15 percent uncertain; axial output, so no converter",
+   "note": "MUGS at its best field, 4.41 T; measured near 4.37 T. α is a probe reading, 10-15 percent uncertain",
    "cite": [
     "choi2006v2005"
    ],

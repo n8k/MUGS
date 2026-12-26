@@ -66,11 +66,11 @@
 {{ rows(v.cold) }}
 
 <h3>Power of each preset</h3>
-<p>MUGS at the preset's own field against the published power at the same place in the tube: at the cavity exit, or
+<p>MUGS at the published field against the published power at the same place in the tube: at the cavity exit, or
   after the converter and window. The upper limit is MUGS's best single-mode power over the field.</p>
 <div class="scroll"><table>
-  <thead><tr><th>Tube</th><th>Published</th><th class="num">MUGS at the preset's field</th><th class="num">Difference</th>
-    <th class="num">Single-mode upper limit</th><th class="num">Highest measured output</th><th>What the row is worth</th><th>Source</th></tr></thead>
+  <thead><tr><th>Tube</th><th>Published</th><th class="num">MUGS at that field</th><th class="num">Difference</th>
+    <th class="num">Single-mode upper limit</th><th>What the row is worth</th><th>Source</th></tr></thead>
   <tbody>
   {% for r in v.power %}
     <tr><td><a href="/?tube={{ r.tube }}">{{ r.point }}</a></td>
@@ -78,12 +78,16 @@
       <td class="num">{% if r.mugs is none %}no steady state{% else %}{{ "%.2f"|format(r.mugs) }} MW{% endif %}<br><span class="muted">{{ r.b_t }} T</span></td>
       <td class="num">{{ difference(r.deviation) }}</td>
       <td class="num">{{ "%.2f"|format(r.best) }} MW<br><span class="muted">{{ "%.3f"|format(r.best_b_t) }} T</span></td>
-      <td class="num">{{ num(r.measured, "MW") }}</td>
-      <td>{{ kind(r.kind) }} <span class="muted">{{ r.note }}{% if r.measured_note %}. Measured: {{ r.measured_note }}{% endif %}</span></td>
+      <td>{{ kind(r.kind) }} <span class="muted">{{ r.note }}</span></td>
       <td>{{ refs(r) }}</td></tr>
   {% endfor %}
   </tbody>
 </table></div>
+
+<h3>Highest measured power</h3>
+<p>MUGS at its best field, after the converter and window. MUGS's value is the single-mode upper limit, so
+  it should come out high where another mode, an uneven beam or reflections held the real tube back.</p>
+{{ rows(v.measured) }}
 
 <h3>Re-run at the source's own conditions</h3>
 <p>Two of the tubes above, with inputs closer to what the source used. These inputs were changed <b>after</b> seeing

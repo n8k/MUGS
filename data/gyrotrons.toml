@@ -32,7 +32,9 @@
 # run page sets MUGS against it: kind = "measured", "calculated" (a code's result)
 # or "target" (a nominal or specified value: no difference shown); at = "cold" (cold
 # cavity), "point" (the published b_cavity_t) or "best" (MUGS's branch maximum);
-# bound = "lower" for a value published as "above x".
+# bound = "lower" for a value published as "above x"; place = "cavity" for an output
+# power that is an interaction code's, before any converter (read from the source's
+# efficiency x beam power less the wall loss, not stated in so many words).
 [fields]
 # --- identity / operating point ---
 frequency_hz = "operating (hot) frequency, nominal or measured [Hz]"
@@ -721,7 +723,7 @@ window_thickness_m = 1.857e-3
 [kit-demo-238.compare]
 frequency_hz = { kind = "calculated", at = "point" }
 efficiency_electronic = { kind = "calculated", at = "point" }
-output_power_w = { kind = "calculated", at = "point" }
+output_power_w = { kind = "calculated", at = "point", place = "cavity" }
 
 [kit-demo-238.notes]
 insert_groove_fraction = "Tab. 2.3 SIM: groove ratio 0.5 and depth 0.3 mm; about 100 corrugations recommended for the real insert"
@@ -2016,7 +2018,7 @@ window_thickness_m = 1.861e-3
 q_diffractive = { kind = "calculated", at = "cold" }
 frequency_hz = { kind = "calculated", at = "point" }
 efficiency_electronic = { kind = "calculated", at = "point" }
-output_power_w = { kind = "calculated", at = "point" }
+output_power_w = { kind = "calculated", at = "point", place = "cavity" }
 
 [kit-demo-236.notes]
 window_thickness_m = "the multi-frequency diamond disc of Table 9"

@@ -39,6 +39,7 @@ GEOMETRY = "depends on modelled geometry"
 INFERRED = "inputs partly inferred"
 NOT_COMPARED = "not comparable"
 
+GROUPS = ("codes", "w7x", "cold", "power", "measured", "rerun")
 STAGES = ("cavity", "interaction", "selfconsistent", "output")
 
 # Cold cavity: tube -> (kind of the frequency row, kind of the Q row, note)
@@ -56,11 +57,11 @@ COLD = {
                                          "chosen to match this source's frequencies and Q"),
 }
 
-# Power of each preset at its own field: tube -> (catalogue key, place, what the number is,
+# Power of each preset at the published field: tube -> (catalogue key, place, what the number is,
 # kind, note)
 POWER = {
-    "th1507": ("output_power_w", "window", "rating", INFERRED,
-               "the field of the rated point is not published; see the measured points above"),
+    "th1507": ("output_power_w", "window", "rating", NOT_COMPARED,
+               "a nominal rating; see the measured points above"),
     "eu170-1995": ("power_cavity_exit_w", "cavity exit", "design calculation", GEOMETRY,
                    "cold Q is 20 percent low (smoothing convention unclear)"),
     "kit-demo-236": ("output_power_w", "cavity exit", "design calculation with spreads", INFERRED,
@@ -71,18 +72,24 @@ POWER = {
                      "the preset applies a 1.6 kV space-charge depression that the source's "
                      "comparison did not use; see the re-run below"),
     "fzk-coax-170": ("output_power_w", "window", "target", NOT_COMPARED,
-                     "a project target. No steady state at the preset's field and voltage"),
-    "ted-coax-170-2mw": ("output_power_w", "window", "design value", INFERRED,
-                         "very sensitive to the space-charge depression, which is not published"),
-    "mit-110-te22-6": ("output_power_w", "window", "design value", NOT_COMPARED,
+                     "a project target. No steady state at the published field and voltage"),
+    "ted-coax-170-2mw": ("output_power_w", "window", "target", NOT_COMPARED,
+                         "a specification. MUGS's value is very sensitive to the space-charge "
+                         "depression, which is not published: 2.29 MW with none"),
+    "mit-110-te22-6": ("output_power_w", "window", "target", NOT_COMPARED,
                        "no steady state at the design field of 4.3 T; the best measured point "
                        "is at 4.36 T and MUGS's branch starts near 4.40 T (open question)"),
-    "mit-110-te22-6-v2005": ("output_power_w", "window", "design value", NOT_COMPARED,
+    "mit-110-te22-6-v2005": ("output_power_w", "window", "target", NOT_COMPARED,
                              "no steady state at the design field of 4.3 T, as for the V-2003 "
                              "cavity"),
 }
 
 MEASURED_NOTE = {
+    "th1507": "the W7-X points above give the voltage and current of each measurement",
+    "mit-110-te22-6": "α 1.4 is the design value; the probe read about 1.33 at the best point. Mode "
+                      "competition cost this cavity its most efficient region",
+    "mit-110-te22-6-v2005": "measured at 97 kV and 41 A, MUGS at 96 kV and 40 A; see the re-run "
+                            "below",
     "fzk-coax-140": "the source's own simulation is also far above it (1.67 MW)",
     "fzk-coax-170": "reached with a stronger beam than the preset's (2.2 MW at 30 percent is "
                     "about 7.3 MW of beam power, against 6.0 MW)",
@@ -93,19 +100,18 @@ def _rerun_cases():
     """Runs at a source's own conditions where they differ from the preset's."""
     from .catalogue import preset
 
-    no_converter = dict(converter_loss=0.0, converter_stray=0.0)
     return [
         dict(tube="fzk-coax-140", label="FZK 140 GHz coaxial, no space-charge depression",
              params=replace(preset("fzk-coax-140").params, depression_v=0.0),
              key="power_cavity_exit_w", place="cavity exit", at="field",
              note="against the source's multimode simulation at 5.62 T"),
         dict(tube="mit-110-te22-6-v2005",
-             label="MIT V-2005 at the measured 97 kV, 41 A, α 1.35, no converter",
+             label="MIT V-2005 at the measured 97 kV, 41 A, α 1.35",
              params=replace(preset("mit-110-te22-6-v2005").params, voltage_v=97e3, current_a=41.0,
-                            alpha=1.35, **no_converter),
+                            alpha=1.35),
              key="power_measured_max_w", place="window", at="best",
              note="MUGS at its best field, 4.41 T; measured near 4.37 T. α is a probe reading, "
-                  "10-15 percent uncertain; axial output, so no converter"),
+                  "10-15 percent uncertain"),
     ]
 
 
@@ -143,7 +149,7 @@ def _row(point, quantity, mugs, published, unit, kind, cite, note=""):
 def compute(jobs=1) -> dict:
     """Every table of the page, computed with the current chain."""
     from . import bibliography, validate
-    from .catalogue import complete_presets, entries, preset
+    from .catalogue import TARGET, complete_presets, entries, preset, references
     from .chain import __version__
 
     tubes = complete_presets()
@@ -151,7 +157,14 @@ def compute(jobs=1) -> dict:
     if missing:
         raise RuntimeError(f"validation.POWER does not match the presets: {sorted(missing)}")
     reruns = _rerun_cases()
-    params = [preset(t).params for t in tubes] + [c["params"] for c in reruns]
+    for t, (key, place, _, kind, _) in POWER.items():       # as the catalogue has it
+        ref = references(t)[key]
+        cavity = ref.cavity or key == "power_cavity_exit_w"
+        if cavity != (place == "cavity exit") or (ref.kind == TARGET and kind != NOT_COMPARED):
+            raise RuntimeError(f"validation.POWER[{t!r}] disagrees with the catalogue")
+    # the published field, also where the preset opens at another (catalogue.OPEN_FIELD_T)
+    params = [replace(preset(t).params, b_cavity_t=entries()[t]["specs"]["b_cavity_t"])
+              for t in tubes] + [c["params"] for c in reruns]
     if jobs > 1:
         with ProcessPoolExecutor(jobs, mp_context=mp.get_context("spawn")) as pool:
             out = list(pool.map(_run, params))
@@ -198,15 +211,23 @@ def compute(jobs=1) -> dict:
     power = []
     for t in tubes:
         key, place, origin, kind, note = POWER[t]
-        spec, s, p = entries()[t]["specs"], scalars[t], preset(t).params
+        spec, s, p = entries()[t]["specs"], scalars[t], params[tubes.index(t)]
         row = _row(preset(t).label, f"{origin}, {place}", (_power(s, place) or 0) / 1e6 or None,
                    spec[key] / 1e6, "MW", kind, cite(t, key), note)
         best = _power(s, place, "best")
         row.update(tube=t, b_t=p.b_cavity_t, best=None if best is None else round(best / 1e6, 4),
-                   best_b_t=round(s["out_best_b_t"], 4),
-                   measured=spec.get("power_measured_max_w", 0) / 1e6 or None,
-                   measured_note=MEASURED_NOTE.get(t, ""))
+                   best_b_t=round(s["out_best_b_t"], 4))
         power.append(row)
+
+    # the highest measured output against MUGS's best field, as the run page has it
+    measured = []
+    for t in tubes:
+        spec, s = entries()[t]["specs"], scalars[t]
+        if "power_measured_max_w" in spec and s.get("out_best_power_w"):
+            measured.append(_row(
+                preset(t).label, "highest measured output", s["out_best_power_w"] / 1e6,
+                spec["power_measured_max_w"] / 1e6, "MW", INFERRED,
+                cite(t, "power_measured_max_w"), MEASURED_NOTE[t]))
 
     rerun = []
     for c, s in zip(reruns, out[len(tubes):]):
@@ -217,7 +238,8 @@ def compute(jobs=1) -> dict:
 
     return dict(chain_version=__version__,
                 computed=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-                codes=codes, w7x=w7x, cold=cold, power=power, rerun=rerun)
+                codes=codes, w7x=w7x, cold=cold, power=power, measured=measured,
+                rerun=rerun)
 
 
 def write(path=PATH, jobs=1) -> Path:
@@ -233,6 +255,6 @@ def load(path=PATH) -> dict:
 
 def misses(data, limit=0.05) -> list[dict]:
     """The compared rows further than ``limit`` from the published value, worst first."""
-    rows = [r for k in ("codes", "w7x", "cold", "power", "rerun") for r in data[k]
+    rows = [r for k in GROUPS for r in data[k]
             if r["deviation"] is not None and abs(r["deviation"]) > limit]
     return sorted(rows, key=lambda r: -abs(r["deviation"]))
