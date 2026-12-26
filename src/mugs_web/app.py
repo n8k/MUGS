@@ -76,20 +76,28 @@ def _query(request: Request) -> dict:
     return {k: v for k, v in request.query_params.items() if k != "preset" and v != ""}
 
 
-# catalogue spec -> (row, MUGS scalar, scale, unit); compared on the run page
+# catalogue spec -> (row, {where: MUGS scalar}, scale, unit, format); compared on the
+# run page where the catalogue's [<tube>.compare] says (catalogue.references)
 PUBLISHED = [
-    ("frequency_cold_hz", "Cold-cavity frequency", "cavity_frequency_hz", 1e-9, "GHz", ".3f"),
-    ("q_diffractive", "Diffractive Q, cold", "cavity_q_diffractive", 1, "", ".0f"),
-    ("frequency_hz", "Operating frequency", "sc_frequency_hz", 1e-9, "GHz", ".3f"),
-    ("q_self_consistent", "Q with the beam", "sc_q_diffractive", 1, "", ".0f"),
-    ("efficiency_electronic", "Electronic efficiency (MUGS: branch maximum)", "sc_best_eta_el", 1,
-     "", ".3f"),
-    ("output_power_w", "Output power (MUGS: branch maximum)", "out_best_power_w", 1e-6, "MW", ".3f"),
-    ("power_measured_max_w", "Highest measured output power (MUGS: branch maximum)",
-     "out_best_power_w", 1e-6, "MW", ".3f"),
-    ("efficiency_total", "Total efficiency (MUGS: branch maximum)", "out_best_eta_total", 1, "",
+    ("frequency_cold_hz", "Cold-cavity frequency", {"cold": "cavity_frequency_hz"}, 1e-9, "GHz",
      ".3f"),
+    ("q_diffractive", "Diffractive Q, cold", {"cold": "cavity_q_diffractive"}, 1, "", ".0f"),
+    ("frequency_hz", "Operating frequency",
+     {"cold": "cavity_frequency_hz", "point": "sc_frequency_hz"}, 1e-9, "GHz", ".3f"),
+    ("q_self_consistent", "Q with the beam", {"point": "sc_q_diffractive"}, 1, "", ".0f"),
+    ("efficiency_electronic", "Electronic efficiency",
+     {"point": "sc_eta_el", "best": "sc_best_eta_el"}, 1, "", ".3f"),
+    ("power_cavity_exit_w", "Power leaving the cavity", {"point": "sc_power_diffracted_w"}, 1e-6,
+     "MW", ".3f"),
+    ("output_power_w", "Output power", {"point": "out_power_w", "best": "out_best_power_w"}, 1e-6,
+     "MW", ".3f"),
+    ("power_measured_max_w", "Highest measured output power", {"best": "out_best_power_w"}, 1e-6,
+     "MW", ".3f"),
+    ("efficiency_total", "Total efficiency",
+     {"point": "out_eta_total", "best": "out_best_eta_total"}, 1, "", ".3f"),
 ]
+AFTER_CONVERTER = {"output_power_w", "power_measured_max_w", "efficiency_total"}
+SAME_FIELD_T = 5e-4   # a run counts as made at the published field within this
 
 
 def variance(mugs: float | None, published: float) -> str:
@@ -102,27 +110,66 @@ def variance(mugs: float | None, published: float) -> str:
     return ("0.00" if float(text) == 0 else text).replace("-", "−") + " %"
 
 
-def published_rows(tube, scalars, cites) -> tuple[list[dict], list[dict]]:
+def _scalar(scalars, name) -> float | None:
+    """A MUGS result, None where there is none (no steady state is stored as 0)."""
+    m = (scalars or {}).get(name)
+    return m if m is not None and math.isfinite(m) and m else None
+
+
+def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict], list[dict]]:
     """The catalogue's published results for this tube next to MUGS's, and the
-    sources they cite, numbered in order of first use on the page (IEEE style)."""
+    sources they cite, numbered in order of first use on the page (IEEE style).
+
+    MUGS is compared where the catalogue says: a calculation at the field it was
+    made for (no difference if this run is at another), a measurement at MUGS's
+    branch maximum. A target is shown without a difference. ``other``: the
+    scalars of the other pitch-factor reading, for a second difference."""
     from mugs import bibliography, catalogue
 
-    entry = catalogue.entries()[tube]
+    entry, pr = catalogue.entries()[tube], presets()[tube]
     spec, cite, notes = entry.get("specs", {}), entry.get("cite", {}), entry.get("notes", {})
+    refs = catalogue.references(tube)
+    b_pub, b_run = spec["b_cavity_t"], params.b_cavity_t
+    same_field = abs(b_run - b_pub) <= SAME_FIELD_T
+    borrowed_loss = (tube != W7X_TUBE and params.converter_loss > 0
+                     and pr.inputs["converter_loss"].kind == catalogue.ASSUMED)
     rows, used = [], []
-    for key, label, out, scale, unit, fmt in PUBLISHED:
-        if key not in spec:
+    for key, label, where, scale, unit, fmt in PUBLISHED:
+        if key not in spec or key not in refs:
             continue
-        m = scalars.get(out)
-        if m is None or not math.isfinite(m) or (out.startswith("sc_") and not m):
-            m = None
+        ref, extra = refs[key], []
+        target = ref.kind == catalogue.TARGET
+        at = ref.at or ("best" if "best" in where else "point")
+        m, alt = _scalar(scalars, where[at]), _scalar(other, where[at])
+        best = _scalar(scalars, "out_best_b_t")
+        if at == "cold":
+            place = "cold cavity"
+        elif at == "best":
+            place = "MUGS at its best field" + (f", {best:.3f} T" if best else "")
+        else:
+            place = f"MUGS at {b_run:g} T"
+        if target:
+            diff = alt_diff = "—"
+            if ref.lower_bound and m is not None:
+                diff = "above" if m >= spec[key] else "below"
+        elif at == "point" and not same_field:
+            diff = alt_diff = "—"
+            extra.append(f"published at {b_pub:g} T: run that field to compare")
+        else:
+            diff, alt_diff = variance(m, spec[key]), variance(alt, spec[key])
+            if at == "point" and m is None:
+                extra.append("no steady state in MUGS at this field")
+        if borrowed_loss and key in AFTER_CONVERTER and not target:
+            extra.append("MUGS's output uses W7-X's converter loss, not this tube's")
         keys = bibliography.split_keys(cite.get(key, cite.get("*", "")))
         used += [k for k in keys if k not in used]
-        refs = [cites.number(k) for k in keys]
-        rows.append(dict(quantity=label,
+        rows.append(dict(quantity=label, kind=ref.kind, place=place,
                          mugs="—" if m is None else f"{m * scale:{fmt}} {unit}".strip(),
-                         published=f"{spec[key] * scale:.6g} {unit}".strip(),
-                         variance=variance(m, spec[key]), refs=refs, note=notes.get(key, "")))
+                         published=("above " if ref.lower_bound else "")
+                         + f"{spec[key] * scale:.6g} {unit}".strip(),
+                         variance=diff, other_variance=alt_diff,
+                         refs=[cites.number(k) for k in keys],
+                         note="; ".join([*extra, *([notes[key]] if key in notes else [])])))
     return rows, cites.sources(used)
 
 
@@ -195,8 +242,6 @@ async def run(request: Request):
 
     values = form.model_dump()
     cites = Citations()
-    published, sources = published_rows(values.get("tube"), out.scalars, cites) \
-        if values.get("tube") else ([], [])
     ctx = _tube_context(values, cites)
     tube, reading = tube_of(out.params)
     other = None
@@ -207,6 +252,9 @@ async def run(request: Request):
         elif reading is not None:
             other = dict(back=True, url="/run?" + urlencode(_clean(
                 RunForm.from_params(pr.params, tube).model_dump())))
+    published, sources = published_rows(values["tube"], out.params, out.scalars, cites,
+                                        (other or {}).get("scalars")) \
+        if values.get("tube") else ([], [])
     return templates.TemplateResponse(
         request, "run.html",
         dict(values=values, out=out, p=out.params, is_w7x=out.params.name == W7X_140GHZ["name"],
@@ -229,7 +277,7 @@ def _other_reading(request, tube, key) -> dict:
     s = rec.scalars if rec is not None else None
     return dict(back=False, alpha=alt.alpha, depression_kv=alt.depression_v / 1e3,
                 url="/run?" + urlencode(_clean(RunForm.from_params(alt, tube).model_dump())),
-                record=None if rec is None else f"/results/{rec.id}",
+                record=None if rec is None else f"/results/{rec.id}", scalars=s,
                 power_w=None if s is None else s.get("out_best_power_w"),
                 power_rf_w=None if s is None else s.get("sc_best_power_w"),
                 eta_el=None if s is None else s.get("sc_best_eta_el"))

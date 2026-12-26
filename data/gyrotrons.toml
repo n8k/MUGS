@@ -28,6 +28,11 @@
 # src/mugs/reference.py still holds the W7-X values its validation code uses;
 # tests/test_catalogue.py checks that the two agree.
 
+# [<tube>.compare] (presets only) says what each published result is and where the
+# run page sets MUGS against it: kind = "measured", "calculated" (a code's result)
+# or "target" (a nominal or specified value: no difference shown); at = "cold" (cold
+# cavity), "point" (the published b_cavity_t) or "best" (MUGS's branch maximum);
+# bound = "lower" for a value published as "above x".
 [fields]
 # --- identity / operating point ---
 frequency_hz = "operating (hot) frequency, nominal or measured [Hz]"
@@ -198,6 +203,15 @@ frequency_measured_hz = "thumm2025stateoftheart"
 power_measured_max_w = "thumm2025stateoftheart"
 efficiency_total_measured = "thumm2025stateoftheart"
 pulse_length_measured_max_s = "thumm2025stateoftheart"
+
+[th1507.compare]
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "measured", at = "point" }
+q_self_consistent = { kind = "calculated", at = "point" }
+efficiency_electronic = { kind = "calculated", at = "best" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "best" }
+efficiency_total = { kind = "measured", at = "best" }
 
 [th1507.notes]
 internal_mirrors = "rippled-wall launcher and three mirrors (docs/MODEL.md, Q.O. converter)"
@@ -458,6 +472,13 @@ output_coupling = "radial"
 [eu170-1995.cite]
 "*" = "iatrou1995iterfeasibility"
 
+[eu170-1995.compare]
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "calculated", at = "point" }
+efficiency_electronic = { kind = "calculated", at = "point" }
+power_cavity_exit_w = { kind = "calculated", at = "point" }
+output_power_w = { kind = "calculated", at = "point" }
+
 [eu170-1995.notes]
 output_coupling = "launcher and mirrors to a side window (gaussian_content note); mirror count not recorded here"
 cathode_field_v_per_m = "5.1 kV/cm at alpha 1.5 (Table 2)"
@@ -524,6 +545,13 @@ output_coupling = "axial"
 internal_mirrors = 0
 [fzk-coax-140.cite]
 "*" = "kern1996coaxial"
+
+[fzk-coax-140.compare]
+frequency_hz = { kind = "calculated", at = "point" }
+efficiency_electronic = { kind = "calculated", at = "point" }
+power_cavity_exit_w = { kind = "calculated", at = "point" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "best" }
 
 [fzk-coax-140.notes]
 output_coupling = "phase 1 (1995-96) axial output; quasi-optical output planned for phase 2 (status)"
@@ -689,6 +717,11 @@ window_thickness_m = 1.857e-3
 
 [kit-demo-238.cite]
 "*" = "franck2017coaxdemo"
+
+[kit-demo-238.compare]
+frequency_hz = { kind = "calculated", at = "point" }
+efficiency_electronic = { kind = "calculated", at = "point" }
+output_power_w = { kind = "calculated", at = "point" }
 
 [kit-demo-238.notes]
 insert_groove_fraction = "Tab. 2.3 SIM: groove ratio 0.5 and depth 0.3 mm; about 100 corrugations recommended for the real insert"
@@ -866,6 +899,13 @@ efficiency_output_measured = "thumm2025stateoftheart"
 efficiency_total_measured = "thumm2025stateoftheart"
 pulse_length_measured_max_s = "thumm2025stateoftheart"
 
+[fzk-coax-170.compare]
+frequency_cold_hz = { kind = "calculated", at = "cold" }
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "target" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "best" }
+
 [fzk-coax-170.notes]
 output_coupling = "quasi-optical launcher and mirrors (Ch. 5-6); the mirror count is not recorded here"
 collector_stages = "none in the 2007 tests (rzesnicki2007fzka7299); the later EGYC/KIT tests in Thumm 2025 Table 5 used a single-stage depressed collector"
@@ -953,6 +993,11 @@ insert_taper_start_m = "rzesnicki2007fzka7299"
 insert_corrugations = "rzesnicki2007fzka7299"
 insert_groove_width_m = "rzesnicki2007fzka7299"
 insert_groove_depth_m = "rzesnicki2007fzka7299"
+
+[ted-coax-170-2mw.compare]
+frequency_hz = { kind = "target" }
+output_power_w = { kind = "target" }
+efficiency_total = { kind = "target", bound = "lower" }
 
 [ted-coax-170-2mw.notes]
 general = "Piosczyk 2006 Table I: the industrial prototype and the FZK short-pulse pre-prototype (fzk-coax-170) share mode, cavity (59.1 mm outer diameter, 16 mm long, insert 15.72 mm at the centre, corrugated, 1 deg taper), up-taper, launcher and mirrors; the pre-prototype ran at 80 kV because its magnet reached only about 6.7 T. Cavity details not in Piosczyk (tapers, roundings, insert reference point, corrugation) are Rzesnicki's for that same cavity. Body and mirror box at +35 kV, collector at ground (single-stage depressed, nominal retarding voltage about 35 kV); cathode -55 kV. Collector up to 600 mm inner diameter, about 2.4 MW at nominal conditions, 3.4 MW in 50 percent power modulation. Internal Al2O3 absorbers should take about 2/3 of the stray radiation (pre-prototype: about 8 percent of output)"
@@ -1538,6 +1583,13 @@ has_start_currents = "genoud2016linspec"
 compression = "anderson2002gun"
 beta_perp_spread_rms = "anderson2004psfc; anderson2002gun"
 
+[mit-110-te22-6.compare]
+frequency_cold_hz = { kind = "calculated", at = "cold" }
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "target" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "best" }
+
 [mit-110-te22-6.notes]
 output_coupling = "short-pulse axial-output experiment, no internal converter (general note)"
 cavity_profile_table = "Fig. 2 digitised every 1 mm (read-off radius 19.806 mm); the preset scales it to 19.80 mm"
@@ -1600,6 +1652,13 @@ cavity_profile_table = "CHOI_2006_FIG2"
 output_coupling = "axial"
 [mit-110-te22-6-v2005.cite]
 "*" = "choi2006v2005"
+
+[mit-110-te22-6-v2005.compare]
+frequency_cold_hz = { kind = "calculated", at = "cold" }
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "calculated", at = "cold" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "best" }
 
 [mit-110-te22-6-v2005.notes]
 cavity_radius_m = "tax2013startup Table II cutoffs (TE21,6 107.001, TE22,6 109.941, TE23,6 112.876 GHz) all give 19.800 mm (MUGS check)"
@@ -1952,6 +2011,12 @@ window_thickness_m = 1.861e-3
 
 [kit-demo-236.cite]
 "*" = "kalaria2016demo236; kalaria2017phd"
+
+[kit-demo-236.compare]
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "calculated", at = "point" }
+efficiency_electronic = { kind = "calculated", at = "point" }
+output_power_w = { kind = "calculated", at = "point" }
 
 [kit-demo-236.notes]
 window_thickness_m = "the multi-frequency diamond disc of Table 9"
