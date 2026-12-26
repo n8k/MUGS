@@ -94,13 +94,25 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           (`data/reference/anderson2004_*.csv`, NOTES_ANDERSON_2004.md). The
           cathode field maps to α and beam radius through the report's Eq. 2,
           anchored at the best TE22,6 point.
-    - [ ] Step 4: one published start-up scenario. Candidate: tax2013startup
-          (research/NOTES_TAX_2013.md), the MIT V-2005 tube: backward-wave
-          TE21,6,4, TE21,6,3, TE22,6,2 before TE22,6,1 during the voltage rise,
-          at 4.38 and 4.45 T; current 31 → 42 A and alpha 0.7 → 1.4 over
-          50–96 kV; data in data/reference/tax2013_startup.csv. Needs higher
-          axial modes far from cutoff in the mode list, and probably the
-          phase-convention item below settled first.
+    - [~] Step 4: one published start-up scenario: Schlaich's EURIDICE
+          start-up of W7-X SN6 (schlaich2015timedependent Figs. 3.5–3.6,
+          `data/reference/schlaich2015_startup.csv`; research/NOTES_MUGS4.md,
+          P3 step 4). Cold beam, 21 modes (2026-12-26): TE28,8 co alone at the
+          end, 798 kW, 140.2875 GHz (EVRIDIKI 753 kW, 140.304; SELFT 763 kW,
+          140.276; measured 140.297, corridor 711–820 kW); TE28,8's rise inside
+          the band of KIT's two codes; transients differ, as they do between
+          those codes. Criterion with tolerances proposed in the notes, for
+          approval. Left: the run with the 8 percent α spread
+          (`timedep/manual/mugs4_p3_w7x_schlaich_startup_spread.toml`, EliteDesk)
+          and both records published (R27).
+    - [ ] Extra test, outcome open (not a criterion): Tax 2013's measured
+          start-up of the MIT V-2005 tube (research/NOTES_TAX_2013.md,
+          data/reference/tax2013_startup.csv): backward-wave TE21,6,4,
+          TE21,6,3, TE22,6,2 before TE22,6,1 during the voltage rise, at 4.38
+          and 4.45 T. First look (linear start currents, 2026-12-26): no
+          q ≥ 2 mode starts at 47–69 kV, and TE23,6 starts first, which was
+          not seen. Needs axial modes in `run_modes`' list, and reliable
+          linear start currents for low-Q axial modes.
 
 - [ ] **Validation rows still to add** (`src/mugs/validation.py`): the efficiencies,
       operating frequencies and Q with the beam that the run page compares
