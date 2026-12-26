@@ -274,7 +274,7 @@ power_measured_max_w = "short pulse at 60 A, on the window (1.41 MW in the load)
 efficiency_total_measured = "LC regime, 79 kV, 40 A, 964 kW; 45.9 percent at 1309 kW (HVLC: 83.5 kV, 53.2 A); 40.4 percent at 1239 kW (LVHC: 75 kV, 62.4 A)"
 ohmic_loss_measured_w = "cavity and mirror M1 together, HVLC regime; 30 kW in LC, 34 kW in LVHC (Table II)"
 status = "frequency drift under 350 MHz over 360 s pulses; automated mode recovery re-excites the nominal mode within about 1 ms. Deliprimis et al. 2025 (w7x_2mw_te28_12_fed2025): 1.5 MW confirmed in 1 ms pulses; 1.3 MW at 45.9 percent total efficiency for up to three minutes; 1.2 MW for 580 s; delivered April 2024"
-general = "Thumm 2024 lists 140.3 GHz TE28,10 at 1.7/1.5 MW, 43/45 percent (SDC), 1 ms in Table 4, but 1.5 MW, 45 percent in Table 5. The 1.7 MW is not in ponomarenko2024edl; source not checked"
+general = "Thumm 2024 lists 140.3 GHz TE28,10 at 1.7/1.5 MW, 43/45 percent (SDC), 1 ms in Table 4, but 1.5 MW, 45 percent in Table 5. The 1.7 MW is not in ponomarenko2024edl; source not checked. KIT short-pulse pre-prototype of the same design (ioannidis2021preprototype, 0.5 ms, no neutralisation, beam radius about 10.3 mm): 1.4 MW, 31 percent at 5.560 T, 54.5 A, about 85.5 kV, alpha 1.15; 1.5 MW, 32 percent at 5.520 T, 55-59 A, about 82 kV; 1.6 MW, 30 percent at 5.500 T, 63-65 A, about 81 kV (no depression). With depression (1 ms): 1.5 MW at 44 percent (5.500 T), over 1.1 MW at up to 48 percent (5.560 T). Short-pulse space-charge depression about 8 kV (MUGS's formula: 8.2-8.4 kV)"
 
 # ---------------------------------------------------------------------------
 [w7x-2mw-te28-12]
