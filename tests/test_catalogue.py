@@ -65,6 +65,44 @@ def test_published_inputs_cite_catalogue_sources():
                 assert cited in keys, (tube, i.name, i.source)
 
 
+def test_axial_output_has_no_converter_loss():
+    for tube in PRESETS:
+        pr = catalogue.preset(tube)
+        axial = catalogue.entries()[tube]["specs"].get("output_coupling") == "axial"
+        assert axial == (tube in {"mit-110-te22-6", "mit-110-te22-6-v2005", "fzk-coax-140"})
+        assert (pr.params.converter_loss == pr.params.converter_stray == 0.0) == axial, tube
+
+
+def test_every_shown_result_says_how_it_is_compared():
+    pytest.importorskip("fastapi")
+    from mugs_web.app import PUBLISHED
+
+    where = {key: scalars for key, _, scalars, *_ in PUBLISHED}
+    for tube in PRESETS:
+        spec = catalogue.entries()[tube]["specs"]
+        refs = catalogue.references(tube)
+        assert set(refs) == set(where) & set(spec), tube
+        for key, ref in refs.items():
+            assert ref.kind in (catalogue.MEASURED, catalogue.CALCULATED, catalogue.TARGET)
+            if ref.kind == catalogue.TARGET:
+                assert ref.at is None
+            else:
+                assert ref.at in where[key], (tube, key)
+
+
+@pytest.mark.parametrize("tube", sorted(catalogue.OPEN_FIELD_T))
+def test_presets_open_where_mugs_has_a_steady_state(tube):
+    # the published field has none (research/NOTES_CATALOGUE.md); both readings of alpha
+    from mugs.chain import run_chain
+
+    pr = catalogue.preset(tube)
+    assert pr.inputs["b_cavity_t"].kind == catalogue.ASSUMED
+    assert f"{catalogue.entries()[tube]['specs']['b_cavity_t']:g} T" in pr.inputs["b_cavity_t"].source
+    for p in (pr.params, *pr.alternatives.values()):
+        s = run_chain(p, stages=("cavity", "interaction", "selfconsistent")).scalars
+        assert s["sc_converged"] == 1 and s["sc_eta_el"] > 0.9 * s["sc_best_eta_el"]
+
+
 def test_toml_holds_no_chain_default():
     # defaults live in catalogue.py, so the file never shows an invented number
     data = tomllib.loads(catalogue.PATH.read_text(encoding="utf-8"))

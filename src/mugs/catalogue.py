@@ -22,6 +22,16 @@ convention is not stated is taken as the cavity value and marked assumed, and
 ``Preset.alternatives["alpha_before_depression"]`` holds the inputs for the
 other reading, so a run page can show both powers.
 
+Cavity field: a preset opens at the published field, unless MUGS has no steady
+state there (``OPEN_FIELD_T``): then it opens on MUGS's own branch, marked assumed.
+
+Converter: a tube with axial output has no internal converter, so no converter
+loss; the others take the TH1507 prototype's.
+
+Comparison: ``[<tube>.compare]`` says of each published result whether it was
+measured, calculated or only a target, and at which field MUGS is set against it
+(``references``).
+
 Collector: an unpublished depression is not invented. The run uses none, and
 the chain's ``out_max_depression_v`` reports the highest depression with no
 reflected electron.
@@ -48,6 +58,15 @@ PUBLISHED, DERIVED, ASSUMED = "published", "derived", "assumed"
 CATHODE_CAVITY_DISTANCE_M = 0.350   # W7-X's [@dammertz_w7x_kit]
 COMPRESSION = 24.0                  # B_cavity / B_gun when unpublished (R20)
 WINDOW_REFERENCE_M = 1.80e-3        # disc thickness the resonant one is chosen near (W7-X's)
+
+# Field a preset opens at [T] where MUGS-3 has no steady state at the published one:
+# just above MUGS's branch maximum for both pitch-factor readings. MUGS's numbers,
+# not the tubes', so they are here and not in the TOML.
+OPEN_FIELD_T = {"mit-110-te22-6": 4.41, "mit-110-te22-6-v2005": 4.41, "fzk-coax-170": 6.70}
+
+# Published results against MUGS (``[<tube>.compare]``)
+MEASURED, CALCULATED, TARGET = "measured", "calculated", "target"
+COLD, POINT, BEST = "cold", "point", "best"
 
 # What each input changes, for the run page ("everything" = cavity onwards)
 _MAGNET = "magnet, beam and orbit plots only"
@@ -105,6 +124,23 @@ class Preset:
 
     def derived(self) -> list:
         return [i for i in self.inputs.values() if i.kind == DERIVED]
+
+
+@dataclass(frozen=True)
+class Reference:
+    """What a published result is, and where MUGS is compared with it."""
+
+    key: str                  # the spec field
+    kind: str                 # MEASURED, CALCULATED (a code) or TARGET (a nominal value)
+    at: str | None = None     # COLD cavity, POINT (the published field) or BEST (branch
+                              # maximum: the field an operator tunes to); None for a target
+    lower_bound: bool = False # published as "above" this value
+
+
+def references(tube_id) -> dict:
+    """The ``Reference`` of each published result listed in ``[<tube>.compare]``."""
+    return {k: Reference(k, r["kind"], r.get("at"), r.get("bound") == "lower")
+            for k, r in entries()[tube_id].get("compare", {}).items()}
 
 
 @lru_cache(maxsize=1)
@@ -227,7 +263,12 @@ def preset(tube_id) -> Preset:
     # --- beam ----------------------------------------------------------------
     pub("current_a", "current_a")
     pub("beam_radius_m", "beam_radius_m")
-    pub("b_cavity_t", "b_cavity_t")
+    if tube_id in OPEN_FIELD_T:
+        put("b_cavity_t", OPEN_FIELD_T[tube_id], ASSUMED,
+            f"MUGS has no steady state at the published {spec['b_cavity_t']:g} T "
+            f"({cite('b_cavity_t')}), so the preset opens on MUGS's own branch")
+    else:
+        pub("b_cavity_t", "b_cavity_t")
     inner = v.get("insert_radius_m")   # the published insert radius, as it stands
     form = "coaxial form, Rzesnicki Sec. 3.2.2" if inner else "beam.space_charge_depression"
 
@@ -329,8 +370,13 @@ def preset(tube_id) -> Preset:
             "not published: W7-X's 350 mm")
 
     # --- output --------------------------------------------------------------
-    put("converter_loss", converter.LOSS, ASSUMED, "the TH1507 prototype's (converter.py)")
-    put("converter_stray", converter.STRAY, ASSUMED, "the TH1507 prototype's (converter.py)")
+    if spec.get("output_coupling") == "axial":
+        why = f"axial output: no internal converter ({cite('output_coupling')})"
+        put("converter_loss", 0.0, DERIVED, why)
+        put("converter_stray", 0.0, DERIVED, why)
+    else:
+        put("converter_loss", converter.LOSS, ASSUMED, "the TH1507 prototype's (converter.py)")
+        put("converter_stray", converter.STRAY, ASSUMED, "the TH1507 prototype's (converter.py)")
     if "gaussian_content" in spec:
         pub("gaussian_content", "gaussian_content")
     else:

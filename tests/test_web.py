@@ -206,6 +206,8 @@ def test_preset_run_page_shows_published_values_and_the_other_reading(client, tm
         client.app.state.records = None
     assert r.status_code == 200
     assert "Published values for this tube" in r.text and "837" in r.text
+    assert "Variance, α read before depression" in r.text and "No steady state found" not in r.text
+    assert "No converter loss is applied" in r.text
     assert "<th class=\"num\">Variance</th>" in r.text and 'href="#ref-1">[1]</a>' in r.text
     assert '<li value="1" id="ref-1">' in r.text and "Physics of Plasmas" in r.text
     assert 'id="input-ref-1"' in r.text          # the panel reuses the page's numbers
@@ -234,6 +236,41 @@ def test_about_page_and_main_page_text(client):
             f"    and {len(pr.derived())} derived")
     assert line in r.text
     assert len(pr.published()) + len(pr.assumed()) + len(pr.derived()) == len(pr.inputs) and 'href="/about"' in r.text
+
+
+def test_published_rows_compare_like_with_like():
+    from dataclasses import replace
+
+    from mugs import bibliography
+    from mugs_web.app import published_rows
+
+    def rows(tube, scalars, other=None, **change):
+        p = replace(catalogue.preset(tube).params, **change)
+        got, _ = published_rows(tube, p, scalars, bibliography.Citations(), other)
+        return {r["quantity"]: r for r in got}
+
+    s = {"sc_eta_el": 0.33, "sc_best_eta_el": 0.40, "out_power_w": 1.9e6, "out_best_power_w": 2.2e6,
+         "out_best_b_t": 9.53, "sc_frequency_hz": 237.5e9}
+    # a calculation: MUGS at the published field, not at its best one
+    r = rows("kit-demo-238", s)["Output power"]
+    assert (r["kind"], r["variance"], r["mugs"]) == ("calculated", "0.00 %", "1.900 MW")
+    assert "W7-X's converter loss" in r["note"]
+    # ... and no difference from a run at another field
+    r = rows("kit-demo-238", s, b_cavity_t=9.5)["Output power"]
+    assert r["variance"] == "—" and "published at 9.58 T" in r["note"]
+    # a measurement: MUGS at its best field, with the other reading of alpha
+    s = {"out_best_power_w": 1.54e6, "out_best_b_t": 4.405, "out_power_w": 1.5e6}
+    got = rows("mit-110-te22-6", s, {"out_best_power_w": 1.68e6})
+    r = got["Highest measured output power"]
+    assert (r["kind"], r["variance"], r["other_variance"]) == ("measured", "+10.0 %", "+20.0 %")
+    assert "4.405 T" in r["place"]
+    # a target has no variance; a lower bound is only met or not
+    assert got["Output power"]["kind"] == "target" and got["Output power"]["variance"] == "—"
+    r = rows("ted-coax-170-2mw", {"out_best_eta_total": 0.65})["Total efficiency"]
+    assert r["published"] == "above 0.45" and r["variance"] == "above"
+    # no steady state: nothing to compare
+    r = rows("kit-demo-238", {"sc_eta_el": 0.0})["Electronic efficiency"]
+    assert r["mugs"] == r["variance"] == "—" and "no steady state" in r["note"]
 
 
 def test_variance_wording():

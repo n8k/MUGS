@@ -13,7 +13,8 @@ to about 4.37 T and the measured best point is 4.35–4.36 T
 (research/NOTES_ANDERSON_2004.md, NOTES_ANDERSON_2005.md). MUGS-2 start
 currents match MAGY's field scale within about 0.3 percent, so the offset is
 in the nonlinear, high-efficiency regime. Suspect: the weakly relativistic
-slow-variable equations.
+slow-variable equations. (Corrected 2026-12-26: that match used fixed-field
+start currents, which are unreliable; see "Review" at the end of this note.)
 
 ## First check: full orbit against slow variable at MIT velocities
 
@@ -248,8 +249,10 @@ maximum, and stops at the fold:
 | MUGS-3 (steady branch) | 1.643 MW | 4.4046 T | branch end 4.4013 T |
 | MAGY (anderson2004psfc) | | | about 4.37 T |
 
-Halving the rate moves the stop 0.8 mT up; extrapolated to a quasi-static
-sweep, about 4.3998 T, 1.5 mT below MUGS-3's fold. So **every state on the
+Halving the rate moves the stop 0.8 mT up. The delay in passing a fold
+normally scales as rate^(2/3), which puts the quasi-static stop at about
+4.4004 T, 1 mT below MUGS-3's fold (a linear extrapolation gives 4.3998 T).
+Two rates cannot test the exponent. So **every state on the
 MUGS-3 branch down to its end is stable**, and time dependence does not move
 the end towards MAGY: of the 33 mT gap it explains nothing. With P1's
 relativistic electrons (fold 4.3946 T) and the B(z) check (research/NOTES_BZ.md)
@@ -274,14 +277,15 @@ per spread class (800 electrons), and the same with slow electrons as a check:
   0.1 percent), so neither the trimming nor 32 phases moves the answer.
 - With relativistic electrons the oscillation follows MUGS-3's relativistic
   branch (best power −0.15 percent, 0.4 mT) and stops at 4.3904 T at this
-  rate, 4.2 mT below the steady branch end. If the sweep-rate correction is
-  the slow model's (+1.6 mT to the quasi-static limit; not measured for
-  relativistic electrons), the quasi-static stop is about 4.392 T, about
-  2.6 mT below MUGS-3's fold, against 1.5 mT for the slow model.
-- **MIT offset, all of M8 so far:** slow MUGS-3 4.401 T → relativistic
-  electrons 4.395 T (P1) → time dependence about 4.392 T (P2), against MAGY's
-  4.37 T: about 11 of the 33 mT explained, 22 mT left; B(z) moves it the
-  other way by 2 mT (research/NOTES_BZ.md).
+  rate, 4.2 mT below the steady branch end. With the slow model's rate
+  correction (+2.2 mT by the rate^(2/3) scaling; not measured for
+  relativistic electrons) the quasi-static stop is about 4.393 T, 2 mT below
+  MUGS-3's fold. The two solvers have the same steady states, so this
+  remainder is numerical (rate correction, branch end), not physics.
+- **MIT offset, all of M8 so far:** slow MUGS-3 4.401–4.403 T → relativistic
+  electrons 4.395 T (P1), against MAGY's 4.37 T: about 9 of the 33 mT
+  explained, about 25 mT left. Time dependence (P2) explains none of it, and
+  B(z) moves the end the other way by 2 mT (research/NOTES_BZ.md).
 
 Cost on the EliteDesk: 6062 steps, 6 minutes (slow) and 41 minutes
 (relativistic), one core each.
@@ -444,3 +448,325 @@ The record `timedep/mugs4_p3_w7x_competition.toml` (7 angles of 128 electrons,
   factors. Both are small against the drive, but neither is measured yet.
 - **Cost:** N times the electrons, so two modes cost about 7 times P2.
 
+
+## P3 step 3: mode map, first points (2026-12-26, in progress)
+
+**Inputs.** The measured map is anderson2004psfc Fig. 3 (V-2003, 96 kV, 40 A),
+digitised as the lower and upper cathode-field limit of each mode at each
+cavity field. It agrees with Choi 2005 Fig. 5's lines within 2 mT
+(NOTES_ANDERSON_2004). Scoring grid: the middle of each mode's range,
+42 points (TE22,6 12, TE20,7 10, TE21,6 7, TE19,7 7, TE23,6 6).
+
+The beam at a point comes from the adiabatic invariant (`modemap.params_at`),
+anchored at the best TE22,6 point with EGUN α 1.45 (decision 2026-12-26). The
+start-up is a voltage rise 60 → 96 kV over 300 ns at 40 A, then a 150 ns hold.
+`run_modes(gun=)` is new; the diode gun's α(V) reproduces Fig. 8, 0.85 at
+66 kV against 0.84 measured. Modes: TE22,6, TE21,6, TE23,6, TE-20,7 and
+TE-19,7, which are exactly `competitor_candidates`' first four, and the map's
+modes. 8 phases per spread class (200 electrons), 11 guiding-centre angles,
+about 5–7 minutes a point on one core.
+
+**First eight runs** (P = final power in MW: TE22,6 / TE21,6 / TE23,6 /
+TE-20,7 / TE-19,7):
+
+| Point (T, T) | α | Measured | MUGS at 96 kV | History |
+|---|---|---|---|---|
+| 4.3636, 0.1850 | 1.46 | TE22,6 | TE21,6 0.56 | TE22,6 to 1.23 MW at 85 kV, stops at 90 kV |
+| 4.3921, 0.1845 | 1.50 | TE19,7 | mixed 0.17 / 0.53 / 0.10 | TE22,6 1.70 MW at 96 kV, then lost in the hold |
+| 4.4209, 0.1925 | 1.24 | TE22,6 | **TE22,6 1.40** (pure) | |
+| 4.4971, 0.2047 | 1.02 | TE23,6 | TE21,6 0.03 | TE23,6 to 0.38 MW at 78 kV, stops at 81 kV |
+
+The same beams with the cavity field 34 mT higher (MUGS's known TE22,6 fold
+offset, P2 above):
+
+| Point + 34 mT | Measured | MUGS at 96 kV | History |
+|---|---|---|---|
+| 4.3976, 0.1850 | TE22,6 | mixed 0.26 / 0.48 / 0.10 | TE22,6 1.70 MW to 360 ns, then lost at its fold |
+| 4.4072, 0.1933 | TE21,6 | none | TE22,6 to 1.18 MW at 91 kV, then stops |
+| 4.4261, 0.1845 | TE19,7 | none (0.02 TE21,6) | TE-20,7 to 1.08 MW at 78 kV, stops at 84 kV |
+| 4.5311, 0.2047 | TE23,6 | TE22,6 0.60 | TE23,6 to 0.50 MW at 85 kV, stops at 91 kV |
+
+More electrons: at 4.3976 T, 16 and 32 phases per class end with the same
+mix as 8, within about 10 percent per mode (32 phases: 0.26 / 0.47 / 0.09).
+So the late takeover is not sampling noise. At 4.3921 T, 32 phases also end
+in TE21,6, but at 0.19 MW against 0.53, with TE22,6 gone and a balance error
+of 0.28: the run is still in its transient at 450 ns, so the powers there mean
+nothing yet.
+
+**What this says so far.**
+- During the rise the sequence is physical and matches Fig. 8. Raising V
+  lowers the cyclotron frequency, so the tube moves to lower-frequency
+  modes: TE23,6 → TE22,6 → TE21,6.
+- MUGS's map is shifted to higher cavity field. That is the known offset at
+  TE22,6's fold, 22–33 mT. At this region width, about 30 mT, the offset
+  alone moves most points into a neighbouring mode: 1 of 4 raw.
+- A constant shift does not fix it (0 of 4). TE23,6 at α 1.0 needs more than
+  +34 mT to survive to 96 kV. The offset check below shows this comes from
+  TE23,6 alone, not from a trend in α.
+- TE-19,7 never ran in any of the eight runs, at the TE19,7 point or
+  elsewhere.
+- At points near a fold, 450 ns is too short for the end state to settle.
+
+### Offset check: MUGS-3 folds against the measured low-field edges (2026-12-26)
+
+Where the measured band rises with cavity field, as TE22,6's does, a mode's
+upper cathode-field limit at a column is its low-field edge at that cathode
+field. For each such point: the beam from `modemap.params_at`, then MUGS-3's
+steady branch for that mode (the chain's selfconsistent stage with the mode
+as operating mode; co-rotating modes only), and its lower end, the fold. Δ is
+the normalised detuning 2(1 − Ω/ω)/β⊥². About 15 s a point.
+
+| Mode | Edge (T) | α | MUGS fold (T) | Offset (mT) | Δ measured | Δ MUGS fold |
+|---|---|---|---|---|---|---|
+| TE22,6 best point | 4.3638 | 1.45 | 4.3968 | +33 | 0.61 | 0.53 |
+| TE22,6 | 4.3636 | 1.41 | 4.4004 | +37 | 0.62 | 0.54 |
+| TE22,6 | 4.3828 | 1.28 | 4.4160 | +33 | 0.62 | 0.54 |
+| TE22,6 | 4.4017 | 1.18 | 4.4376 | +36 | 0.62 | 0.53 |
+| TE22,6 | 4.4209 | 1.12 | 4.4489 | +28 | 0.60 | 0.52 |
+| TE22,6 | 4.4398–4.4686 | 1.08–1.05 | 4.457–4.469 | +17 → 0 | 0.56–0.50 | 0.52–0.50 |
+| TE23,6 best point | 4.4778 | 1.08 | 4.5661 | +88 | 0.79 | 0.54 |
+| TE23,6 | 4.4782, 4.4875 | 0.98 | 4.595, 4.599 | +117, +112 | 0.86, 0.84 | 0.51, 0.50 |
+| TE23,6 | 4.4971–4.5259 | 0.93–0.91 | no branch | | 0.86–0.78 | |
+
+- **TE22,6:** the fold sits 28–37 mT above the measured edge, nearly the
+  same from α 1.45 down to 1.12: a constant gap in Δ, 0.61 against 0.53. It
+  does not grow as α falls. At the high-field end the gap closes, but there
+  the edge borders TE23,6, so competition sets it there, not the fold. MAGY's
+  curve in Fig. 5 starts at about 4.36 T at α 1.43, so at the same nominal
+  beam and field this is a MUGS-against-MAGY difference. How MAGY's field, α
+  and depression were set is not known. The measured edge itself carries the
+  field calibration, about ±1 percent or ±44 mT (research/NOTES_TAX_2013.md).
+- **TE23,6 is the outlier:** 88–117 mT, Δ 0.79–0.86 against 0.51–0.54, and
+  above 4.497 T no steady state at all at the scaled α (0.91–0.93). For
+  TE23,6 to run where it was measured, MUGS would need about α 1.45 there.
+  The adiabatic scaling gives 1.0–1.08, and Fig. 6's EGUN 1.20 and probe 1.04
+  at 4.46 T are no higher.
+- **TE21,6:** its upper cathode limit is flat or falling, so it is not a
+  field edge. Not used.
+- **Depression:** taking it out moves the TE22,6 fold up, from 4.397 to
+  4.430 T (half of it: 4.414 T). Closing the gap would need the cavity
+  energy about 4–5 kV lower than MUGS's 96 kV − 5.5 kV, not higher.
+- **Sizes of other known effects on TE22,6's fold:** relativistic electrons
+  −8 mT, α read as the gun's value before depression −9 mT, both together
+  −16 mT (fine-step values, "Review" below); B(z) +2 mT (P1); time
+  dependence none (P2).
+
+
+### TE23,6 (2026-12-26)
+
+The question: why does TE23,6's fold sit 88–117 mT above its measured edge,
+against TE22,6's 28–37 mT?
+
+**Not velocity spread.** 5 percent instead of 2.5 percent moves either fold
+by 4 mT at most.
+
+**Not the electron model.** Relativistic electrons move TE22,6's fold by
+−8 mT (α 1.45) and TE23,6's by −8 mT (α 1.08). (Fine-step values,
+2026-12-26; the chain gave −2 and −6 mT because it stopped early.)
+
+**Not the cavity or the coupling.** Anderson's Fig. 8 draws his linear theory
+(Gaussian field profile, 40 A, B = 4.4 T) as start-oscillation curves in the
+α–voltage plane. They are vector paths: the curves' lowest points are TE23,6
+α 0.76 at 68 kV, TE22,6 0.84 at 84 kV and TE21,6 0.95 at 99 kV, and the
+curves cross at about 74.5 and 90.5 kV. MUGS-2's start currents on the same
+plane (preset cavity, beam radius 10.1 mm), without the space-charge
+depression, have their lowest points at about 68, 84 and 100 kV, and α 0.8
+for each. With the depression they move about 5 kV higher. So the voltages
+agree for all three modes, TE23,6 included, if his "beam energy" leaves out
+the depression. The α values do not: his minima rise from 0.76 to 0.95,
+MUGS's stay at 0.8. Both are fixed-profile theories, so this checks the
+resonance condition and roughly the couplings, not the start currents of the
+real, open cavity.
+
+**Not the cathode-field scaling of α.** Fig. 8 is a voltage scan at a fixed
+4.4 T with α measured by the probe at each voltage (0.84 at 66 kV to 1.20
+at 96 kV). MUGS, five modes, the diode gun's α(V) through 1.2 at 96 kV
+(which reproduces the measured α(V)), 60 → 100 kV over 800 ns and back down:
+
+| Scan | MUGS | Measured (Fig. 8) |
+|---|---|---|
+| Rising, α(96 kV) 1.20 | TE23,6 only at 60–67 kV (0.04 MW), TE22,6 72–92 kV, TE21,6 from 93.5 kV | TE23,6 66–77 kV, TE22,6 81–96 kV, TE21,6 at 99.6 kV |
+| Falling, 1.20 | TE21,6 from 100 down to 79 kV, then weak TE22,6 near 65 kV | |
+| Rising, 1.32 | TE22,6 60–95 kV, TE21,6 from 97 kV | |
+
+With the measured α, MUGS switches TE22,6 → TE21,6 about 5 kV too early.
+At fixed voltage that is about 35 mT in field, the same as TE22,6's fold
+gap in the map. It switches TE23,6 → TE22,6 about 9 kV too early, about
+65 mT, and barely runs TE23,6 at all. So the larger gap at low α appears with
+measured α too: it is MUGS's, not the cathode-field scaling's.
+
+**Power is right.** At the TE23,6 best point (α 1.08 by the scaling), MUGS's
+TE23,6 branch peaks at 1.09–1.10 MW, efficiency 0.30. Fig. 5 measures
+1.1 MW, 0.29. Only the position is off. For the fold to reach the measured
+edge, α would have to be above 1.6, and the power would then be 1.8 MW.
+
+**Where that leaves it.** MUGS's resonance voltages match Anderson's theory,
+and its peak power at TE23,6 matches the measurement. What differs is where
+the high-power branch ends. MUGS's folds sit at a smaller detuning than the
+experiment's mode edges: Δ 0.53 against 0.61 for TE22,6 at α 1.1–1.45, and
+the gap grows below α 1.1, as in TE23,6 and in Fig. 8's low-voltage end.
+MAGY's TE22,6 curve (Fig. 5) starts at the measured edge at α 1.43. In MUGS,
+TE22,6 has almost no hard-excitation region: the high-power branch ends where
+the self-consistent start current reaches 40 A ("Review" below).
+
+### The fold: beam-shaped field against the fixed profile (2026-12-26)
+
+The beams are the best points' (`modemap.params_at`). MUGS-2 is the
+fixed-profile closure (`interaction.closure_roots`, 1 mT grid); MUGS-3 is
+the chain's selfconsistent stage.
+
+| Mode | α | MUGS-2 fold | MUGS-3 fold | Measured edge | MUGS-2 peak | MUGS-3 peak |
+|---|---|---|---|---|---|---|
+| TE22,6 | 1.45 | 4.4008 T | 4.3968 T | 4.3638 T | 1.54 MW | 1.70 MW |
+| TE23,6 | 1.08 | 4.5358 T | 4.5661 T | 4.4778 T | 0.88 MW | 1.10 MW |
+
+- **The beam-shaped field is not the cause.** It moves TE22,6's fold by
+  −4 mT. It moves TE23,6's by +30 mT, away from the measurement: with the
+  cold profile TE23,6's gap is 58 mT, not 88.
+- **The fold is numerically converged.** 256 electrons at 20 steps per unit
+  give the same ratio η⊥I/F² as 64 at 10, to 0.003. TE22,6's high-amplitude
+  solution reaches η⊥I/F² = 1 at 4.400 T (Δ 0.526) and falls to 0.57 by
+  4.380 T.
+- **Withdrawn: the second self-excitation zone.** An earlier version of this
+  note reported a zone below each fold where the start current drops under
+  40 A again (TE22,6, 4.354–4.389 T) or nearly so (TE23,6, 4.43–4.47 T).
+  Those were MUGS-2's fixed-field start currents. With the field shaped by
+  the beam there is no such zone ("Review" below).
+- **MUGS-2's fold against current** (fixed profile, effective current
+  scaled): ×1.25 4.390 T, ×1.5 4.384 T, ×2 4.324 T, ×3 4.310 T. With the
+  profile stretched in ζ at the same current: ×1.1 4.408 T, ×1.2 4.318 T. The
+  drop of about 80 mT was read as the branch merging with the second zone. A
+  rerun (1 mT grid, chain 0.9.0) gives the same folds up to ×1.5, but 4.373 T
+  at ×2 and 4.309 T at ×3. The drop is a fixed-profile result; MUGS-3 is not
+  yet followed reliably at those currents ("Review").
+- **The coupling cannot supply it.** The beam radius, 10.1 mm, sits at
+  TE22,6's coupling peak: 9.6, 9.8, 10.4 and 10.6 mm give 0.81, 0.93, 0.90
+  and 0.74 of the effective current.
+
+**Reading** (rewritten 2026-12-26). The fixed profile does not explain the
+gap, and neither does the coupling. The earlier reading, that each branch stops
+just short of a second zone that the tube reaches, is withdrawn with the zone.
+
+### The fold against the cavity profile (2026-12-26)
+
+Variants of the digitised V-2003 wall (`ANDERSON_2004_FIG2`: 16 mm straight
+section, downtaper from z 10 mm, uptaper from z 38 mm), each rescaled in
+radius so that TE22,6 stays at 110.0816 GHz. MUGS-3 folds at the best points'
+beams: TE22,6 at α 1.45, TE23,6 at α 1.08.
+
+| Wall | Q (TE22,6) | TE22,6 fold | TE23,6 fold |
+|---|---|---|---|
+| digitised (preset) | 924 | 4.4005 T | 4.5661 T |
+| straight section +1 mm | 1030 | 4.3936 T | 4.5589 T |
+| straight section +2 mm | 1145 | 4.3968 T | 4.5526 T |
+| uptaper rise ×1.5 | 1008 | 4.3950 T | 4.5615 T |
+| uptaper rise ×0.6 | 785 | no branch found | 4.5724 T |
+| downtaper drop ×0.7 | 997 | 4.3957 T | 4.5616 T |
+| downtaper drop ×1.4 | 866 | 4.3986 T | 4.5721 T |
+| V-2005 wall (`CHOI_2006_FIG2`) | 833 | 4.3993 T | 4.5706 T |
+| measured edge (V-2003; V-2005 the same, choi2005iter120 Fig. 3) | 935 (paper's cold-cavity value, not measured) | 4.364 T | 4.478 T |
+
+The preset's TE22,6 fold here, 4.4005 T, differs from the 4.3968 T of the two
+tables above for the same beam. The cause is not known; the chain's branch
+end can stop early ("Review" below), so differences of a few mT between rows
+mean little.
+
+**The profile is probably not the lever.** Over Q 785–1145, with straight
+sections, uptapers and downtapers well outside the digitising error, TE22,6's
+fold stays within 4.393–4.401 T and TE23,6's within 4.553–4.572 T, against
+gaps of about 33 and 88 mT. The V-2005 wall gives the same fold as V-2003, and
+the measurements put both at 4.36 T. One case (uptaper rise ×0.6) found no
+TE22,6 branch and is open.
+
+### Review: start currents, folds and what is left (2026-12-26)
+
+Run on `main` at e4dbb16 (chain 0.9.0) with the best points' beams
+(`modemap.params_at`), cold beam, 40 A unless stated.
+
+**Self-consistent start currents.** `interaction.start_current_amps` keeps the
+cold field shape, which over-weights the forward lobe in an open cavity
+(research/NOTES_LINEAR_START.md, on `main`). TE22,6, α 1.45:
+
+| B | Fixed field (MUGS-2) | Self-consistent (`linear.py`) | MUGS-3 tracking |
+|---|---|---|---|
+| 4.355 T | 31.8 A | 58.7 A | 58.9 A |
+| 4.370 T | 18.5 A | 65.1 A | 65.1 A |
+| 4.385 T | 24.5 A | 50.5 A | 50.4 A |
+| 4.400 T | no start | 36.6 A | 36.5 A |
+
+- TE22,6 cannot self-start at 40 A anywhere from 4.30 to 4.395 T: the start
+  current is 57 A or more up to 4.3775 T. At the measured edge, 4.364 T, it
+  is about 67 A.
+- TE23,6 (α 1.08) needs 126–143 A at 4.43–4.46 T, where the fixed field gave
+  about 42 A at its lowest, and about 100 A at the measured edge, 4.478 T.
+
+**The fold follows the start current.** MUGS-3, TE22,6, with the depression
+held fixed:
+
+| Current | Start current reaches it at | Chain's fold |
+|---|---|---|
+| 40 A | 4.3960 T | 4.3968 T |
+| 45 A | 4.3905 T | 4.3914 T |
+| 50 A | 4.3855 T | 4.3859 T |
+| 55 A | 4.3806 T | 4.3823 T |
+| 60 A | 4.3757 T | 4.3786 T |
+
+- So the high-power branch ends almost where soft excitation ends. Following
+  the high-power state down in current at fixed field gives the same picture:
+  it needs 45–56 A between 4.395 and 4.380 T. No detached branch at 40 A was
+  found there; below 4.379 T the search lost the branch.
+- Above 60 A the chain's branch end is erratic (4.351–4.382 T), so whether
+  the fold jumps at higher current is open.
+- TE23,6 is different. Its start current is below 40 A from about 4.53 T, but
+  its high-power branch ends at 4.566 T. Below that, runs from a small seed
+  reach only 2–8 kW. A time-dependent sweep down (0.11 mT/ns) also loses the
+  high-power state, near 4.562 T.
+
+**The chain's fold can stop early.** Small changes of α move it by up to
+about 10 mT (relativistic: 4.3843, 4.3946 and 4.3805 T at α 1.50, 1.55 and
+1.58), and at some α it is further off. It is an upper limit on the fold.
+Following the branch in steps of 1 mT, halved at each failure down to about
+0.1 mT, gives:
+
+| Mode, electrons | α as cavity value (after depression) | α as gun value (before) |
+|---|---|---|
+| TE22,6 slow | 4.3957 T (+32 mT) | 4.3868 T (+23 mT) |
+| TE22,6 relativistic | 4.3873 T (+24 mT) | 4.3794 T (+16 mT) |
+| TE23,6 slow | 4.5660 T (+88 mT) | 4.5557 T (+78 mT) |
+| TE23,6 relativistic | 4.5584 T (+81 mT) | 4.5471 T (+69 mT) |
+
+In brackets: above the measured edge (4.3638 and 4.4778 T). Cavity α:
+TE22,6 1.450 and 1.609, TE23,6 1.082 and 1.144.
+
+**The linear match with MAGY needs redoing.** NOTES_ANDERSON_2005 compares
+fixed-field minima with MAGY's Fig. 4-5 (read by eye, ±10 mT). TE22,6 at
+α 1.435 and 10.5 mm:
+
+| | No depression | Depression 5.0 kV |
+|---|---|---|
+| fixed field | 4.533 T, 5.7 A | 4.498 T, 5.6 A |
+| self-consistent, nearest minimum | 4.553 T, 8.2 A | 4.518 T, 8.0 A |
+| MAGY | about 4.52 T, 6 A | (depression not stated) |
+
+The self-consistent curve has several minima, and matching one to MAGY's is a
+judgement. If the match is right, the field fits only with the depression.
+
+**What is left.**
+- **TE22,6:** the gap to the measured edge is 16–32 mT, depending on α's
+  convention and the electron model. The ±44 mT field calibration covers it.
+  It does not by itself explain the difference from MAGY.
+- **TE23,6:** 69–88 mT. No common shift of field or energy fixes both modes: a
+  pure energy offset would need about 5 kV less cavity energy for TE22,6,
+  and would shift TE23,6 by the same fraction (38 mT). This is the real test
+  of any explanation.
+- Missing physics is therefore not established for TE22,6, and is a candidate
+  for TE23,6. The field in the tapers as several coupled radial modes (MAGY)
+  is still untested.
+
+**Next.**
+1. Merge `main` (chain 0.9.0) into this branch.
+2. Make the chain's branch end robust (finer steps with retries).
+3. Redo the MAGY start-current comparison for all three modes.
+4. Get MAGY's inputs: α convention, depression, B(z), field scaling. The
+   thesis (`anderson2005phd`) does not state the depression; `choi2004magy`
+   may. Do this before building coupled radial modes.
