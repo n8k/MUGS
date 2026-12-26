@@ -685,7 +685,7 @@ Run on `main` at e4dbb16 (chain 0.9.0) with the best points' beams
 
 **Self-consistent start currents.** `interaction.start_current_amps` keeps the
 cold field shape, which over-weights the forward lobe in an open cavity
-(research/NOTES_LINEAR_START.md, on `main`). TE22,6, α 1.45:
+(research/NOTES_LINEAR_START.md). TE22,6, α 1.45:
 
 | B | Fixed field (MUGS-2) | Self-consistent (`linear.py`) | MUGS-3 tracking |
 |---|---|---|---|
@@ -726,7 +726,7 @@ held fixed:
 about 10 mT (relativistic: 4.3843, 4.3946 and 4.3805 T at α 1.50, 1.55 and
 1.58), and at some α it is further off. It is an upper limit on the fold.
 Following the branch in steps of 1 mT, halved at each failure down to about
-0.1 mT, gives:
+0.1 mT (`tools/fine_fold.py`, about 6 minutes), gives:
 
 | Mode, electrons | α as cavity value (after depression) | α as gun value (before) |
 |---|---|---|
@@ -764,9 +764,9 @@ judgement. If the match is right, the field fits only with the depression.
   is still untested.
 
 **Next.**
-1. Merge `main` (chain 0.9.0) into this branch.
-2. Make the chain's branch end robust (finer steps with retries).
-3. Redo the MAGY start-current comparison for all three modes.
-4. Get MAGY's inputs: α convention, depression, B(z), field scaling. The
+1. Make the chain's branch end robust (finer steps with retries, as in
+   `tools/fine_fold.py`).
+2. Redo the MAGY start-current comparison for all three modes.
+3. Get MAGY's inputs: α convention, depression, B(z), field scaling. The
    thesis (`anderson2005phd`) does not state the depression; `choi2004magy`
    may. Do this before building coupled radial modes.
