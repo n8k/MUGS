@@ -279,10 +279,6 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
     built = (v_acc, beam.current_a)          # (V, I) the Setup was built for
     rec_v = []
 
-    def energy_density(st_, g_):
-        """Physical stored energy per |A|² per unit z (up to a constant)."""
-        c_p = 2 * st_.beam.voltage_v * float(st_.beam.electronic_efficiency(1.0)) / g_.k_per_amp
-        return c_p * g_.gamma_t * g_.s
     rec = {k: [] for k in ("t", "i", "b", "f", "rf", "dif", "ohm", "el", "peak", "err")}
     t = 0.0
     W_prev = None
@@ -296,7 +292,7 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
             if moved or settled:
                 st_new = gun[1](gun[0].beam(v_now, cur))
                 g_new = _Grid(st_new, g.omega)
-                k = np.sqrt(energy_density(st, g) / energy_density(st_new, g_new))
+                k = np.sqrt(_energy_density(st, g) / _energy_density(st_new, g_new))
                 A = _regrid(st.z, A, st_new.z) * k      # the ζ grid moves with the beam
                 A_old = None if A_old is None else _regrid(st.z, A_old, st_new.z) * k
                 st, g, beam = st_new, g_new, st_new.beam
@@ -373,6 +369,13 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
         eta_el=np.array(rec["el"]), field_peak=np.array(rec["peak"]),
         energy_error=np.array(rec["err"]), z=st.z.copy(), field_profile=A,
         steps=n_steps, dt_s=float(dt_s), voltage_v=np.array(rec_v))
+
+
+def _energy_density(st, g):
+    """Physical stored energy per |A|² per unit z (up to a constant), to keep the
+    field's energy continuous when a voltage ramp rebuilds the beam."""
+    c_p = 2 * st.beam.voltage_v * float(st.beam.electronic_efficiency(1.0)) / g.k_per_amp
+    return c_p * g.gamma_t * g.s
 
 
 def _regrid(z_old, A, z_new):
@@ -577,11 +580,12 @@ class MultiSeries:
     steps: int = 0
     dt_s: float = 0.0
     n_angles: int = 1
+    voltage_v: np.ndarray = field(repr=False, default=None)   # with a gun model
 
 
 def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track=True,
               record_every=1, beam_on=True, omega0s=None, n_angles=None,
-              progress_every=None) -> MultiSeries:
+              progress_every=None, gun=None) -> MultiSeries:
     """Advance several modes of one cavity together (BDF2, as ``run``).
 
     ``sts``: one Setup per mode on a common z grid (``setups_for``); the first
@@ -590,7 +594,9 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
     the beam couples them (``electrons_multi``). With one mode and one angle this
     is ``run`` step for step. ``n_angles``: guiding-centre angles
     (``default_angles``). ``dt_s``: default a tenth of the shortest cold field
-    time among the modes. No voltage ramps yet (``run(gun=)``).
+    time among the modes. ``gun``: (``DiodeGun``, rebuild) from ``modes_gun_for``
+    for a voltage ramp, as in ``run``: every mode's Setup is rebuilt for the new
+    beam and each field keeps its physical energy.
     """
     import sys
     import time
@@ -624,6 +630,8 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
     t = 0.0
     W_prev = None
     since_track, turn = TRACK_STEPS // 2, np.zeros(m)
+    built = (gun[0].p.voltage_v if gun else None, beam.current_a)
+    rec_v = []
 
     def push(fields, b, cur):
         if beam_on:
@@ -631,7 +639,25 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
         return [np.zeros_like(A) for A in fields], 0.0, None
 
     for step in range(n_steps + 1):
-        cur, b = ramp.at(t, beam.current_a, b_t)
+        cur, b = ramp.at(t, built[1] if gun else beam.current_a, b_t)
+        if gun:
+            v_now = ramp.voltage(t, gun[0].p.voltage_v)
+            moved = abs(v_now / built[0] - 1) > REBUILD_TOL or abs(cur / built[1] - 1) > REBUILD_TOL
+            settled = t >= ramp.t[-1] and (v_now, cur) != built
+            if moved or settled:
+                sts_new = gun[1](gun[0].beam(v_now, cur))
+                gs_new = [_Grid(sn, g.omega) for sn, g in zip(sts_new, gs)]
+                for k in range(m):
+                    f = np.sqrt(_energy_density(sts[k], gs[k]) / _energy_density(sts_new[k], gs_new[k]))
+                    As[k] = _regrid(sts[k].z, As[k], sts_new[k].z) * f
+                    if As_old is not None:
+                        As_old[k] = _regrid(sts[k].z, As_old[k], sts_new[k].z) * f
+                sts, gs, beam = sts_new, gs_new, sts_new[0].beam
+                el_per_perp = float(beam.electronic_efficiency(1.0))
+                for lf in lefts:
+                    lf.clear()
+                built = (v_now, cur)
+                W_prev = None
         Ks = [g.k_per_amp * cur for g in gs]
         Ss, eta, _ = push(As, b, cur)
         W = np.array([float(np.trapezoid(abs(A) ** 2, dx=g.h)) for A, g in zip(As, gs)])
@@ -649,6 +675,7 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
             gam = np.array([g.gamma_t for g in gs])
             bal = c_p * (gain - flux - ohm - gam / 2 * dWdt)
             rec["t"].append(t), rec["i"].append(cur), rec["b"].append(b)
+            rec_v.append(built[0] if gun else np.nan)
             rec["f"].append(omegas / (2 * np.pi)), rec["pk"].append(c_p * gain)
             rec["dif"].append(c_p * flux), rec["ohm"].append(c_p * ohm)
             rec["peak"].append([float(abs(A).max()) for A in As])
@@ -665,7 +692,9 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
             print(f"timedep: step {step}/{n_steps}, t {t * 1e9:.0f} ns, B {b:.4f} T, "
                   f"P [{pw}] MW, {el / 60:.1f} min, about {el / step * (n_steps - step) / 60:.0f} min left",
                   file=sys.stderr, flush=True)
-        cur1, b1 = ramp.at(t + dt_s, beam.current_a, b_t)
+        cur1, b1 = ramp.at(t + dt_s, built[1] if gun else beam.current_a, b_t)
+        if gun:
+            cur1 = cur      # the beam was built for this step's current
         K1 = [g.k_per_amp * cur1 for g in gs]
         if As_old is None:
             c, hist, ext = 1.0, [1j * g.gamma_t / dt_s * A for g, A in zip(gs, As)], As
@@ -704,7 +733,7 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
         frequency_hz=arr["f"], power_w=arr["pk"], power_diffracted_w=arr["dif"],
         power_ohmic_w=arr["ohm"], field_peak=arr["peak"], power_rf_w=arr["rf"],
         eta_el=arr["el"], energy_error=arr["err"], z=sts[0].z.copy(), field_profiles=As,
-        steps=n_steps, dt_s=float(dt_s), n_angles=n_angles)
+        steps=n_steps, dt_s=float(dt_s), n_angles=n_angles, voltage_v=np.array(rec_v))
 
 
 def mode_label(st: Setup) -> str:
@@ -717,12 +746,10 @@ def seed_profile_like(st: Setup):
     return np.ones(st.z.size, dtype=complex)
 
 
-def setups_for(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=None,
-               spread_phases=None):
-    """[(Setup, Coupled)] for the chain's operating mode followed by ``modes``
-    ((m, p, rotation) each, e.g. from ``chain.competitor_candidates``), all on
-    the operating mode's z grid. Each other mode is solved in the same cavity
-    (``chain.cavity_mode``) and coupled to the same beam with its rotation."""
+def _modes_builder(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=None,
+                   spread_phases=None):
+    """build(beam) -> [(Setup, Coupled)] for the operating mode and ``modes`` on the
+    operating mode's z grid (``setups_for``, ``modes_gun_for``)."""
     from . import chain, selfconsistent
 
     res = chain.run_chain(p, ("cavity",))
@@ -737,14 +764,38 @@ def setups_for(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=Non
                   distribution=p.spread_distribution,
                   n_electrons=spread_phases or chain.SC_SPREAD_PHASES)
     op = ctx["mode"]
-    st0, cp0 = selfconsistent.setup(ctx["beam"], op, **kw)
-    out = [(st0, cp0)]
-    for m, pp, rot in modes:
-        md = op if (m, pp) == (op.m, op.p) else chain.cavity_mode(ctx["profile"], op, m, pp)
-        st, cp = selfconsistent.setup(ctx["beam"], md, rotation=rot, **kw)
-        st = replace(st, z=st0.z.copy(), radius=md.profile.radius(st0.z))
-        out.append((st, cp))
-    return out
+    mds = [(op if (m, pp) == (op.m, op.p) else chain.cavity_mode(ctx["profile"], op, m, pp), rot)
+           for m, pp, rot in modes]
+
+    def build(beam):
+        st0, cp0 = selfconsistent.setup(beam, op, **kw)
+        out = [(st0, cp0)]
+        for md, rot in mds:
+            st, cp = selfconsistent.setup(beam, md, rotation=rot, **kw)
+            out.append((replace(st, z=st0.z.copy(), radius=md.profile.radius(st0.z)), cp))
+        return out
+
+    return build, ctx["beam"]
+
+
+def setups_for(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=None,
+               spread_phases=None):
+    """[(Setup, Coupled)] for the chain's operating mode followed by ``modes``
+    ((m, p, rotation) each, e.g. from ``chain.competitor_candidates``), all on
+    the operating mode's z grid. Each other mode is solved in the same cavity
+    (``chain.cavity_mode``) and coupled to the same beam with its rotation."""
+    build, beam = _modes_builder(p, modes, n_electrons, steps_per_unit, spread_classes,
+                                 spread_phases)
+    return build(beam)
+
+
+def modes_gun_for(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=None,
+                  spread_phases=None):
+    """(DiodeGun, rebuild) for a voltage ramp with several modes (``run_modes(gun=)``):
+    ``rebuild(beam)`` gives the Setups of ``setups_for`` for another cavity beam."""
+    build, _ = _modes_builder(p, modes, n_electrons, steps_per_unit, spread_classes,
+                              spread_phases)
+    return DiodeGun(p), (lambda beam: [st for st, _ in build(beam)])
 
 
 # --------------------------------------------------------------------------- #
@@ -844,8 +895,6 @@ def load_run(path) -> RunSpec:
     if data.get("competitors"):
         modes += [tuple(c[:3]) for c in _competitors(p)[:int(data["competitors"])]
                   if tuple(c[:3]) not in modes]
-    if modes and "voltage_kv" in ramp:
-        raise ValueError("voltage ramps are not yet available with several modes")
     return RunSpec(
         name=str(data["name"]), params=p, b_t=float(data.get("b_t", p.b_cavity_t)),
         t_end_s=1e-9 * float(data["t_end_ns"]), ramp_t_s=t,
@@ -923,15 +972,23 @@ def _run_spec_modes(spec: RunSpec, t0):
 
     from .chain import ChainResult
 
-    pairs = setups_for(spec.params, spec.modes, spread_phases=spec.spread_phases,
-                       **({"n_electrons": spec.n_electrons} if spec.n_electrons else {}))
+    kw = dict(spread_phases=spec.spread_phases,
+              **({"n_electrons": spec.n_electrons} if spec.n_electrons else {}))
+    pairs = setups_for(spec.params, spec.modes, **kw)
     sts = [st for st, _ in pairs]
     A0s = [seed_profile(st, cp, spec.seed) for st, cp in pairs]
     dt = min(_field_time(st, _Grid(st, st.omega_cold), A) for st, A in zip(sts, A0s)) \
         * spec.dt_fraction
-    ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t)
+    ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t, spec.ramp_voltage_v)
+    gun = None
+    if spec.ramp_voltage_v:
+        gun = modes_gun_for(spec.params, spec.modes, **kw)
+        i0, _ = ramp.at(0.0, spec.params.current_a, spec.b_t)
+        sts_v = gun[1](gun[0].beam(ramp.voltage(0.0, spec.params.voltage_v), i0))
+        A0s = [_regrid(a.z, A, b.z) for a, b, A in zip(sts, sts_v, A0s)]
+        sts = sts_v
     ms = run_modes(sts, spec.b_t, spec.t_end_s, A0s, dt_s=dt, ramp=ramp, n_angles=spec.n_angles,
-                   record_every=spec.record_every,
+                   record_every=spec.record_every, gun=gun,
                    progress_every=int(os.environ.get("MUGS_PROGRESS_EVERY", "1000")))
     res = ChainResult(params=spec.params)
     s, a = res.scalars, res.arrays
@@ -950,6 +1007,9 @@ def _run_spec_modes(spec: RunSpec, t0):
              td_eta_el=ms.eta_el, td_z=ms.z,
              td_frequency=ms.frequency_hz[np.arange(ms.t.size), np.argmax(ms.power_w, 1)],
              td_field_abs=np.abs(ms.field_profiles[int(np.argmax(ms.power_w[-1]))]))
+    if gun:
+        a["td_voltage"] = ms.voltage_v
+        s["td_voltage_v_end"] = float(ms.voltage_v[-1])
     for k, lab in enumerate(ms.labels):
         s[f"td_mode_{lab}_power_w"] = float(ms.power_w[-1, k])
         s[f"td_mode_{lab}_frequency_hz"] = float(ms.frequency_hz[-1, k])

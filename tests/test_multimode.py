@@ -41,6 +41,23 @@ def test_one_mode_is_run():
     assert np.array_equal(a.field_profile, b.field_profiles[0])
 
 
+def test_one_mode_with_a_voltage_ramp_is_run():
+    """A voltage ramp (the beam rebuilt as it moves) with one mode: ``run(gun=)``."""
+    p = w7x_params()
+    (st, cp), = td.setups_for(p, [], n_electrons=64)
+    A0 = td.seed_profile(st, cp, 1e-2)
+    ramp = td.Ramp(t=(0.0, 5e-9), voltage_v=(76e3, 81e3))
+    gun1 = td.gun_for(p, n_electrons=64)
+    st1 = gun1[1](gun1[0].beam(76e3, p.current_a))
+    A1 = td._regrid(st.z, A0, st1.z)
+    a = td.run(st1, B, 8e-9, A1, ramp=ramp, gun=gun1, record_every=10)
+    gunm = td.modes_gun_for(p, [], n_electrons=64)
+    b = td.run_modes([st1], B, 8e-9, [A1], ramp=ramp, gun=gunm, record_every=10)
+    assert np.array_equal(a.voltage_v, b.voltage_v) and b.voltage_v[-1] == 81e3
+    assert np.array_equal(a.power_rf_w, b.power_rf_w)
+    assert np.array_equal(a.field_profile, b.field_profiles[0])
+
+
 def test_beamlets_are_rotated_copies(pair):
     """One mode over several guiding-centre angles: the same run."""
     st, cp = pair[0]

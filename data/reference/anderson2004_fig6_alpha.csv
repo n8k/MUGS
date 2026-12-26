@@ -1,0 +1,18 @@
+# Anderson, Shapiro, Temkin, Mastovsky, Cauffman, 'Studies of the 1.5-MW, 110-GHz Gyrotron Experiment', MIT PSFC/JA-04-8 (2004), anderson2004psfc, Fig. 6: beam alpha along the TE22,6 field sweep (96 kV, 40 A).
+# alpha_measured: alpha probe (marker centres; probe accuracy +/-10 percent);
+# alpha_egun: EGUN/adiabatic value at the same field (dotted line, interpolated
+# at the probe fields). Axis fit residuals 5e-05 T, 6e-04.
+# tools/digitise_anderson2004.py
+b_cavity_t,alpha_measured,alpha_egun
+4.3589,1.326,1.471
+4.3637,1.326,1.469
+4.3761,1.292,1.418
+4.3836,1.264,1.393
+4.3922,1.230,1.348
+4.4017,1.295,1.399
+4.4112,1.261,1.421
+4.4208,1.244,1.413
+4.4302,1.200,1.320
+4.4388,1.200,1.345
+4.4484,1.104,1.267
+4.4589,1.037,1.197

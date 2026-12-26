@@ -69,8 +69,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           exactly; W7-X 5.60 T: TE28,8 suppresses TE25,9 from equal seeds, an
           established TE25,9 holds off TE28,8; the beam's power is the modes'
           sum within 1e-3. Record: timedep/mugs4_p3_w7x_competition.toml.
-    - [ ] Voltage ramps with several modes (`run_modes` has no `gun` yet):
-          needed for step 3 (Choi's start-up runs along α(V)).
+    - [x] Voltage ramps with several modes (2026-12-26): `run_modes(gun=)`,
+          `modes_gun_for`; one mode reproduces `run(gun=)` exactly; run files
+          take `voltage_kv` with `modes`.
     - [ ] Relativistic electrons with several modes: the RF magnetic term
           leaves out the beat's z derivative and uses the operating mode's
           Bessel factors (small, not yet measured).
@@ -80,6 +81,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           choi2005_fig5_v2003_modemap.csv), with power against field for both
           (choi2005_fig3.csv). Test: TE19,7 near the TE22,6 optimum for V-2003,
           absent for V-2005.
+          The V-2003 map's measured points (anderson2004psfc Fig. 3, lower
+          and upper cathode-field limits per mode) agree with Choi's lines
+          within 2 mT; with them come the probe and EGUN α along the TE22,6
+          sweep (Fig. 6) and the 4.4 T voltage scan (Fig. 8)
+          (`data/reference/anderson2004_*.csv`, NOTES_ANDERSON_2004.md). The
+          cathode field maps to α and beam radius through the report's Eq. 2,
+          anchored at the best TE22,6 point.
     - [ ] Step 4: one published start-up scenario. Candidate: tax2013startup
           (research/NOTES_TAX_2013.md), the MIT V-2005 tube: backward-wave
           TE21,6,4, TE21,6,3, TE22,6,2 before TE22,6,1 during the voltage rise,
