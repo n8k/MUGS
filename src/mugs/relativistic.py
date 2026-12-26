@@ -117,13 +117,18 @@ def _x_scale(k: Constants, delta):
 
 def rhs(k: Constants, delta, A, dA, a, q):
     """d(a, q)/dζ for electrons a, q (last axis) in the field A, A' (broadcast
-    against a without that axis), at detuning ``delta``. Also returns the
+    against a without that axis, or per electron with the same shape as a), at
+    detuning ``delta``. Also returns the
     electrons' source c (see module docstring)."""
     n, bp0, bz0, g0 = k.n, k.beta_perp, k.beta_par, k.gamma
     xs = np.asarray(_x_scale(k, delta))[..., None]
     x0 = xs * g0 * bp0
     jp0 = jvp(n, x0)
-    A, dA = np.asarray(A)[..., None], np.asarray(dA)[..., None]
+    # the field gets the electron axis, unless it already varies per electron
+    # (several modes seen at different guiding-centre angles, timedep.electrons_multi)
+    A, dA = np.asarray(A), np.asarray(dA)
+    if A.ndim < np.ndim(a):
+        A, dA = A[..., None], dA[..., None]
     mag = np.abs(a)
     unit = a / np.maximum(mag, 1e-300)                 # e^{iθ/n}
     rot = unit**n                                      # e^{iθ}

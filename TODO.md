@@ -60,6 +60,23 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] P3 (R26): multimode, mode competition, start-up.
         Candidate method: Phaedra's per-mode energy-conservation system
         e_c,n(f₀, f₁, …) = 0 [@pagonakis2025phaedra] (MODEL.md §3.8).
+    - [x] Step 1: competitors by frequency and coupling (2026-12-25, chain
+          0.8.2). W7-X: the counter-rotating TE25,9 starts at 26.9 A at
+          5.56 T, below the 40 A beam. MIT: TE19,7 selected; the V-2003 against
+          V-2005 difference does not show in start currents.
+    - [x] Step 2: multimode core in `timedep` (2026-12-25, `run_modes`,
+          research/NOTES_MUGS4.md P3 step 2). One mode reproduces `run`
+          exactly; W7-X 5.60 T: TE28,8 suppresses TE25,9 from equal seeds, an
+          established TE25,9 holds off TE28,8; the beam's power is the modes'
+          sum within 1e-3. Record: timedep/mugs4_p3_w7x_competition.toml.
+    - [ ] Voltage ramps with several modes (`run_modes` has no `gun` yet):
+          needed for step 3 (Choi's start-up runs along α(V)).
+    - [ ] Relativistic electrons with several modes: the RF magnetic term
+          leaves out the beat's z derivative and uses the operating mode's
+          Bessel factors (small, not yet measured).
+    - [ ] Step 3: MIT V-2003 against V-2005 (needs a digitised mode map:
+          choi2006v2005 Figs. 5–6 or anderson2004 Fig. 3).
+    - [ ] Step 4: one published start-up scenario.
 
 - [ ] **After M7** (left over from M7; none blocks M8):
   - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
@@ -101,7 +118,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         the best power changes under 0.6 percent and the MIT branch end moves
         2–3 mT up, away from MAGY; off-peak placement raises it further. Not
         the cause of the MIT offset, nor of the relativistic W7-X overshoot.
-  - [ ] Competitor check misses the mode that matters for MIT: the
+  - [x] Competitor check misses the mode that matters for MIT: the
         `competitors` stage only looks at TE_{m±1,p} (co-rotating), but the
         V-2003 cavity lost its efficient region to the counter-rotating
         TE19,7 (choi2006v2005, Figs. 5–6 and 10). Pick competitors by
@@ -111,6 +128,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         109.63 GHz in Anderson's cavity. Check: TE19,7's start current must
         dip below TE22,6's for V-2003 at low beam radius (rb/a 0.48) and not
         for V-2005. Also the M8 P3 (multimode) acceptance case.
+        Done 2026-12-25 (M8 P3 step 1, chain 0.8.2): `competitor_candidates`,
+        within 3 percent in cut-off eigenvalue, both rotations, coupling at
+        least half the operating mode's, at most 8. TE19,7 is selected and the
+        couplings cross near rb/a 0.5, but the start-current ratio is the same
+        in both cavities (0.77 at rb/a 0.48), so the V-2003-only part of the
+        check is not met statically. It is left to P3 step 3
+        (research/NOTES_MUGS4.md, P3 step 1).
   - [ ] Insert-induced mode conversion (suspected missing physics): MUGS's
         coaxial cavity is single-mode on an equivalent hollow profile, so the
         tapered insert cannot convert TE_{m,p} into neighbours. Suspected cause

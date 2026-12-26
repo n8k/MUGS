@@ -67,11 +67,15 @@ def _surface(chi, m, ratio, kappa_per_chi, fill):
     return (np.cos(kap) * ypx + fill * np.sin(kap) * yx) / (np.abs(yx) + np.abs(ypx))
 
 
-def _roots(fun, lo, hi, args):
+def _roots(fun, lo, hi, args, exact_above=0.0):
+    """Roots of ``fun`` in [lo, hi): bracketed on the scan grid, refined by brentq
+    where the bracket lies above ``exact_above`` (below it, the bracket's
+    midpoint, within SCAN_STEP / 2: enough to count and label them)."""
     g = np.arange(lo, hi, SCAN_STEP)
     v = fun(g, *args)
     idx = np.nonzero(np.sign(v[:-1]) * np.sign(v[1:]) < 0)[0]
-    return [brentq(fun, g[i], g[i + 1], args=args, xtol=1e-12) for i in idx]
+    return [brentq(fun, g[i], g[i + 1], args=args, xtol=1e-12) if g[i + 1] > exact_above
+            else 0.5 * (g[i] + g[i + 1]) for i in idx]
 
 
 @dataclass
@@ -83,12 +87,13 @@ class CoaxRoots:
     surface: list = field(default_factory=list)  # χ of the insert's surface waves
 
 
-def eigenvalues(m, ratio, depth=0.0, fill=0.5, chi_max=None, r_outer=1.0):
+def eigenvalues(m, ratio, depth=0.0, fill=0.5, chi_max=None, r_outer=1.0, exact_above=0.0):
     """TE_{m,p} eigenvalues χ = k⊥ R_O of a coaxial cross section.
 
     ``ratio`` = R_O / R_I; ``depth`` the corrugation depth in the units of
     ``r_outer`` (0 for a smooth insert); ``fill`` = C_φ. Returns every root up to
-    ``chi_max`` (default: past p = 3 m + 20), labelled.
+    ``chi_max`` (default: past p = 3 m + 20), labelled. Roots below
+    ``exact_above`` are left at their scan bracket's midpoint (labels only).
     """
     if ratio <= 1:
         raise ValueError("R_O / R_I must exceed 1")
@@ -96,7 +101,7 @@ def eigenvalues(m, ratio, depth=0.0, fill=0.5, chi_max=None, r_outer=1.0):
     kpc = depth / r_outer
     lo = max(0.02, 0.3 * m)
     args = (m, ratio, kpc, fill)
-    allr = _roots(_char, lo, chi_max, args)
+    allr = _roots(_char, lo, chi_max, args, exact_above)
     surf = []
     if depth > 0:
         x_hi = min(chi_max, m * ratio)  # bound only inside the caustic, x_I < m

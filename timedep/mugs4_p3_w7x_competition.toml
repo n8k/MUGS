@@ -1,0 +1,19 @@
+# MUGS-4 P3 step 2 (R26, R27): mode competition at W7-X, 5.60 T. TE28,8 and the
+# counter-rotating TE25,9, the strongest competitor (chain.competitor_candidates):
+# each can start alone here (fixed-profile start currents about 22 and 26 A
+# against the 40 A beam; TE25,9 alone settles at about 0.55 MW). Both start from
+# the same small seed while the current rises to 40 A over 30 ns. Expected:
+# TE28,8 grows faster, takes the beam (about 0.68 MW given by the beam) and
+# suppresses TE25,9 (research/NOTES_MUGS4.md, P3 step 2). Seven guiding-centre
+# angles of 128 electrons; about 75 s (CI runs it with the other timedep files).
+#   nix run .#mugs-cli -- timedep timedep/mugs4_p3_w7x_competition.toml --out results
+name = "MUGS-4 P3: W7-X competition TE28,8 against TE25,9 at 5.60 T"
+tube = "w7x"
+b_t = 5.60
+t_end_ns = 150
+record_every = 50
+modes = [[25, 9, "counter"]]
+
+[ramp]
+t_ns = [0, 30]
+current_a = [0.0, 40.0]
