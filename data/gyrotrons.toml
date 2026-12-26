@@ -212,6 +212,7 @@ b_cavity_t = "erckmann2007ecrh: S/N 1 output rose slightly from 5.52 to 5.56 T; 
 efficiency_total = "45-50 percent with the depressed collector. erckmann2007ecrh: S/N 1 gave 1.0 MW at 40 A and 1.15 MW at 50 A in ms pulses (31 and 30 percent without depression); 920 kW at 45 percent for 3 min with 25-30 kV collector depression; 0.92 MW in the directed beam (0.87 MW in the load) for 30 min at IPP"
 has_cavity_profile = "angles, lengths and roundings published, not the non-linear uptaper shape"
 pulse_length_measured_max_s = "Thumm 2024 Tables 4-5: 1.0 MW at 50 percent (SDC) for 12 s; 0.92 MW at 44 percent for 1800 s. Table 8 also lists a two-frequency tube from the same group: 103.8 GHz TE21,6 (0.41 MW, 27 percent SDC, 10 s) and 140.0 GHz TE28,8 (0.92 MW, 44 percent, 1800 s)"
+general = "beam-tunnel parasitics in the series tubes at 120-130 GHz, roughly 1-5 kW (beam-tunnel calorimetry); they forced lower-efficiency settings to keep the mode in long pulses, and opened tubes had cracked BeO rings near the cavity. Not every series tube was affected. Mechanism: symmetric TE0,p gyro-backward waves at the tunnel exit, barely damped by the ceramic; fix: irregular corrugations in the copper rings (tested on the KIT D-band step-tunable tube)"
 
 # ---------------------------------------------------------------------------
 [th1507u]
@@ -794,7 +795,7 @@ wall_loading_peak_w_per_cm2 = "outer wall, ideal room-temperature copper; about 
 power_measured_max_w = "later EGYC/KIT experiments on this pre-prototype (Thumm 2024 Table 9: 2.2 MW, 30 percent, 1 ms, no depression; Table 5: 2.1 MW at 48 percent with SDC, 1 ms; 2.1 and 1.5 MW at 11 and 35 ms, 47 and 42 percent). In 2007 (rzesnicki2007fzka7299): 1.15 MW at 6.716 T and about 74 kV, alpha about 1.1; TE33,19 takes over above that voltage, which the simulation did not predict"
 efficiency_output_measured = "30 percent at 2.2 MW (Thumm 2024 Table 9). In 2007: about 20 percent, best near 60 A; simulations expected over 30 percent"
 has_startup = "simulated mode sequence at 6.667 and 6.716 T (Fig. 3.15) and measured sequences (Figs. 4.7-4.10), as figures only"
-general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised)"
+general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised). gantenbein2010parasitic: a weak beam-tunnel parasitic near 159 GHz with the original tunnel; a corrugated beam tunnel removed it, after which the tube reached 2.2 MW at 30 percent without depression"
 
 # ===========================================================================
 # Entries below come from the performance tables of Thumm 2024
