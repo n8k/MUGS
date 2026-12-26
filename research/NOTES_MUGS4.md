@@ -482,8 +482,12 @@ offset, P2 above):
 | 4.4261, 0.1845 | TE19,7 | none (0.02 TE21,6) | TE-20,7 to 1.08 MW at 78 kV, stops at 84 kV |
 | 4.5311, 0.2047 | TE23,6 | TE22,6 0.60 | TE23,6 to 0.50 MW at 85 kV, stops at 91 kV |
 
-Doubling the electrons (16 phases per class) changes the 4.3976 T run's end
-state by less than 1 percent, so the late takeover is not sampling noise.
+More electrons: at 4.3976 T, 16 and 32 phases per class end with the same
+mix as 8, within about 10 percent per mode (32 phases: 0.26 / 0.47 / 0.09).
+So the late takeover is not sampling noise. At 4.3921 T, 32 phases also end
+in TE21,6, but at 0.19 MW against 0.53, with TE22,6 gone and a balance error
+of 0.28: the run is still in its transient at 450 ns, so the powers there mean
+nothing yet.
 
 **What this says so far.**
 - During the rise the sequence is physical and matches Fig. 8. Raising V
