@@ -44,3 +44,8 @@ periscope, fused-quartz window 3.352 mm × 42 mm; about 84 percent HE11.
   lower field (9.692, 9.681, 9.672 T). Conjugated profile: 9.737, 9.754,
   9.772 T — the right order but two to four times the spacing of MIT's
   9.714–9.721 T (TODO, axial-mode lobes).
+
+- Self-consistent linear start currents (2026-12-26): q = 3, 4 at 9.753 and
+  9.77 T (30.1, 37.2 mA); first order q = 2–4 at 9.737, 9.7545, 9.772 T. The
+  order is right; the spacing (about 20 mT per q) is still wider than read from
+  Fig. 7 (research/NOTES_LINEAR_START.md).

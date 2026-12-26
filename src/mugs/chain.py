@@ -37,10 +37,10 @@ from dataclasses import asdict, dataclass, field, fields
 import numpy as np
 from scipy.signal import argrelmax
 
-from . import (beam, cavity, coax, collector, converter, interaction, magnet, modes, orbit,
-               selfconsistent, window)
+from . import (beam, cavity, coax, collector, converter, interaction, linear, magnet, modes,
+               orbit, selfconsistent, window)
 
-__version__ = "0.8.2"
+__version__ = "0.9.0"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -62,6 +62,11 @@ COMP_BAND = 0.03
 COMP_MIN_COUPLING = 0.5
 COMP_MAX = 8
 COMP_M_MARGIN = 3.0
+# Their start currents (and the operating mode's, for comparison: lin_ist_co) are
+# the self-consistent linear ones (linear.py, chain 0.9.0), solved on every
+# COMP_STRIDE-th field of the start-current grid: ~3 mT at W7-X, a tenth of a
+# start-current window.
+COMP_STRIDE = 4
 # Self-consistent stage (research/NOTES_MUGS3.md). Its cost is the number of
 # sequential shots (each a ~100-step RK4 sweep of small-array NumPy calls), not
 # their batch size or the electron count. 3 RK4 steps per unit ζ put η_el within
@@ -541,18 +546,44 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
 
     def run_competitors():
         b, bm = state["b_grid"], state["beam"]
+        op = state["mode"]
+        pairs = [(state["co"], op)]
+        keys, ratios = [], []
+        for m, mp, rot, dchi, ratio in competitor_candidates(op, p.beam_radius_m):
+            mode = cavity_mode(state["profile"], op, m, mp, scale=1 + dchi)
+            pairs.append((interaction.couple(bm, mode, rotation=rot, conductivity=conductivity),
+                          mode))
+            keys.append(competitor_key(m, mp, rot))
+            ratios.append(ratio)
+        # Self-consistent linear start currents (linear.py) for the operating mode
+        # and all competitors in one solve, on every COMP_STRIDE-th field of the
+        # start-current grid plus the entered field; interpolated in ln I between.
+        bc = np.unique(np.r_[b[::COMP_STRIDE], b[-1], p.b_cavity_t])
+        ist = np.atleast_2d(linear.start_current(linear.setup_many(pairs, b_range=bc), bc)[0])
+        here = int(np.searchsorted(bc, p.b_cavity_t))
+
+        def on_grid(row):
+            ok = np.isfinite(row)
+            out = np.full(b.size, np.inf)
+            if ok.sum() >= 2:
+                y = np.interp(b, bc[ok], np.log(row[ok]), left=np.nan, right=np.nan)
+                # only between found points that are neighbours on the coarse grid
+                k = np.searchsorted(bc, b).clip(1, bc.size - 1)
+                inside = ok[k] & ok[k - 1] & np.isfinite(y)
+                out[inside] = np.exp(y[inside])
+            out[np.isin(b, bc[ok])] = row[ok][np.searchsorted(bc[ok], b[np.isin(b, bc[ok])])]
+            return out
+
+        a["lin_ist_co"] = on_grid(ist[0])
+        s["lin_start_current_a"] = float(ist[0, here])
         lowest = (np.inf, "")
-        for m, mp, rot, dchi, ratio in competitor_candidates(state["mode"], p.beam_radius_m):
-            mode = cavity_mode(state["profile"], state["mode"], m, mp, scale=1 + dchi)
-            cp = interaction.couple(bm, mode, rotation=rot, conductivity=conductivity)
-            ist = interaction.start_current_amps(cp, np.r_[b, p.b_cavity_t])
-            key = competitor_key(m, mp, rot)
-            a[f"comp_ist_{key}"] = ist[:-1]
+        for k, (key, ratio, (_, mode)) in enumerate(zip(keys, ratios, pairs[1:]), 1):
+            a[f"comp_ist_{key}"] = on_grid(ist[k])
             s[f"comp_{key}_frequency_hz"] = float(mode.frequency)
-            s[f"comp_{key}_start_current_a"] = float(ist[-1])
+            s[f"comp_{key}_start_current_a"] = float(ist[k, here])
             s[f"comp_{key}_coupling_ratio"] = ratio
-            lowest = min(lowest, (float(ist[-1]), key))
-        s["comp_count"] = float(sum(k.startswith("comp_ist_") for k in a))
+            lowest = min(lowest, (float(ist[k, here]), key))
+        s["comp_count"] = float(len(keys))
         # the lowest competitor start current at the entered field, and how many
         # competitors the beam current exceeds there (each could start alone)
         s["comp_min_start_current_a"] = lowest[0]

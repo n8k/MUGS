@@ -36,3 +36,8 @@ forward-wave to backward-wave as B rises (Figs. 4–6, 11). A dip at the q = 1
   the paper's higher-field order. With the cold profile conjugated: 25.7 mA
   6.0410 T, 38.8 mA 6.0520 T, 56.6 mA 6.0633 T, the paper's order (TODO,
   axial-mode lobes).
+
+- Self-consistent linear start currents (2026-12-26, chain 0.9.0, `linear.py`):
+  q = 2–4 at 21.6, 31.8, 42.7 mA, 6.039, 6.051, 6.062 T, the paper's order
+  (test: `tests/test_linear.py`). The fixed-field balance misses the beam's
+  reshaping of the field (research/NOTES_LINEAR_START.md).

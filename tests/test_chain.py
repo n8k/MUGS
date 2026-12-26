@@ -65,7 +65,9 @@ def test_w7x_interaction_stage(w7x_result):
     assert s["eta_el"] == pytest.approx(0.258, abs=0.01)
     assert s["rf_power_w"] / 1e6 == pytest.approx(0.78, abs=0.04)
     assert s["start_current_a"] == pytest.approx(20.2, rel=0.05)
-    assert s["comp_TE27,8_start_current_a"] == pytest.approx(84.7, rel=0.05)
+    # competitors: self-consistent linear start current (chain 0.9.0; 84.7 A in
+    # the fixed field before)
+    assert s["comp_TE27,8_start_current_a"] == pytest.approx(29.1, rel=0.02)
     assert s["min_start_current_a"] < 40
 
 
