@@ -1,6 +1,6 @@
 # Validation against measured W7-X operating points (M6)
 
-**Citation keys:** `dammertz_w7x_kit`, `w7x_longpulse_osti`, `thummStateoftheArtHighPowerGyroDevices2024`,
+**Citation keys:** `dammertz_w7x_kit`, `w7x_longpulse_osti`, `thumm2025stateoftheart`,
 `kalaria2017phd`
 
 Chain 0.4.2. Code: `src/mugs/validate.py` (`python -m mugs validate`),

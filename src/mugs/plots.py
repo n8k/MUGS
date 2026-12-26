@@ -161,12 +161,13 @@ def start_currents(res):
         ax.plot(b, _finite(a["sc_ist"]), lw=2, c="C0", ls="--",
                 label=f"TE{p.mode_m},{p.mode_p} co, self-consistent (MUGS-3)")
     ax.plot(b, _finite(a["int_ist_counter"]), lw=1.2, label=f"TE{p.mode_m},{p.mode_p} counter")
-    # competitors (chain.competitor_candidates): TE-m,p is counter-rotating
+    # competitors (chain.competitor_candidates): TE-m,p is counter-rotating. Since
+    # chain 0.9.0 their start currents are the self-consistent linear ones (linear.py)
     for key in sorted(k for k in a if k.startswith("comp_ist_")):
         name = key.removeprefix("comp_ist_")
         rot = "counter" if name.startswith("TE-") else "co"
         ax.plot(b, _finite(a[key]), lw=1, ls="-." if rot == "co" else ":",
-                label=f"{name.replace('TE-', 'TE')} {rot}")
+                label=f"{name.replace('TE-', 'TE')} {rot}, self-consistent")
     ax.axhline(p.current_a, c="grey", ls="--", label=f"beam {p.current_a:g} A")
     ax.axvline(p.b_cavity_t, c="k", ls=":", lw=1, label=f"entered B = {p.b_cavity_t:g} T")
     ax.set_yscale("log")

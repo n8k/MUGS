@@ -1,12 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}MUGS{% endblock %} · mugs-web</title>
+<script>
+  // Theme: dark by default, light if chosen before (kept in this browser only).
+  try { var t = localStorage.getItem("mugs-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <style>
-  :root { --fg:#1d232a; --muted:#5b6670; --line:#d5dbe0; --bg:#fbfcfd; --accent:#1f5fa8;
-          --ok:#1d7a46; --warn:#9a5b00; --bad:#b3261e; }
+  :root, :root[data-theme="light"] {
+          color-scheme: light;
+          --fg:#1d232a; --muted:#5b6670; --line:#d5dbe0; --bg:#fbfcfd; --accent:#1f5fa8;
+          --ok:#1d7a46; --warn:#9a5b00; --bad:#b3261e;
+          --on-accent:#fff; --surface:#fff; --chip:#e8eef5; --ok-bg:#e3f3ea; --warn-bg:#fbf0de;
+          --plain-bg:#eef0f3; --bad-bg:#fdf1f0; }
+  :root[data-theme="dark"] {
+          color-scheme: dark;
+          --fg:#e2e7ec; --muted:#9aa6b2; --line:#323b45; --bg:#14181d; --accent:#7aaefc;
+          --ok:#6cd39a; --warn:#e8b062; --bad:#ff8c82;
+          --on-accent:#0d1420; --surface:#1b2027; --chip:#24303d; --ok-bg:#183527; --warn-bg:#3a2e18;
+          --plain-bg:#262c34; --bad-bg:#3b1f1d; }
+  a { color: var(--accent); }
   * { box-sizing: border-box; }
   body { font: 15px/1.45 system-ui, sans-serif; color: var(--fg); background: var(--bg);
          margin: 0 auto; max-width: 1200px; padding: 1rem 1.25rem 3rem; }
@@ -14,7 +30,7 @@
            border-bottom:1px solid var(--line); margin-bottom:1rem; }
   header h1 { font-size:1.3rem; margin:.4rem 0; }
   header h1 a { color:inherit; text-decoration:none; }
-  .tier { font-size:.8rem; padding:.1rem .5rem; border-radius:1rem; background:#e8eef5; }
+  .tier { font-size:.8rem; padding:.1rem .5rem; border-radius:1rem; background:var(--chip); }
   .muted { color: var(--muted); }
   fieldset { border:1px solid var(--line); border-radius:6px; margin:0 0 .8rem; padding:.5rem .9rem .7rem; }
   legend { font-weight:600; padding:0 .3rem; }
@@ -22,26 +38,30 @@
   label { display:grid; grid-template-columns: 1fr auto; align-items:center; gap:.6rem; }
   label > span { white-space:nowrap; }
   input[type=number] { width:8.5rem; padding:.25rem .4rem; font:inherit; text-align:right; }
+  input, select { color:var(--fg); background:var(--surface); border:1px solid var(--line); border-radius:4px; }
   .unit { display:inline-block; width:2.2rem; color:var(--muted); font-size:.85rem; }
   button, .button { font:inherit; padding:.45rem 1.1rem; border-radius:6px; border:1px solid var(--accent);
-           background:var(--accent); color:#fff; cursor:pointer; text-decoration:none; }
-  .button.secondary { background:#fff; color:var(--accent); }
-  .errors { border:1px solid var(--bad); color:var(--bad); background:#fdf1f0; border-radius:6px; padding:.5rem 1rem; }
+           background:var(--accent); color:var(--on-accent); cursor:pointer; text-decoration:none; }
+  .button.secondary { background:var(--surface); color:var(--accent); }
+  .theme-toggle { margin-left:auto; font-size:.85rem; padding:.2rem .7rem; background:var(--surface);
+           color:var(--fg); border-color:var(--line); }
+  .errors { border:1px solid var(--bad); color:var(--bad); background:var(--bad-bg); border-radius:6px; padding:.5rem 1rem; }
   table { border-collapse: collapse; width:100%; margin:.5rem 0 1rem; }
   th, td { border-bottom:1px solid var(--line); padding:.35rem .5rem; text-align:left; vertical-align:top; }
   td.num { text-align:right; font-variant-numeric: tabular-nums; white-space:nowrap; }
   .kind { font-size:.8rem; padding:.05rem .45rem; border-radius:1rem; white-space:nowrap; }
-  .kind-independent { background:#e3f3ea; color:var(--ok); }
-  .kind-self-consistency { background:#eef0f3; color:var(--muted); }
-  .kind-depends { background:#fbf0de; color:var(--warn); }
-  .kind-published { background:#e3f3ea; color:var(--ok); }
-  .kind-derived { background:#eef0f3; color:var(--muted); }
-  .kind-assumed { background:#fbf0de; color:var(--warn); }
+  .kind-independent { background:var(--ok-bg); color:var(--ok); }
+  .kind-self-consistency { background:var(--plain-bg); color:var(--muted); }
+  .kind-depends { background:var(--warn-bg); color:var(--warn); }
+  .kind-published { background:var(--ok-bg); color:var(--ok); }
+  .kind-derived { background:var(--plain-bg); color:var(--muted); }
+  .kind-assumed { background:var(--warn-bg); color:var(--warn); }
   .tubes { margin:.2rem 0 .8rem; display:flex; gap:.6rem; align-items:center; flex-wrap:wrap; }
   .tubes select { font:inherit; padding:.25rem; max-width:32rem; }
   details { border:1px solid var(--line); border-radius:6px; padding:.4rem .8rem; margin:0 0 1rem; }
   summary { cursor:pointer; }
   .plots { display:grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap:1rem; }
+  /* plots and schematics are drawn dark-on-white, so they keep a white panel in both themes */
   .plots figure { margin:0; border:1px solid var(--line); border-radius:6px; background:#fff; padding:.3rem; }
   .plots svg { width:100%; height:auto; }
   figure.schematic { margin:0 0 1rem; border:1px solid var(--line); border-radius:6px; background:#fff; padding:.3rem; }
@@ -59,6 +79,7 @@
   <h1><a href="/">MUGS</a> <span class="muted" style="font-weight:400">Mostly Unified Gyrotron Simulator</span></h1>
   <nav><a href="/">Run</a> · <a href="/results">Results</a> · <a href="/about">About</a></nav>
   <span class="tier">{{ tier }}</span>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch colour theme"></button>
 </header>
 {% block body %}{% endblock %}
 <footer>
@@ -66,5 +87,17 @@
   <a href="{{ repo }}">source</a> ·
   A learning project: reduced models, checked against published values. Not a design tool.
 </footer>
+<script>
+  (function () {
+    var root = document.documentElement, b = document.getElementById("theme-toggle");
+    function label() { b.textContent = root.dataset.theme === "dark" ? "☀ Light" : "☾ Dark"; }
+    b.addEventListener("click", function () {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("mugs-theme", root.dataset.theme); } catch (e) {}
+      label();
+    });
+    label();
+  })();
+</script>
 </body>
 </html>
