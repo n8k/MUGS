@@ -321,6 +321,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
       Nusinovich et al. 2001 give 2–3 points of efficiency loss.
 
+- [ ] **Complex-profile phase convention in MUGS-2** (research/NOTES_TORREZAN_2010.md):
+      for the MIT 330 GHz tube, MUGS-2 puts the lowest start current of
+      axial modes q ≥ 2 on the forward-wave side (lower B), while the thesis
+      and the experiment have them at higher B (backward wave). Using
+      conj(f) reproduces the thesis order. Check the e^{−iωt} convention of
+      cavity.py against interaction.py's phase (Δ → Δ − κ), with a uniform
+      cavity and a pure travelling wave of known direction; then rerun the
+      start-current and P2 tests.
+
 - [x] **Space-charge neutralisation input** (done 2026-12-25, chain 0.8.1,
       `neutralisation`; #103) (fraction, 0 by default): KIT/NKUA
       long-pulse designs assume about 70 percent (research/NOTES_DELIPRIMIS_2025.md);

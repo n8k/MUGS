@@ -701,27 +701,99 @@ b_cavity_t = "magnet specified for up to 10.5 T with a 270 mm bore; 6.82 and 8.2
 [mit-330]
 names = ["MIT 330 GHz gyrotron", "330 GHz DNP gyrotron (MIT)"]
 facility = "MIT Plasma Science and Fusion Center (DNP-NMR at 500 MHz)"
-status = "built"
+status = "built; CW operation 2010"
 basis = "measured"
 
 [mit-330.specs]
+frequency_hz = 330e9
+frequency_cold_hz = 329.99e9
 mode_m = 4
 mode_p = 3
+rotation = "counter"
 harmonic = 2
 cavity_type = "hollow"
 output_power_w = 19
-accelerating_voltage_v = 13e3
+accelerating_voltage_v = 10.1e3
 current_a = 0.190
+alpha = 1.8
+beam_radius_m = 1.08e-3
+gun_type = "diode"
+b_cavity_t = 6.0
+cavity_radius_m = 1.834e-3
+cavity_length_m = 35e-3
+cavity_downtaper_deg = 1.0
+cavity_uptaper_deg = 0.5
+cavity_uptaper_length_m = 15e-3
+cavity_uptaper_nonlinear = true
+q_diffractive = 81530
+gaussian_content = 0.91
+window_material = "fused silica"
+window_thickness_m = 2.090e-3
+frequency_measured_hz = 329.4e9
+power_measured_max_w = 19
+has_cavity_profile = true
+has_gun_geometry = false
 has_start_currents = true
 
 [mit-330.cite]
 "*" = "torrezan2010tunable"
 
 [mit-330.notes]
-frequency_hz = "330 GHz nominal (not stored until the thesis is read)"
-harmonic = "second harmonic per the thesis title; to verify when read"
-mode_m = "TE4,3,q; measured start currents for axial modes q = 1 to 6, minimum 21 mA"
-output_power_w = "19 W from a 13 kV, 190 mA beam"
+frequency_hz = "design. Cold axial modes TE-4,3,q (Table 3.2): 329.96, 330.03, 330.15, 330.32, 330.54, 330.81, 331.13 GHz for q = 1-7, Q_D = 81530/q^2. MUGS-1 on the Fig. 3-3 profile: 329.958 GHz, Q 81591 (q = 1); 330.031/20373, 330.152/9035, 330.323/5067 (q = 2-4)"
+frequency_cold_hz = "from the cavity cold test (TE0,1 and TE1,2 resonances, radius within tolerance of 1.834 mm)"
+output_power_w = "19 W CW at 190 mA (Bruker magnet, 1-19 W over 328.82-330.05 GHz); 18 W at 10.1 kV, 190 mA, 0.93 percent (Cryomagnetics magnet). Microsecond pulses at 10.9 kV, about 610 mA: at least 20 W over 1.2 GHz"
+current_a = "limited to 200 mA by the CW supply"
+alpha = "design and the linear-theory fits; EGUN gives about 2.0 with under 4 percent perpendicular velocity spread at 10.1 kV; MAGY design runs used 5 percent"
+cavity_uptaper_deg = "first section of a three-section uptaper: 0.5 deg over 15 mm, 1.2 deg over 15 mm, 2.1 deg over 15.66 mm to a 2.85 mm waveguide (Fig. 3-3). Downtaper 1.0 deg, length not labelled. Ohmic Q 10149 at half copper conductivity (MUGS 10152)"
+frequency_measured_hz = "329.4 GHz, the DNP optimum, inside the CW tuning band (7 W there). Tuning 1.2 GHz by field, voltage and cooling-water temperature (4.8 MHz per kelvin measured, 5.6 expected)"
+has_start_currents = "measured start current against B at 10.1 kV for q = 1-6: minimum 33 mA (Cryomagnetics magnet), 21 mA (Bruker); design linear theory 31 mA (alpha 1.8, no spread). The measured frequency rises with B, so higher axial modes start at higher field (backward-wave interaction). MUGS-2 (n = 2, counter-rotating, half copper conductivity): q = 1 25.1 mA at 6.001 T, but higher q put their lowest start current at lower field, the opposite order (research/NOTES_TORREZAN_2010.md; TODO)"
+general = "TE5,1 at the fundamental (166.6 GHz) competes above about 6.03 T. Output stability over 110 h CW: 0.4 percent in power, 3 ppm in frequency. Diode MIG, emitter radius 5.38 mm; SiC and slotted beam tunnel"
+
+# ---------------------------------------------------------------------------
+[mit-460]
+names = ["MIT 460 GHz gyrotron", "460 GHz DNP gyrotron (MIT)", "MIT 460 GHz second-harmonic gyrotron"]
+facility = "MIT Plasma Science and Fusion Center (DNP-NMR at 700 MHz)"
+status = "built; rebuilt version in CW operation 2010"
+basis = "measured"
+
+[mit-460.specs]
+frequency_hz = 460.2e9
+mode_m = 11
+mode_p = 2
+rotation = "co"
+harmonic = 2
+cavity_type = "hollow"
+output_power_w = 16
+accelerating_voltage_v = 13e3
+current_a = 0.100
+alpha = 1.85
+beam_radius_m = 1.1e-3
+gun_type = "diode"
+b_cavity_t = 8.42
+cavity_radius_m = 1.825e-3
+cavity_length_m = 30e-3
+cavity_downtaper_deg = 1.8
+cavity_uptaper_deg = 0.2
+cavity_uptaper_length_m = 12.29e-3
+cavity_uptaper_nonlinear = true
+q_diffractive = 90500
+gaussian_content = 0.92
+window_material = "fused silica"
+window_thickness_m = 2.00e-3
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = true
+
+[mit-460.cite]
+"*" = "torrezan2010tunable"
+
+[mit-460.notes]
+cavity_radius_m = "design; cold test gives 1.823 mm (cutoff 460.65 GHz), start-current fit 1.822 mm"
+cavity_uptaper_deg = "first section of three: 0.2 deg over 12.29 mm, 0.6 deg over 24.59 mm, 1.3 deg over 12.75 mm to a 2.4 mm waveguide (Fig. 5-3). Q_D = 90500/q^2, ohmic Q 8100 at half copper conductivity. MUGS-1: Q 89923 (q = 1), ohmic Q 8073"
+output_power_w = "16 W at 13 kV, 100 mA, 1.2 percent (the earlier TE0,6 version gave 0.5 percent). 1 GHz tuning by field or voltage, at least 2 W across it"
+alpha = "linear-theory fit at 12.8 kV; MAGY design runs used 1.9 with 5 percent spread"
+has_start_currents = "measured against B at 12.8 kV: minimum 27 mA, as linear theory for TE11,2,1 (alpha 1.85, no spread); higher axial modes at higher field. MUGS-2: 24.7 mA (q = 1, half copper conductivity)"
+general = "ohmic loss 53 W against 5.2 W out at 460.28 GHz: about 9 percent extraction, theory 8 percent. Output stable to 0.7 percent and 6 ppm over 48 h. The tube also oscillated in TE-4,3 near 332 GHz with about 1 GHz of tuning"
 
 # ---------------------------------------------------------------------------
 [fzk-coax-170]
