@@ -259,7 +259,6 @@ has_startup = false
 "*" = "avramidis_towards15mw"
 pulse_length_s = "ponomarenko2024edl"
 gun_type = "ponomarenko2024edl"
-general = "ioannidis2021preprototype"
 frequency_measured_hz = "ponomarenko2024edl"
 power_measured_max_w = "ponomarenko2024edl"
 efficiency_total_measured = "ponomarenko2024edl"
