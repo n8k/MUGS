@@ -16,7 +16,8 @@
 <details{% if open_inputs %} open{% endif %}>
   <summary><b>Gyrotron Properties</b></summary>
   <p>Name: <b>{{ preset.label }}</b><br>
-    Inputs: {{ preset.assumed()|length }} assumed and {{ preset.derived()|length }} derived</p>
+    Inputs: {{ preset.published()|length }} published, {{ preset.assumed()|length }} assumed
+    and {{ preset.derived()|length }} derived</p>
   <table>
     <thead><tr><th>Input</th><th>Value</th><th>Kind</th><th>Source</th><th>Affects</th></tr></thead>
     <tbody>

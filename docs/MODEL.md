@@ -353,7 +353,7 @@ or, at low fidelity, a parametrised surface field E_c. [std]
 
   Fusion-gyrotron MIGs operate in the **temperature-limited** regime, so beam
   current is set by emitter temperature, not by voltage (confirmed:
-  [@lawson2004scl; @introini_sensitivity_mig; @azimuthal_emission_2001]).
+  [@lawson2004scl; @introini_sensitivity_mig; @nusinovich2001emission]).
   Consequence: the exponential makes I_b very sensitive to T_e. Emission
   cooling then lowers T_e, which lowers I_b — the mechanism behind the
   **output power drop at the start of a pulse** studied by Badodi et al.
