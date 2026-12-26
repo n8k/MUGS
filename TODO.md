@@ -122,6 +122,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         beam, coolant data, peak temperatures for 0.55–1.5 kW absorbed,
         temperature-dependent conductivity). MUGS's absorption already matches
         the paper's formula (research/NOTES_AIELLO_2025.md).
+  - [ ] Cavity heating and deformation, if wanted: rao2019wband95 tabulates
+        inner-radius growth and outer temperature of a 95 GHz TE6,2 cavity
+        for five fin designs, five cooling coefficients and three wall
+        thicknesses (low-weight source; research/NOTES_RAO_2019.md).
   - [ ] MUGS-3 known left-overs from the MIT alpha scan 1.20–1.70 (chain
         0.6.2): alpha 1.63 finds no state (also before the fixes); the best
         power wobbles by up to 1 percent between neighbouring alphas up to
@@ -343,16 +347,24 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
       Nusinovich et al. 2001 give 2–3 points of efficiency loss.
 
-- [ ] **Complex-profile phase convention in MUGS-2** (research/NOTES_TORREZAN_2010.md):
-      for the MIT 330 GHz tube, MUGS-2 puts the lowest start current of
-      axial modes q ≥ 2 on the forward-wave side (lower B), while the thesis
-      and the experiment have them at higher B (backward wave). Using
-      conj(f) reproduces the thesis order. Check the e^{−iωt} convention of
-      cavity.py against interaction.py's phase (Δ → Δ − κ), with a uniform
-      cavity and a pure travelling wave of known direction; then rerun the
-      start-current and P2 tests. More evidence for the backward-wave order:
-      the MIT 110 GHz tube oscillates in backward-wave TE22,6,2 and TE21,6,q
-      (q = 3, 4) during the voltage rise (tax2013startup).
+- [ ] **Axial-mode start currents in MUGS-2: lobe order and spacing**
+      (research/NOTES_TORREZAN_2010.md, NOTES_LI_2016.md, NOTES_JAWLA_2020.md,
+      NOTES_HORNSTEIN_2005.md). For axial modes q ≥ 2 MUGS-2 puts the lowest
+      start current on the forward-wave side (lower B); five independent
+      sources have higher q at higher B (backward wave): the Torrezan 330 GHz
+      thesis and experiment, the MIT 110 GHz start-up (tax2013startup), the
+      0.33 THz simulation of li2016thz330 (which writes its field as
+      exp(+iω0 t)) and MIT's linear theory for the 527 GHz tube
+      (jawla2020dnp527 Fig. 7) and the 460 GHz TE5,2,q (hornstein2005phd
+      Fig. 5-17). Using conj(f) reproduces the order (Torrezan; Li 2016:
+      25.7 mA 6.041 T, 38.8 mA 6.052 T, 56.6 mA 6.063 T for q = 2–4) but not
+      MIT's spacing: for the 527 GHz tube conj(f) puts q = 2–4 at 9.737, 9.754,
+      9.772 T against MIT's 9.714, 9.716, 9.721 T (q = 1 at 9.708 T in both).
+      So the cause may be more than a sign. Check the e^{−iωt} convention of
+      cavity.py against interaction.py's phase (Δ → Δ − κ) with a uniform
+      cavity and a pure travelling wave of known direction, then how the
+      travelling-wave part of the profile is weighted; target these cases
+      (order and spacing), then rerun the start-current and P2 tests.
 
 - [x] **Space-charge neutralisation input** (done 2026-12-25, chain 0.8.1,
       `neutralisation`; #103) (fraction, 0 by default): KIT/NKUA
