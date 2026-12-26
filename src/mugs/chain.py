@@ -40,7 +40,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, linear, magnet, modes,
                orbit, selfconsistent, window)
 
-__version__ = "0.9.0"
+__version__ = "0.9.1"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -93,9 +93,16 @@ SC_MIN_BRANCH = 3   # states a followed branch needs not to count as a dead end
 # the phase average counts: 8 electrons agree with 128 to 1e-8.
 SC_IST_ELECTRONS = 8
 SC_IST_EVERY = 8
-SC_END_POINTS = 8   # the branch's lower end (efficiency peak) resolved to step/8 ≈ 2 mT
-SC_END_EXTEND = 12  # repeats of the lower-end refinement while it gets lower
+SC_END_ELECTRONS = 256  # phases on the way to the branch's lower end (selfconsistent.trace)
+SC_END_POINTS = 8       # states filled in just above it, where the efficiency peaks
+SC_END_STEP = 3e-4      # ... and their relative field step (1.3 mT at 4.4 T)
+# Start values for the other sheet at the fold: this far above it (relative field),
+# frequency offsets in cold bandwidths f/Q, amplitude factors
+SC_SHEET_STEP = 4e-4
+SC_SHEET_DF = (0.0, 0.15, 0.3)
+SC_SHEET_EPS = (0.8, 1.0, 1.2, 1.5)
 SC_SPREAD_STEPS = 3      # continuation steps from the cold beam to the entered spread
+SC_SPREAD_RETRY = 2     # tries at states lost near the fold (spread_low_end)
 SC_SPREAD_ELECTRONS = 16  # phases per spread class in the intermediate steps
 SC_SPREAD_CLASSES = 25    # equal-probability spread classes (more than 9 for the tails)
 SC_SPREAD_PHASES = 64     # phases per spread class at the entered spread (25 x 64: within 0.1 points of 25 x 128)
@@ -690,6 +697,73 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                              max_iter=SC_START_ITER, tol=1e-6)
                          if valid(x) and x.eta_el >= SC_MIN_ETA]
 
+        st_end, _ = selfconsistent.setup(bm, mode, **{**sc_kw, "n_electrons": SC_END_ELECTRONS})
+
+        def spread_low_end(cold, warm):
+            """States near the fold often get lost on the way to the entered spread:
+            retry them from the shift their lowest surviving neighbour made."""
+            by_b = {x.b_t: x for x in cold}
+            for _ in range(SC_SPREAD_RETRY if warm else 0):
+                x = min(warm, key=lambda y: y.b_t)
+                c = by_b[x.b_t]
+                lost = [y for y in cold if y.b_t < x.b_t]
+                new = [y for y in selfconsistent.solve_many(
+                           st, [y.b_t for y in lost],
+                           [(y.frequency_hz + x.frequency_hz - c.frequency_hz, y.eps * x.eps / c.eps)
+                            for y in lost], max_iter=SC_START_ITER, tol=1e-6)
+                       if on_branch(y) and abs(y.eta_el / x.eta_el - 1) < 0.1] if lost else []
+                if not new:
+                    break
+                warm = sorted(new + warm, key=lambda y: y.b_t)
+            return warm
+
+        def on_branch(x):
+            return valid(x) and x.eta_el >= SC_MIN_ETA
+
+        def lower_end(br):
+            """The branch followed to its lower end (a fold) from its second-lowest
+            grid state: the efficiency peaks just above the fold."""
+            for x0 in br[:2][::-1] + br[2:3]:
+                x = selfconsistent.solve_many(st_end, [x0.b_t], [(x0.frequency_hz, x0.eps)],
+                                              max_iter=SC_START_ITER, tol=1e-6)[0]
+                if on_branch(x) and abs(x.eta_el - x0.eta_el) < 0.05 * x0.eta_el:
+                    new, ended = selfconsistent.trace(st_end, x, -1, b_stop=grid[0], accept=on_branch)
+                    if not new or new[-1].b_t > br[0].b_t:
+                        continue
+                    way = [x, *new][::-1]
+                    # evenly spaced states between fold and x0, in one batch: they
+                    # resolve the efficiency peak, and some survive the spread steps
+                    kb = np.array([y.b_t for y in way])
+                    bs = kb[0] * (1 + SC_END_STEP * np.arange(1, SC_END_POINTS + 1))
+                    bs = bs[bs < kb[-1]]
+                    eta = np.interp(bs, kb, [y.eta_el for y in way])
+                    gs = np.stack([np.interp(bs, kb, [y.frequency_hz for y in way]),
+                                   np.exp(np.interp(bs, kb, np.log([y.eps for y in way])))], -1)
+                    fill = selfconsistent.solve_many(st_end, bs, gs, max_iter=SC_START_ITER,
+                                                     tol=1e-6) if bs.size else []
+                    new += [y for y, e in zip(fill, eta) if on_branch(y) and abs(y.eta_el / e - 1) < 0.02]
+                    new = sorted([*new, *(y for y in br if y.b_t >= x0.b_t)], key=lambda y: y.b_t)
+                    thin = new[:1]      # the trace crowds at the fold
+                    for y in new[1:]:
+                        if y.b_t - thin[-1].b_t > 0.4 * SC_END_STEP * kb[0]:
+                            thin.append(y)
+                    return thin, ended
+            return br, True
+
+        def upper_sheet(br):
+            """The more efficient of the two sheets that meet at the fold, as a state
+            just above it; None if ``br`` is already on it. A start value can land on
+            either (MIT 110 GHz at alpha 1.375: 1.53 MW against 1.62 MW)."""
+            x0 = next((y for y in br if y.b_t > br[0].b_t + SC_SHEET_STEP * br[0].b_t), None)
+            if x0 is None:
+                return None
+            gs = [(x0.frequency_hz + df * f0 / mode.q_diffractive, x0.eps * m)
+                  for df in SC_SHEET_DF for m in SC_SHEET_EPS]
+            up = [y for y in selfconsistent.solve_many(st_end, [x0.b_t] * len(gs), gs,
+                                                       max_iter=SC_START_ITER, tol=1e-6)
+                  if on_branch(y) and 1.01 < y.eta_el / x0.eta_el < 1.25]
+            return max(up, key=lambda y: y.eta_el, default=None)
+
         def follow(x):
             br, eb = selfconsistent.branch(
                 st_b, x, step, grid[0], grid[-1], every=SC_EVERY,
@@ -700,25 +774,25 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             # land beyond it).
             k = next((i for i, y in enumerate(br) if y.b_t > x.b_t and y.eta_el < SC_MIN_ETA), None)
             br = br if k is None else br[:k + 1]
-            # The efficiency peaks just above the lower end, so it is refined. A
-            # continuation step can also fail where the branch goes on (a false
-            # fold: MIT 110 GHz at alpha 1.3075 stopped at 4.456 T, the branch
-            # reaches 4.42 T): while a refinement gets lower, repeat it. At a real
-            # fold the next refinement finds nothing below and the loop ends.
-            for _ in range(SC_END_EXTEND if eb else 0):
-                low = br[0].b_t if br else grid[0]
-                br = selfconsistent.refine_lower_end(st_b, br, step, n=SC_END_POINTS,
-                                                     accept=valid, max_iter=10, tol=1e-6)
-                br = [y for y in br if y.b_t >= grid[0] - 1e-9]
-                if not br or br[0].b_t > low - 1e-9:
-                    break
             return br, eb
 
+        def rescue(x, br, eb):
+            """A seed that is a dead end for continuation in B: trace two grid steps up
+            along the branch and follow from there (MIT 110 GHz at alpha 1.60)."""
+            up, _ = selfconsistent.trace(st_end, x, +1, b_stop=x.b_t + 2 * step, accept=on_branch)
+            if not up:
+                return br, eb
+            more, _ = follow(up[-1])
+            more = [y for y in more if y.b_t > up[-1].b_t]
+            return [x, *up, *more], True
+
         # Seeds in order of efficiency, one per (B, MHz). A seed whose branch is a
-        # dead end (an isolated side root: fewer than SC_MIN_BRANCH states) gives
-        # way to the next (MIT V-2005 cavity at 96 kV, alpha 1.4: a root 100 MHz
+        # dead end (an isolated side root: fewer than SC_MIN_BRANCH states, and
+        # traced along itself it covers less than a grid step) gives way to the
+        # next. A real branch can be that short on the grid: MIT 110 GHz at 70 A
+        # has its efficient one between two folds, 4.37 and 4.403 T. (MIT V-2005 cavity at 96 kV, alpha 1.4: a root 100 MHz
         # below the cold mode at 4.431 T, 1.34 MW, hid the main branch found at
-        # 4.459 T). If every seed is a dead end, the first one is kept.
+        # 4.459 T.) If every seed is a dead end, the first one is kept.
         order, seen = [], set()
         for x in sorted(cand, key=lambda x: -x.eta_el):
             key = (round(x.b_t, 6), round(x.frequency_hz / 1e6))
@@ -728,14 +802,27 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         seed, branch, ends_below, here = None, [], False, None
         for x in order[:SC_SEED_TRIES]:
             br, eb = follow(x)
-            if seed is None or len(br) >= SC_MIN_BRANCH:
+            if len(br) < SC_MIN_BRANCH:
+                br, eb = rescue(x, br, eb)
+            long = len(br) >= SC_MIN_BRANCH and br[-1].b_t - br[0].b_t > step
+            if seed is None or long:
                 seed, branch, ends_below = x, br, eb
-            if len(br) >= SC_MIN_BRANCH:
+            if long:
                 break
+        if branch and ends_below:
+            branch, ends_below = lower_end(branch)
+            other = upper_sheet(branch)
+            if other is not None:
+                br, eb = follow(other)
+                if len(br) < SC_MIN_BRANCH:
+                    br, eb = rescue(other, br, eb)
+                br, eb = lower_end(br) if eb else (br, eb)
+                if max(y.eta_el for y in br) > max(y.eta_el for y in branch):
+                    seed, branch, ends_below = other, br, eb
         if p.velocity_spread > 0:
             seed = next(iter(to_spread([seed])), None) if seed is not None else None
             seed = seed if seed is not None and valid(seed) else None
-            branch = [x for x in to_spread(branch) if valid(x) and x.eta_el >= SC_MIN_ETA]
+            branch = spread_low_end(branch, [x for x in to_spread(branch) if on_branch(x)])
             at_here = [x for x in to_spread(at_here) if valid(x)]
         if seed is not None and seed.b_t == p.b_cavity_t:
             here = seed

@@ -1,8 +1,9 @@
 """Where MUGS-3's high-power branch really ends on the MIT 110 GHz tube: the
 fine-step folds of research/NOTES_MUGS4.md ("Review").
 
-The chain's branch end (``sc_b[0]``) can stop early by about 10 mT, because its
-continuation gives up at the first failed step. Here the branch is followed down
+Written when the chain's branch end (``sc_b[0]``) could stop early by about 10 mT.
+Since chain 0.9.1 the chain follows the branch to its fold itself
+(``selfconsistent.trace``), and this is an independent check of it. The branch is followed down
 from just above its best point in 1 mT steps; a step that fails from every
 start value is halved, down to about 0.1 mT. The last state found is an upper
 limit on the fold.

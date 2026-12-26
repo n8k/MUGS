@@ -63,8 +63,9 @@ reports the output at the most efficient point of the self-consistent branch
 - The efficiency peaks just above the branch's lower end, a fold with no
   steady state below. On the 0.015 T grid that peak was missed by up to 1 %
   in η_el, depending on the entered field.
-- `selfconsistent.refine_lower_end` now resolves the end to about 2 mT in one
-  batched solve. The maximum is the same from any entered B, within 0.002 in
+- `selfconsistent.refine_lower_end` resolved the end to about 2 mT in one
+  batched solve (since chain 0.9.1 `selfconsistent.trace` follows the branch to
+  the fold itself; research/NOTES_MUGS4.md). The maximum is the same from any entered B, within 0.002 in
   η_el (test).
 - Cost: up to about 1 s more for the stage.
 

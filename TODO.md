@@ -149,10 +149,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         power wobbles by up to 1 percent between neighbouring alphas up to
         1.55 and up to 3 percent above 1.6, from resolving the fold edge.
         None affects a current preset's operating point.
-        2026-12-26: the chain's branch end can stop early by about 10 mT, and a
-        small change of alpha moves it (research/NOTES_MUGS4.md, "Review").
-        `tools/fine_fold.py` follows the branch in fine steps with retries;
-        build that into the chain's lower-end search.
+        2026-12-26, chain 0.9.1: the branch is now followed along itself to its
+        fold (`selfconsistent.trace`), so the end and the best power are smooth
+        in alpha from 1.20 to 1.70 and in current from 40 to 70 A; before, the
+        end jumped by up to 27 mT and alpha 1.60-1.70 could stop on one state
+        (research/NOTES_MUGS4.md, "The branch end in the chain"). Left: alpha
+        1.625 ends about 1.5 mT above its neighbours.
   - [x] **B(z) on the MIT branch end** (2026-12-25, `research/NOTES_BZ.md`):
         checked with both electron models (Tax's MIT magnet shape; W7-X with
         the invented magnet's shape). With the peak on the straight section
