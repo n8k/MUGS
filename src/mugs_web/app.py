@@ -16,6 +16,7 @@ Runs use GET with query parameters: a run is a read-only computation, the URL
 can be shared, and no form-body parser is needed. Configuration from the
 environment: APP_TIER, MUGS_RUN_TIMEOUT (s, default 60), MUGS_QUEUE_WAIT (s, 10),
 MUGS_RESULTS_DIR (read-only directory of result records; unset: none listed).
+Every request but /healthz logs one JSON "visit" line (visits.py).
 """
 
 from __future__ import annotations
@@ -40,6 +41,7 @@ from .forms import (GROUPS, PRESETS, W7X_TUBE, RunForm, input_rows, parse, param
                     preset_form, presets, tube_choices, tube_of)
 from .records import RecordIndex
 from .runner import Busy, Runner, RunTimeout
+from .visits import VisitLog
 
 TIER = os.environ.get("APP_TIER", "dev")
 REPO = "https://github.com/n8k/MUGS"
@@ -67,6 +69,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="mugs-web", version=__version__, lifespan=lifespan, docs_url=None,
               redoc_url=None, openapi_url=None)
+app.add_middleware(VisitLog)  # one JSON "visit" line per request (visits.py)
 
 
 def _query(request: Request) -> dict:

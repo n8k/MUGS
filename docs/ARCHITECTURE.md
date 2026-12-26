@@ -310,8 +310,13 @@ prototype's collector depression that `w7x_params` already used).
 
 - `GET /healthz` per tier → Prometheus blackbox probe; alert if down > 5 min
   (production only).
-- Logs: uvicorn access + app logs to stdout → journald → Loki. Each run logs
-  param hash, stages run, duration, cache hit/miss.
+- Logs: app logs to stdout → journald → Loki on the EliteDesk (both keep 30
+  days). Each request but /healthz logs one JSON `"event": "visit"` line
+  (`mugs_web/visits.py`: host, path, status, ms, tube, Cloudflare's country, the
+  visitor's network cut to /24 or /48, user agent, referrer); it replaces uvicorn's
+  access log. Each run logs param hash, stages run, duration, cache hit/miss,
+  outcome (`"event": "run"`). The "MUGS visitors" Grafana dashboard reads both
+  (NixOS config repo, `hosts/nixos/projects/mugs-pipeline.nix`).
 - Metrics worth having later: run duration histogram, timeouts, cache hit rate
   (prometheus-client), if the demo gets real use.
 
@@ -324,7 +329,9 @@ prototype's collector depression that `w7x_params` already used).
   no sign-in (PROJECT.md decision 2026-12-26). No inbound port is opened.
 - What a visitor can reach: the form, runs (GET only), result records (mounted
   read-only), /about, /healthz and the JSON API. No write endpoint, no secrets,
-  no accounts and no user data stored.
+  no accounts and no cookies. The visit log (Observability) keeps a visitor's
+  network (/24 or /48, not the full address), country, user agent and referrer
+  for 30 days, as /about says.
 - Inputs: only numeric parameters and preset names, validated by pydantic with
   physical bounds (e.g. 0 < B ≤ 15 T, 1 kV ≤ V ≤ 200 kV, 0 < α < 3, small mode
   indices). No file paths, code or formulas accepted from users.
