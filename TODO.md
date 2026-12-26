@@ -159,7 +159,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         percent (slow) or +9.2 to −2.0 (relativistic,
         research/NOTES_M6_RELATIVISTIC.md). Needs the published neutralised
         fraction for TH1507's long pulses (requested: Schlaich et al. 2014,
-        Outreach).
+        Outreach). For the EU 170 GHz tube ARIADNE gives 70–75 percent
+        (avramidis2018thermal): prototype −10.9 / −11.9 (slow), −3.9 / −4.9
+        (relativistic). Long-pulse thermal expansion (15 percent there) is
+        not modelled: see Cordova 2013 (`cordova2013w7xcavity`) for W7-X.
   - [ ] Kalaria Fig. 2.6: MUGS-3 is 1.9 % low (Table 2.8 agrees); check the
         cold-cavity frequency against KIT's CAVITY and the field it implies
         (`research/NOTES_VALIDATION.md`).

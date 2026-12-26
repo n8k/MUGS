@@ -897,6 +897,8 @@ alpha = 1.29
 beam_radius_m = 9.44e-3
 b_cavity_t = 6.78
 wall_loading_peak_w_per_cm2 = 2.1e3
+q_diffractive = 1009
+alpha_spread = 0.06
 efficiency_electronic = 0.35
 efficiency_output = 0.32
 efficiency_total = 0.50
@@ -917,8 +919,13 @@ power_measured_max_w = "thummStateoftheArtHighPowerGyroDevices2024"
 efficiency_output_measured = "thummStateoftheArtHighPowerGyroDevices2024"
 efficiency_total_measured = "thummStateoftheArtHighPowerGyroDevices2024"
 pulse_length_measured_max_s = "thummStateoftheArtHighPowerGyroDevices2024"
+q_diffractive = "avramidis2018thermal"
+alpha_spread = "avramidis2018thermal"
 
 [egyc-170-te32-9.notes]
+q_diffractive = "cold cavity, EURIDICE without the beam (avramidis2018thermal Table I), 170.24 GHz. Hot, after the long-pulse thermal deformation at the HVOP: 677 at 169.85 GHz"
+alpha_spread = "assumed in EURIDICE's multimode checks of the alternative points (avramidis2018thermal Sec. IV): 6 percent rms in alpha, 0.1 percent rms energy spread, 0.3 mm guiding-centre spread; not measured"
+wall_loading_peak_w_per_cm2 = "2.1 kW/cm2 (gantenbein2017euiter). EURIDICE (avramidis2018thermal, Glidcop, roughness about 0.1 um rms): 1.98 kW/cm2 at the HVOP for a 250 C wall; in the transient the peak first rises to 1.82 kW/cm2 as the hot wall conducts less, then falls to 1.19 kW/cm2 once the deformation lowers Q"
 status = "ioannidis2019egyc (short-pulse modular prototype, KIT): low-voltage point 76.7 kV, 45 A and high-voltage point 85.1 kV, 40 A (these differ from the design table above); TE32,9 at 170.1 GHz, over 1 MW at 30 percent without depression (35 percent electronic); 63 A gave over 1.2 MW at about 30 percent; 26 kV collector depression raised it above 40 percent. The design 35 kV (50 percent) was not reachable: electrons reflect in the mirror box, whose geometry deepens the beam voltage depression; dummy cooling pipes there allowed 5 kV more (plus 2 percent), and putting the whole mirror box at body potential with an isolated collector allowed 39 kV, slightly above 44 percent. Gaussian content about 98 percent. At SPC the CW tube reached pulses over 200 s (2018)"
 frequency_hz = "design, both operating points (Table 1). Measured: starts near 170.300 GHz and drops to 169.950 GHz within 500 ms at 650-700 kW"
 accelerating_voltage_v = "high-voltage operating point (HVOP): 79.5 kV, depression 35 kV, 40 A, 6.78 T, alpha 1.29. Low-voltage point (LVOP): 71.0 kV, depression 30 kV, 45.3 A, 6.69 T, alpha 1.22. Both: beam radius 9.44 mm, 1 MW at the window"
@@ -929,7 +936,7 @@ beam_radius_m = "design. Long pulses ran best at 9.50 mm beam radius and a field
 gaussian_content_measured = "at least 97 percent (phase retrieval from thermal images)"
 cavity_type = "conventional hollow cavity (gantenbein2017euiter). Design based on the short-pulse modular prototype and the W7-X TH1507"
 collector_stages = "power balance of a typical 0.8 MW pulse (Table 2): collector 1365 kW, water load 792 kW, cavity 28 kW, launcher 11 kW, total 2225 kW at 47.4 kV cathode and 47.5 A"
-general = "the Thales tube is probably the TH1509 of th1509ua's paper (TH1509 -> TH1509U -> TH1509UA), not checked. This is the European ITER gyrotron, not Japan's (qst-170-te31-8)"
+general = "the Thales tube is probably the TH1509 of th1509ua's paper (TH1509 -> TH1509U -> TH1509UA), not checked. This is the European ITER gyrotron, not Japan's (qst-170-te31-8). Long pulses (avramidis2018thermal): ARIADNE estimates 70-75 percent space-charge neutralisation; the cavity's thermal expansion is bell-shaped (opens towards the output), so in EURIDICE the single-mode HVOP drops from 1053 to about 880 kW at the window (32.5 to 27 percent), 170.24 to 169.85 GHz, Q 1009 to 677. Measured long-pulse points at KIT (Table IV, voltage after neutralisation and alpha from ARIADNE): 70.2 kV, 45.4 A, alpha 1.32, 786 kW and 70.7 kV, 47.5 A, alpha 1.28, 811 kW at 6.69 T; 79.0 kV, 41.0 A, alpha 1.41, 798 kW and 78.4 kV, 41.0 A, alpha 1.48, 809 kW at 6.78 T (power plus or minus 5 percent, 24-25 percent without depression). Proposed hot-cavity points OP1-OP3 raise alpha to 1.3-1.4"
 
 # ---------------------------------------------------------------------------
 [qst-170-te31-8]
