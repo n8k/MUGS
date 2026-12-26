@@ -221,7 +221,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] Kern 1996 first pass (Chapters 1–3, 8) done 2026-12-20
       (`research/NOTES_KERN_1996.md`) [@kern1996coaxial]. Next: confirm which
       Iatrou et al. 1995 Kern cites for the 65–70 % collector figure; find
-      DOIs for `iatrou1995iterfeasibility` and `correa1993spacecharge`;
+      the DOI for `iatrou1995iterfeasibility`;
       Chapters 4–7 and appendices (English translation round 2, optional).
 - [ ] Fetch the free NRL memorandum reports by Fliflet et al. (DTIC down for
       maintenance on 2026-12-20 and still on 2026-12-24; retry later) (Nate):
