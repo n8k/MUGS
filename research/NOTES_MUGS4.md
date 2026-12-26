@@ -497,9 +497,50 @@ nothing yet.
   TE22,6's fold, 22–33 mT. At this region width, about 30 mT, the offset
   alone moves most points into a neighbouring mode: 1 of 4 raw.
 - A constant shift does not fix it (0 of 4). TE23,6 at α 1.0 needs more than
-  +34 mT to survive to 96 kV, which suggests the offset grows as α falls.
-  That would point to the axial (Doppler) term, k∥v∥, rather than a field
-  calibration. Not yet tested.
+  +34 mT to survive to 96 kV. The offset check below shows this comes from
+  TE23,6 alone, not from a trend in α.
 - TE-19,7 never ran in any of the eight runs, at the TE19,7 point or
   elsewhere.
 - At points near a fold, 450 ns is too short for the end state to settle.
+
+### Offset check: MUGS-3 folds against the measured low-field edges (2026-12-26)
+
+Where the measured band rises with cavity field, as TE22,6's does, a mode's
+upper cathode-field limit at a column is its low-field edge at that cathode
+field. For each such point: the beam from `modemap.params_at`, then MUGS-3's
+steady branch for that mode (the chain's selfconsistent stage with the mode
+as operating mode; co-rotating modes only), and its lower end, the fold. Δ is
+the normalised detuning 2(1 − Ω/ω)/β⊥². About 15 s a point.
+
+| Mode | Edge (T) | α | MUGS fold (T) | Offset (mT) | Δ measured | Δ MUGS fold |
+|---|---|---|---|---|---|---|
+| TE22,6 best point | 4.3638 | 1.45 | 4.3968 | +33 | 0.61 | 0.53 |
+| TE22,6 | 4.3636 | 1.41 | 4.4004 | +37 | 0.62 | 0.54 |
+| TE22,6 | 4.3828 | 1.28 | 4.4160 | +33 | 0.62 | 0.54 |
+| TE22,6 | 4.4017 | 1.18 | 4.4376 | +36 | 0.62 | 0.53 |
+| TE22,6 | 4.4209 | 1.12 | 4.4489 | +28 | 0.60 | 0.52 |
+| TE22,6 | 4.4398–4.4686 | 1.08–1.05 | 4.457–4.469 | +17 → 0 | 0.56–0.50 | 0.52–0.50 |
+| TE23,6 best point | 4.4778 | 1.08 | 4.5661 | +88 | 0.79 | 0.54 |
+| TE23,6 | 4.4782, 4.4875 | 0.98 | 4.595, 4.599 | +117, +112 | 0.86, 0.84 | 0.51, 0.50 |
+| TE23,6 | 4.4971–4.5259 | 0.93–0.91 | no branch | | 0.86–0.78 | |
+
+- **TE22,6:** the fold sits 28–37 mT above the measured edge, nearly the
+  same from α 1.45 down to 1.12: a constant gap in Δ, 0.61 against 0.53. It
+  does not grow as α falls. At the high-field end the gap closes, but there
+  the edge borders TE23,6, so competition sets it there, not the fold. MAGY's
+  curve in Fig. 5 starts at about 4.36 T at α 1.43, so at the same beam this
+  is a MUGS-against-MAGY difference, not field calibration.
+- **TE23,6 is the outlier:** 88–117 mT, Δ 0.79–0.86 against 0.51–0.54, and
+  above 4.497 T no steady state at all at the scaled α (0.91–0.93). For
+  TE23,6 to run where it was measured, MUGS would need about α 1.45 there.
+  The adiabatic scaling gives 1.0–1.08, and Fig. 6's EGUN 1.20 and probe 1.04
+  at 4.46 T are no higher.
+- **TE21,6:** its upper cathode limit is flat or falling, so it is not a
+  field edge. Not used.
+- **Depression:** taking it out moves the TE22,6 fold up, from 4.397 to
+  4.430 T (half of it: 4.414 T). Closing the gap would need the cavity
+  energy about 4–5 kV lower than MUGS's 96 kV − 5.5 kV, not higher.
+- **Sizes of other known effects on TE22,6's fold:** relativistic electrons
+  −6 mT, time dependence −3 mT, B(z) +2 mT (P1, P2). Reading α as the gun's
+  value before depression is about −16 mT (estimate from β⊥²).
+
