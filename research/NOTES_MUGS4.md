@@ -601,3 +601,49 @@ further into hard excitation than MUGS-3 does. Not yet tested:
   against MUGS-3's);
 - the field in the tapers: MAGY carries several radial modes there, MUGS one;
 - the uptaper's role at large β∥.
+
+### The fold: beam-shaped field against the fixed profile (2026-12-26)
+
+The beams are the best points' (`modemap.params_at`). MUGS-2 is the
+fixed-profile closure (`interaction.closure_roots`, 1 mT grid); MUGS-3 is
+the chain's selfconsistent stage.
+
+| Mode | α | MUGS-2 fold | MUGS-3 fold | Measured edge | MUGS-2 peak | MUGS-3 peak |
+|---|---|---|---|---|---|---|
+| TE22,6 | 1.45 | 4.4008 T | 4.3968 T | 4.3638 T | 1.54 MW | 1.70 MW |
+| TE23,6 | 1.08 | 4.5358 T | 4.5661 T | 4.4778 T | 0.88 MW | 1.10 MW |
+
+- **The beam-shaped field is not the cause.** It moves TE22,6's fold by
+  −4 mT. It moves TE23,6's by +30 mT, away from the measurement: with the
+  cold profile TE23,6's gap is 58 mT, not 88.
+- **The fold is numerically converged.** 256 electrons at 20 steps per unit
+  give the same ratio η⊥I/F² as 64 at 10, to 0.003. TE22,6's high-amplitude
+  solution reaches η⊥I/F² = 1 at 4.400 T (Δ 0.526) and falls to 0.57 by
+  4.380 T.
+- **A second self-excitation zone lies below each fold.** TE22,6's start
+  current with the cold profile is below 40 A again from 4.354 to 4.389 T
+  (18–25 A at its lowest), but that zone saturates at a tiny field, 0.02–0.03
+  MW. Its low end is at the measured TE22,6 edge, 4.3636 T. TE23,6's zone
+  lies at 4.43–4.47 T, just above 40 A (42 A at its lowest); the measured
+  edge, 4.478 T, is between it and MUGS's fold.
+- **The fold jumps when the branch reaches that zone.** TE22,6's fold with
+  the effective current scaled: ×1.25 4.390 T, ×1.5 4.384 T, ×2 4.324 T,
+  ×3 4.310 T. With the profile stretched in ζ at the same current: ×1.1
+  4.408 T, ×1.2 4.318 T. Somewhere between ×1.5 and ×2 in current, or ×1.1
+  and ×1.2 in length, the high-power branch merges with the second zone, and
+  the fold drops about 80 mT, past the measured edge. The measured edge would
+  need about ×1.7 in current, a branch that only just reaches the zone.
+- **The coupling cannot supply it.** The beam radius, 10.1 mm, sits at
+  TE22,6's coupling peak: 9.6, 9.8, 10.4 and 10.6 mm give 0.81, 0.93, 0.90
+  and 0.74 of the effective current.
+
+**Reading.** In MUGS each mode's high-power branch stops just short of its
+second self-excitation zone. If it reached the zone, as the measurements
+suggest it does in the tube, both TE22,6's edge and the TE23,6 anomaly would
+fall in place. Whether a branch reaches the zone depends on the axial field
+shape over the whole interaction length, the uptaper included, and on μ,
+which grows with β⊥²/β∥: higher α stretches the profile in ζ. Most likely
+lever: the cavity profile. It is digitised from Anderson's Fig. 2 (MUGS's Q
+924 against 935 measured and Choi's 934; Choi's Table 1 gives V-2003 a
+1.79 cm length and a 1.2° nonlinear uptaper). The tapers' several radial
+modes in MAGY is the other candidate. Not yet tested.
