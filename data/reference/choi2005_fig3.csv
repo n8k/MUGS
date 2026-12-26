@@ -1,0 +1,29 @@
+# Choi et al. 2005, Fig. 3: output power against magnetic field, MIT 110 GHz tube,
+# TE22,6, 96 kV, 40 A, axial output, V-2003 and V-2005 cavities [@choi2005iter120].
+# Digitised 2026-12-26 from the PDF's vector paths (marker centres; axis calibrated on
+# the tick marks: 43.0-45.0 kG, 0-2 MW). Reading error well below the marker size
+# (about 0.5 mT, 0.01 MW). The field axis is printed in kG; given here in tesla.
+cavity,b_t,power_mw
+V-2003,4.3604,0.005
+V-2003,4.3643,1.405
+V-2003,4.3703,1.306
+V-2003,4.3803,1.105
+V-2003,4.3903,0.955
+V-2003,4.4003,0.905
+V-2003,4.4104,0.845
+V-2003,4.4203,0.755
+V-2003,4.4303,0.705
+V-2003,4.4403,0.605
+V-2003,4.4503,0.455
+V-2003,4.4604,0.355
+V-2005,4.3628,1.501
+V-2005,4.3647,1.668
+V-2005,4.3676,1.597
+V-2005,4.3714,1.573
+V-2005,4.3761,1.383
+V-2005,4.3809,1.383
+V-2005,4.3905,1.288
+V-2005,4.3971,1.216
+V-2005,4.4095,1.145
+V-2005,4.4162,1.049
+V-2005,4.4371,0.763
