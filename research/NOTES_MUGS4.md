@@ -544,3 +544,60 @@ the normalised detuning 2(1 − Ω/ω)/β⊥². About 15 s a point.
   −6 mT, time dependence −3 mT, B(z) +2 mT (P1, P2). Reading α as the gun's
   value before depression is about −16 mT (estimate from β⊥²).
 
+
+### TE23,6 (2026-12-26)
+
+The question: why does TE23,6's fold sit 88–117 mT above its measured edge,
+against TE22,6's 28–37 mT?
+
+**Not velocity spread.** 5 percent instead of 2.5 percent moves either fold
+by 4 mT at most.
+
+**Not the electron model.** Relativistic electrons move TE22,6's fold by
+−2 mT (α 1.45) and TE23,6's by −6 mT (α 1.08) and −8 mT (α 1.45).
+
+**Not the cavity or the coupling.** Anderson's Fig. 8 draws his linear theory
+(Gaussian field profile, 40 A, B = 4.4 T) as start-oscillation curves in the
+α–voltage plane. They are vector paths: the curves' lowest points are TE23,6
+α 0.76 at 68 kV, TE22,6 0.84 at 84 kV and TE21,6 0.95 at 99 kV, and the
+curves cross at about 74.5 and 90.5 kV. MUGS-2's start currents on the same
+plane (preset cavity, beam radius 10.1 mm), without the space-charge
+depression, have their lowest points at about 68, 84 and 100 kV, and α 0.8
+for each. With the depression they move about 5 kV higher. So MUGS's cold
+modes and couplings agree with Anderson's theory for all three modes,
+TE23,6 included. His "beam energy" evidently leaves out the depression.
+
+**Not the cathode-field scaling of α.** Fig. 8 is a voltage scan at a fixed
+4.4 T with α measured by the probe at each voltage (0.84 at 66 kV to 1.20
+at 96 kV). MUGS, five modes, the diode gun's α(V) through 1.2 at 96 kV
+(which reproduces the measured α(V)), 60 → 100 kV over 800 ns and back down:
+
+| Scan | MUGS | Measured (Fig. 8) |
+|---|---|---|
+| Rising, α(96 kV) 1.20 | TE23,6 only at 60–67 kV (0.04 MW), TE22,6 72–92 kV, TE21,6 from 93.5 kV | TE23,6 66–77 kV, TE22,6 81–96 kV, TE21,6 at 99.6 kV |
+| Falling, 1.20 | TE21,6 from 100 down to 79 kV, then weak TE22,6 near 65 kV | |
+| Rising, 1.32 | TE22,6 60–95 kV, TE21,6 from 97 kV | |
+
+With the measured α, MUGS switches TE22,6 → TE21,6 about 5 kV too early.
+At fixed voltage that is about 35 mT in field, the same as TE22,6's fold
+gap in the map. It switches TE23,6 → TE22,6 about 9 kV too early, about
+65 mT, and barely runs TE23,6 at all. So the larger gap at low α appears with
+measured α too: it is MUGS's, not the cathode-field scaling's.
+
+**Power is right.** At the TE23,6 best point (α 1.08 by the scaling), MUGS's
+TE23,6 branch peaks at 1.09–1.10 MW, efficiency 0.30. Fig. 5 measures
+1.1 MW, 0.29. Only the position is off. For the fold to reach the measured
+edge, α would have to be above 1.6, and the power would then be 1.8 MW.
+
+**Where that leaves it.** MUGS's linear theory matches Anderson's, and its
+peak power at TE23,6 matches the measurement. What differs is how far each
+mode's hard-excitation region reaches below its soft-excitation region: the
+fold. MUGS's folds sit at a smaller detuning than the experiment's mode
+edges: Δ 0.53 against 0.61 for TE22,6 at α 1.1–1.45, and the gap grows
+below α 1.1, as in TE23,6 and in Fig. 8's low-voltage end. MAGY's TE22,6
+curve (Fig. 5) starts at the measured edge at α 1.43, so MAGY's model reaches
+further into hard excitation than MUGS-3 does. Not yet tested:
+- the beam-shaped field against the fixed profile at the fold (MUGS-2's fold
+  against MUGS-3's);
+- the field in the tapers: MAGY carries several radial modes there, MUGS one;
+- the uptaper's role at large β∥.
