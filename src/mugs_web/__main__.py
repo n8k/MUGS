@@ -7,7 +7,9 @@ import uvicorn
 
 def main():
     uvicorn.run("mugs_web.app:app", host=os.environ.get("HOST", "127.0.0.1"),
-                port=int(os.environ.get("PORT", "8000")), workers=1, access_log=True)
+                port=int(os.environ.get("PORT", "8000")), workers=1,
+                # the app's visit log (visits.py) replaces uvicorn's access log
+                access_log=False)
 
 
 if __name__ == "__main__":

@@ -243,3 +243,36 @@ def test_variance_wording():
     assert variance(0.9, 1.0) == "−10.0 %"
     assert variance(236.054, 236.1) == "−0.02 %" and variance(1.00001, 1.0) == "0.00 %"
     assert variance(None, 1.0) == variance(1.0, 0) == "—"
+
+
+# ---- visit log ------------------------------------------------------------------------
+
+def test_visit_network():
+    from mugs_web.visits import network
+
+    assert network("203.0.113.77") == "203.0.113.0/24"
+    assert network("2001:db8:1234:5678::1") == "2001:db8:1234::/48"
+    assert network("::ffff:203.0.113.77") == "203.0.113.0/24"
+    assert network("not an address") == ""
+    assert network(None) == ""
+
+
+def test_visit_log(client, caplog):
+    import json
+
+    headers = {"cf-connecting-ip": "203.0.113.77", "cf-ipcountry": "DE",
+               "user-agent": "Mozilla/5.0 test", "referer": "https://example.org/",
+               "host": "mugs.n8k.org"}
+    with caplog.at_level("INFO", logger="mugs_web.visit"):
+        assert client.get("/?tube=th1507", headers=headers).status_code == 200
+        client.get("/healthz")
+        client.get("/no-such-page", headers={"x-real-ip": "192.168.1.20"})
+    lines = [json.loads(r.getMessage()) for r in caplog.records if r.name == "mugs_web.visit"]
+    assert len(lines) == 2  # /healthz is not logged
+    first, missing = lines
+    assert first == {**first, "event": "visit", "host": "mugs.n8k.org", "method": "GET",
+                     "path": "/", "status": 200, "tube": "th1507", "country": "DE",
+                     "ip": "203.0.113.0/24", "ua": "Mozilla/5.0 test",
+                     "referrer": "https://example.org/"}
+    assert missing["status"] == 404 and missing["ip"] == "192.168.1.0/24"
+    assert missing["country"] == ""
