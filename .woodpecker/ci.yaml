@@ -2,6 +2,9 @@
 #
 #   lint     ruff
 #   test     pytest in the ci shell (fast feedback)
+#   validate MUGS against published values (python -m mugs validate --check), when the
+#            solver or the catalogue changed: fails if a result moved and the stored
+#            numbers (src/mugs/validation.json) were not updated with it
 #   build    nix flake check: the whole suite again in the Nix sandbox, plus the
 #            mugs and mugs-web packages
 #   smoke    the W7-X benchmark scripts
@@ -44,6 +47,18 @@ steps:
     <<: *host_nix
     commands:
       - nix develop .#ci -c pytest -q
+
+  # Green, amber and red do not matter here, only changes: see src/mugs/validation.py.
+  - name: validate
+    <<: *host_nix
+    commands:
+      - nix develop .#ci -c python -m mugs validate --check --jobs 4
+    when:
+      - path:
+          include:
+            - "src/mugs/**"
+            - data/gyrotrons.toml
+            - ".woodpecker/ci.yaml"
 
   # checks.tests runs the suite again in the Nix sandbox; checks.mugs and
   # checks.mugs-web build both packages into the host store.

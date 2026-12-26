@@ -1,11 +1,25 @@
 """The numbers of mugs-web's /validation page: MUGS against published values.
 
-    python -m mugs validate --write [--jobs N]
+    python -m mugs validate --write [--accept REASON] [--jobs N]
+    python -m mugs validate --check [--jobs N]
 
-computes every row with the current chain and writes ``validation.json`` next to
+--write computes every row with the current chain and writes ``validation.json`` next to
 this module; mugs-web shows that file, with the chain version it was computed
 with, and says so when the running chain is another version. Run it again when
 the chain's results change (a few minutes).
+
+Every compared row has a status, green, amber or red, from the thresholds of its
+class (CLASSES). The status says how close MUGS is; it never fails CI by itself. What
+fails is a change for the worse, or one nobody recorded:
+
+* --check (CI) recomputes everything and fails if a row's status differs from the
+  stored one, or its difference moved by more than its class's ``drift``;
+* --write stores new numbers, and refuses if a row falls to a worse status, disappears
+  or stops being compared, unless --accept gives a one-line reason, which is stored.
+
+A row's ``anchor`` is the difference at its last recorded change. Moves are measured
+from there, not from the last --write, so small steps in one direction still add up to
+a recorded ``change`` (from, when, chain version, reason).
 
 Published numbers are not repeated here: they come from the catalogue
 (``data/gyrotrons.toml``) and ``reference.py``. This module only says which of
@@ -27,7 +41,7 @@ from __future__ import annotations
 
 import json
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 import multiprocessing as mp
@@ -41,6 +55,46 @@ NOT_COMPARED = "not comparable"
 
 GROUPS = ("codes", "w7x", "cold", "power", "measured", "rerun")
 STAGES = ("cavity", "interaction", "selfconsistent", "output")
+
+GREEN, AMBER, RED = "green", "amber", "red"
+STATUSES = (GREEN, AMBER, RED)      # best first
+
+
+@dataclass(frozen=True)
+class Class:
+    """Thresholds on |difference| for one kind of comparison (agreed 2026-12-26).
+
+    Set from how good the reference is, not from what MUGS scores."""
+
+    label: str
+    green: float
+    amber: float
+    why: str
+    drift: float = 0.005        # a move larger than this has to be recorded
+
+    def status(self, deviation: float) -> str:
+        d = abs(deviation)
+        return GREEN if d <= self.green else AMBER if d <= self.amber else RED
+
+
+CLASSES = {
+    "frequency": Class("Cold frequency", 0.0005, 0.001,
+                       "set by the wall radius, published to about 10 μm in 20-30 mm", 0.0001),
+    "q": Class("Cold Q", 0.05, 0.10, "corner rounding and digitised walls move Q by several percent"),
+    "code-stated": Class("Codes, same beam and field", 0.025, 0.05,
+                         "nothing left to choose in the beam; the codes differ by 1.5 percent "
+                         "among themselves"),
+    "code-inferred": Class("Codes, some inputs inferred", 0.05, 0.10,
+                           "an unpublished input, or a value read off a graph"),
+    "w7x-gun": Class("W7-X measured, α follows the gun", 0.05, 0.10,
+                     "the measurement is good to about 5 percent"),
+    "w7x-fixed": Class("W7-X measured, α fixed at 1.3", 0.10, 0.20,
+                       "α is known to about 0.1, worth 13-20 percent in power"),
+    "measured-max": Class("Highest measured power", 0.10, 0.20,
+                          "power good to about 5 percent, and α rarely known better than 0.1"),
+    "rerun": Class("Re-runs at the source's conditions", 0.05, 0.10,
+                   "the power measurement's 5 percent"),
+}
 
 # Cold cavity: tube -> (kind of the frequency row, kind of the Q row, note)
 COLD = {
@@ -137,11 +191,13 @@ def _power(s, place, at="field"):
     return out * s["out_qo_in_w"] / s["out_power_w"] if s.get("out_power_w") else None
 
 
-def _row(point, quantity, mugs, published, unit, kind, cite, note=""):
+def _row(cls, name, point, quantity, mugs, published, unit, kind, cite, note=""):
+    """``name`` identifies the row within its class from one computation to the next."""
     dev = None
     if mugs is not None and published and kind != NOT_COMPARED:
         dev = float(f"{mugs / published - 1:.4g}")
-    return dict(point=point, quantity=quantity, unit=unit, kind=kind, note=note, cite=list(cite),
+    return dict(id=f"{cls}/{name}", cls=cls, status=dev if dev is None else CLASSES[cls].status(dev),
+                point=point, quantity=quantity, unit=unit, kind=kind, note=note, cite=list(cite),
                 mugs=None if mugs is None else float(f"{mugs:.6g}"),
                 published=float(f"{published:.6g}"), deviation=dev)
 
@@ -177,13 +233,14 @@ def compute(jobs=1) -> dict:
         return bibliography.split_keys(c.get(key, c.get("*", "")))
 
     kal, wcite = ["kalaria2017phd"], ["dammertz_w7x_kit"]
-    codes = [_row(r.point.replace("Kalaria table-2.8", "KIT 236 GHz design, Table 2.8")
+    codes = [_row("code-stated", f"{r.point}/{r.quantity}",
+                  r.point.replace("Kalaria table-2.8", "KIT 236 GHz design, Table 2.8")
                   .replace("Kalaria fig-2.6", "KIT 236 GHz design, Fig. 2.6"),
                   "power at the cavity exit" if r.quantity == "output power" else
                   "interaction efficiency", r.mugs, r.reference, r.unit, INDEPENDENT, kal,
                   "read from the end of a 99-mode start-up run" if "2.6" in r.point else "")
              for r in validate.benchmark_kalaria()]
-    codes += [_row(r.point, "power at the cavity exit", r.mugs, r.reference, r.unit, GEOMETRY, kal,
+    codes += [_row("code-stated", r.point, r.point, "power at the cavity exit", r.mugs, r.reference, r.unit, GEOMETRY, kal,
                    "same beam and field; the codes used the real cavity, MUGS its reconstruction")
               for r in validate.benchmark_w7x_codes()]
 
@@ -195,24 +252,26 @@ def compute(jobs=1) -> dict:
                 "Prototype, 80.1 kV, 41 A"}.get(r.point.split(" (")[0], r.point)
         note = ("80 keV in the cavity, read from another KIT calculation" if kit else
                 "α scaled from the design point with the gun voltage" if "diode" in r.point else
-                "α 1.3 for every point")
-        w7x.append(_row(name, r.quantity, r.mugs, r.reference, r.unit, INFERRED, wcite, note))
+                "α 1.3 for every point; the source does not give it")
+        cls = "code-inferred" if kit else "w7x-gun" if "diode" in r.point else "w7x-fixed"
+        w7x.append(_row(cls, f"{r.point.split(' (')[0]}/{r.quantity}", name, r.quantity, r.mugs, r.reference, r.unit, INFERRED, wcite, note))
 
     cold = []
     for t, (kf, kq, note) in COLD.items():
         spec, label = entries()[t]["specs"], preset(t).label
         if kf and "frequency_cold_hz" in spec:
-            cold.append(_row(label, "frequency", scalars[t]["cavity_frequency_hz"] / 1e9,
+            cold.append(_row("frequency", t, label, "frequency", scalars[t]["cavity_frequency_hz"] / 1e9,
                              spec["frequency_cold_hz"] / 1e9, "GHz", kf,
                              cite(t, "frequency_cold_hz"), note))
-        cold.append(_row(label, "diffractive Q", scalars[t]["cavity_q_diffractive"],
+        cold.append(_row("q", t, label, "diffractive Q", scalars[t]["cavity_q_diffractive"],
                          spec["q_diffractive"], "", kq, cite(t, "q_diffractive"), note))
 
     power = []
     for t in tubes:
         key, place, origin, kind, note = POWER[t]
         spec, s, p = entries()[t]["specs"], scalars[t], params[tubes.index(t)]
-        row = _row(preset(t).label, f"{origin}, {place}", (_power(s, place) or 0) / 1e6 or None,
+        row = _row("code-inferred", f"{t}/power", preset(t).label, f"{origin}, {place}",
+                   (_power(s, place) or 0) / 1e6 or None,
                    spec[key] / 1e6, "MW", kind, cite(t, key), note)
         best = _power(s, place, "best")
         row.update(tube=t, b_t=p.b_cavity_t, best=None if best is None else round(best / 1e6, 4),
@@ -225,13 +284,13 @@ def compute(jobs=1) -> dict:
         spec, s = entries()[t]["specs"], scalars[t]
         if "power_measured_max_w" in spec and s.get("out_best_power_w"):
             measured.append(_row(
-                preset(t).label, "highest measured output", s["out_best_power_w"] / 1e6,
+                "measured-max", t, preset(t).label, "highest measured output", s["out_best_power_w"] / 1e6,
                 spec["power_measured_max_w"] / 1e6, "MW", INFERRED,
                 cite(t, "power_measured_max_w"), MEASURED_NOTE[t]))
 
     rerun = []
     for c, s in zip(reruns, out[len(tubes):]):
-        rerun.append(_row(c["label"], f"power, {c['place']}",
+        rerun.append(_row("rerun", c["tube"], c["label"], f"power, {c['place']}",
                           _power(s, c["place"], c["at"]) / 1e6,
                           entries()[c["tube"]]["specs"][c["key"]] / 1e6, "MW", INFERRED,
                           cite(c["tube"], c["key"]), c["note"]))
@@ -242,19 +301,115 @@ def compute(jobs=1) -> dict:
                 rerun=rerun)
 
 
-def write(path=PATH, jobs=1) -> Path:
-    path = Path(path)
-    path.write_text(json.dumps(compute(jobs), indent=1, ensure_ascii=False) + "\n",
-                    encoding="utf-8")
-    return path
+def rows(data) -> list[dict]:
+    """Every row of every table."""
+    return [r for g in GROUPS for r in data[g]]
+
+
+def counts(items) -> dict:
+    """How many of ``items`` have each status."""
+    found = [r["status"] for r in items]
+    return {s: found.count(s) for s in STATUSES}
+
+
+def percent(dev: float | None) -> str:
+    return "none" if dev is None else f"{dev:+.2%}"
+
+
+def _worse(new: str | None, old: str | None) -> bool:
+    """A worse status, or none where there was one (no steady state, or relabelled)."""
+    if old is None or new is None:
+        return old is not None
+    return STATUSES.index(new) > STATUSES.index(old)
+
+
+def _moved(row, deviation) -> bool:
+    if None in (row["deviation"], deviation):
+        return row["deviation"] is not deviation
+    return abs(row["deviation"] - deviation) > CLASSES[row["cls"]].drift
+
+
+def _line(row, dev, status) -> str:
+    return (f"{row['id']}: {percent(dev)} {status} -> {percent(row['deviation'])} {row['status']}")
+
+
+def check(stored, fresh) -> list[str]:
+    """What CI objects to: fresh results that the stored ones do not describe."""
+    old, new = ({r["id"]: r for r in rows(d)} for d in (stored, fresh))
+    out = [f"{k}: stored but no longer computed" for k in old if k not in new]
+    out += [f"{k}: computed but not stored" for k in new if k not in old]
+    for k, r in new.items():
+        o = old.get(k)
+        if o and (r["status"] != o["status"] or _moved(r, o["deviation"])):
+            out.append(("worse: " if _worse(r["status"], o["status"]) else "moved: ")
+                       + _line(r, o["deviation"], o["status"]))
+    return out
+
+
+class Fell(ValueError):
+    """Rows got a worse status and no reason was given."""
+
+
+def record(stored, fresh, reason=None) -> list[str]:
+    """Carry anchors and changes from ``stored`` into ``fresh`` (in place).
+
+    Returns one line per recorded change; raises ``Fell`` if a row fell (or went)
+    without a ``reason``."""
+    old = {r["id"]: r for r in rows(stored)} if stored else {}
+    said, fell = [], []
+    for r in rows(fresh):
+        r["anchor"], r["change"] = r["deviation"], None
+        o = old.pop(r["id"], None)
+        if o is None or "anchor" not in o:
+            continue
+        if r["status"] == o["status"] and not _moved(r, o["anchor"]):
+            r["anchor"], r["change"] = o["anchor"], o["change"]
+            continue
+        line = _line(r, o["anchor"], o["status"])
+        said.append(line)
+        worse = _worse(r["status"], o["status"])
+        if worse:
+            fell.append(line)
+        r["change"] = dict(deviation=o["anchor"], status=o["status"],
+                           chain_version=fresh["chain_version"], date=fresh["computed"],
+                           reason=reason if worse else None)
+    gone = [f"{k}: no longer computed" for k, o in old.items() if o.get("status")]
+    if (fell or gone) and not (reason or "").strip():
+        raise Fell("\n  ".join(["worse status and no reason given (--accept REASON):", *fell, *gone]))
+    return said + gone
+
+
+def _dump(data, path):
+    Path(path).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def write(path=PATH, jobs=1, reason=None) -> list[str]:
+    """Recompute and store; returns the recorded changes (``record``)."""
+    fresh = compute(jobs)
+    said = record(load(path) if Path(path).exists() else None, fresh, reason)
+    _dump(fresh, path)
+    return said
 
 
 def load(path=PATH) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def misses(data, limit=0.05) -> list[dict]:
-    """The compared rows further than ``limit`` from the published value, worst first."""
-    rows = [r for k in GROUPS for r in data[k]
-            if r["deviation"] is not None and abs(r["deviation"]) > limit]
-    return sorted(rows, key=lambda r: -abs(r["deviation"]))
+def attention(data) -> list[dict]:
+    """The amber and red rows: red first, then by how far past green they are."""
+    found = [r for r in rows(data) if r["status"] in (AMBER, RED)]
+    return sorted(found, key=lambda r: (r["status"] == AMBER,
+                                        -abs(r["deviation"]) / CLASSES[r["cls"]].green))
+
+
+def summary(data) -> str:
+    """The status table as text, for the CLI and the CI log."""
+    lines = [f"{'class':36s} {'green':>7s} {'amber':>7s}   G  A  R"]
+    for k, c in CLASSES.items():
+        n = counts(r for r in rows(data) if r["cls"] == k)
+        lines.append(f"{c.label:36s} {c.green:7.2%} {c.amber:7.2%} " + " ".join(
+            f"{n[s]:2d}" for s in STATUSES))
+    n = counts(rows(data))
+    lines.append(f"{'all':52s} " + " ".join(f"{n[s]:2d}" for s in STATUSES))
+    lines += [f"  {r['status']:5s} {percent(r['deviation']):>8s}  {r['id']}" for r in attention(data)]
+    return "\n".join(lines)

@@ -1,17 +1,22 @@
 {% extends "base.html" %}
 {% block title %}Validation{% endblock %}
 {% macro num(x, unit="") %}{% if x is none %}—{% else %}{{ "%.4g"|format(x) if x < 1000 else "%.0f"|format(x) }}{% if unit %} {{ unit }}{% endif %}{% endif %}{% endmacro %}
-{% macro kind(k) %}<span class="kind kind-{{ {"independent check": "independent", "not comparable": "derived"}.get(k, "depends") }}">{{ k }}</span>{% endmacro %}
+{% macro kind(k) %}<span class="kind kind-derived">{{ k }}</span>{% endmacro %}
+{% macro light(s) %}<span class="status status-{{ s }}">{{ s }}</span>{% endmacro %}
+{% macro limit(x) %}{{ "%.3g"|format(x * 100) }} %{% endmacro %}
+{% macro moved(r) %}{% if r.change %}<br><span class="muted">{% if r.deviation is none or (r.change.deviation is not none and r.deviation|abs > r.change.deviation|abs) %}▼ worse{% else %}▲ better{% endif %}, was {{ difference(r.change.deviation) }}
+  ({{ r.change.status or "not compared" }}) before chain {{ r.change.chain_version }}{% if r.change.reason %}: {{ r.change.reason }}{% endif %}</span>{% endif %}{% endmacro %}
 {% macro refs(r) %}{% for k in r.cite %}{{ cites.ref(k) | safe }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
 {% macro rows(items) %}
 <div class="scroll"><table>
-  <thead><tr><th>Case</th><th>Quantity</th><th class="num">MUGS</th><th class="num">Published</th><th class="num">Difference</th><th>What the row is worth</th><th>Source</th></tr></thead>
+  <thead><tr><th>Case</th><th>Quantity</th><th class="num">MUGS</th><th class="num">Published</th><th class="num">Difference</th><th>Status</th><th>What the row is worth</th><th>Source</th></tr></thead>
   <tbody>
   {% for r in items %}
     <tr><td>{{ r.point }}</td><td>{{ r.quantity }}</td>
       {% if r.unit == "GHz" %}<td class="num">{{ "%.3f"|format(r.mugs) }} GHz</td><td class="num">{{ "%.3f"|format(r.published) }} GHz</td>
       {% else %}<td class="num">{{ num(r.mugs, r.unit) }}</td><td class="num">{{ num(r.published, r.unit) }}</td>{% endif %}
       <td class="num">{{ difference(r.deviation) }}</td>
+      <td>{% if r.status %}{{ light(r.status) }}{{ moved(r) }}{% else %}—{% endif %}</td>
       <td>{{ kind(r.kind) }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td>
       <td>{{ refs(r) }}</td></tr>
   {% endfor %}
@@ -29,6 +34,23 @@
 {% if v.chain_version != chain_version %}
 <p class="errors">This site now runs chain {{ chain_version }}: a live run can differ from the numbers below.</p>
 {% endif %}
+
+<h3>Status</h3>
+<p>Of {{ total.values()|sum }} compared values, {% for k in statuses %}<b>{{ total[k] }}</b> {{ light(k) }}{% if not loop.last %}, {% endif %}{% endfor %}.
+  The limits are set by how good each kind of reference is, not by how MUGS scores: green is within them,
+  amber is up to twice as far, red is beyond.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Kind of comparison</th><th class="num">Green up to</th><th class="num">Amber up to</th>
+    <th class="num">Green</th><th class="num">Amber</th><th class="num">Red</th><th>Why these limits</th></tr></thead>
+  <tbody>
+  {% for key, c in classes.items() %}{% set n = counts(all_rows|selectattr("cls", "equalto", key)|list) %}
+    <tr><td>{{ c.label }}</td><td class="num">{{ limit(c.green) }}</td><td class="num">{{ limit(c.amber) }}</td>
+      {% for k in statuses %}<td class="num">{{ n[k] }}</td>{% endfor %}<td class="muted">{{ c.why }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="muted">Every change to the solver is checked against these numbers. A row that moves is marked
+  ▲ better or ▼ worse with its earlier value; a row that falls to a worse status also carries the reason it was accepted.</p>
 
 <h3>In short</h3>
 <ul>
@@ -49,9 +71,9 @@
   <li>{{ kind("not comparable") }} the published number belongs to other conditions, so no difference is given.</li>
 </ul>
 
-<h3>Largest misses</h3>
-<p>Every compared row more than 5 % from the published value, worst first. The 5 % only selects this list; it is not a pass mark.</p>
-{{ rows(misses) }}
+<h3>Amber and red</h3>
+<p>Every value outside its green limit, red first.</p>
+{{ rows(attention) }}
 
 <h3>Against other codes</h3>
 <p>Self-consistent, single-mode interaction (MUGS-3) at the stated field, nothing tuned.</p>
@@ -69,7 +91,7 @@
 <p>MUGS at the published field against the published power at the same place in the tube: at the cavity exit, or
   after the converter and window. The upper limit is MUGS's best single-mode power over the field.</p>
 <div class="scroll"><table>
-  <thead><tr><th>Tube</th><th>Published</th><th class="num">MUGS at that field</th><th class="num">Difference</th>
+  <thead><tr><th>Tube</th><th>Published</th><th class="num">MUGS at that field</th><th class="num">Difference</th><th>Status</th>
     <th class="num">Single-mode upper limit</th><th>What the row is worth</th><th>Source</th></tr></thead>
   <tbody>
   {% for r in v.power %}
@@ -77,6 +99,7 @@
       <td>{{ num(r.published, "MW") }}<br><span class="muted">{{ r.quantity }}</span></td>
       <td class="num">{% if r.mugs is none %}no steady state{% else %}{{ "%.2f"|format(r.mugs) }} MW{% endif %}<br><span class="muted">{{ r.b_t }} T</span></td>
       <td class="num">{{ difference(r.deviation) }}</td>
+      <td>{% if r.status %}{{ light(r.status) }}{{ moved(r) }}{% else %}—{% endif %}</td>
       <td class="num">{{ "%.2f"|format(r.best) }} MW<br><span class="muted">{{ "%.3f"|format(r.best_b_t) }} T</span></td>
       <td>{{ kind(r.kind) }} <span class="muted">{{ r.note }}</span></td>
       <td>{{ refs(r) }}</td></tr>

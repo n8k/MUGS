@@ -3,6 +3,9 @@
  "computed": "2026-12-26",
  "codes": [
   {
+   "id": "code-stated/Kalaria table-2.8/output power",
+   "cls": "code-stated",
+   "status": "green",
    "point": "KIT 236 GHz design, Table 2.8",
    "quantity": "power at the cavity exit",
    "unit": "kW",
@@ -13,9 +16,14 @@
    ],
    "mugs": 960.318,
    "published": 960.0,
-   "deviation": 0.0003316
+   "deviation": 0.0003316,
+   "anchor": 0.0003316,
+   "change": null
   },
   {
+   "id": "code-stated/Kalaria table-2.8/interaction eff.",
+   "cls": "code-stated",
+   "status": "green",
    "point": "KIT 236 GHz design, Table 2.8",
    "quantity": "interaction efficiency",
    "unit": "",
@@ -26,9 +34,14 @@
    ],
    "mugs": 0.376977,
    "published": 0.38,
-   "deviation": -0.007956
+   "deviation": -0.007956,
+   "anchor": -0.007956,
+   "change": null
   },
   {
+   "id": "code-stated/Kalaria fig-2.6/output power",
+   "cls": "code-stated",
+   "status": "green",
    "point": "KIT 236 GHz design, Fig. 2.6",
    "quantity": "power at the cavity exit",
    "unit": "kW",
@@ -39,9 +52,14 @@
    ],
    "mugs": 812.492,
    "published": 828.0,
-   "deviation": -0.01873
+   "deviation": -0.01873,
+   "anchor": -0.01873,
+   "change": null
   },
   {
+   "id": "code-stated/Kalaria fig-2.6/interaction eff.",
+   "cls": "code-stated",
+   "status": "green",
    "point": "KIT 236 GHz design, Fig. 2.6",
    "quantity": "interaction efficiency",
    "unit": "",
@@ -52,9 +70,14 @@
    ],
    "mugs": 0.371684,
    "published": 0.38,
-   "deviation": -0.02189
+   "deviation": -0.02189,
+   "anchor": -0.02189,
+   "change": null
   },
   {
+   "id": "code-stated/W7-X vs EURIDICE",
+   "cls": "code-stated",
+   "status": "green",
    "point": "W7-X vs EURIDICE",
    "quantity": "power at the cavity exit",
    "unit": "kW",
@@ -65,9 +88,14 @@
    ],
    "mugs": 1026.73,
    "published": 1020.0,
-   "deviation": 0.006597
+   "deviation": 0.006597,
+   "anchor": 0.006597,
+   "change": null
   },
   {
+   "id": "code-stated/W7-X vs EURIDICE q-PIC",
+   "cls": "code-stated",
+   "status": "green",
    "point": "W7-X vs EURIDICE q-PIC",
    "quantity": "power at the cavity exit",
    "unit": "kW",
@@ -78,9 +106,14 @@
    ],
    "mugs": 1026.73,
    "published": 1020.0,
-   "deviation": 0.006597
+   "deviation": 0.006597,
+   "anchor": 0.006597,
+   "change": null
   },
   {
+   "id": "code-stated/W7-X vs TWANG-PIC",
+   "cls": "code-stated",
+   "status": "green",
    "point": "W7-X vs TWANG-PIC",
    "quantity": "power at the cavity exit",
    "unit": "kW",
@@ -91,9 +124,14 @@
    ],
    "mugs": 1026.73,
    "published": 1012.0,
-   "deviation": 0.01455
+   "deviation": 0.01455,
+   "anchor": 0.01455,
+   "change": null
   },
   {
+   "id": "code-stated/W7-X vs TWANG",
+   "cls": "code-stated",
+   "status": "green",
    "point": "W7-X vs TWANG",
    "quantity": "power at the cavity exit",
    "unit": "kW",
@@ -104,11 +142,16 @@
    ],
    "mugs": 1026.73,
    "published": 1005.0,
-   "deviation": 0.02162
+   "deviation": 0.02162,
+   "anchor": 0.02162,
+   "change": null
   }
  ],
  "w7x": [
   {
+   "id": "w7x-gun/maquette-record/output power",
+   "cls": "w7x-gun",
+   "status": "green",
    "point": "Maquette, 84 kV, 40 A",
    "quantity": "output power",
    "unit": "MW",
@@ -119,9 +162,14 @@
    ],
    "mugs": 1.11676,
    "published": 1.15,
-   "deviation": -0.0289
+   "deviation": -0.0289,
+   "anchor": -0.0289,
+   "change": null
   },
   {
+   "id": "w7x-gun/maquette-record/total efficiency",
+   "cls": "w7x-gun",
+   "status": "green",
    "point": "Maquette, 84 kV, 40 A",
    "quantity": "total efficiency",
    "unit": "",
@@ -132,9 +180,14 @@
    ],
    "mugs": 0.473204,
    "published": 0.49,
-   "deviation": -0.03428
+   "deviation": -0.03428,
+   "anchor": -0.03428,
+   "change": null
   },
   {
+   "id": "w7x-gun/prototype-970kw/output power",
+   "cls": "w7x-gun",
+   "status": "green",
    "point": "Prototype, 80.1 kV, 41 A",
    "quantity": "output power",
    "unit": "MW",
@@ -145,9 +198,14 @@
    ],
    "mugs": 1.01465,
    "published": 0.97,
-   "deviation": 0.04603
+   "deviation": 0.04603,
+   "anchor": 0.04603,
+   "change": null
   },
   {
+   "id": "w7x-gun/prototype-970kw/total efficiency",
+   "cls": "w7x-gun",
+   "status": "green",
    "point": "Prototype, 80.1 kV, 41 A",
    "quantity": "total efficiency",
    "unit": "",
@@ -158,61 +216,86 @@
    ],
    "mugs": 0.45999,
    "published": 0.44,
-   "deviation": 0.04543
+   "deviation": 0.04543,
+   "anchor": 0.04543,
+   "change": null
   },
   {
+   "id": "w7x-fixed/maquette-record/output power",
+   "cls": "w7x-fixed",
+   "status": "amber",
    "point": "Maquette, 84 kV, 40 A",
    "quantity": "output power",
    "unit": "MW",
    "kind": "inputs partly inferred",
-   "note": "α 1.3 for every point",
+   "note": "α 1.3 for every point; the source does not give it",
    "cite": [
     "dammertz_w7x_kit"
    ],
    "mugs": 1.02717,
    "published": 1.15,
-   "deviation": -0.1068
+   "deviation": -0.1068,
+   "anchor": -0.1068,
+   "change": null
   },
   {
+   "id": "w7x-fixed/maquette-record/total efficiency",
+   "cls": "w7x-fixed",
+   "status": "amber",
    "point": "Maquette, 84 kV, 40 A",
    "quantity": "total efficiency",
    "unit": "",
    "kind": "inputs partly inferred",
-   "note": "α 1.3 for every point",
+   "note": "α 1.3 for every point; the source does not give it",
    "cite": [
     "dammertz_w7x_kit"
    ],
    "mugs": 0.435243,
    "published": 0.49,
-   "deviation": -0.1117
+   "deviation": -0.1117,
+   "anchor": -0.1117,
+   "change": null
   },
   {
+   "id": "w7x-fixed/prototype-970kw/output power",
+   "cls": "w7x-fixed",
+   "status": "green",
    "point": "Prototype, 80.1 kV, 41 A",
    "quantity": "output power",
    "unit": "MW",
    "kind": "inputs partly inferred",
-   "note": "α 1.3 for every point",
+   "note": "α 1.3 for every point; the source does not give it",
    "cite": [
     "dammertz_w7x_kit"
    ],
    "mugs": 1.03357,
    "published": 0.97,
-   "deviation": 0.06553
+   "deviation": 0.06553,
+   "anchor": 0.06553,
+   "change": null
   },
   {
+   "id": "w7x-fixed/prototype-970kw/total efficiency",
+   "cls": "w7x-fixed",
+   "status": "green",
    "point": "Prototype, 80.1 kV, 41 A",
    "quantity": "total efficiency",
    "unit": "",
    "kind": "inputs partly inferred",
-   "note": "α 1.3 for every point",
+   "note": "α 1.3 for every point; the source does not give it",
    "cite": [
     "dammertz_w7x_kit"
    ],
    "mugs": 0.468568,
    "published": 0.44,
-   "deviation": 0.06493
+   "deviation": 0.06493,
+   "anchor": 0.06493,
+   "change": null
   },
   {
+   "id": "code-inferred/KIT calculation 30 A/output power",
+   "cls": "code-inferred",
+   "status": "green",
    "point": "KIT calculation 30 A",
    "quantity": "output power",
    "unit": "MW",
@@ -223,9 +306,14 @@
    ],
    "mugs": 0.635769,
    "published": 0.62,
-   "deviation": 0.02543
+   "deviation": 0.02543,
+   "anchor": 0.02543,
+   "change": null
   },
   {
+   "id": "code-inferred/KIT calculation 35 A/output power",
+   "cls": "code-inferred",
+   "status": "green",
    "point": "KIT calculation 35 A",
    "quantity": "output power",
    "unit": "MW",
@@ -236,9 +324,14 @@
    ],
    "mugs": 0.833129,
    "published": 0.824,
-   "deviation": 0.01108
+   "deviation": 0.01108,
+   "anchor": 0.01108,
+   "change": null
   },
   {
+   "id": "code-inferred/KIT calculation 45 A/output power",
+   "cls": "code-inferred",
+   "status": "green",
    "point": "KIT calculation 45 A",
    "quantity": "output power",
    "unit": "MW",
@@ -249,9 +342,14 @@
    ],
    "mugs": 1.23981,
    "published": 1.224,
-   "deviation": 0.01292
+   "deviation": 0.01292,
+   "anchor": 0.01292,
+   "change": null
   },
   {
+   "id": "code-inferred/KIT calculation 49 A/output power",
+   "cls": "code-inferred",
+   "status": "green",
    "point": "KIT calculation 49 A",
    "quantity": "output power",
    "unit": "MW",
@@ -262,11 +360,16 @@
    ],
    "mugs": 1.41551,
    "published": 1.443,
-   "deviation": -0.01905
+   "deviation": -0.01905,
+   "anchor": -0.01905,
+   "change": null
   }
  ],
  "cold": [
   {
+   "id": "q/th1507",
+   "cls": "q",
+   "status": "green",
    "point": "W7-X 140 GHz / 1 MW (TH1507)",
    "quantity": "diffractive Q",
    "unit": "",
@@ -277,9 +380,14 @@
    ],
    "mugs": 854.356,
    "published": 855.0,
-   "deviation": -0.0007532
+   "deviation": -0.0007532,
+   "anchor": -0.0007532,
+   "change": null
   },
   {
+   "id": "q/eu170-1995",
+   "cls": "q",
+   "status": "red",
    "point": "EU 170 GHz 1 MW design, 1995 (TE28,8)",
    "quantity": "diffractive Q",
    "unit": "",
@@ -290,9 +398,14 @@
    ],
    "mugs": 978.869,
    "published": 1220.0,
-   "deviation": -0.1976
+   "deviation": -0.1976,
+   "anchor": -0.1976,
+   "change": null
   },
   {
+   "id": "q/kit-demo-236",
+   "cls": "q",
+   "status": "green",
    "point": "KIT 236 GHz hollow-cavity DEMO design (TE43,15)",
    "quantity": "diffractive Q",
    "unit": "",
@@ -304,9 +417,14 @@
    ],
    "mugs": 1427.58,
    "published": 1443.0,
-   "deviation": -0.01069
+   "deviation": -0.01069,
+   "anchor": -0.01069,
+   "change": null
   },
   {
+   "id": "frequency/mit-110-te22-6",
+   "cls": "frequency",
+   "status": "green",
    "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
    "quantity": "frequency",
    "unit": "GHz",
@@ -317,9 +435,14 @@
    ],
    "mugs": 110.082,
    "published": 110.08,
-   "deviation": 1.467e-05
+   "deviation": 1.467e-05,
+   "anchor": 1.467e-05,
+   "change": null
   },
   {
+   "id": "q/mit-110-te22-6",
+   "cls": "q",
+   "status": "green",
    "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
    "quantity": "diffractive Q",
    "unit": "",
@@ -330,9 +453,14 @@
    ],
    "mugs": 923.962,
    "published": 935.0,
-   "deviation": -0.01181
+   "deviation": -0.01181,
+   "anchor": -0.01181,
+   "change": null
   },
   {
+   "id": "frequency/mit-110-te22-6-v2005",
+   "cls": "frequency",
+   "status": "green",
    "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
    "quantity": "frequency",
    "unit": "GHz",
@@ -343,9 +471,14 @@
    ],
    "mugs": 110.074,
    "published": 110.069,
-   "deviation": 4.865e-05
+   "deviation": 4.865e-05,
+   "anchor": 4.865e-05,
+   "change": null
   },
   {
+   "id": "q/mit-110-te22-6-v2005",
+   "cls": "q",
+   "status": "green",
    "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
    "quantity": "diffractive Q",
    "unit": "",
@@ -356,9 +489,14 @@
    ],
    "mugs": 833.064,
    "published": 837.0,
-   "deviation": -0.004703
+   "deviation": -0.004703,
+   "anchor": -0.004703,
+   "change": null
   },
   {
+   "id": "frequency/fzk-coax-170",
+   "cls": "frequency",
+   "status": "green",
    "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
    "quantity": "frequency",
    "unit": "GHz",
@@ -369,9 +507,14 @@
    ],
    "mugs": 169.988,
    "published": 170.024,
-   "deviation": -0.0002129
+   "deviation": -0.0002129,
+   "anchor": -0.0002129,
+   "change": null
   },
   {
+   "id": "q/fzk-coax-170",
+   "cls": "q",
+   "status": "green",
    "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
    "quantity": "diffractive Q",
    "unit": "",
@@ -382,11 +525,16 @@
    ],
    "mugs": 1646.16,
    "published": 1662.0,
-   "deviation": -0.009531
+   "deviation": -0.009531,
+   "anchor": -0.009531,
+   "change": null
   }
  ],
  "power": [
   {
+   "id": "code-inferred/th1507/power",
+   "cls": "code-inferred",
+   "status": null,
    "point": "W7-X 140 GHz / 1 MW (TH1507)",
    "quantity": "rating, window",
    "unit": "MW",
@@ -401,9 +549,14 @@
    "tube": "th1507",
    "b_t": 5.56,
    "best": 1.0055,
-   "best_b_t": 5.5369
+   "best_b_t": 5.5369,
+   "anchor": null,
+   "change": null
   },
   {
+   "id": "code-inferred/eu170-1995/power",
+   "cls": "code-inferred",
+   "status": "amber",
    "point": "EU 170 GHz 1 MW design, 1995 (TE28,8)",
    "quantity": "design calculation, cavity exit",
    "unit": "MW",
@@ -418,9 +571,14 @@
    "tube": "eu170-1995",
    "b_t": 6.67,
    "best": 1.103,
-   "best_b_t": 6.67
+   "best_b_t": 6.67,
+   "anchor": -0.05245,
+   "change": null
   },
   {
+   "id": "code-inferred/fzk-coax-140/power",
+   "cls": "code-inferred",
+   "status": "red",
    "point": "FZK 140 GHz coaxial experiment (TE28,16)",
    "quantity": "multimode simulation, cavity exit",
    "unit": "MW",
@@ -435,9 +593,14 @@
    "tube": "fzk-coax-140",
    "b_t": 5.62,
    "best": 1.7199,
-   "best_b_t": 5.5899
+   "best_b_t": 5.5899,
+   "anchor": -0.1016,
+   "change": null
   },
   {
+   "id": "code-inferred/kit-demo-238/power",
+   "cls": "code-inferred",
+   "status": "amber",
    "point": "KIT 238 GHz coaxial DEMO design (TE49,29)",
    "quantity": "multimode simulation, cavity exit",
    "unit": "MW",
@@ -452,9 +615,14 @@
    "tube": "kit-demo-238",
    "b_t": 9.58,
    "best": 2.2025,
-   "best_b_t": 9.5309
+   "best_b_t": 9.5309,
+   "anchor": -0.06865,
+   "change": null
   },
   {
+   "id": "code-inferred/fzk-coax-170/power",
+   "cls": "code-inferred",
+   "status": null,
    "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
    "quantity": "target, window",
    "unit": "MW",
@@ -469,9 +637,14 @@
    "tube": "fzk-coax-170",
    "b_t": 6.67,
    "best": 2.4794,
-   "best_b_t": 6.6942
+   "best_b_t": 6.6942,
+   "anchor": null,
+   "change": null
   },
   {
+   "id": "code-inferred/ted-coax-170-2mw/power",
+   "cls": "code-inferred",
+   "status": null,
    "point": "EU 2 MW 170 GHz coaxial industrial prototype (TE34,19)",
    "quantity": "target, window",
    "unit": "MW",
@@ -486,9 +659,14 @@
    "tube": "ted-coax-170-2mw",
    "b_t": 6.87,
    "best": 2.6845,
-   "best_b_t": 6.7971
+   "best_b_t": 6.7971,
+   "anchor": null,
+   "change": null
   },
   {
+   "id": "code-inferred/mit-110-te22-6/power",
+   "cls": "code-inferred",
+   "status": null,
    "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
    "quantity": "target, window",
    "unit": "MW",
@@ -503,9 +681,14 @@
    "tube": "mit-110-te22-6",
    "b_t": 4.3,
    "best": 1.6143,
-   "best_b_t": 4.4046
+   "best_b_t": 4.4046,
+   "anchor": null,
+   "change": null
   },
   {
+   "id": "code-inferred/mit-110-te22-6-v2005/power",
+   "cls": "code-inferred",
+   "status": null,
    "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
    "quantity": "target, window",
    "unit": "MW",
@@ -520,9 +703,14 @@
    "tube": "mit-110-te22-6-v2005",
    "b_t": 4.3,
    "best": 1.6522,
-   "best_b_t": 4.4039
+   "best_b_t": 4.4039,
+   "anchor": null,
+   "change": null
   },
   {
+   "id": "code-inferred/kit-demo-236/power",
+   "cls": "code-inferred",
+   "status": "green",
    "point": "KIT 236 GHz hollow-cavity DEMO design (TE43,15)",
    "quantity": "design calculation with spreads, cavity exit",
    "unit": "MW",
@@ -538,11 +726,16 @@
    "tube": "kit-demo-236",
    "b_t": 9.165,
    "best": 0.9585,
-   "best_b_t": 9.1478
+   "best_b_t": 9.1478,
+   "anchor": 0.008691,
+   "change": null
   }
  ],
  "measured": [
   {
+   "id": "measured-max/th1507",
+   "cls": "measured-max",
+   "status": "green",
    "point": "W7-X 140 GHz / 1 MW (TH1507)",
    "quantity": "highest measured output",
    "unit": "MW",
@@ -553,9 +746,14 @@
    ],
    "mugs": 1.0055,
    "published": 1.0,
-   "deviation": 0.005503
+   "deviation": 0.005503,
+   "anchor": 0.005503,
+   "change": null
   },
   {
+   "id": "measured-max/fzk-coax-140",
+   "cls": "measured-max",
+   "status": "red",
    "point": "FZK 140 GHz coaxial experiment (TE28,16)",
    "quantity": "highest measured output",
    "unit": "MW",
@@ -566,9 +764,14 @@
    ],
    "mugs": 1.71931,
    "published": 1.17,
-   "deviation": 0.4695
+   "deviation": 0.4695,
+   "anchor": 0.4695,
+   "change": null
   },
   {
+   "id": "measured-max/fzk-coax-170",
+   "cls": "measured-max",
+   "status": "amber",
    "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
    "quantity": "highest measured output",
    "unit": "MW",
@@ -580,9 +783,14 @@
    ],
    "mugs": 2.47942,
    "published": 2.2,
-   "deviation": 0.127
+   "deviation": 0.127,
+   "anchor": 0.127,
+   "change": null
   },
   {
+   "id": "measured-max/mit-110-te22-6",
+   "cls": "measured-max",
+   "status": "amber",
    "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
    "quantity": "highest measured output",
    "unit": "MW",
@@ -593,9 +801,14 @@
    ],
    "mugs": 1.61432,
    "published": 1.4,
-   "deviation": 0.1531
+   "deviation": 0.1531,
+   "anchor": 0.1531,
+   "change": null
   },
   {
+   "id": "measured-max/mit-110-te22-6-v2005",
+   "cls": "measured-max",
+   "status": "green",
    "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
    "quantity": "highest measured output",
    "unit": "MW",
@@ -606,11 +819,16 @@
    ],
    "mugs": 1.65219,
    "published": 1.67,
-   "deviation": -0.01067
+   "deviation": -0.01067,
+   "anchor": -0.01067,
+   "change": null
   }
  ],
  "rerun": [
   {
+   "id": "rerun/fzk-coax-140",
+   "cls": "rerun",
+   "status": "green",
    "point": "FZK 140 GHz coaxial, no space-charge depression",
    "quantity": "power, cavity exit",
    "unit": "MW",
@@ -621,9 +839,14 @@
    ],
    "mugs": 1.66485,
    "published": 1.67,
-   "deviation": -0.003083
+   "deviation": -0.003083,
+   "anchor": -0.003083,
+   "change": null
   },
   {
+   "id": "rerun/mit-110-te22-6-v2005",
+   "cls": "rerun",
+   "status": "green",
    "point": "MIT V-2005 at the measured 97 kV, 41 A, α 1.35",
    "quantity": "power, window",
    "unit": "MW",
@@ -634,7 +857,9 @@
    ],
    "mugs": 1.65929,
    "published": 1.67,
-   "deviation": -0.006416
+   "deviation": -0.006416,
+   "anchor": -0.006416,
+   "change": null
   }
  ]
 }

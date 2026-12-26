@@ -73,6 +73,10 @@
   ol.refs li { margin:.2rem 0; }
   ol.refs li::marker { content:"[" counter(list-item) "]  "; }
   a.ref { text-decoration:none; }
+  .status { font-size:.8rem; font-weight:600; padding:.05rem .45rem; border-radius:1rem; white-space:nowrap; }
+  .status-green { background:var(--ok-bg); color:var(--ok); }
+  .status-amber { background:var(--warn-bg); color:var(--warn); }
+  .status-red { background:var(--bad-bg); color:var(--bad); }
   .scroll { overflow-x:auto; }
   pre.cite { overflow-x:auto; padding:.6rem .8rem; border:1px solid var(--line); border-radius:6px; background:var(--surface); }
 </style>
