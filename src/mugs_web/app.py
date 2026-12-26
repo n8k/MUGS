@@ -8,7 +8,9 @@ Endpoints (ARCHITECTURE.md, mugs-web):
   GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs;
                  a non-finite scalar, e.g. an infinite start current, is null)
   GET /about     what MUGS is, the tube list, links to MODEL.md, ARCHITECTURE.md, LICENSE
+  GET /validation  MUGS against published values, misses included (mugs.validation)
   GET /healthz   {"status": "ok", "version", "tier", "stages", "busy"}
+  GET /robots.txt, /favicon.svg, /favicon.ico
   GET /results   precomputed result records (M5), grouped by sweep
   GET /results/{id}  one record: the same page as a live run, from disk
 
@@ -16,7 +18,10 @@ Runs use GET with query parameters: a run is a read-only computation, the URL
 can be shared, and no form-body parser is needed. Configuration from the
 environment: APP_TIER, MUGS_RUN_TIMEOUT (s, default 60), MUGS_QUEUE_WAIT (s, 10),
 MUGS_RESULTS_DIR (read-only directory of result records; unset: none listed).
-Every request but /healthz logs one JSON "visit" line (visits.py).
+MUGS_CONTACT (an e-mail address or a URL for /about; unset: GitHub issues only).
+Every request but /healthz logs one JSON "visit" line (visits.py), and every response
+carries the headers of security.py. The pages answer HEAD too; /run and /api/run do
+not, since a HEAD there would cost a run.
 """
 
 from __future__ import annotations
@@ -25,12 +30,13 @@ import asyncio
 import logging
 import math
 import os
+import re
 from contextlib import asynccontextmanager
 from importlib.resources import files
 from urllib.parse import urlencode
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from mugs.chain import STAGES, __version__ as chain_version
@@ -41,13 +47,15 @@ from .forms import (GROUPS, PRESETS, W7X_TUBE, RunForm, input_rows, parse, param
                     preset_form, presets, tube_choices, tube_of)
 from .records import RecordIndex
 from .runner import Busy, Runner, RunTimeout
+from .security import SecurityHeaders, csp_nonce
 from .visits import VisitLog
 
 TIER = os.environ.get("APP_TIER", "dev")
 REPO = "https://github.com/n8k/MUGS"
 templates = Jinja2Templates(directory=str(files("mugs_web") / "templates"))
 templates.env.globals.update(tier=TIER, version=__version__, chain_version=chain_version,
-                             form_groups=GROUPS, w7x_name=W7X_140GHZ["name"], repo=REPO)
+                             form_groups=GROUPS, w7x_name=W7X_140GHZ["name"], repo=REPO,
+                             csp_nonce=csp_nonce)
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -69,7 +77,13 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="mugs-web", version=__version__, lifespan=lifespan, docs_url=None,
               redoc_url=None, openapi_url=None)
+app.add_middleware(SecurityHeaders)
 app.add_middleware(VisitLog)  # one JSON "visit" line per request (visits.py)
+
+
+def page(path, **kw):
+    """A route for GET and HEAD (link checkers and uptime monitors send HEAD)."""
+    return app.api_route(path, methods=["GET", "HEAD"], **kw)
 
 
 def _query(request: Request) -> dict:
@@ -138,6 +152,8 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
         if key not in spec or key not in refs:
             continue
         ref, extra = refs[key], []
+        if ref.cavity:      # an interaction code's power: compared before the converter
+            label, where = "Power leaving the cavity", {"point": "sc_power_diffracted_w"}
         target = ref.kind == catalogue.TARGET
         at = ref.at or ("best" if "best" in where else "point")
         m, alt = _scalar(scalars, where[at]), _scalar(other, where[at])
@@ -159,7 +175,7 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
             diff, alt_diff = variance(m, spec[key]), variance(alt, spec[key])
             if at == "point" and m is None:
                 extra.append("no steady state in MUGS at this field")
-        if borrowed_loss and key in AFTER_CONVERTER and not target:
+        if borrowed_loss and key in AFTER_CONVERTER and not target and not ref.cavity:
             extra.append("MUGS's output uses W7-X's converter loss, not this tube's")
         keys = bibliography.split_keys(cite.get(key, cite.get("*", "")))
         used += [k for k in keys if k not in used]
@@ -209,7 +225,7 @@ def _form_page(request, form_values, errors=(), status=200):
     )
 
 
-@app.get("/", response_class=HTMLResponse)
+@page("/", response_class=HTMLResponse)
 async def index(request: Request, tube: str | None = None, preset: str | None = None):
     tube = tube or PRESETS.get(preset or "", W7X_TUBE)
     if tube not in presets():
@@ -311,7 +327,7 @@ def _records(request: Request) -> RecordIndex:
     return idx
 
 
-@app.get("/results", response_class=HTMLResponse)
+@page("/results", response_class=HTMLResponse)
 async def results(request: Request):
     idx = _records(request)
     groups = await asyncio.to_thread(idx.groups)
@@ -319,7 +335,7 @@ async def results(request: Request):
                                       dict(groups=groups, configured=idx.root is not None))
 
 
-@app.get("/results/{rid}", response_class=HTMLResponse)
+@page("/results/{rid}", response_class=HTMLResponse)
 async def result_record(request: Request, rid: str):
     idx = _records(request)
     rec = await asyncio.to_thread(idx.get, rid)
@@ -345,12 +361,64 @@ async def result_record(request: Request, rid: str):
              is_w7x=rec.params.name == W7X_140GHZ["name"]))
 
 
-@app.get("/about", response_class=HTMLResponse)
+def contact(value: str | None) -> dict | None:
+    """MUGS_CONTACT as a link: an http(s) URL or an e-mail address, else nothing."""
+    value = (value or "").strip()
+    if value.startswith(("https://", "http://")):
+        return dict(href=value, text=value.split("://", 1)[1].rstrip("/"))
+    if re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
+        return dict(href=f"mailto:{value}", text=value)
+    return None
+
+
+@page("/about", response_class=HTMLResponse)
 async def about(request: Request):
-    return templates.TemplateResponse(request, "about.html", dict(repo=REPO))
+    return templates.TemplateResponse(request, "about.html", dict(
+        repo=REPO, contact=contact(os.environ.get("MUGS_CONTACT"))))
 
 
-@app.get("/healthz")
+def difference(dev: float | None) -> str:
+    """A relative difference as a signed percentage; a dash when there is none."""
+    return "—" if dev is None else variance(1 + dev, 1.0)
+
+
+@page("/validation", response_class=HTMLResponse)
+async def validation_page(request: Request):
+    from mugs import validation
+    from mugs.bibliography import Citations
+
+    data = validation.load()
+    return templates.TemplateResponse(request, "validation.html", dict(
+        v=data, misses=validation.misses(data), cites=Citations(), difference=difference))
+
+
+# Runs cost a few seconds of the one run slot each, so crawlers stay out of them; only
+# production is meant to be indexed.
+ROBOTS = "User-agent: *\nDisallow: /run\nDisallow: /api/\n" if TIER == "production" \
+    else "User-agent: *\nDisallow: /\n"
+
+# A hollow beam in a cavity cross section: the wall, the ring of guiding centres and
+# eight gyrating beamlets. Drawn for MUGS.
+FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<circle cx="16" cy="16" r="14" fill="#14181d" stroke="#7aaefc" stroke-width="2.5"/>
+<g fill="none" stroke="#e8b062" stroke-width="2">%s</g></svg>""" % "".join(
+    f'<circle cx="{16 + 7.5 * math.cos(k * math.pi / 4):.2f}" '
+    f'cy="{16 + 7.5 * math.sin(k * math.pi / 4):.2f}" r="2"/>' for k in range(8))
+
+
+@page("/robots.txt", response_class=PlainTextResponse)
+async def robots():
+    return ROBOTS
+
+
+@page("/favicon.svg")
+@page("/favicon.ico")
+async def favicon():
+    return Response(FAVICON, media_type="image/svg+xml",
+                    headers={"cache-control": "public, max-age=86400"})
+
+
+@page("/healthz")
 async def healthz(request: Request):
     return dict(status="ok", version=__version__, chain=chain_version, tier=TIER,
                 stages=list(STAGES), busy=request.app.state.runner.busy)

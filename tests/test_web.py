@@ -250,13 +250,15 @@ def test_published_rows_compare_like_with_like():
         return {r["quantity"]: r for r in got}
 
     s = {"sc_eta_el": 0.33, "sc_best_eta_el": 0.40, "out_power_w": 1.9e6, "out_best_power_w": 2.2e6,
-         "out_best_b_t": 9.53, "sc_frequency_hz": 237.5e9}
+         "out_best_b_t": 9.53, "sc_frequency_hz": 237.5e9, "sc_power_diffracted_w": 1.9e6}
     # a calculation: MUGS at the published field, not at its best one
-    r = rows("kit-demo-238", s)["Output power"]
+    # (an interaction code's power is taken before the converter)
+    r = rows("kit-demo-238", {**s, "out_power_w": 1.8e6})["Power leaving the cavity"]
     assert (r["kind"], r["variance"], r["mugs"]) == ("calculated", "0.00 %", "1.900 MW")
-    assert "W7-X's converter loss" in r["note"]
+    assert "converter loss" not in r["note"]
+    assert "W7-X's converter loss" in rows("eu170-1995", s)["Output power"]["note"]
     # ... and no difference from a run at another field
-    r = rows("kit-demo-238", s, b_cavity_t=9.5)["Output power"]
+    r = rows("kit-demo-238", s, b_cavity_t=9.5)["Power leaving the cavity"]
     assert r["variance"] == "—" and "published at 9.58 T" in r["note"]
     # a measurement: MUGS at its best field, with the other reading of alpha
     s = {"out_best_power_w": 1.54e6, "out_best_b_t": 4.405, "out_power_w": 1.5e6}
@@ -313,3 +315,106 @@ def test_visit_log(client, caplog):
                      "referrer": "https://example.org/"}
     assert missing["status"] == 404 and missing["ip"] == "192.168.1.0/24"
     assert missing["country"] == ""
+
+
+# ---- public pages: validation, about, headers -----------------------------------------
+
+def test_validation_page(client):
+    from mugs import validation
+
+    data = validation.load()
+    assert {r["tube"] for r in data["power"]} == set(presets())    # recompute with --write
+    r = client.get("/validation")
+    assert r.status_code == 200
+    for label in (validation.INDEPENDENT, validation.GEOMETRY, validation.INFERRED,
+                  validation.NOT_COMPARED):
+        assert label in r.text
+    assert "Largest misses" in r.text and "−19.8 %" in r.text      # EU 170 cold Q
+    assert "no steady state" in r.text
+    assert 'href="#ref-1">[1]</a>' in r.text and 'id="ref-1"' in r.text
+    # every citation on the page is in the bibliography
+    from mugs.bibliography import entries
+
+    keys = {k for g in validation.GROUPS for x in data[g]
+            for k in x["cite"]}
+    assert keys and keys <= set(entries())
+
+
+def test_validation_rows():
+    from mugs import validation
+
+    data = validation.load()
+    for g in validation.GROUPS:
+        for r in data[g]:
+            compared = r["mugs"] is not None and r["kind"] != validation.NOT_COMPARED
+            assert (r["deviation"] is not None) == compared, r["point"]
+            if compared:
+                assert r["deviation"] == pytest.approx(r["mugs"] / r["published"] - 1, abs=2e-4)
+    devs = [abs(r["deviation"]) for r in validation.misses(data)]
+    assert devs == sorted(devs, reverse=True) and min(devs) > 0.05
+
+
+def test_validation_page_says_when_it_is_older_than_the_chain(client, monkeypatch):
+    from mugs import validation
+
+    old = {**validation.load(), "chain_version": "0.0.1"}
+    monkeypatch.setattr(validation, "load", lambda: old)
+    assert "a live run can differ" in client.get("/validation").text
+
+
+def test_about_has_limits_contact_and_citation(client, monkeypatch):
+    from mugs.chain import __version__ as chain_version
+
+    text = client.get("/about").text
+    assert 'id="limits"' in text and "One mode, steady state" in text
+    assert 'id="contact"' in text and "/issues" in text and "mailto:" not in text
+    assert "title   = {{MUGS}: Mostly Unified Gyrotron Simulator}" in text
+    assert "version = {%s}" % chain_version in text
+    monkeypatch.setenv("MUGS_CONTACT", "someone@example.org")
+    assert 'href="mailto:someone@example.org"' in client.get("/about").text
+
+
+def test_contact_accepts_only_links_and_addresses():
+    from mugs_web.app import contact
+
+    assert contact("https://example.org/me/") == dict(href="https://example.org/me/",
+                                                      text="example.org/me")
+    assert contact("javascript:alert(1)") is None and contact("") is None and contact(None) is None
+
+
+def test_citation_file_has_the_current_version():
+    from pathlib import Path
+
+    from mugs.chain import __version__ as chain_version
+
+    text = (Path(__file__).resolve().parents[1] / "CITATION.cff").read_text(encoding="utf-8")
+    assert f"\nversion: {chain_version}\n" in text
+
+
+def test_security_headers_and_script_nonces(client):
+    import re
+
+    seen = set()
+    for path in ("/", "/about", "/validation", "/robots.txt", "/no-such-page"):
+        r = client.get(path)
+        policy = r.headers["content-security-policy"]
+        assert "default-src 'none'" in policy and "frame-ancestors 'none'" in policy
+        assert r.headers["x-content-type-options"] == "nosniff"
+        nonce = re.search(r"script-src 'nonce-([^']+)'", policy)[1]
+        seen.add(nonce)
+        scripts = re.findall(r"<script[^>]*>", r.text)
+        assert all(s == f'<script nonce="{nonce}">' for s in scripts)
+        assert not re.search(r"\son\w+=", re.sub(r"<script.*?</script>", "", r.text, flags=re.S))
+    assert len(seen) == 5       # a new nonce for every response
+
+
+def test_head_robots_and_favicon(client):
+    for path in ("/", "/about", "/validation", "/results", "/healthz", "/robots.txt"):
+        assert client.head(path).status_code == 200, path
+    assert client.head("/run?" + urlencode(W7X)).status_code == 405     # never costs a run
+    robots = client.get("/robots.txt")
+    assert robots.headers["content-type"].startswith("text/plain")
+    assert "Disallow: /\n" in robots.text                                # not production
+    for path in ("/favicon.svg", "/favicon.ico"):
+        assert client.get(path).headers["content-type"] == "image/svg+xml"
+    assert 'rel="icon"' in client.get("/").text

@@ -47,7 +47,8 @@ def test_compare_entries_are_well_formed():
     for tid, tube in tubes.items():
         for key, ref in tube.get("compare", {}).items():
             assert key in tube["specs"], f"{tid}.compare.{key}: no such spec"
-            assert set(ref) <= {"kind", "at", "bound"}, f"{tid}.compare.{key}: {ref}"
+            assert set(ref) <= {"kind", "at", "bound", "place"}, f"{tid}.compare.{key}: {ref}"
+            assert ref.get("place", "cavity") == "cavity"
             assert ref["kind"] in {"measured", "calculated", "target"}
             assert ref.get("bound", "lower") == "lower"
             # a target is not a result: it is compared nowhere; a result says where

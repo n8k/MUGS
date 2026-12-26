@@ -1,0 +1,640 @@
+{
+ "chain_version": "0.9.0",
+ "computed": "2026-12-26",
+ "codes": [
+  {
+   "point": "KIT 236 GHz design, Table 2.8",
+   "quantity": "power at the cavity exit",
+   "unit": "kW",
+   "kind": "independent check",
+   "note": "",
+   "cite": [
+    "kalaria2017phd"
+   ],
+   "mugs": 960.318,
+   "published": 960.0,
+   "deviation": 0.0003316
+  },
+  {
+   "point": "KIT 236 GHz design, Table 2.8",
+   "quantity": "interaction efficiency",
+   "unit": "",
+   "kind": "independent check",
+   "note": "",
+   "cite": [
+    "kalaria2017phd"
+   ],
+   "mugs": 0.376977,
+   "published": 0.38,
+   "deviation": -0.007956
+  },
+  {
+   "point": "KIT 236 GHz design, Fig. 2.6",
+   "quantity": "power at the cavity exit",
+   "unit": "kW",
+   "kind": "independent check",
+   "note": "read from the end of a 99-mode start-up run",
+   "cite": [
+    "kalaria2017phd"
+   ],
+   "mugs": 812.492,
+   "published": 828.0,
+   "deviation": -0.01873
+  },
+  {
+   "point": "KIT 236 GHz design, Fig. 2.6",
+   "quantity": "interaction efficiency",
+   "unit": "",
+   "kind": "independent check",
+   "note": "read from the end of a 99-mode start-up run",
+   "cite": [
+    "kalaria2017phd"
+   ],
+   "mugs": 0.371684,
+   "published": 0.38,
+   "deviation": -0.02189
+  },
+  {
+   "point": "W7-X vs EURIDICE",
+   "quantity": "power at the cavity exit",
+   "unit": "kW",
+   "kind": "depends on modelled geometry",
+   "note": "same beam and field; the codes used the real cavity, MUGS its reconstruction",
+   "cite": [
+    "kalaria2017phd"
+   ],
+   "mugs": 1026.73,
+   "published": 1020.0,
+   "deviation": 0.006597
+  },
+  {
+   "point": "W7-X vs EURIDICE q-PIC",
+   "quantity": "power at the cavity exit",
+   "unit": "kW",
+   "kind": "depends on modelled geometry",
+   "note": "same beam and field; the codes used the real cavity, MUGS its reconstruction",
+   "cite": [
+    "kalaria2017phd"
+   ],
+   "mugs": 1026.73,
+   "published": 1020.0,
+   "deviation": 0.006597
+  },
+  {
+   "point": "W7-X vs TWANG-PIC",
+   "quantity": "power at the cavity exit",
+   "unit": "kW",
+   "kind": "depends on modelled geometry",
+   "note": "same beam and field; the codes used the real cavity, MUGS its reconstruction",
+   "cite": [
+    "kalaria2017phd"
+   ],
+   "mugs": 1026.73,
+   "published": 1012.0,
+   "deviation": 0.01455
+  },
+  {
+   "point": "W7-X vs TWANG",
+   "quantity": "power at the cavity exit",
+   "unit": "kW",
+   "kind": "depends on modelled geometry",
+   "note": "same beam and field; the codes used the real cavity, MUGS its reconstruction",
+   "cite": [
+    "kalaria2017phd"
+   ],
+   "mugs": 1026.73,
+   "published": 1005.0,
+   "deviation": 0.02162
+  }
+ ],
+ "w7x": [
+  {
+   "point": "Maquette, 84 kV, 40 A",
+   "quantity": "output power",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α scaled from the design point with the gun voltage",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 1.11676,
+   "published": 1.15,
+   "deviation": -0.0289
+  },
+  {
+   "point": "Maquette, 84 kV, 40 A",
+   "quantity": "total efficiency",
+   "unit": "",
+   "kind": "inputs partly inferred",
+   "note": "α scaled from the design point with the gun voltage",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 0.473204,
+   "published": 0.49,
+   "deviation": -0.03428
+  },
+  {
+   "point": "Prototype, 80.1 kV, 41 A",
+   "quantity": "output power",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α scaled from the design point with the gun voltage",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 1.01465,
+   "published": 0.97,
+   "deviation": 0.04603
+  },
+  {
+   "point": "Prototype, 80.1 kV, 41 A",
+   "quantity": "total efficiency",
+   "unit": "",
+   "kind": "inputs partly inferred",
+   "note": "α scaled from the design point with the gun voltage",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 0.45999,
+   "published": 0.44,
+   "deviation": 0.04543
+  },
+  {
+   "point": "Maquette, 84 kV, 40 A",
+   "quantity": "output power",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.3 for every point",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 1.02717,
+   "published": 1.15,
+   "deviation": -0.1068
+  },
+  {
+   "point": "Maquette, 84 kV, 40 A",
+   "quantity": "total efficiency",
+   "unit": "",
+   "kind": "inputs partly inferred",
+   "note": "α 1.3 for every point",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 0.435243,
+   "published": 0.49,
+   "deviation": -0.1117
+  },
+  {
+   "point": "Prototype, 80.1 kV, 41 A",
+   "quantity": "output power",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.3 for every point",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 1.03357,
+   "published": 0.97,
+   "deviation": 0.06553
+  },
+  {
+   "point": "Prototype, 80.1 kV, 41 A",
+   "quantity": "total efficiency",
+   "unit": "",
+   "kind": "inputs partly inferred",
+   "note": "α 1.3 for every point",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 0.468568,
+   "published": 0.44,
+   "deviation": 0.06493
+  },
+  {
+   "point": "KIT calculation 30 A",
+   "quantity": "output power",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "80 keV in the cavity, read from another KIT calculation",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 0.635769,
+   "published": 0.62,
+   "deviation": 0.02543
+  },
+  {
+   "point": "KIT calculation 35 A",
+   "quantity": "output power",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "80 keV in the cavity, read from another KIT calculation",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 0.833129,
+   "published": 0.824,
+   "deviation": 0.01108
+  },
+  {
+   "point": "KIT calculation 45 A",
+   "quantity": "output power",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "80 keV in the cavity, read from another KIT calculation",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 1.23981,
+   "published": 1.224,
+   "deviation": 0.01292
+  },
+  {
+   "point": "KIT calculation 49 A",
+   "quantity": "output power",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "80 keV in the cavity, read from another KIT calculation",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 1.41551,
+   "published": 1.443,
+   "deviation": -0.01905
+  }
+ ],
+ "cold": [
+  {
+   "point": "W7-X 140 GHz / 1 MW (TH1507)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "the corner rounding is one reading of the paper; Q moves by more than 10 percent with another",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 854.356,
+   "published": 855.0,
+   "deviation": -0.0007532
+  },
+  {
+   "point": "EU 170 GHz 1 MW design, 1995 (TE28,8)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "the paper's 4 mm smoothing convention is unclear: sharp corners give 1345 (+10 percent)",
+   "cite": [
+    "iatrou1995iterfeasibility"
+   ],
+   "mugs": 978.869,
+   "published": 1220.0,
+   "deviation": -0.1976
+  },
+  {
+   "point": "KIT 236 GHz hollow-cavity DEMO design (TE43,15)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "independent check",
+   "note": "every dimension published",
+   "cite": [
+    "kalaria2016demo236",
+    "kalaria2017phd"
+   ],
+   "mugs": 1427.58,
+   "published": 1443.0,
+   "deviation": -0.01069
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
+   "quantity": "frequency",
+   "unit": "GHz",
+   "kind": "depends on modelled geometry",
+   "note": "wall digitised from a figure; its radius was set from the published frequencies",
+   "cite": [
+    "anderson2004psfc"
+   ],
+   "mugs": 110.082,
+   "published": 110.08,
+   "deviation": 1.467e-05
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "wall digitised from a figure; its radius was set from the published frequencies",
+   "cite": [
+    "anderson2004psfc"
+   ],
+   "mugs": 923.962,
+   "published": 935.0,
+   "deviation": -0.01181
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
+   "quantity": "frequency",
+   "unit": "GHz",
+   "kind": "depends on modelled geometry",
+   "note": "wall digitised from a figure; its radius was set from the published frequencies",
+   "cite": [
+    "choi2006v2005"
+   ],
+   "mugs": 110.074,
+   "published": 110.069,
+   "deviation": 4.865e-05
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "wall digitised from a figure; its radius was set from the published frequencies",
+   "cite": [
+    "choi2006v2005"
+   ],
+   "mugs": 833.064,
+   "published": 837.0,
+   "deviation": -0.004703
+  },
+  {
+   "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
+   "quantity": "frequency",
+   "unit": "GHz",
+   "kind": "depends on modelled geometry",
+   "note": "the axial position of the insert's quoted radius was chosen to match this source's frequencies and Q",
+   "cite": [
+    "rzesnicki2007fzka7299"
+   ],
+   "mugs": 169.988,
+   "published": 170.024,
+   "deviation": -0.0002129
+  },
+  {
+   "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "the axial position of the insert's quoted radius was chosen to match this source's frequencies and Q",
+   "cite": [
+    "rzesnicki2007fzka7299"
+   ],
+   "mugs": 1646.16,
+   "published": 1662.0,
+   "deviation": -0.009531
+  }
+ ],
+ "power": [
+  {
+   "point": "W7-X 140 GHz / 1 MW (TH1507)",
+   "quantity": "rating, window",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "a nominal rating; see the measured points above",
+   "cite": [
+    "dammertz_w7x_kit"
+   ],
+   "mugs": 0.904795,
+   "published": 1.0,
+   "deviation": null,
+   "tube": "th1507",
+   "b_t": 5.56,
+   "best": 1.0055,
+   "best_b_t": 5.5369
+  },
+  {
+   "point": "EU 170 GHz 1 MW design, 1995 (TE28,8)",
+   "quantity": "design calculation, cavity exit",
+   "unit": "MW",
+   "kind": "depends on modelled geometry",
+   "note": "cold Q is 20 percent low (smoothing convention unclear)",
+   "cite": [
+    "iatrou1995iterfeasibility"
+   ],
+   "mugs": 1.10295,
+   "published": 1.164,
+   "deviation": -0.05245,
+   "tube": "eu170-1995",
+   "b_t": 6.67,
+   "best": 1.103,
+   "best_b_t": 6.67
+  },
+  {
+   "point": "FZK 140 GHz coaxial experiment (TE28,16)",
+   "quantity": "multimode simulation, cavity exit",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "the preset applies a 1.6 kV space-charge depression that the source's comparison did not use; see the re-run below",
+   "cite": [
+    "kern1996coaxial"
+   ],
+   "mugs": 1.50039,
+   "published": 1.67,
+   "deviation": -0.1016,
+   "tube": "fzk-coax-140",
+   "b_t": 5.62,
+   "best": 1.7199,
+   "best_b_t": 5.5899
+  },
+  {
+   "point": "KIT 238 GHz coaxial DEMO design (TE49,29)",
+   "quantity": "multimode simulation, cavity exit",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "unexplained; MUGS runs one mode, and models the uptaper as linear",
+   "cite": [
+    "franck2017coaxdemo"
+   ],
+   "mugs": 1.76956,
+   "published": 1.9,
+   "deviation": -0.06865,
+   "tube": "kit-demo-238",
+   "b_t": 9.58,
+   "best": 2.2025,
+   "best_b_t": 9.5309
+  },
+  {
+   "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
+   "quantity": "target, window",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "a project target. No steady state at the published field and voltage",
+   "cite": [
+    "rzesnicki2007fzka7299"
+   ],
+   "mugs": null,
+   "published": 1.5,
+   "deviation": null,
+   "tube": "fzk-coax-170",
+   "b_t": 6.67,
+   "best": 2.4794,
+   "best_b_t": 6.6942
+  },
+  {
+   "point": "EU 2 MW 170 GHz coaxial industrial prototype (TE34,19)",
+   "quantity": "target, window",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "a specification. MUGS's value is very sensitive to the space-charge depression, which is not published: 2.29 MW with none",
+   "cite": [
+    "piosczyk2006fec"
+   ],
+   "mugs": 1.76011,
+   "published": 2.0,
+   "deviation": null,
+   "tube": "ted-coax-170-2mw",
+   "b_t": 6.87,
+   "best": 2.6845,
+   "best_b_t": 6.7971
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
+   "quantity": "target, window",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "no steady state at the design field of 4.3 T; the best measured point is at 4.36 T and MUGS's branch starts near 4.40 T (open question)",
+   "cite": [
+    "anderson2004psfc"
+   ],
+   "mugs": null,
+   "published": 1.5,
+   "deviation": null,
+   "tube": "mit-110-te22-6",
+   "b_t": 4.3,
+   "best": 1.6143,
+   "best_b_t": 4.4046
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
+   "quantity": "target, window",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "no steady state at the design field of 4.3 T, as for the V-2003 cavity",
+   "cite": [
+    "choi2006v2005"
+   ],
+   "mugs": null,
+   "published": 1.5,
+   "deviation": null,
+   "tube": "mit-110-te22-6-v2005",
+   "b_t": 4.3,
+   "best": 1.6522,
+   "best_b_t": 4.4039
+  },
+  {
+   "point": "KIT 236 GHz hollow-cavity DEMO design (TE43,15)",
+   "quantity": "design calculation with spreads, cavity exit",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "velocity spread as published; the beam's radial width is not modelled",
+   "cite": [
+    "kalaria2016demo236",
+    "kalaria2017phd"
+   ],
+   "mugs": 0.927996,
+   "published": 0.92,
+   "deviation": 0.008691,
+   "tube": "kit-demo-236",
+   "b_t": 9.165,
+   "best": 0.9585,
+   "best_b_t": 9.1478
+  }
+ ],
+ "measured": [
+  {
+   "point": "W7-X 140 GHz / 1 MW (TH1507)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "the W7-X points above give the voltage and current of each measurement",
+   "cite": [
+    "thumm2025stateoftheart"
+   ],
+   "mugs": 1.0055,
+   "published": 1.0,
+   "deviation": 0.005503
+  },
+  {
+   "point": "FZK 140 GHz coaxial experiment (TE28,16)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "the source's own simulation is also far above it (1.67 MW)",
+   "cite": [
+    "kern1996coaxial"
+   ],
+   "mugs": 1.71931,
+   "published": 1.17,
+   "deviation": 0.4695
+  },
+  {
+   "point": "FZK 170 GHz coaxial pre-prototype (TE34,19)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "reached with a stronger beam than the preset's (2.2 MW at 30 percent is about 7.3 MW of beam power, against 6.0 MW)",
+   "cite": [
+    "thumm2025stateoftheart",
+    "rzesnicki2010record"
+   ],
+   "mugs": 2.47942,
+   "published": 2.2,
+   "deviation": 0.127
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2003 cavity (TE22,6)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.4 is the design value; the probe read about 1.33 at the best point. Mode competition cost this cavity its most efficient region",
+   "cite": [
+    "anderson2004psfc"
+   ],
+   "mugs": 1.61432,
+   "published": 1.4,
+   "deviation": 0.1531
+  },
+  {
+   "point": "MIT 110 GHz 1.5 MW, V-2005 cavity (TE22,6)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "measured at 97 kV and 41 A, MUGS at 96 kV and 40 A; see the re-run below",
+   "cite": [
+    "choi2006v2005"
+   ],
+   "mugs": 1.65219,
+   "published": 1.67,
+   "deviation": -0.01067
+  }
+ ],
+ "rerun": [
+  {
+   "point": "FZK 140 GHz coaxial, no space-charge depression",
+   "quantity": "power, cavity exit",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "against the source's multimode simulation at 5.62 T",
+   "cite": [
+    "kern1996coaxial"
+   ],
+   "mugs": 1.66485,
+   "published": 1.67,
+   "deviation": -0.003083
+  },
+  {
+   "point": "MIT V-2005 at the measured 97 kV, 41 A, α 1.35",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "MUGS at its best field, 4.41 T; measured near 4.37 T. α is a probe reading, 10-15 percent uncertain",
+   "cite": [
+    "choi2006v2005"
+   ],
+   "mugs": 1.65929,
+   "published": 1.67,
+   "deviation": -0.006416
+  }
+ ]
+}

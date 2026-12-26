@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Validation{% endblock %}
+{% macro num(x, unit="") %}{% if x is none %}—{% else %}{{ "%.4g"|format(x) if x < 1000 else "%.0f"|format(x) }}{% if unit %} {{ unit }}{% endif %}{% endif %}{% endmacro %}
+{% macro kind(k) %}<span class="kind kind-{{ {"independent check": "independent", "not comparable": "derived"}.get(k, "depends") }}">{{ k }}</span>{% endmacro %}
+{% macro refs(r) %}{% for k in r.cite %}{{ cites.ref(k) | safe }}{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+{% macro rows(items) %}
+<div class="scroll"><table>
+  <thead><tr><th>Case</th><th>Quantity</th><th class="num">MUGS</th><th class="num">Published</th><th class="num">Difference</th><th>What the row is worth</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for r in items %}
+    <tr><td>{{ r.point }}</td><td>{{ r.quantity }}</td>
+      {% if r.unit == "GHz" %}<td class="num">{{ "%.3f"|format(r.mugs) }} GHz</td><td class="num">{{ "%.3f"|format(r.published) }} GHz</td>
+      {% else %}<td class="num">{{ num(r.mugs, r.unit) }}</td><td class="num">{{ num(r.published, r.unit) }}</td>{% endif %}
+      <td class="num">{{ difference(r.deviation) }}</td>
+      <td>{{ kind(r.kind) }}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td>
+      <td>{{ refs(r) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endmacro %}
+{% block body %}
+<h2>Validation</h2>
+<p>
+  How MUGS compares with published measurements and calculations, including where it misses.
+  Computed with chain {{ v.chain_version }} on {{ v.computed }}
+  (<code>python -m mugs validate --write</code>).
+  <b>Difference</b> is (MUGS − published) / published.
+</p>
+{% if v.chain_version != chain_version %}
+<p class="errors">This site now runs chain {{ chain_version }}: a live run can differ from the numbers below.</p>
+{% endif %}
+
+<h3>In short</h3>
+<ul>
+  <li>Where a source states every input, MUGS's self-consistent power agrees with it within about 2 %.</li>
+  <li>Against measurements the limit is mostly what is published. The pitch factor α is usually
+    known to about ±0.1, and that alone moves the best power by 7–17 %.</li>
+  <li>MUGS runs <b>one mode in steady state</b>. Its best power over the magnetic field is an upper limit:
+    in a real tube another mode can take over before that point is reached.</li>
+</ul>
+
+<h3>What the labels mean</h3>
+<ul>
+  <li>{{ kind("independent check") }} every input that matters is published, and none was chosen by looking at the result.</li>
+  <li>{{ kind("depends on modelled geometry") }} part of the cavity shape is MUGS's reading of the source, in some cases
+    chosen to match that source. Agreement supports the reading; it is not proof of the model.</li>
+  <li>{{ kind("inputs partly inferred") }} part of the beam or operating point is assumed, scaled from another point, or
+    taken from another paper.</li>
+  <li>{{ kind("not comparable") }} the published number belongs to other conditions, so no difference is given.</li>
+</ul>
+
+<h3>Largest misses</h3>
+<p>Every compared row more than 5 % from the published value, worst first. The 5 % only selects this list; it is not a pass mark.</p>
+{{ rows(misses) }}
+
+<h3>Against other codes</h3>
+<p>Self-consistent, single-mode interaction (MUGS-3) at the stated field, nothing tuned.</p>
+{{ rows(v.codes) }}
+
+<h3>W7-X gyrotron (TH1507)</h3>
+<p>Measured points and KIT's calculated power against current. The sources do not give the field, so MUGS is
+  taken at its best field, as an operator would tune it. Measured power is good to about ±5 %.</p>
+{{ rows(v.w7x) }}
+
+<h3>Cold cavity</h3>
+{{ rows(v.cold) }}
+
+<h3>Power of each preset</h3>
+<p>MUGS at the published field against the published power at the same place in the tube: at the cavity exit, or
+  after the converter and window. The upper limit is MUGS's best single-mode power over the field.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Tube</th><th>Published</th><th class="num">MUGS at that field</th><th class="num">Difference</th>
+    <th class="num">Single-mode upper limit</th><th>What the row is worth</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for r in v.power %}
+    <tr><td><a href="/?tube={{ r.tube }}">{{ r.point }}</a></td>
+      <td>{{ num(r.published, "MW") }}<br><span class="muted">{{ r.quantity }}</span></td>
+      <td class="num">{% if r.mugs is none %}no steady state{% else %}{{ "%.2f"|format(r.mugs) }} MW{% endif %}<br><span class="muted">{{ r.b_t }} T</span></td>
+      <td class="num">{{ difference(r.deviation) }}</td>
+      <td class="num">{{ "%.2f"|format(r.best) }} MW<br><span class="muted">{{ "%.3f"|format(r.best_b_t) }} T</span></td>
+      <td>{{ kind(r.kind) }} <span class="muted">{{ r.note }}</span></td>
+      <td>{{ refs(r) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<h3>Highest measured power</h3>
+<p>MUGS at its best field, after the converter and window. MUGS's value is the single-mode upper limit, so
+  it should come out high where another mode, an uneven beam or reflections held the real tube back.</p>
+{{ rows(v.measured) }}
+
+<h3>Re-run at the source's own conditions</h3>
+<p>Two of the tubes above, with inputs closer to what the source used. These inputs were changed <b>after</b> seeing
+  the difference above, so the agreement shows what the difference comes from. It is not an independent check.</p>
+{{ rows(v.rerun) }}
+
+<h3>More</h3>
+<ul>
+  <li>What is not modelled: <a href="/about#limits">known limits</a>.</li>
+  <li>How each number was obtained: <a href="{{ repo }}/blob/main/research/NOTES_VALIDATION.md">NOTES_VALIDATION.md</a>
+    and <a href="{{ repo }}/blob/main/research/NOTES_CATALOGUE.md">NOTES_CATALOGUE.md</a>.</li>
+</ul>
+
+<h3>Sources</h3>
+<ol class="refs">
+  {% for s in cites.sources() %}<li value="{{ s.n }}" id="ref-{{ s.n }}">{{ s.html | safe }}</li>
+  {% endfor %}
+</ol>
+{% endblock %}

@@ -3,7 +3,7 @@
     python -m mugs run   [--tube ID] [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
     python -m mugs sweep SWEEP.toml [...] --out DIR [--jobs N] [--force] [--prune] [--dry-run]
     python -m mugs list  DIR
-    python -m mugs validate [--jobs N] [--sensitivity]
+    python -m mugs validate [--jobs N] [--sensitivity | --write]
     python -m mugs timedep RUN.toml [...] --out DIR [--jobs N] [--force] [--prune]
 
 `run` starts from the W7-X preset (or the catalogue preset --tube, R20), applies
@@ -12,7 +12,8 @@ runs the chain and writes one result record (``mugs.results``). `sweep` runs a
 sweep file (``mugs.sweep``) or several; --prune then removes that sweep's
 records that are no longer among its points (an older chain version). `list`
 prints the records in a directory. `validate` runs the measured W7-X operating
-points (``mugs.validate``) and prints MUGS against them. `timedep` runs
+points (``mugs.validate``) and prints MUGS against them; --write instead recomputes
+the numbers of mugs-web's /validation page (``mugs.validation``). `timedep` runs
 time-dependent run files (``mugs.timedep``, M8 P2), one record each, skipping
 those already recorded unless --force.
 With the flake: ``nix run .#mugs-cli -- sweep ...`` (records the git commit).
@@ -118,6 +119,11 @@ def _cmd_list(args) -> int:
 
 
 def _cmd_validate(args) -> int:
+    if args.write:
+        from . import validation
+
+        print(validation.write(jobs=args.jobs))
+        return 0
     from .validate import (benchmark_kalaria, benchmark_w7x_codes, budget_ratio, format_rows,
                            validate_w7x)
 
@@ -168,6 +174,8 @@ def main(argv=None) -> int:
     v.add_argument("--jobs", type=int, default=1, help="parallel processes")
     v.add_argument("--sensitivity", action="store_true",
                    help="also vary each input and fit α per point (a few minutes)")
+    v.add_argument("--write", action="store_true",
+                   help="recompute src/mugs/validation.json, the /validation page's numbers")
     v.set_defaults(fn=_cmd_validate)
     td = sub.add_parser("timedep", help="time-dependent runs (M8 P2), one record each")
     td.add_argument("file", nargs="+", help="run file(s), e.g. timedep/*.toml")

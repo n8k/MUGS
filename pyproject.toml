@@ -19,7 +19,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-mugs = ["gyrotrons.toml", "references.bib"]
+mugs = ["gyrotrons.toml", "references.bib", "validation.json"]
 mugs_web = ["templates/*.html"]
 
 [tool.pytest.ini_options]

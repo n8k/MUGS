@@ -10,6 +10,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 - [ ] Update the GitHub about page: Abstract, About the Physics, About the
       Code. (Nate)
+- [ ] **Make the GitHub repository public** (or change the site's links): mugs.n8k.org
+      links to the source, MODEL.md, CITATION.cff and GitHub issues, which are 404 for
+      visitors while it is private. Optional: set `MUGS_CONTACT` for /about. (Nate)
 
 ## Milestones (next up)
 
@@ -503,6 +506,10 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 
 ## Done
 
+- [x] 2026-12-26 — **mugs-web for public visitors:** `/validation` (numbers from
+      `python -m mugs validate --write`, `src/mugs/validation.json`; rerun it when the
+      chain's results change), known limits, contact and citation on `/about`,
+      `CITATION.cff`, security headers, robots.txt, favicon, HEAD.
 - [x] 2026-12-24 — **M7 v1.1: coaxial cavity, catalogue presets, tube schematic**
       (MUGS #78–#94, chain 0.6.0–0.6.4). All PROJECT.md done-criteria met:
       (1) coaxial eigenvalues within 2e-4 of Rześnicki A.1 and 6e-7 of Franck

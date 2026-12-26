@@ -15,6 +15,7 @@ services:
       APP_TIER: ${APP_TIER:-testing}
       MUGS_RUN_TIMEOUT: "90"   # a W7-X run took ~23 s on the Pi (2026-12-21), less here
       MUGS_RESULTS_DIR: /results
+      MUGS_CONTACT: ${MUGS_CONTACT:-}   # e-mail address or URL shown on /about; empty: GitHub issues only
     read_only: true
     # Result records (M5): published with tools/publish_results.sh into
     # /opt/cicd/mugs/<tier>/results (NixOS: hosts/elitedesk/projects/mugs.nix); read-only here.

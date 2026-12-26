@@ -102,7 +102,7 @@ python -m mugs_web          # http://127.0.0.1:8000  (HOST, PORT to change)
 ```
 
 Endpoints: `/` (form), `/run?…` (HTML), `/api/run?…` (JSON), `/results` (precomputed
-records), `/healthz`.
+records), `/validation` (MUGS against published values), `/about`, `/healthz`.
 
 ### Batch runs and result records (M5)
 
@@ -115,6 +115,7 @@ nix run .#mugs-cli -- run --set b_cavity_t=5.61 --out results
 nix run .#mugs-cli -- sweep sweeps/w7x_field_current.toml --out results --jobs 6
 nix run .#mugs-cli -- list results
 nix run .#mugs-cli -- validate --jobs 6        # code benchmarks and measured W7-X points
+python -m mugs validate --write --jobs 6        # recompute the /validation page (from a checkout)
 nix run .#mugs-cli -- validate --jobs 6 --sensitivity   # plus the input sweep and α fits (~3 min)
 tools/publish_results.sh testing results      # rsync to the EliteDesk (mugs.testing/results)
 ```
@@ -179,6 +180,10 @@ All sources are in the master bibliography [`docs/references.bib`](docs/referenc
 Benchmark values in `src/mugs/reference.py` cite their keys. Main sources so far:
 [@novarese2025integrated; @dammertz_w7x_kit; @dammertz2002tps;
 @gantenbein_w7x_iaea; @avramides2012euridice].
+
+## Citing
+
+See [CITATION.cff](CITATION.cff); give the version you used.
 
 ## Licence
 
