@@ -47,7 +47,7 @@
   urldate = {2026-12-23},
   langid = {english},
   mugs_gyrotron = {mit-110-te22-6},
-  mugs_note = {Preprint of the IEEE Trans. Plasma Sci. 2004 paper (volume and DOI not checked). Design table, measured 1.4 MW / 37 percent, alpha probe, mode map, power vs field / current / voltage with MAGY. Fig. 2 cavity digitised (MUGS-1 Q 938 vs 935); Table 2 cold vs measured frequencies for nine modes. Paraphrase.},
+  mugs_note = {Read in full from the PSFC preprint (PSFC/JA-04-8). Design table, measured 1.4 MW at 37 percent, alpha probe, mode map, power against field, current and voltage with MAGY. Fig. 2 cavity digitised (MUGS-1 Q 938 against 935); Table 2 cold against measured frequencies for nine modes. Paraphrase.},
   mugs_status = {fulltext}
 }
 
@@ -137,6 +137,23 @@
   mugs_status = {secondary}
 }
 
+@article{avramidis2015interaction,
+  title = {Investigations and Advanced Concepts on Gyrotron Interaction Modeling and Simulations},
+  author = {Avramidis, K. A.},
+  year = 2015,
+  month = dec,
+  journal = {Physics of Plasmas},
+  volume = {22},
+  number = {12},
+  pages = {123114},
+  issn = {1070-664X, 1089-7674},
+  doi = {10.1063/1.4938043},
+  urldate = {2026-12-26},
+  langid = {english},
+  mugs_note = {Ref. [14] of avramidis2021multifaceted: EURIDICE's improved reference frequencies and other interaction-model refinements. May bear on MUGS-3/4 carrier choice.},
+  mugs_status = {secondary}
+}
+
 @article{avramidis2018lossy,
   title = {Improved {{Suppression}} of {{Parasitic Oscillations}} in {{Gyrotron Beam Tunnels}} by {{Proper Selection}} of the {{Lossy Ceramic Material}}},
   author = {Chelis, Ioannis G. and Avramidis, Konstantinos A. and Ioannidis, Zisis C. and Tigelis, Ioannis G.},
@@ -166,6 +183,22 @@
   doi = {10.1109/TED.2017.2782365},
   urldate = {2026-12-18},
   mugs_note = {Ref. [15] of avramidis\_towards15mw. Bell-shaped thermal deformation of the cavity lowers Q and efficiency. Key reference for the thermal drift loop (MODEL.md C5). Full author list and DOI to verify.},
+  mugs_status = {secondary}
+}
+
+@article{avramidis2019upgrade,
+  title = {Studies towards an Upgraded 1.5 {{MW}} Gyrotron for {{W7-X}}},
+  author = {Avramidis, Konstantinos A. and Ruess, Tobias and Mentgen, Felix and Jin, Jianbo and Wagner, Dietmar and Gantenbein, Gerd and Illy, Stefan and Ioannidis, C. and Laqua, Heinrich P. and Pagonakis, Ioannis Gr. and Rzesnicki, Tomasz and Thumm, Manfred and Wolf, Robert C. and Jelonnek, John},
+  editor = {Poli, E. and Laqua, H. and Oosterbeek, J.},
+  year = 2019,
+  journal = {EPJ Web of Conferences},
+  volume = {203},
+  pages = {04003},
+  issn = {2100-014X},
+  doi = {10.1051/epjconf/201920304003},
+  urldate = {2026-12-26},
+  mugs_gyrotron = {th1507u},
+  mugs_note = {Ref. [10] of ioannidis2021preprototype. Design studies for the 1.5 MW W7-X tube (th1507u); EPJ Web of Conferences is open access (to check), so possibly a free source of the cavity design.},
   mugs_status = {secondary}
 }
 
@@ -338,6 +371,34 @@
   mugs_gyrotron = {mit-110-te22-6; mit-110-te22-6-v2005},
   mugs_note = {MIT 110 GHz TE22,6 with the low-loss V-2005 cavity (2.5 deg, 18 mm, 0.7 deg, Q 837): 1.67 MW, 42 percent at 97 kV, 41 A; old V-2003 cavity 1.43 MW, 37 percent (1.2 deg uptaper). Table III cold frequencies of five modes; TE19,7 counter-rotating competition and mode maps. Paraphrase only.},
   mugs_status = {fulltext}
+}
+
+@article{choi2007aci,
+  title = {Experimental Observation of the Effect of Aftercavity Interaction in a Depressed Collector Gyrotron Oscillator},
+  author = {Choi, E. M. and Shapiro, M. A. and Sirigiri, J. R. and Temkin, R. J.},
+  year = 2007,
+  month = sep,
+  journal = {Physics of Plasmas},
+  volume = {14},
+  number = {9},
+  pages = {093302},
+  issn = {1070-664X, 1089-7674},
+  doi = {10.1063/1.2776911},
+  urldate = {2026-12-26},
+  langid = {english},
+  mugs_note = {Ref. [16] of avramidis2021multifaceted: measured effect of after-cavity interaction. Same first author as choi2004magy (MIT tube); check whether it is the MIT 110 GHz tube before tagging.},
+  mugs_status = {secondary}
+}
+
+@mastersthesis{cordova2013w7xcavity,
+  title = {Thermo-Mechanical Study of the Cavity of the 1 {{MW}} -- 140 {{GHz}} Gyrotron for {{W7-X}}},
+  author = {Cordova, M.},
+  year = 2013,
+  address = {Karlsruhe, Germany},
+  mugs_gyrotron = {th1507},
+  mugs_note = {Ref. [2] of avramidis2018thermal (with a 2013 Speyer workshop talk, its Ref. [3]): thermal deformation of the W7-X TH1507 cavity in long pulses, with an estimated heat-transfer coefficient. Would say how much of the W7-X prototype's 11.7 s point is thermal expansion. Availability unknown (KIT master's thesis).},
+  mugs_status = {secondary},
+  school = {Karlsruhe Institute of Technology, Institute for Pulsed Power and Microwave Technology (IHM)}
 }
 
 @article{correa1993coaxspacecharge,
@@ -668,6 +729,24 @@
   mugs_status = {secondary}
 }
 
+@article{gantenbein2011w7xprogress,
+  title = {140 {{GHz}}, 1 {{MW CW Gyrotron Development}} for {{Fusion Applications}}---{{Progress}} and {{Recent Results}}},
+  author = {Gantenbein, Gerd and Erckmann, Volker and Illy, Stefan and Kern, Stefan and Kasparek, Walter and Lechte, Carsten and Leonhardt, Wolfgang and Li{\'e}vin, Christophe and Samartsev, Andrey and Schlaich, Andreas and Schmid, Martin and Thumm, Manfred},
+  year = 2011,
+  month = mar,
+  journal = {Journal of Infrared, Millimeter, and Terahertz Waves},
+  volume = {32},
+  number = {3},
+  pages = {320--328},
+  issn = {1866-6892, 1866-6906},
+  doi = {10.1007/s10762-010-9749-2},
+  urldate = {2026-12-26},
+  langid = {english},
+  mugs_gyrotron = {th1507},
+  mugs_note = {Ref. [2] of ioannidis2021preprototype. W7-X 140 GHz, 1 MW CW gyrotron progress; A. Schlaich (neutralisation, kit\_thermal\_neutralization) is a co-author. May give TH1507 long-pulse results and the neutralised fraction.},
+  mugs_status = {secondary}
+}
+
 @article{gantenbein2017euiter,
   title = {Experimental {{Results}} of the {{EU ITER Prototype Gyrotrons}}},
   author = {Gantenbein, G. and Albajar, F. and Alberti, S. and Avramidis, K. and Bin, W. and Bonicelli, T. and Bruschi, A. and Chelis, J. and Fanale, F. and Legrand, F. and Hermann, V. and Hogge, J.-P. and Illy, S. and Ioannidis, Z. C. and Jin, J. and Jelonnek, J. and Kasparek, W. and Latsas, G. P. and Lechte, C. and Lontano, M. and Pagonakis, I. G. and Rzesnicki, T. and Schlatter, C. and Schmid, M. and Tigelis, I. G. and Thumm, M. and Tran, M. Q. and Vomvoridis, J. L. and Zein, A. and Zisis, A.},
@@ -716,6 +795,23 @@
   langid = {english},
   mugs_note = {Gyro-backward-wave instability; start currents.},
   mugs_status = {abstract}
+}
+
+@article{ginzburg1986nonstationary,
+  title = {Theory of Non-Stationary Processes in Gyrotrons with Low {{Q}} Resonators},
+  author = {Ginzburg, N. S and Nusinovich, G. S and Zavolsky, N. A.},
+  year = 1986,
+  month = dec,
+  journal = {International Journal of Electronics},
+  volume = {61},
+  number = {6},
+  pages = {881--894},
+  issn = {0020-7217, 1362-3060},
+  doi = {10.1080/00207218608920927},
+  urldate = {2026-12-26},
+  langid = {english},
+  mugs_note = {Ref. [12] of avramidis2021multifaceted: the time-dependent slow-variable model EURIDICE follows; the same family of equations as MUGS-4 P2 (timedep.py).},
+  mugs_status = {secondary}
 }
 
 @article{giroudgarampon2026fennecs,
@@ -900,6 +996,21 @@
   mugs_status = {abstract}
 }
 
+@article{ioannidis2017cwexperiments,
+  title = {{{CW Experiments}} with the {{EU}} 1-{{MW}}, 170-{{GHz Industrial Prototype Gyrotron}} for {{ITER}} at {{KIT}}},
+  author = {Ioannidis, Zisis C. and Rzesnicki, Tomasz and Albajar, Ferran and Alberti, Stefano and Avramidis, Konstantinos A. and Bin, William and Bonicelli, Tullio and Bruschi, Alex and Chelis, Ioannis and Frigot, Pierre-Eric and Gantenbein, Gerd and Hermann, Virgile and Hogge, Jean-Philippe and Illy, Stefan and Jin, Jianbo and Jelonnek, John and Kasparek, Walter and Latsas, George and Lechte, Carsten and Legrand, Francois and Kobarg, Thorsten and Pagonakis, Ioannis Gr. and Rozier, Yoann and Schlatter, Christian and Schmid, Martin and Tigelis, Ioannis G. and Thumm, Manfred and Tran, Minh Quang and Zein, Ali and Zisis, Anastasios},
+  year = 2017,
+  month = sep,
+  journal = {IEEE Transactions on Electron Devices},
+  volume = {64},
+  number = {9},
+  pages = {3885--3892},
+  doi = {10.1109/TED.2017.2730242},
+  mugs_gyrotron = {egyc-170-te32-9},
+  mugs_note = {Ref. [9] of avramidis2018thermal: the KIT CW campaign of the EU 170 GHz TE32,9 industrial prototype, source of its Table IV long-pulse points. Measured data for egyc-170-te32-9.},
+  mugs_status = {secondary}
+}
+
 @article{ioannidis2019egyc,
   title = {Report of Recent Experiments with the {{European}} 1 {{MW}}, 170 {{GHz CW}} and {{SP}} Prototype Gyrotrons for {{ITER}}},
   author = {Ioannidis, Zisis and Rzesnicki, Tomasz and Albajar, Ferran and Alberti, Stefano and Avramidis, Konstantinos and Bin, William and Bonicelli, Tulio and Bruschi, Alex and Chelis, Ioannis and Fanale, Francesco and Gantenbein, Gerd and Hermann, Virgille and Hogge, Jean-Philippe and Illy, Stefan and Jin, Jianbo and Jelonnek, John and Kasparek, Walter and Latsas, George and Lechte, Carsten and Legrand, Fran{\c c}ois and Pagonakis, Ioannis and Sanchez, Francisco and Schmid, Martin and Schlatter, Christian and Thumm, Manfred and Tigelis, Ioannis and Tran, Minh Quang and Zisis, Anastasios and Zein, Andy},
@@ -945,6 +1056,23 @@
   doi = {10.1109/LED.2021.3073221},
   urldate = {2026-12-21},
   mugs_note = {Ref. 5 of ponomarenko2024edl. Short-pulse experiments on the modular TE28,10 pre-prototype at KIT that preceded the TH1507U.},
+  mugs_status = {secondary}
+}
+
+@article{ioannidisCWExperimentsEU2017,
+  title = {{{CW Experiments With}} the {{EU}} 1-{{MW}}, 170-{{GHz Industrial Prototype Gyrotron}} for {{ITER}} at {{KIT}}},
+  author = {Ioannidis, Zisis C. and Rzesnicki, Tomasz and Albajar, F. and Alberti, S. and Avramidis, Konstantinos A. and Bin, William and Bonicelli, T. and Bruschi, Alessandro and Chelis, Ioannis and Frigot, P.-E. and Gantenbein, Gerd and Hermann, V. and Hogge, J.-P. and Illy, Stefan and Jin, Jianbo and Jelonnek, John and Kasparek, W. and Latsas, G. and Lechte, C. and Legrand, F. and Kobarg, Thorsten and Pagonakis, Ioannis Gr. and Rozier, Y. and Schlatter, C. and Schmid, Martin and Tigelis, Ioannis G. and Thumm, Manfred and Tran, M. Q. and Zein, Andy and Zisis, A.},
+  year = 2017,
+  month = sep,
+  journal = {IEEE Transactions on Electron Devices},
+  volume = {64},
+  number = {9},
+  pages = {3885--3892},
+  issn = {0018-9383, 1557-9646},
+  doi = {10.1109/TED.2017.2730242},
+  urldate = {2026-12-26},
+  mugs_gyrotron = {egyc-170-te32-9},
+  mugs_note = {Ref. [9] of avramidis2018thermal: the KIT CW campaign of the EU 170 GHz TE32,9 industrial prototype, source of its Table IV long-pulse points. Measured data for egyc-170-te32-9.},
   mugs_status = {secondary}
 }
 
@@ -1180,6 +1308,23 @@
   langid = {english},
   mugs_note = {Background. Linear theory of gyrotron and peniotron instabilities of a thin axis-encircling beam in a uniform cylindrical waveguide; analytic growth rates. "Unified" = two interaction mechanisms, not a whole-tube simulator. Possible cross-check for linear start-current / growth-rate work (MODEL.md T2, C4).},
   mugs_status = {summary}
+}
+
+@article{latsas2009fishbone,
+  title = {Beam--{{Wave Interaction}} in {{Corrugated Structures}} in the {{Small-Signal Regime}}},
+  author = {Latsas, G.P. and Vomvoridis, J.L. and Avramides, K.A. and Tigelis, I.G.},
+  year = 2009,
+  month = oct,
+  journal = {IEEE Transactions on Plasma Science},
+  volume = {37},
+  number = {10},
+  pages = {2020--2030},
+  issn = {0093-3813, 1939-9375},
+  doi = {10.1109/TPS.2009.2029107},
+  urldate = {2026-12-26},
+  mugs_gyrotron = {th1507},
+  mugs_note = {Ref. [7] of gantenbein2010parasitic: the FISHBONE method (small-signal, full-wave dispersion of beam-wave interaction in periodic dielectric-loaded beam tunnels). Method source for a future MUGS beam-tunnel check.},
+  mugs_status = {secondary}
 }
 
 @article{lawson2004scl,
@@ -1735,6 +1880,23 @@
   mugs_status = {fulltext}
 }
 
+@article{sinitsyn2009aftercavity,
+  title = {Analysis of Aftercavity Interaction in Gyrotrons},
+  author = {Sinitsyn, Oleksandr V. and Nusinovich, Gregory S.},
+  year = 2009,
+  month = feb,
+  journal = {Physics of Plasmas},
+  volume = {16},
+  number = {2},
+  pages = {023101},
+  issn = {1070-664X, 1089-7674},
+  doi = {10.1063/1.3072978},
+  urldate = {2026-12-26},
+  langid = {english},
+  mugs_note = {Ref. [14] of gantenbein2010parasitic: after-cavity interaction (ACI) theory, at the cavity frequency. Relevant if MUGS models the uptaper. DOI not yet verified.},
+  mugs_status = {secondary}
+}
+
 @misc{smith_techx_gyrotron_sim,
   title = {State of the Art Gyrotron Simulations and Required Software Features},
   author = {Smith, J. and Smithe, D. and Lin, M.-C.},
@@ -1809,6 +1971,40 @@
   number = {FZKA 5728},
   institution = {Forschungszentrum Karlsruhe},
   mugs_note = {Experimental status as of 1995, cited by kern1996coaxial (pp. 1, 26). In English, free PDF on KITopen. Superseded by later updates (thumm2019review and the 2021 and 2023 KIT reports). No DOI.},
+  mugs_status = {secondary}
+}
+
+@article{thummEUMegawattClass140GHz2007,
+  title = {{{EU Megawatt-Class}} 140-{{GHz CW Gyrotron}}},
+  author = {Thumm, Manfred and Alberti, Stefano and Arnold, Andreas and Brand, Peter and Braune, Harald and Dammertz, Gnter and Erckmann, Volker and Gantenbein, Gerd and Giguet, Eric and Heidinger, Roland and Hogge, Jean-Philippe and Illy, Stefan and Kasparek, Walter and Laqua, Heinrich Peter and Legrand, Francois and Leonhardt, Wolfgang and Lievin, Christophe and Michel, Georg and Neffe, Gnter and Piosczyk, Bernhard and Schmid, Martin and Schworer, Karl and Tran, Minh Quang},
+  year = 2007,
+  month = apr,
+  journal = {IEEE Transactions on Plasma Science},
+  volume = {35},
+  number = {2},
+  pages = {143--153},
+  issn = {0093-3813, 1939-9375},
+  doi = {10.1109/TPS.2007.892144},
+  urldate = {2026-12-26},
+  mugs_gyrotron = {th1507},
+  mugs_note = {Ref. [4] of avramidis2018thermal. The W7-X TH1507 series gyrotron (EU 1 MW, 140 GHz, CW): likely measured operating points and long-pulse results for the benchmark tube. High priority (W7-X, issue 1).},
+  mugs_status = {secondary}
+}
+
+@article{thumm2008w7xech,
+  title = {Progress in the 10-{{MW}} 140-{{GHz ECH System}} for the {{Stellarator W7-X}}},
+  author = {Thumm, M. and Brand, P. and Braune, H. and Dammertz, G. and Erckmann, V. and Gantenbein, G. and Illy, S. and Kasparek, W. and Laqua, H.P. and Lechte, C. and Leonhardt, W. and Michel, G. and Neffe, G. and Piosczyk, B. and Schmid, M. and Weissgerber, M.},
+  year = 2008,
+  month = apr,
+  journal = {IEEE Transactions on Plasma Science},
+  volume = {36},
+  number = {2},
+  pages = {341--355},
+  issn = {0093-3813, 1939-9375},
+  doi = {10.1109/TPS.2008.917950},
+  urldate = {2026-12-26},
+  mugs_gyrotron = {th1507},
+  mugs_note = {Ref. [9] of ioannidis2021preprototype. The W7-X 10 MW, 140 GHz ECH system with the TH1507 series gyrotrons: likely series-tube results.},
   mugs_status = {secondary}
 }
 
@@ -1931,4 +2127,38 @@
   langid = {english},
   mugs_note = {Self-consistent time-dependent multimode multi-harmonic FEM code.},
   mugs_status = {fulltext}
+}
+
+@article{yan2008lfoscillations,
+  title = {Analytical Theory of Low-Frequency Space Charge Oscillations in Gyrotrons},
+  author = {Yan, Ran and Antonsen, T. M. and Nusinovich, G. S.},
+  year = 2008,
+  month = oct,
+  journal = {Physics of Plasmas},
+  volume = {15},
+  number = {10},
+  pages = {103102},
+  issn = {1070-664X, 1089-7674},
+  doi = {10.1063/1.2990024},
+  urldate = {2026-12-26},
+  langid = {english},
+  mugs_note = {Ref. [15] of gantenbein2010parasitic: LF (tens of MHz) space-charge oscillations from trapped electrons between gun and cavity. Background for the trapped-electron question in MODEL.md.},
+  mugs_status = {secondary}
+}
+
+@article{zapevalov2004aci,
+  title = {Influence of {{Aftercavity Interaction}} on {{Gyrotron Efficiency}}},
+  author = {Zapevalov, V. E. and Moiseev, M. A.},
+  year = 2004,
+  month = jul,
+  journal = {Radiophysics and Quantum Electronics},
+  volume = {47},
+  number = {7},
+  pages = {520--527},
+  issn = {0033-8443, 1573-9120},
+  doi = {10.1023/B:RAQE.0000047243.18212.1d},
+  urldate = {2026-12-26},
+  langid = {english},
+  mugs_note = {Ref. [15] of avramidis2021multifaceted (also cited by gantenbein2010parasitic): theory of after-cavity interaction and its efficiency cost.},
+  mugs_status = {secondary}
 }
