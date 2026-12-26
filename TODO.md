@@ -74,9 +74,19 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
     - [ ] Relativistic electrons with several modes: the RF magnetic term
           leaves out the beat's z derivative and uses the operating mode's
           Bessel factors (small, not yet measured).
-    - [ ] Step 3: MIT V-2003 against V-2005 (needs a digitised mode map:
-          choi2006v2005 Figs. 5–6 or anderson2004 Fig. 3).
-    - [ ] Step 4: one published start-up scenario.
+    - [ ] Step 3: MIT V-2003 against V-2005. Mode maps of both cavities at
+          96 kV, 40 A now digitised (choi2005iter120 Figs. 4–5:
+          data/reference/choi2005_fig4_v2005_modemap.csv,
+          choi2005_fig5_v2003_modemap.csv), with power against field for both
+          (choi2005_fig3.csv). Test: TE19,7 near the TE22,6 optimum for V-2003,
+          absent for V-2005.
+    - [ ] Step 4: one published start-up scenario. Candidate: tax2013startup
+          (research/NOTES_TAX_2013.md), the MIT V-2005 tube: backward-wave
+          TE21,6,4, TE21,6,3, TE22,6,2 before TE22,6,1 during the voltage rise,
+          at 4.38 and 4.45 T; current 31 → 42 A and alpha 0.7 → 1.4 over
+          50–96 kV; data in data/reference/tax2013_startup.csv. Needs higher
+          axial modes far from cutoff in the mode list, and probably the
+          phase-convention item below settled first.
 
 - [ ] **After M7** (left over from M7; none blocks M8):
   - [ ] Coaxial limiting current and space-charge depression (ARCHITECTURE
@@ -107,6 +117,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Catalogue windows that are not diamond (MIT: fused quartz) run with a
         diamond disc resonant at the operating frequency (marked assumed):
         window.py has no quartz values yet.
+  - [ ] Window heating (W2), if wanted: aiello2025w7xwindow gives a full
+        benchmark for TH1507U's edge-cooled disc (1.8 mm by 106 mm, 20 mm
+        beam, coolant data, peak temperatures for 0.55–1.5 kW absorbed,
+        temperature-dependent conductivity). MUGS's absorption already matches
+        the paper's formula (research/NOTES_AIELLO_2025.md).
   - [ ] MUGS-3 known left-overs from the MIT alpha scan 1.20–1.70 (chain
         0.6.2): alpha 1.63 finds no state (also before the fixes); the best
         power wobbles by up to 1 percent between neighbouring alphas up to
@@ -159,7 +174,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         percent (slow) or +9.2 to −2.0 (relativistic,
         research/NOTES_M6_RELATIVISTIC.md). Needs the published neutralised
         fraction for TH1507's long pulses (requested: Schlaich et al. 2014,
-        Outreach). For the EU 170 GHz tube ARIADNE gives 70–75 percent
+        Outreach). Time scale: TH1507U's frequency settles within about
+        20 ms of the pulse start, attributed to neutralisation
+        (ponomarenko2024edl). For the EU 170 GHz tube ARIADNE gives 70–75 percent
         (avramidis2018thermal): prototype −10.9 / −11.9 (slow), −3.9 / −4.9
         (relativistic). Long-pulse thermal expansion (15 percent there) is
         not modelled: see Cordova 2013 (`cordova2013w7xcavity`) for W7-X.
@@ -315,7 +332,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       2004, Outreach) or the experiment's field calibration.
       For scale: KIT allows 0.1 percent for magnet coil-current uncertainty
       in its pre-prototype match (avramidis2021multifaceted), far below the
-      0.9 percent here.
+      0.9 percent here. But MIT's cavity field is measured only to about
+      ±1 percent (tax2013startup), which covers the gap between MUGS-3's
+      branch end and the measured edge (about 4.36 T, choi2005iter120 Fig. 3);
+      it does not explain a MUGS–MAGY difference at the same nominal field.
+      MAGY's inputs for the converter tube: alpha 1.3, 7 percent spread
+      (choi2007sdc).
 - [ ] **Azimuthally nonuniform emission in MUGS-3** (research/NOTES_NUSINOVICH_2001.md):
       azimuthal beamlets as extra classes with their own current weight,
       alpha and spread. Needs alpha(I) and spread(I) for the gun (EGUN data).
@@ -328,7 +350,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       conj(f) reproduces the thesis order. Check the e^{−iωt} convention of
       cavity.py against interaction.py's phase (Δ → Δ − κ), with a uniform
       cavity and a pure travelling wave of known direction; then rerun the
-      start-current and P2 tests.
+      start-current and P2 tests. More evidence for the backward-wave order:
+      the MIT 110 GHz tube oscillates in backward-wave TE22,6,2 and TE21,6,q
+      (q = 3, 4) during the voltage rise (tax2013startup).
 
 - [x] **Space-charge neutralisation input** (done 2026-12-25, chain 0.8.1,
       `neutralisation`; #103) (fraction, 0 by default): KIT/NKUA
@@ -373,6 +397,14 @@ bibliography), then update the item here.
       (V_mod here, the accelerating voltage for a diode; MODEL.md §1.5). Sources so far: a 140 GHz triode MIG design
       [@mig140ghz_jfe2010]; a 2 MW TE28,12 study comparing diode and triode
       guns [@w7x_2mw_te28_12_fed2025].
+- [ ] **Collector reflection criterion** (research/NOTES_CHOI_2007.md):
+      `collector.max_depression_v` tests reflection on the whole kinetic
+      energy, an upper bound. For the MIT converter tube at 1.5 MW it gives
+      43.5 kV (7 percent spread) against MAGY's 35.6 keV minimum spent energy
+      and the measured body-current onset at 25 kV (choi2007sdc). Use the
+      energy along the field in the decelerating gap (magnetic moment kept),
+      then compare with these three numbers and Fig. 7 (threshold against
+      current).
 - [ ] **Multi-stage depressed collectors:** K0 bookkeeping per stage, then
       trajectory-level sorting (K2). No source reviewed yet.
 - [ ] **Low-power, very-high-frequency tubes** (e.g. 792 GHz DNP): no new

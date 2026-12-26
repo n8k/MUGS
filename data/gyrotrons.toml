@@ -246,6 +246,8 @@ wall_loading_peak_w_per_cm2 = 2.2e3
 gaussian_content = 0.99
 stray_fraction = 0.0165
 window_material = "CVD diamond"
+window_thickness_m = 1.8e-3
+window_diameter_m = 106e-3
 collector_stages = 1
 frequency_measured_hz = 140.098e9
 power_measured_max_w = 1.48e6
@@ -264,8 +266,11 @@ frequency_measured_hz = "ponomarenko2024edl"
 power_measured_max_w = "ponomarenko2024edl"
 efficiency_total_measured = "ponomarenko2024edl"
 ohmic_loss_measured_w = "ponomarenko2024edl"
+window_thickness_m = "aiello2025w7xwindow"
+window_diameter_m = "aiello2025w7xwindow"
 
 [th1507u.notes]
+window_thickness_m = "aiello2025w7xwindow: edge-cooled CVD diamond disc brazed to copper cuffs; measured tan delta 2.1e-5 (D50) to 3.5e-5 (D90) averaged over 25 W7-X discs. Peak disc temperature at 1.5 kW absorbed: 173 C with water, 278 C with the present silicone oil (limit 250 C); the paper recommends water"
 beam_radius_m = "avramidis2021multifaceted (ESRAY, pre-prototype, no neutralisation, 0.5 ms): 10.32 mm at 5.54 T, 10.30 mm at 5.50 T, 10.19 mm at 5.56 T, uniform guiding-centre spread 0.35 mm"
 beta_perp_spread_rms = "design gun-exit value. avramidis2021multifaceted Fig. 1 (approximate, at the cavity): rms alpha spread about 3.5-5 percent, about 1.6 percent in beta_perp at alpha 1.2; rms energy spread about 0.3-0.4 percent"
 cavity_radius_m = "avramidis2021multifaceted: the pre-prototype's measured frequency is about 110 MHz below simulation, removed by a 19 micrometre larger midsection radius (tolerance 20 micrometres)"
@@ -1594,14 +1599,57 @@ output_coupling = "axial"
 "*" = "choi2006v2005"
 
 [mit-110-te22-6-v2005.notes]
+cavity_radius_m = "tax2013startup Table II cutoffs (TE21,6 107.001, TE22,6 109.941, TE23,6 112.876 GHz) all give 19.800 mm (MUGS check)"
+collector_stages = "axial experiment, no depression. Rebuilt with an internal converter and a single-stage depressed collector (choi2007sdc): 1.5 MW, 37 percent without depression (96.6 kV, 42 A, about 4.37 T; about 10 percent below the axial 1.67 MW), 50 percent overall and 44 percent collector efficiency at 25 kV with no body current; body current above 25 kV; 55 percent at 40 kV. MUGS at that point: 1.47 MW, 48.8 percent with 7 percent spread; highest no-reflection depression 43.5 kV against MAGY's 35.6 keV minimum spent energy (research/NOTES_CHOI_2007.md)"
+has_start_currents = "measured start-up (tax2013startup, converter tube): backward-wave TE21,6,4, TE21,6,3 and TE22,6,2 before TE22,6,1 during the voltage rise, at 4.38 and 4.45 T; flat-top power and frequency against voltage in data/reference/tax2013_startup.csv. Mode maps of V-2003 and V-2005 at 96 kV, 40 A digitised from choi2005iter120 (data/reference/choi2005_fig4_v2005_modemap.csv, choi2005_fig5_v2003_modemap.csv)"
 output_coupling = "same gun, magnet and axial output as mit-110-te22-6 (research/NOTES_CHOI_2006.md)"
 cavity_profile_table = "Fig. 2 digitised every 1 mm (read-off radius 19.794 mm); the preset scales it to 19.80 mm"
 general = "Same tube, gun and magnet as mit-110-te22-6 with only the cavity changed (V-2003 to V-2005), so the measured difference is the cavity's: 1.43 MW at 37 percent (V-2003) against 1.67 MW at 42 percent. Choi attributes it to mode competition: the counter-rotating TE19,7 took the high-efficiency region in V-2003 (mode maps Figs. 5-6, start-up analysis Fig. 10), not to the cavity's own efficiency, which MAGY puts about equal for both"
 power_measured_max_w = "at 97 kV, 41 A, probe alpha 1.35, about 4.37 T; plus or minus 5 percent absolute. Other modes measured: TE24,5 1.51 MW (39 percent), TE20,7 1.33 MW"
 q_diffractive = "MAGY cold cavity; normalised length 16.1; MAGY triplet (TE21,6, TE22,6, TE23,6) 1.62 MW, 1.4 MW with 5 percent velocity spread"
 frequency_cold_hz = "Table III cold-cavity code; measured within 45 MHz for five modes. MUGS-1 on reference.CHOI_2006_FIG2 reproduces all five within 2 MHz after one radius scale (19.794 to 19.80 mm)"
-alpha = "Table I design value; convention not stated, so a preset takes it as after depression (R20, 2026-12-24)"
+alpha = "Table I design value; convention not stated, so a preset takes it as after depression (R20, 2026-12-24). Capacitive probe about 1.3 (10-15 percent error; choi2005iter120, choi2007sdc). MAGY reproduced the converter tube's 1.5 MW at 42 A with alpha 1.3 and 7 percent velocity spread (choi2007sdc)"
 has_cavity_profile = "Fig. 2 digitised in reference.CHOI_2006_FIG2; the non-linear uptaper (CASCADE) is not given numerically"
+# ---------------------------------------------------------------------------
+[mit-120-te24-6]
+names = ["MIT 120 GHz ITER start-up gyrotron design", "120 GHz TE24,6 design (MIT)"]
+facility = "MIT Plasma Science and Fusion Center (design study)"
+status = "design (2005)"
+basis = "design"
+
+[mit-120-te24-6.specs]
+frequency_hz = 120e9
+mode_m = 24
+mode_p = 6
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.15e6
+accelerating_voltage_v = 70e3
+current_a = 40.0
+alpha = 1.2
+beta_perp_spread_rms = 0.055
+b_cavity_t = 4.65
+beam_radius_m = 10.1e-3
+cavity_radius_m = 19.1e-3
+cavity_length_m = 19e-3
+q_diffractive = 1300
+wall_loading_peak_w_per_cm2 = 1100.0
+efficiency_output = 0.40
+efficiency_total = 0.575
+body_voltage_v = 20e3
+collector_stages = 1
+has_cavity_profile = false
+
+[mit-120-te24-6.cite]
+"*" = "choi2005iter120"
+
+[mit-120-te24-6.notes]
+efficiency_total = "MAGY spent beam: depression up to 25 kV without many reflected electrons; 57.5 percent at 20 kV, chosen so the 50 kV, 45 A ITER supply suffices"
+alpha = "1.2 chosen from the MAGY spent-beam analysis to allow 25 kV depression (the 110 GHz tube uses 1.43)"
+output_power_w = "MAGY multimode: 1.15 MW at 40 A, 41 percent (Fig. 6). Table 2 says 1.15 MW; the discussion says 1.2 MW"
+cavity_radius_m = "TE24,6 cuts off at 120.04 GHz at this radius (MUGS check)"
+general = "conceptual design only; no cavity profile or gun given; rotation not stated"
+
 # ---------------------------------------------------------------------------
 [th1509ua]
 names = ["TH1509UA", "TH1509U", "TH1509", "EU 170 GHz 1 MW CW gyrotron (Thales)", "DTT pre-series gyrotron", "European ITER gyrotron"]
