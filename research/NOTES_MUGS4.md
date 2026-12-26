@@ -444,3 +444,58 @@ The record `timedep/mugs4_p3_w7x_competition.toml` (7 angles of 128 electrons,
   factors. Both are small against the drive, but neither is measured yet.
 - **Cost:** N times the electrons, so two modes cost about 7 times P2.
 
+
+## P3 step 3: mode map, first points (2026-12-26, in progress)
+
+**Inputs.** The measured map is anderson2004psfc Fig. 3 (V-2003, 96 kV, 40 A),
+digitised as the lower and upper cathode-field limit of each mode at each
+cavity field. It agrees with Choi 2005 Fig. 5's lines within 2 mT
+(NOTES_ANDERSON_2004). Scoring grid: the middle of each mode's range,
+42 points (TE22,6 12, TE20,7 10, TE21,6 7, TE19,7 7, TE23,6 6).
+
+The beam at a point comes from the adiabatic invariant (`modemap.params_at`),
+anchored at the best TE22,6 point with EGUN α 1.45 (decision 2026-12-26). The
+start-up is a voltage rise 60 → 96 kV over 300 ns at 40 A, then a 150 ns hold.
+`run_modes(gun=)` is new; the diode gun's α(V) reproduces Fig. 8, 0.85 at
+66 kV against 0.84 measured. Modes: TE22,6, TE21,6, TE23,6, TE-20,7 and
+TE-19,7, which are exactly `competitor_candidates`' first four, and the map's
+modes. 8 phases per spread class (200 electrons), 11 guiding-centre angles,
+about 5–7 minutes a point on one core.
+
+**First eight runs** (P = final power in MW: TE22,6 / TE21,6 / TE23,6 /
+TE-20,7 / TE-19,7):
+
+| Point (T, T) | α | Measured | MUGS at 96 kV | History |
+|---|---|---|---|---|
+| 4.3636, 0.1850 | 1.46 | TE22,6 | TE21,6 0.56 | TE22,6 to 1.23 MW at 85 kV, stops at 90 kV |
+| 4.3921, 0.1845 | 1.50 | TE19,7 | mixed 0.17 / 0.53 / 0.10 | TE22,6 1.70 MW at 96 kV, then lost in the hold |
+| 4.4209, 0.1925 | 1.24 | TE22,6 | **TE22,6 1.40** (pure) | |
+| 4.4971, 0.2047 | 1.02 | TE23,6 | TE21,6 0.03 | TE23,6 to 0.38 MW at 78 kV, stops at 81 kV |
+
+The same beams with the cavity field 34 mT higher (MUGS's known TE22,6 fold
+offset, P2 above):
+
+| Point + 34 mT | Measured | MUGS at 96 kV | History |
+|---|---|---|---|
+| 4.3976, 0.1850 | TE22,6 | mixed 0.26 / 0.48 / 0.10 | TE22,6 1.70 MW to 360 ns, then lost at its fold |
+| 4.4072, 0.1933 | TE21,6 | none | TE22,6 to 1.18 MW at 91 kV, then stops |
+| 4.4261, 0.1845 | TE19,7 | none (0.02 TE21,6) | TE-20,7 to 1.08 MW at 78 kV, stops at 84 kV |
+| 4.5311, 0.2047 | TE23,6 | TE22,6 0.60 | TE23,6 to 0.50 MW at 85 kV, stops at 91 kV |
+
+Doubling the electrons (16 phases per class) changes the 4.3976 T run's end
+state by less than 1 percent, so the late takeover is not sampling noise.
+
+**What this says so far.**
+- During the rise the sequence is physical and matches Fig. 8. Raising V
+  lowers the cyclotron frequency, so the tube moves to lower-frequency
+  modes: TE23,6 → TE22,6 → TE21,6.
+- MUGS's map is shifted to higher cavity field. That is the known offset at
+  TE22,6's fold, 22–33 mT. At this region width, about 30 mT, the offset
+  alone moves most points into a neighbouring mode: 1 of 4 raw.
+- A constant shift does not fix it (0 of 4). TE23,6 at α 1.0 needs more than
+  +34 mT to survive to 96 kV, which suggests the offset grows as α falls.
+  That would point to the axial (Doppler) term, k∥v∥, rather than a field
+  calibration. Not yet tested.
+- TE-19,7 never ran in any of the eight runs, at the TE19,7 point or
+  elsewhere.
+- At points near a fold, 450 ns is too short for the end state to settle.
