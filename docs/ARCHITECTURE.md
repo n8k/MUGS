@@ -317,13 +317,22 @@ prototype's collector depression that `w7x_params` already used).
 
 ## Security
 
-- Trust boundary: home network → nginx (TLS) → mugs-web on 127.0.0.1. Not
-  publicly exposed in v1.
+- Trust boundaries: testing, home network → the Pi's nginx (TLS) → the
+  EliteDesk's LAN proxy → mugs-web on 127.0.0.1. Production, the same plus the
+  internet → Cloudflare (TLS, a rate-limiting rule) → the cv-mcp Cloudflare
+  Tunnel → cloudflared on the Pi → the LAN proxy, at https://mugs.n8k.org with
+  no sign-in (PROJECT.md decision 2026-12-26). No inbound port is opened.
+- What a visitor can reach: the form, runs (GET only), result records (mounted
+  read-only), /about, /healthz and the JSON API. No write endpoint, no secrets,
+  no accounts and no user data stored.
 - Inputs: only numeric parameters and preset names, validated by pydantic with
   physical bounds (e.g. 0 < B ≤ 15 T, 1 kV ≤ V ≤ 200 kV, 0 < α < 3, small mode
   indices). No file paths, code or formulas accepted from users.
-- Abuse: worst case is CPU exhaustion; mitigated by the single-run semaphore,
-  timeout and cache. Results store is mounted read-only.
+- Abuse: worst case is CPU exhaustion; mitigated by the single-run semaphore
+  (one run at a time, a busy page after the queue wait), the timeout, the cache
+  and, in production, Cloudflare's per-client rate limit on run requests. A
+  flood makes the demo answer "busy" but cannot use more than one EliteDesk
+  core. Results store is mounted read-only.
 - No secrets, no user accounts, no stored personal data.
 
 ## Alternatives considered

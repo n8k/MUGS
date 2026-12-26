@@ -6,7 +6,8 @@ cv-mcp pipeline (same deploy contract as cv-mcp, hippo and 321fire).
 
 Status: **M3 done 2026-12-19** (testing and production deployed and probed). CI for the library and the web app, a Nix-built `mugs-web`
 image, testing deployed on every green `main`, production by human promotion.
-Both tiers are LAN only.
+Testing is LAN only; production is also public at https://mugs.n8k.org
+(Cloudflare Tunnel, no sign-in; see Hostnames and ports).
 
 ## Apps and language
 
@@ -149,6 +150,22 @@ cv-mcp 8250s, hayabusa 8260s).
 |---|---|---|---|
 | `mugs.testing` | testing | 8270 | nginx vhost, shared certificate |
 | `mugs.production` | production | 8271 | nginx vhost, shared certificate |
+| `mugs.n8k.org` | production | 8271 | public: Cloudflare DNS record → cv-mcp tunnel → cloudflared on the Pi (`hosts/nixos/projects/mugs-pipeline.nix`) |
+
+### Public access (production)
+
+One-time Cloudflare steps, not in Nix:
+
+1. DNS: `cloudflared tunnel route dns cv-mcp mugs.n8k.org` (a CNAME to the
+   tunnel).
+2. Security → WAF → Rate limiting rules, on `mugs.n8k.org` for paths starting
+   with `/run` or `/api/run`: block a client above about 10 requests per 10 s.
+   The free plan allows a limited number of rules and periods; check what the
+   account has before choosing the numbers.
+3. No Cloudflare Access application: the site is meant to be open.
+
+Check after the Pi's switch: `curl -s https://mugs.n8k.org/healthz` from
+outside the LAN shows the production version.
 
 Probes: `http://127.0.0.1:<port>/healthz` per tier, enabled after the first
 deploy (a probe on nothing raises a critical alert after 3 minutes).
