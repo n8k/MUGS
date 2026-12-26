@@ -1651,6 +1651,217 @@ cavity_radius_m = "TE24,6 cuts off at 120.04 GHz at this radius (MUGS check)"
 general = "conceptual design only; no cavity profile or gun given; rotation not stated"
 
 # ---------------------------------------------------------------------------
+[mit-460-te0-6]
+names = ["MIT 460 GHz gyrotron (TE0,6, 2005)", "Hornstein 460 GHz gyrotron"]
+facility = "MIT Plasma Science and Fusion Center (DNP-NMR at 700 MHz)"
+status = "built; CW operation 2005 (later rebuilt with the TE11,2 cavity, mit-460)"
+basis = "measured"
+
+[mit-460-te0-6.specs]
+frequency_hz = 460e9
+mode_m = 0
+mode_p = 6
+harmonic = 2
+cavity_type = "hollow"
+accelerating_voltage_v = 12e3
+current_a = 0.100
+alpha = 2.0
+beta_perp_spread_rms = 0.04
+beam_radius_m = 1.0e-3
+emitter_radius_m = 5.4e-3
+compression = 28
+gun_type = "diode"
+b_cavity_t = 8.4
+cavity_radius_m = 2.041e-3
+cavity_length_m = 20.5e-3
+cavity_downtaper_deg = 4.7
+cavity_downtaper_length_m = 4e-3
+cavity_uptaper_deg = 0.25
+cavity_uptaper_length_m = 12.3e-3
+cavity_uptaper_nonlinear = true
+q_diffractive = 31100
+q_ohmic = 19400
+frequency_measured_hz = 458.6e9
+power_measured_max_w = 8
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = true
+
+[mit-460-te0-6.cite]
+"*" = "hornstein2005phd"
+
+[mit-460-te0-6.notes]
+cavity_radius_m = "fitted to the short-pulse data; design 2.035 mm, fabricated 2.045 mm (Table 4.4). MUGS-1 at 2.041 mm reproduces the tabulated cold-cavity frequencies of TE0,2, TE2,2, TE4,2 and TE2,3 to 0.01 GHz and Q within 3 percent (tests/test_mugs1.py)"
+cavity_uptaper_deg = "first of three output tapers: 0.25 deg over 12.3 mm, 0.56 deg over 24.6 mm, then 1.3 deg (length not shown) (Fig. 4-16)"
+q_diffractive = "design (Table 4.2). MUGS-1 at the fitted radius: 31709"
+power_measured_max_w = "CW at 12.4 kV, 135 mA, 458.6 GHz in TE0,6,1; short pulses up to 70 W in fundamental modes"
+has_start_currents = "Table 5.2 measured against linear theory: TE2,2,1 4 mA at 5.747 T, TE4,2,1 2 mA at 7.933 T, TE2,6,1 58 mA at 8.346 T, TE0,6,1 67 mA at 8.388 T; Fig. 5-17 TE5,2,q against field"
+general = "the first MIT 460 GHz tube; the cavity was later replaced by the TE11,2 design of mit-460 (Torrezan). Chapter 6 covers the MIT 250 GHz tube (second-harmonic start current 12 mA, explained by an unintended iris)"
+
+# ---------------------------------------------------------------------------
+[mit-527-te11-2]
+names = ["MIT 527 GHz gyrotron", "527 GHz DNP gyrotron (MIT)"]
+facility = "MIT Plasma Science and Fusion Center (DNP-NMR at 800 MHz)"
+status = "built; CW operation 2019"
+basis = "measured"
+
+[mit-527-te11-2.specs]
+frequency_hz = 527e9
+mode_m = 11
+mode_p = 2
+rotation = "co"
+harmonic = 2
+cavity_type = "hollow"
+accelerating_voltage_v = 16.7e3
+current_a = 0.110
+alpha = 1.8
+beta_perp_spread_rms = 0.03
+beam_radius_m = 0.97e-3
+compression = 25.4
+gun_type = "diode"
+b_cavity_t = 9.708
+cavity_radius_m = 1.593e-3
+cavity_length_m = 25e-3
+cavity_uptaper_deg = 0.3
+cavity_uptaper_nonlinear = true
+q_diffractive = 97500
+q_ohmic = 7500
+window_material = "fused quartz"
+window_thickness_m = 3.352e-3
+window_diameter_m = 42e-3
+frequency_measured_hz = 527.2e9
+power_measured_max_w = 9.3
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = true
+
+[mit-527-te11-2.cite]
+"*" = "jawla2020dnp527"
+
+[mit-527-te11-2.notes]
+cavity_radius_m = "measured. MUGS-1 with the Fig. 3 profile (section lengths read from the figure): 527.192 GHz cold, Q_D 90770 (7 percent below 97500/q^2), ohmic Q 7542 at half copper"
+cavity_uptaper_deg = "first of three output tapers, 0.3, 0.6 and 1.9 deg to 2.35 mm, total cavity about 78 mm; section lengths not stated (about 10, 20, 15 mm from Fig. 3)"
+alpha = "gun design (MICHELLE) about 1.8 with under 3 percent spread at 15-17 kV; MAGY matched with 1.85 and 5 percent spread, half copper conductivity"
+power_measured_max_w = "CW at 16.7 kV, 110 mA, 9.708 T (about 0.5 percent). Tuning about 0.4 GHz by voltage and field, more than 4 W over 0.35 GHz; 96 h within 2 percent and 2 MHz; about 84 percent HE11 after a 3 m corrugated line"
+has_start_currents = "Fig. 7: measured minimum about 21 mA; linear theory q = 1-4 minima about 19.5, 18, 29, 46 mA at about 9.708, 9.714, 9.716, 9.721 T (higher q at higher field). MUGS-2 differs in lobe order and spacing (TODO)"
+
+# ---------------------------------------------------------------------------
+[pku-330-te-3-4]
+names = ["PKU 0.33 THz second-harmonic gyrotron design", "Li 2016 330 GHz design"]
+facility = "Peking University / Institute of Electronics, CAS (simulation study)"
+status = "design (2016)"
+basis = "design"
+
+[pku-330-te-3-4.specs]
+frequency_hz = 330e9
+mode_m = 3
+mode_p = 4
+rotation = "counter"
+harmonic = 2
+cavity_type = "hollow"
+accelerating_voltage_v = 12e3
+current_a = 0.150
+alpha = 1.75
+beam_radius_m = 0.93e-3
+cavity_radius_m = 2.109e-3
+cavity_length_m = 35.5e-3
+cavity_downtaper_deg = 3.0
+cavity_downtaper_length_m = 7.5e-3
+cavity_uptaper_deg = 0.7
+cavity_uptaper_length_m = 21.5e-3
+cavity_uptaper_nonlinear = true
+q_diffractive = 88034
+has_cavity_profile = true
+
+[pku-330-te-3-4.cite]
+"*" = "li2016thz330"
+
+[pku-330-te-3-4.notes]
+cavity_uptaper_deg = "two output tapers: 0.7 deg over 21.5 mm, then 2.1 deg over 23 mm"
+q_diffractive = "Table 1, q = 1-7: 330.01/88034, 330.08/21992, 330.20/9751, 330.37/5455, 330.59/3463, 330.86/2398, 331.18/1784. MUGS-1 within 0.005 GHz and 0.3 percent (tests/test_mugs1.py, q = 1-4)"
+general = "time-domain simulation: 0.85 GHz field tuning (329.92-330.73 GHz, 0.12-15 percent), 0.6 GHz voltage tuning (8-12 kV); higher axial modes at higher field through backward-wave interaction"
+
+# ---------------------------------------------------------------------------
+[bveri-170-te25-10]
+names = ["BVERI 170 GHz 1 MW gyrotron", "Beijing Vacuum Electronics Research Institute 170 GHz gyrotron"]
+facility = "Beijing Vacuum Electronics Research Institute (for EAST)"
+status = "prototype without mode converter tested 2021; industrial prototype in fabrication (2022)"
+basis = "mixed"
+
+[bveri-170-te25-10.specs]
+frequency_hz = 170e9
+mode_m = 25
+mode_p = 10
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.06e6
+efficiency_electronic = 0.331
+accelerating_voltage_v = 80e3
+current_a = 40.0
+body_voltage_v = 27e3
+alpha = 1.32
+beam_radius_m = 7.4e-3
+gun_type = "triode"
+b_cavity_t = 6.72
+cavity_radius_m = 17.85e-3
+cavity_length_m = 15e-3
+cavity_downtaper_deg = 5.0
+cavity_uptaper_deg = 3.0
+cavity_rounding_in_m = 1.75e-3
+cavity_rounding_out_m = 1.05e-3
+q_diffractive = 1843.5
+gaussian_content = 0.928
+window_material = "sapphire"
+window_thickness_m = 1.4e-3
+power_measured_max_w = 210e3
+has_cavity_profile = false
+has_gun_geometry = false
+
+[bveri-170-te25-10.cite]
+"*" = "zhang2022bveri170"
+
+[bveri-170-te25-10.notes]
+cavity_radius_m = "Table 3; Table 1 gives 17.78 mm and 170 GHz, Table 3 17.85 mm and 169.25 GHz. Taper lengths not given. MUGS-1 (sharp corners, assumed tapers): cutoff 169.255 GHz, so the paper's 169.25 GHz is the cutoff; q = 1 169.42 GHz, Q_D 1647-1695 (8-11 percent below 1843.5)"
+alpha = "design 1.32; triode-gun simulation 1.3 with 2.49 percent perpendicular and 4.52 percent parallel spread, anode 30 kV"
+power_measured_max_w = "prototype without converter: about 210 kW at 60 kV, 25 A, 0.1 ms, quoted as 15.9 percent (210 kW / 1.5 MW is 14 percent); their simulation about 250 kW at that point; field and alpha not given"
+output_power_w = "design (Table 1); Fig. 5 shows about 1.1 MW peak near 6.70-6.71 T, called 35.3 percent in the text; TE24,10 oscillates at lower field"
+general = "beam tunnel changed from an FeSiAl coating to BeO ceramic rings to damp low-frequency oscillations"
+
+# ---------------------------------------------------------------------------
+[iitbhu-95-te6-2]
+names = ["IIT (BHU) 95 GHz TE6,2 cavity design"]
+facility = "IIT (BHU) Varanasi (design study)"
+status = "design (2019)"
+basis = "design"
+
+[iitbhu-95-te6-2.specs]
+frequency_hz = 95e9
+mode_m = 6
+mode_p = 2
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 100e3
+accelerating_voltage_v = 50e3
+current_a = 5.0
+b_cavity_t = 3.60
+cavity_radius_m = 5.907e-3
+cavity_length_m = 20e-3
+cavity_downtaper_deg = 2.2
+cavity_downtaper_length_m = 13e-3
+cavity_uptaper_deg = 2.8
+cavity_uptaper_length_m = 26e-3
+q_diffractive = 743
+has_cavity_profile = true
+
+[iitbhu-95-te6-2.cite]
+"*" = "rao2019wband95"
+
+[iitbhu-95-te6-2.notes]
+q_diffractive = "paper: 95.01 GHz, Q 743 (Fig. 14). MUGS-1: 94.965 GHz, Q 1132, about 50 percent higher (unresolved; the paper's field keeps about a quarter of its peak at the output). Low-weight source"
+general = "parameters follow the CPI VGB8095 datasheet but are not measured data of that tube. COMSOL thermal tables for radial cooling fins: about 3.2 micrometres radius growth and 308 K outer wall with 3 mm by 1 mm fins, h 15000 W/(m2 K), 5 mm wall; -48 MHz, Q -20, -2 kW"
+
+# ---------------------------------------------------------------------------
 [th1509ua]
 names = ["TH1509UA", "TH1509U", "TH1509", "EU 170 GHz 1 MW CW gyrotron (Thales)", "DTT pre-series gyrotron", "European ITER gyrotron"]
 facility = "EGYC (SPC, KIT, NKUA, ISTP-CNR) with Thales and F4E; tested at FALCON (SPC, EPFL)"

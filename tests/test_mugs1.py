@@ -275,3 +275,62 @@ def test_tax_fig5_10_q_trend():
     assert q_ref == pytest.approx(830, rel=0.05)
     assert q(17e-3, 0.7) < q_ref < q(17e-3, 1.3)
     assert q(16e-3, 1.0) < q_ref < q(18e-3, 1.0)
+
+
+def _sections(r_in, sections):
+    """Profile from a start radius and (length, angle-in-degrees) pieces."""
+    r, out = r_in, []
+    for length, deg in sections:
+        r = r + length * np.tan(np.radians(deg))
+        out.append((length, r))
+    return out
+
+
+def _axial_mode(prof, m, p, f_target, rel=4e-4):
+    """The found mode nearest f_target (skips the low-Q roots find_modes can
+    return between real axial modes)."""
+    modes = cv.find_modes(prof, m, p, f_target * (1 - rel), f_target * (1 + rel),
+                          q_min=300, q_max=3e5, df=1e6, n_q=40)
+    modes = [md for md in modes if md.q_diffractive > 500]
+    return min(modes, key=lambda md: abs(md.frequency - f_target))
+
+
+LI2016_PROFILE = (2.109e-3 - 7.5e-3 * np.tan(np.radians(3.0)),
+                  [(7.5e-3, 3.0), (35.5e-3, 0.0), (21.5e-3, 0.7), (23e-3, 2.1)])
+
+
+@pytest.mark.parametrize("q, f_ghz, q_pub", [
+    (1, 330.01, 88034), (2, 330.08, 21992), (3, 330.20, 9751), (4, 330.37, 5455)])
+def test_li2016_thz330_cavity(q, f_ghz, q_pub):
+    """Li et al. 2016 [@li2016thz330] Table 1: TE-3,4,q cold modes of a 0.33 THz
+    second-harmonic cavity (3 deg x 7.5 mm, 35.5 mm at R 2.109 mm, 0.7 deg x
+    21.5 mm, 2.1 deg x 23 mm). Frequencies to 0.01 GHz, Q within 1 percent
+    (MUGS-1: 87864, 21951, 9738, 5456)."""
+    r_in, secs = LI2016_PROFILE
+    prof = cv.CavityProfile.from_sections(r_in, _sections(r_in, secs), name="Li 2016")
+    mode = _axial_mode(prof, 3, 4, f_ghz * 1e9)
+    assert mode.frequency == pytest.approx(f_ghz * 1e9, abs=10e6)
+    assert mode.q_diffractive == pytest.approx(q_pub, rel=0.01)
+
+
+HORNSTEIN_R = 2.041e-3  # fitted to the short-pulse data (Table 4.4)
+HORNSTEIN_PROFILE = (HORNSTEIN_R - 4e-3 * np.tan(np.radians(4.7)),
+                     [(4e-3, 4.7), (20.5e-3, 0.0), (12.3e-3, 0.25), (24.6e-3, 0.56), (10e-3, 1.3)])
+
+
+@pytest.mark.parametrize("m, p, f_ghz, q_pub", [
+    (0, 2, 164.121, 2600), (0, 2, 164.459, 630), (2, 2, 156.891, 2320), (2, 2, 157.245, 590),
+    (4, 2, 217.09, None), (2, 3, 233.148, None), (2, 3, 233.411, None), (2, 3, 233.844, None)])
+def test_hornstein_460ghz_cavity(m, p, f_ghz, q_pub):
+    """Hornstein 2005 thesis [@hornstein2005phd]: the MIT 460 GHz TE0,6 cavity
+    (Fig. 4-16: 4.7 deg x 4 mm, 20.5 mm straight, 0.25 deg x 12.3 mm, 0.56 deg x
+    24.6 mm, 1.3 deg; last taper length assumed 10 mm) at the fitted radius
+    2.041 mm. Table 5.12 cold-cavity frequencies and Q of TE0,2,q and TE2,2,q,
+    Table 5.2 TE4,2,1, Table 5.7 TE2,3,q: frequencies within 0.01 GHz, Q within
+    4 percent."""
+    r_in, secs = HORNSTEIN_PROFILE
+    prof = cv.CavityProfile.from_sections(r_in, _sections(r_in, secs), name="Hornstein 460 GHz")
+    mode = _axial_mode(prof, m, p, f_ghz * 1e9)
+    assert mode.frequency == pytest.approx(f_ghz * 1e9, abs=10e6)
+    if q_pub is not None:
+        assert mode.q_diffractive == pytest.approx(q_pub, rel=0.04)
