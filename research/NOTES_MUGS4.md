@@ -1063,6 +1063,14 @@ TE-19,7. Mode at the end:
   cavities. `summary` gives TE19,7's share per field and cavity with Fisher's exact test.
   Draw 0 at 4.410 T reproduces the table: V-2003 TE-19,7 1.54 MW, V-2005 TE22,6 1.22 MW
   (595 s each on one core). `modemap.run_point` now keeps a 10 W floor (`StartUp.floor_w`, PR #140).
+- **Changed before any batch run (2026-12-27, late):** the hold is 150 ns, because TE22,6 lost
+  1.70 MW during the hold at two points of the first map (one at about 360 ns; these runs
+  ended at 330 ns). The default is draws 1–10: draw 0 raised the question, so it is no
+  evidence for the answer. Each field has its own noise, the same in both cavities, so the
+  fields can be pooled. The CSV has every mode's final power, and ends with less than 90
+  percent in one mode are listed as mixed. **Test, fixed beforehand:** TE19,7 strongest at
+  the end or not, all fields together, V-2003 against V-2005, Fisher two-sided, p < 0.05.
+  With 30 runs a cavity it sees 6 against 0 or 12 against 3, not a small difference.
 
 ### MAGY's start currents
 
