@@ -1,6 +1,6 @@
 # MUGS — Architecture
 
-Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) approved 2026-12-24; web About page and numbered sources (2026-12-25) approved 2026-12-25; loss inputs neutralisation and wall_loss_factor (2026-12-25) approved 2026-12-25; timedep (M8 P2, 2026-12-25) approved 2026-12-25; timedep multimode (M8 P3 step 2, 2026-12-25) and multimode voltage ramps and mode maps (P3 step 3, 2026-12-26) and start-up scenarios (P3 step 4, 2026-12-26) draft, awaiting approval
+Status: Approved 2026-12-20; M5 changes (CLI, records transport, 2026-12-21) approved 2026-12-22; M7 changes (2026-12-22) approved 2026-12-22; G1 gun-type note (2026-12-23) approved 2026-12-23; cavity-from-points and velocity-spread inputs (2026-12-23) approved 2026-12-23; coaxial insert inputs (2026-12-23) approved 2026-12-24; catalogue fields for presets (2026-12-24) approved 2026-12-24; M8 modules (2026-12-23) approved 2026-12-24; web About page and numbered sources (2026-12-25) approved 2026-12-25; loss inputs neutralisation and wall_loss_factor (2026-12-25) approved 2026-12-25; timedep (M8 P2, 2026-12-25) approved 2026-12-25; timedep multimode (M8 P3 step 2, 2026-12-25) and multimode voltage ramps and mode maps (P3 step 3, 2026-12-26) and start-up scenarios (P3 step 4, 2026-12-26) draft, awaiting approval; public mugs-web (validation page, headers, visit log, 2026-12-26) and presets from stored results with the version guard (2026-12-27) draft, awaiting approval
 
 ## Overview
 
@@ -371,7 +371,9 @@ prototype's collector depression that `w7x_params` already used).
   and, in production, Cloudflare's per-client rate limit on run requests. A
   flood makes the demo answer "busy" but cannot use more than one EliteDesk
   core. Results store is mounted read-only.
-- No secrets, no user accounts, no stored personal data.
+- No secrets and no user accounts. The only personal data kept is the visit log
+  (Observability): a visitor's network cut to /24 or /48, country, user agent and
+  referrer, for 30 days, as /about says.
 
 ## Alternatives considered
 
