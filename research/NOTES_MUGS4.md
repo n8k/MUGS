@@ -933,30 +933,39 @@ them. The cold run meets 1–4.
 
 **The 8 percent α spread** (2026-12-27, EliteDesk, chain 0.9.1).
 `timedep/manual/mugs4_p3_w7x_schlaich_startup_spread.toml` (δv⊥/v⊥ = 0.0286,
-16 phases per class), as EVRIDIKI and SELFT have it. Run beside the cold file
-on the same checkout:
+16 phases per class), as EVRIDIKI and SELFT have it, run beside the cold file
+on the same checkout. Read from the records (last step unless stated):
 
-| run | record | beam gives | frequency | time |
-|---|---|---|---|---|
-| cold | 0d41a7623d659fe6 | 797.8 kW | 140.28776 GHz | 6447 s |
-| spread | 49dc7b9669b20a36 | 799.1 kW | 140.28721 GHz | 32276 s |
+| | cold, 0d41a7623d659fe6 | spread, 49dc7b9669b20a36 | EVRIDIKI | SELFT | measured |
+|---|---|---|---|---|---|
+| Given by the beam | 797.8 kW | 799.1 kW | | | |
+| Diffracted | 791.2 kW | 787.2 kW | 753 kW | 763 kW | 711–820 kW |
+| Diffracted, last 500 ns | 788.3–799.3 kW | 787.2–793.0 kW | | | |
+| Ohmic | 12.1 kW | 11.9 kW | | | |
+| Frequency | 140.28776 GHz | 140.28721 GHz | 140.304 | 140.276 | 140.297 |
+| TE28,8 share at the end | 99.65 % (TE28,7 0.35 %) | 99.82 % (TE28,7 0.17 %) | | | |
+| TE28,8 passes 10 / 100 / 600 kW | 1259 / 1598 / 1899 ns | 1257 / 1599 / 1906 ns | 1400 / 1610 / 1930 | 1200 / 1460 / 1870 | |
+| Run time | 6447 s | 32276 s | | | |
 
-- **The spread changes almost nothing:** 1.3 kW more from the beam and
-  0.55 MHz lower than the cold record.
-- **Frequency:** 16.8 MHz under EVRIDIKI, 11.2 MHz over SELFT and 9.8 MHz
-  under the measurement, inside criterion 3's 20 MHz.
-- **Power:** the line above is the beam's power. The diffracted power, the
-  end mode's share and TE28,8's 10/100/600 kW times (criteria 1, 2 and 4)
-  are in the records' arrays and are to be read from them. With the first
-  cold run's 12.1 kW ohmic loss the diffracted power would be about 787 kW,
-  inside the 711–820 kW corridor and 3–5 percent over the KIT codes.
-- **The cold record is under the first cold run** (Claude workspace, before
-  chain 0.9.1): 797.8 kW from the beam at the last step, against 814.6 kW
-  there (807 kW in the table above). The frequency agrees to 0.3 MHz. The
-  first run's own two values show the beam power moving by several kW at the
-  end, so this may be the same wander; not yet checked against the record's
-  arrays. 0.9.1 changed the chain's steady-state code, not `timedep`.
-- **Cost:** 5.0 times the cold run on the EliteDesk.
+**Both records meet the approved criterion:**
+1. TE28,8 co alone; the next mode, TE28,7 co, is 0.17–0.35 percent.
+2. Diffracted power inside the corridor; 3.2–5.1 percent over the KIT codes.
+3. Frequency 9.8–16.8 MHz from the codes and the measurement.
+4. All three rise times inside the SELFT–EVRIDIKI band.
+
+- **The spread changes almost nothing:** 4 kW less diffracted, 0.55 MHz
+  lower, rise times within 7 ns. KIT's codes have the spread; MUGS's answer
+  does not depend on it at this point.
+- **The cold record against the first cold run** (Claude workspace, before
+  chain 0.9.1: 797.4 kW diffracted, 140.2875 GHz): 6 kW and 0.3 MHz apart,
+  inside the 11 kW the diffracted power moves over the last 500 ns. Same rise
+  times to the nanosecond.
+- **Power balance:** at the last step the beam's power equals diffracted plus
+  ohmic to 0.7 percent (cold) and 0.0 percent (spread). The records' largest
+  relative error over the whole run is 0.58 (cold) and 0.61 (spread); where it
+  occurs is not yet checked. It is relative to the power at that step, so a
+  step at noise level, or one where the floor rescales a mode, could give it.
+- **Cost:** the spread run is 5.0 times the cold run.
 
 **Not yet.**
 - An EVR− analogue (without TE28,7 co), to see whether the weak early state
@@ -964,6 +973,7 @@ on the same checkout:
 - **B(z).** EVR-BZ and SELFT-BZ treat it; MUGS uses one field.
 - **Records (R27):** the cold and spread records, run on the EliteDesk, are
   to be published.
+- Where the largest energy-balance error falls in each run.
 - **Tax 2013** (the MIT V-2005 start-up) stays an extra test with an open
   outcome. A first look with linear start currents (2026-12-26) found none of
   its backward-wave q ≥ 2 modes starting at 47–69 kV, and TE23,6 first, which
