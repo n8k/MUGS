@@ -1,0 +1,31 @@
+# S. Ruess et al., 'KIT coaxial gyrotron development: from ITER toward DEMO', Int. J. Microw. Wirel. Technol. 10 (2018) 547-555, doi 10.1017/S1759078718000144, ruess2018kitcoaxial. Licence: CC BY 4.0 (attribution).
+# Fig. 2 (from rzesnicki2010record, the paper's ref. [9]): the FZK/KIT 170 GHz 2 MW coaxial-cavity
+# short-pulse pre-prototype (TE34,19), calorimetric RF output power and efficiency against the
+# accelerating voltage, cavity field 6.87 T, beam current about 75 A, no depressed collector.
+# Read by eye from the paper's 475 x 347 pixel raster (150 ppi) against its 0.5 MW / 2.5 kV grid;
+# a colour-pixel check of the markers it could isolate agrees within 0.01 MW and 0.5 points.
+# Uncertainty about 0.03 MW and 1 point. The efficiency is P_out / (V I): from 84 kV up it matches
+# I = 75 A within 1 point (2.0 MW / (92 kV x 75 A) = 29.0 percent against 29.5 read); at 77.5-82.5 kV
+# it implies 61-65 A, so the current was lower there (the caption says "~75 A"). Below 77 kV
+# the readings are too small to tell. The drop at 93 kV is the loss of the operating mode.
+# The text (p. 548) reports the 2.2 MW record at about 93 kV and 80 A with the magnet at 6.90 T;
+# that point is not in the figure.
+voltage_kv,power_mw,efficiency_percent
+66,0.15,2
+68,0.10,4
+70,0.20,5
+71,0.05,2
+72,0.05,2
+73,0.06,2
+75,0.15,3
+77.5,0.30,6
+80,0.40,8
+82.5,0.70,14
+84,1.00,17
+85,1.15,18
+86,1.25,19.5
+88,1.60,25
+89,1.80,26.5
+91,1.90,28
+92,2.00,29.5
+93,0.80,12

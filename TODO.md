@@ -496,6 +496,12 @@ bibliography), then update the item here.
       [@delpech2023west105]; cavity profile, beam radius and alpha still
       needed, possibly in [@leggieri2026th1511] (Nate searching).
 
+- [ ] **FZK 170 GHz coaxial mode loss at 93 kV as a P3 test** (ruess2018kitcoaxial
+      Fig. 2, `data/reference/ruess2018_fig2.csv`): TE34,19 with TE33,19 and TE35,19
+      through a voltage ramp at 6.87 T and 75 A. Single-mode MUGS-3 matches the top of
+      the sweep (2.07 against 2.00 MW at 92 kV) but starts about 2 kV late (none at
+      86 kV against 1.25 MW measured) and cannot show the mode loss
+      (research/NOTES_RUESS_2018.md).
 - [ ] **SN6 mode switch as a P3 test** (schlaich2015timedependent Figs.
       3.1, 5.7): at 5.604 T the tube leaves TE28,8 for TE27,8 (about
       137.5 GHz) between V_b = 81.8 and 82.3 kV, where KIT's codes keep
@@ -521,7 +527,12 @@ bibliography), then update the item here.
         (digitised; MUGS-3 matches it, research/NOTES_SCHLAICH_2015.md). The
         uptaper, the body voltage question and long-pulse points still open.
       - `rzesnicki2010record` (Rzesnicki et al., IEEE TPS 2010): 2.2 MW
-        measured benchmark for `fzk-coax-170`.
+        measured benchmark for `fzk-coax-170`. Partly answered by
+        `ruess2018kitcoaxial` (CC BY, read 2026-12-27): the record's 93 kV, 80 A
+        and magnet 6.90 T, and its Fig. 2 sweep at 6.87 T, 75 A (digitised;
+        research/NOTES_RUESS_2018.md). Still wanted from Rzesnicki 2010: the
+        record's cavity field, how α follows the voltage, and the multimode
+        simulation.
       - `ikeda2018fed` and `oda2019firstiter` (QST, one email): hard-excitation
         start-up against a competing mode (P3); a QST ITER preset.
 
