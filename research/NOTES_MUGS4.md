@@ -770,3 +770,141 @@ judgement. If the match is right, the field fits only with the depression.
 3. Get MAGY's inputs: α convention, depression, B(z), field scaling. The
    thesis (`anderson2005phd`) does not state the depression; `choi2004magy`
    may. Do this before building coupled radial modes.
+
+
+## P3 step 4: Schlaich's EURIDICE start-up of W7-X SN6 (2026-12-26)
+
+**The scenario** (schlaich2015timedependent Sections 3.3.3–3.3.5, read in full
+2026-12-26; research/NOTES_SCHLAICH_2015.md for the thesis). KIT simulated the
+measured SN6 voltage sweep with five codes, each point with a start-up ramp:
+- V_cath from 25 kV over 2 µs to the flat top, then held to 2.5 µs; the
+  current follows the Schottky effect.
+- The sample point: V_b 77.0 kV (V_cath 82.3 kV), 41.7 A, α 1.34, rms α
+  spread 8 percent, the cavity field as MAGGEN gives it (5.604 T on the axis
+  of Fig. 3.3), no tuning.
+- Mode list (Table 3.2): every mode with relative coupling at least 0.6 in
+  the cavity and cut-off 125–155 GHz, less those that ran as "pathological"
+  waves far from cut-off; 21 modes with TE28,7 co, which EVRIDIKI keeps and
+  SELFT drops.
+- KIT's minus sign is MUGS's co-rotation: KIT's TE−28,8 is MUGS's TE28,8 co.
+
+Results (digitised, `data/reference/schlaich2015_startup.csv`,
+`tools/digitise_schlaich2015_startup.py`):
+- EVRIDIKI (Fig. 3.6): TE28,8 co alone at the end, 753 kW, 140.304 GHz.
+- SELFT (Fig. 3.5): TE28,8 co alone at the end, 763 kW, 140.276 GHz.
+- The measured frequency is 140.297 GHz, and the cavity-power corridor is
+  711–820 kW.
+
+**Inputs in MUGS** (`tools/schlaich2015_startup_run.py` →
+`timedep/manual/mugs4_p3_w7x_schlaich_startup{,_spread}.toml`):
+- **Current:** ln I = a + b √V fitted to the measured sweep (Schottky;
+  residual 0.05 A), scaled by 1.020 to the 41.7 A the text gives at this
+  point: 29.7 A at 25 kV.
+- **α:** `DiodeGun` with p⊥ ∝ V^k. With k = 1 (fixed coils) α rises too
+  slowly: 1.146 at 71.7 kV against ESRAY's 1.053. ESRAY's α and beam voltage
+  along the whole sweep give k = 1.267, to 0.15 percent. The depression from
+  MUGS's formula, scaled to the 5.3 kV at the anchor, matches ESRAY's within
+  0.4 kV over the sweep. Outside the sweep (below 70 kV) both are
+  extrapolations.
+- **Ramp:** V_cath linear in time (the thesis gives only the end points).
+- **Beam and grid:** cold beam, 64 electrons per beamlet, 31 guiding-centre
+  angles, uniform 5.604 T.
+
+**What `timedep` needed** (all in `run_modes` and its builders):
+- **Modes with the same ℓ.** Table 3.2 has three such sets among the
+  co-rotating modes: TE28,8 and TE28,7 (ℓ 27); TE29,8, TE29,9 and TE29,7;
+  TE30,9 and TE30,8. `default_angles` refused them, saying their coupling
+  would depend on the beam's ψ distribution. It does not: a beamlet at ψ sees
+  every mode of one ℓ with the same e^{iℓψ}, so their cross terms are the
+  same at every ψ, for any distribution. Now allowed. N is chosen from the
+  non-zero differences of ℓ (31 here). Tested: TE28,8 with TE28,7 gives the
+  same fields with 1 and 7 angles (1e-9), and TE28,7 moves.
+- **A noise floor** (`floor_w`, 10 W per mode). A mode that decays through
+  the first microsecond (ω/2Q ≈ 5e8 s⁻¹, so about e^{−500}) ends at
+  round-off and can never start. EURIDICE's modes sit at a 10–100 W floor
+  (Fig. 3.6). A mode below the floor is rescaled to it, the previous step
+  with it, so BDF2 sees no jump.
+- **The grid in z.** MUGS-3 sets its grid in ζ, and dζ/dz ∝ β⊥². At 25 kV
+  (α 0.4) that gave 17 nodes over the cavity, coarser than a wavelength, and
+  the field equation diverged. Rebuilt setups now never get a coarser z grid
+  than the preset beam's (`_no_coarser`), so 217 nodes throughout. The P2
+  and P3 tests pass unchanged. Ramps that start below the preset (the P2
+  voltage start-up from 70 kV, the mode-map rises from 60 kV) now start on a
+  slightly finer grid; their records were not rerun.
+- **`rebuild_tol`.** A rebuild of 21 modes takes about 2 s. With 1e-3 there
+  are about 1200 on this ramp, and each moves Δ by about 1e-3.
+
+**Linear start currents along the ramp** (`linear.py`, cold beam, 21 modes):
+- Nothing reaches the beam current below V_cath ≈ 66 kV (1430 ns).
+- At 66 kV, TE28,8 co (21 A against 38.5), TE28,8 counter and TE29,8 co
+  start together.
+- From 78 kV TE27,8 co and counter have the lowest start currents (10–15 A).
+  TE28,8 is the established mode there, and it holds.
+- TE29,8 co needs 45–64 A at 54–62 kV, against a 36–37 A beam.
+
+**Result** (cold beam, floor 10 W; 95 min on one core in the Claude
+workspace):
+
+| | MUGS-4 | EVRIDIKI | SELFT | measured |
+|---|---|---|---|---|
+| End mode | TE28,8 co alone | TE28,8 co | TE28,8 co | (one mode) |
+| End power | 798 kW diffracted (807 kW given by the beam) | 753 kW | 763 kW | 711–820 kW (corridor) |
+| End frequency | 140.2875 GHz | 140.304 GHz | 140.276 GHz | 140.297 GHz |
+| TE28,8 passes 10 kW | 1259 ns (V_cath 61.1 kV) | 1400 ns | 1200 ns | – |
+| 100 kW | 1598 ns | 1610 ns | 1460 ns | – |
+| 600 kW | 1899 ns | 1930 ns | 1870 ns | – |
+| Strongest transient | TE29,9 co 11.6 kW (1586 ns), TE29,8 co 8.8 kW (1659 ns) | TE29,8 co 36 kW (1350 ns) | TE26,9 counter 6.6 kW (1119 ns), TE29,8 co 5.8 kW (973 ns) | – |
+
+Remaining neighbours at the end: TE28,7 co 1.2 kW, all others below 0.5 kW.
+Energy balance at the end: the beam gives 814.6 kW, against 797.4 kW
+diffracted plus 12.1 kW ohmic (0.6 percent).
+
+- **The end state is reproduced.** The power is inside the measured corridor
+  and 4.6 percent above SELFT (6.0 above EVRIDIKI). The frequency is 9.5 MHz below the measurement
+  and inside the 20 MHz band the thesis uses for its codes (−16.5 MHz from
+  EVRIDIKI, +11.5 from SELFT).
+- **TE28,8's rise along the ramp** lies inside the band of KIT's two codes at
+  every level from 10 to 600 kW. The two codes are 140–200 ns apart; MUGS is
+  closer to EVRIDIKI from 100 kW up.
+- **The transients are code-dependent.**
+  - All three codes have neighbours at a few to a few tens of kW, TE29,8 co
+    among them.
+  - SELFT and EVRIDIKI disagree on which neighbours and when: SELFT's peak
+    near 1 µs, EVRIDIKI's 36 kW TE29,8 at 1350 ns.
+  - MUGS's TE29,8 comes after TE28,8 has started, not before. The linear
+    start currents agree: TE29,8 cannot start below about 66 kV at this beam.
+- **A weak early state.** From 1230 to 1450 ns (60–66 kV) TE28,8 runs at
+  12–18 kW at 140.51–140.38 GHz, with TE28,7 co (same ℓ) at 3.5–5 kW. It
+  then grows on the normal branch. This is where the thesis's SELFT+ run had
+  TE28,7 frequency-locked to TE28,8. Here it leaves no trace at the end
+  (TE28,7 1.2 kW).
+- **The noise floor matters little.** At 100 W instead of 10 W, the end is
+  813 kW given, 140.2875 GHz. TE28,8 passes 10 kW at 1214 ns instead of
+  1259 ns, and the transients reshuffle (TE29,8 co 15.7 kW at 1784 ns).
+
+**Criterion.** PROJECT.md asked for one published start-up scenario
+"reproduced" with no tolerance. Approved 2026-12-26 (PROJECT.md decision log):
+1. the same end mode, alone (others below 1 percent);
+2. end power inside the measured corridor and within 10 percent of both KIT
+   codes;
+3. end frequency within 20 MHz of both codes and of the measurement;
+4. TE28,8's 10, 100 and 600 kW times inside the band spanned by SELFT and
+   EVRIDIKI.
+
+The transients are reported, not scored: KIT's own two codes disagree on
+them. The cold run meets 1–4.
+
+**Not yet.**
+- **The 8 percent α spread.** EVRIDIKI and SELFT both have it.
+  `timedep/manual/mugs4_p3_w7x_schlaich_startup_spread.toml` (δv⊥/v⊥ =
+  0.0286, 16 phases per class) is about 6 times the cold run's cost, so the
+  EliteDesk runs it.
+- An EVR− analogue (without TE28,7 co), to see whether the weak early state
+  needs it.
+- **B(z).** EVR-BZ and SELFT-BZ treat it; MUGS uses one field.
+- **Records (R27):** the cold and spread records, run on the EliteDesk and
+  published.
+- **Tax 2013** (the MIT V-2005 start-up) stays an extra test with an open
+  outcome. A first look with linear start currents (2026-12-26) found none of
+  its backward-wave q ≥ 2 modes starting at 47–69 kV, and TE23,6 first, which
+  was not seen (research/NOTES_TAX_2013.md).

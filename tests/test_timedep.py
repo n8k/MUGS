@@ -121,6 +121,21 @@ def test_diode_gun_is_the_chain_beam_at_the_preset(w7x):
             / split_momentum(bm.voltage_v, bm.alpha)[0]) == pytest.approx(70 / 81, rel=1e-6)
 
 
+def test_diode_gun_exponent_follows_esray_on_sn6():
+    """p⊥ ∝ V^1.267 from W7-X SN6's ESRAY values (schlaich2015timedependent Fig. 3.1),
+    anchored at 82.3 kV (77.0 kV in the cavity, alpha 1.343, 40.93 A): alpha 1.053 at
+    71.7 kV and 1.563 at 87.69 kV; p⊥ ∝ V gives 1.146 and 1.464."""
+    from dataclasses import replace
+    from mugs.catalogue import preset
+    p = replace(preset("th1507").params, voltage_v=82.3e3, current_a=40.93, alpha=1.343,
+                depression_v=5.3e3, b_cavity_t=5.604)
+    g = td.DiodeGun(p, perp_exponent=1.267)
+    assert g.beam(82.3e3, 40.93).alpha == pytest.approx(1.343, rel=1e-9)
+    assert g.beam(71.7e3, 38.93).alpha == pytest.approx(1.053, abs=0.005)
+    assert g.beam(87.69e3, 41.93).alpha == pytest.approx(1.563, abs=0.01)
+    assert td.DiodeGun(p).beam(71.7e3, 38.93).alpha == pytest.approx(1.146, abs=0.005)
+
+
 def test_voltage_startup_reaches_the_efficient_state(w7x):
     """At W7-X's preset 5.56 T a small seed at fixed 81 kV settles on a weak state;
     raising the voltage from 70 kV over 50 ns reaches MUGS-3's 0.955 MW state."""
