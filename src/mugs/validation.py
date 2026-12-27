@@ -156,8 +156,9 @@ MEASURED_NOTE = {
     "mit-110-te22-6-v2005": "measured at 97 kV and 41 A, MUGS at 96 kV and 40 A; see the re-run "
                             "below",
     "fzk-coax-140": "the source's own simulation is also far above it (1.67 MW)",
-    "fzk-coax-170": "reached with a stronger beam than the preset's (2.2 MW at 30 percent is "
-                    "about 7.3 MW of beam power, against 6.0 MW)",
+    "fzk-coax-170": "reached with a stronger beam than the preset's: about 93 kV and 80 A "
+                    "(7.4 MW of beam power), against 80 kV and 75 A (6.0 MW); see the re-run "
+                    "below",
 }
 
 
@@ -177,6 +178,15 @@ def _rerun_cases():
              key="power_measured_max_w", place="window", at="best",
              note="MUGS at its best field, 4.41 T; measured near 4.37 T. α is a probe reading, "
                   "10-15 percent uncertain"),
+        dict(tube="fzk-coax-170",
+             label="FZK 170 GHz coaxial at the 2.2 MW record's 93 kV, 80 A, 6.87 T",
+             params=replace(preset("fzk-coax-170").params, voltage_v=93e3, current_a=80.0,
+                            b_cavity_t=6.87),
+             key="power_measured_max_w", place="window", at="field",
+             note="the record's magnet was set to 6.90 T and its cavity field is not stated; "
+                  "6.87 T is the cavity field of the paper's 75 A sweep. MUGS has no steady state "
+                  "at 6.90 T. α 1.3 at every voltage (gun type not stated). At 92 kV, 75 A MUGS "
+                  "gives 2.07 MW against the sweep's 2.00 MW"),
     ]
 
 
