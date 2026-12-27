@@ -16,7 +16,10 @@ rescaled with α and r_b as in ``timedep.DiodeGun``.
 Each point runs ``timedep.run_modes`` with the operating mode and its
 competitors through a voltage rise at constant current (the diode gun's p⊥
 follows the voltage, which reproduces Fig. 8's α against voltage), and the
-point's mode is the strongest at the end.
+point's mode is the strongest at the end. Every mode keeps a noise floor
+(``StartUp.floor_w``): without one TE19,7 never started in the 2026-12-26 runs
+(research/NOTES_MUGS4.md, "Three checks"). Near a boundary between two modes the
+floor's value can decide which one wins.
 """
 
 import csv
@@ -96,6 +99,8 @@ class StartUp:
     rise_s: float = 300e-9      # about 220 field times of the MIT cavity
     hold_s: float = 150e-9
     seed: float = 1e-3
+    floor_w: float = 10.0       # noise floor per mode; 0: none, and a mode that decays early
+                                # in the rise can never start (timedep.run_modes)
 
 
 def run_point(p, b_cavity_t, b_cathode_t, modes, startup: StartUp = StartUp(),
@@ -108,7 +113,7 @@ def run_point(p, b_cavity_t, b_cathode_t, modes, startup: StartUp = StartUp(),
 
     t0 = time.perf_counter()
     q = params_at(p, b_cavity_t, b_cathode_t, anchor)
-    out = dict(b_cavity_t=b_cavity_t, b_cathode_t=b_cathode_t)
+    out = dict(b_cavity_t=b_cavity_t, b_cathode_t=b_cathode_t, floor_w=startup.floor_w)
     if q is None:
         return {**out, "mode": "reflected"}
     kw = dict(spread_phases=spread_phases, **({"n_electrons": n_electrons} if n_electrons else {}))
@@ -122,7 +127,7 @@ def run_point(p, b_cavity_t, b_cathode_t, modes, startup: StartUp = StartUp(),
     A0s = [td._regrid(a.z, A, b.z) for a, b, A in zip(sts0, sts, A0s)]
     ramp = td.Ramp(t=(0.0, startup.rise_s), voltage_v=(startup.v_start_v, q.voltage_v))
     ms = td.run_modes(sts, b_cavity_t, startup.rise_s + startup.hold_s, A0s, dt_s=dt, ramp=ramp,
-                      gun=gun, record_every=50)
+                      gun=gun, record_every=50, floor_w=startup.floor_w)
     k = int(np.argmax(ms.power_w[-1]))
     out.update(alpha=q.alpha, beam_radius_m=q.beam_radius_m, mode=ms.labels[k],
                power_w=float(ms.power_w[-1, k]), seconds=time.perf_counter() - t0,

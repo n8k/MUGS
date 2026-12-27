@@ -6,10 +6,11 @@ score (the fraction of points where MUGS ends in the measured mode; the
 criterion is 0.70).
 
     python tools/mit_modemap.py OUT.csv [--tube mit-110-te22-6] [--workers 4]
-        [--spread-phases 8] [--rise-ns 300] [--hold-ns 150] [--only N]
+        [--spread-phases 8] [--rise-ns 300] [--hold-ns 150] [--floor-w 10] [--only N]
 
 About 10 minutes a point on one core at 8 phases per spread class. Points
-already in OUT.csv are skipped, so an interrupted batch resumes.
+already in OUT.csv are skipped, so an interrupted batch resumes; a file made with another
+noise floor (or with none, before 2026-12-27) is refused.
 """
 
 import argparse
@@ -20,17 +21,18 @@ from pathlib import Path
 
 MODES = [(21, 6, "co"), (23, 6, "co"), (20, 7, "counter"), (19, 7, "counter")]
 FIELDS = ["measured", "b_cavity_t", "b_cathode_t", "mode", "match", "alpha", "beam_radius_m",
-          "power_w", "energy_error", "seconds"] + \
+          "floor_w", "power_w", "energy_error", "seconds"] + \
     [f"power_{lab}_w" for lab in ("TE22,6", "TE21,6", "TE23,6", "TE-20,7", "TE-19,7")]
 
 
 def _one(args):
-    tube, measured, b, g, sp, rise, hold = args
+    tube, measured, b, g, sp, rise, hold, floor = args
     from mugs import modemap as mm
     from mugs.catalogue import preset
 
     p = preset(tube).params
-    r = mm.run_point(p, b, g, MODES, startup=mm.StartUp(rise_s=rise, hold_s=hold), spread_phases=sp)
+    r = mm.run_point(p, b, g, MODES, startup=mm.StartUp(rise_s=rise, hold_s=hold, floor_w=floor),
+                     spread_phases=sp)
     r.pop("series", None)
     r["measured"] = measured
     r["match"] = int(mm.same_mode(measured, r["mode"]))
@@ -45,6 +47,7 @@ def main(argv=None):
     ap.add_argument("--spread-phases", type=int, default=8)
     ap.add_argument("--rise-ns", type=float, default=300)
     ap.add_argument("--hold-ns", type=float, default=150)
+    ap.add_argument("--floor-w", type=float, default=10.0, help="noise floor per mode")
     ap.add_argument("--only", type=int, default=0, help="run only the first N points")
     a = ap.parse_args(argv)
 
@@ -53,12 +56,15 @@ def main(argv=None):
     out = Path(a.out)
     done = set()
     if out.exists():
-        done = {(round(float(r["b_cavity_t"]), 4), round(float(r["b_cathode_t"]), 4))
-                for r in csv.DictReader(out.open())}
+        old = list(csv.DictReader(out.open()))
+        if any(float(r.get("floor_w") or 0) != a.floor_w for r in old):
+            ap.error(f"{out} was made with another noise floor: use a new file")
+        done = {(round(float(r["b_cavity_t"]), 4), round(float(r["b_cathode_t"]), 4)) for r in old}
     pts = mm.measured_points()
     if a.only:
         pts = pts[:a.only]
-    todo = [(a.tube, m, b, g, a.spread_phases, a.rise_ns * 1e-9, a.hold_ns * 1e-9)
+    todo = [(a.tube, m, b, g, a.spread_phases, a.rise_ns * 1e-9, a.hold_ns * 1e-9,
+             a.floor_w)
             for m, b, g in pts if (b, g) not in done]
     print(f"{len(pts)} points, {len(todo)} to run", file=sys.stderr, flush=True)
     new = not out.exists()

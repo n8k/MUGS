@@ -57,3 +57,20 @@ def test_scoring_grid():
     assert not mm.same_mode("TE21,6", "TE-21,7")
     rs = [dict(measured="TE22,6", mode="TE22,6"), dict(measured="TE19,7", mode="TE22,6")]
     assert mm.score(rs) == 0.5
+
+
+def test_run_point_keeps_a_noise_floor(mit, monkeypatch):
+    """Without one, a mode that decays early in the rise can never start."""
+    from mugs import timedep as td
+
+    class Seen(Exception):
+        pass
+
+    def fake(*a, **k):
+        raise Seen(k["floor_w"])
+
+    monkeypatch.setattr(td, "run_modes", fake)
+    for startup, floor in ((mm.StartUp(), 10.0), (mm.StartUp(floor_w=0.0), 0.0)):
+        with pytest.raises(Seen) as e:
+            mm.run_point(mit, 4.40, 0.1846, [], startup=startup, spread_phases=4)
+        assert e.value.args == (floor,)

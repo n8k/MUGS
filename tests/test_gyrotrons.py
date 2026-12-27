@@ -47,7 +47,9 @@ def test_compare_entries_are_well_formed():
     for tid, tube in tubes.items():
         for key, ref in tube.get("compare", {}).items():
             assert key in tube["specs"], f"{tid}.compare.{key}: no such spec"
-            assert set(ref) <= {"kind", "at", "bound", "place"}, f"{tid}.compare.{key}: {ref}"
+            assert set(ref) <= {"kind", "at", "bound", "place", "b_t"}, f"{tid}.compare.{key}: {ref}"
+            if "b_t" in ref:        # a measurement's own field
+                assert (ref["kind"], ref["at"]) == ("measured", "point") and 0.1 < ref["b_t"] < 20
             assert ref.get("place", "cavity") == "cavity"
             assert ref["kind"] in {"measured", "calculated", "target"}
             assert ref.get("bound", "lower") == "lower"
