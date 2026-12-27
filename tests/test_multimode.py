@@ -106,6 +106,11 @@ def test_a_noise_floor_keeps_a_decaying_mode_at_the_floor():
     assert dif.min() >= 10.0 * 0.999 and dif.max() < 10.0 * 1.01
     bare = td.run_modes(sts, B, 20e-9, A0s, ramp=RAMP, record_every=20)
     assert bare.power_diffracted_w[-1, 1] < 1e-3
+    each = td.run_modes(sts, B, 20e-9, A0s, ramp=RAMP, record_every=20, floor_w=[0.0, 50.0])
+    dif = each.power_diffracted_w[each.t > 5e-9, 1]
+    assert dif.min() >= 50.0 * 0.999 and dif.max() < 50.0 * 1.01     # a floor per mode
+    with pytest.raises(ValueError):
+        td.run_modes(sts, B, 1e-9, A0s, floor_w=[10.0, -1.0])
 
 
 def test_a_mode_that_cannot_start_leaves_the_other_alone():
