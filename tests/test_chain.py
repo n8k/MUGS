@@ -92,7 +92,7 @@ def test_w7x_selfconsistent_stage(w7x_result):
 
 def test_branch_maximum_does_not_depend_on_the_entered_field(w7x_result):
     # The efficiency peaks just above the branch's lower end (a fold); the end is
-    # resolved to ~2 mT (selfconsistent.refine_lower_end), so the branch maximum,
+    # followed to the fold itself (selfconsistent.trace), so the branch maximum,
     # the field an operator tunes to, is the same from any entered B.
     s = w7x_result.scalars
     assert s["out_best_b_t"] == pytest.approx(5.537, abs=0.003)
@@ -297,11 +297,37 @@ def test_seed_polish_finds_the_efficient_root_at_a_fold():
 
 def test_branch_continues_past_a_false_fold():
     """At alpha 1.3075 continuation from the high-field end stopped at 4.456 T
-    (1.21 MW); the branch goes on to about 4.41 T. Repeating the lower-end
-    refinement while it gets lower recovers 1.55 MW."""
+    (1.21 MW); the branch goes on to about 4.41 T, 1.55 MW. Following it along
+    itself (selfconsistent.trace) reaches it."""
     s = _anderson(1.3075)
     assert s["sc_branch_b_min"] < 4.42
     assert s["sc_best_power_w"] / 1e6 == pytest.approx(1.55, abs=0.03)
+
+
+def _mit_cold(**kw):
+    """MIT TE22,6 at its best measured point (anderson2004psfc Fig. 3), cold beam."""
+    from dataclasses import replace
+
+    from mugs import catalogue, modemap
+
+    base = replace(catalogue.preset("mit-110-te22-6").params, velocity_spread=0.0)
+    p = replace(modemap.params_at(base, 4.3638, 0.1852), **kw)
+    return run_chain(p, stages=("magnet", "beam", "modes", "cavity", "interaction",
+                                "selfconsistent")).scalars
+
+
+@pytest.mark.parametrize("kw, b_end, p_mw", [
+    # The branch end is smooth in alpha and in current (research/NOTES_MUGS4.md, "The
+    # branch end in the chain"). Chain 0.9.0 gave 4.4043 T and 1.56 MW (the less
+    # efficient sheet), 4.4063 T and 1.81 MW (stopped on the first state),
+    (dict(alpha=1.35), 4.4032, 1.597), (dict(alpha=1.70), 4.3850, 1.889),
+    # ... and 4.3713 T here, where the efficient branch lies between two folds.
+    (dict(current_a=70.0), 4.3706, 3.385),
+])
+def test_branch_end_is_smooth_in_alpha_and_current(kw, b_end, p_mw):
+    s = _mit_cold(**kw)
+    assert s["sc_branch_b_min"] == pytest.approx(b_end, abs=0.0008)
+    assert s["sc_best_power_w"] / 1e6 == pytest.approx(p_mw, rel=0.01)
 
 
 def test_m6_tolerance_at_the_w7x_branch_maximum():

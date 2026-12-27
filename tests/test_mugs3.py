@@ -159,3 +159,22 @@ def test_velocity_spread_refuses_reflected_electrons(w7x):
         sc.setup(beam, mode, velocity_spread=0.4)
     with pytest.raises(ValueError, match="not one of"):
         sc.setup(beam, mode, velocity_spread=0.05, distribution="energy")
+
+
+def test_trace_follows_the_branch_to_its_fold(w7x):
+    # Pseudo-arclength continuation: every state solves the equations, B falls all
+    # the way to the fold, and below the fold no steady state is left nearby.
+    beam, mode, _ = w7x
+    st = sc.setup(beam, mode, n_electrons=256, steps_per_unit=3.0)[0]
+    x = sc.solve(beam, mode, 5.56, n_electrons=256, steps_per_unit=3.0)
+    way, ended = sc.trace(st, x, -1)
+    b = np.array([y.b_t for y in way])
+    assert ended and np.all(np.diff(np.r_[x.b_t, b]) < 0)
+    assert all(y.converged and y.residual < 1e-8 and y.energy_error < 1e-3 for y in way)
+    assert max(y.eta_el for y in way) > x.eta_el
+    again = sc.solve_many(st, [b[-1], b[-1] - 0.002], [(way[-1].frequency_hz, way[-1].eps)] * 2)
+    assert not (again[1].converged and abs(again[1].eta_el / way[-1].eta_el - 1) < 0.1)
+    # stopping at a given field, and going up again
+    up, ended = sc.trace(st, way[-2], +1, b_stop=x.b_t)
+    assert not ended and up[-1].b_t <= x.b_t
+    assert up[-1].eta_el == pytest.approx(np.interp(up[-1].b_t, b[::-1], [y.eta_el for y in way[::-1]]), abs=0.003)

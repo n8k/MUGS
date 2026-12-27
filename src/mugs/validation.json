@@ -1,5 +1,5 @@
 {
- "chain_version": "0.9.0",
+ "chain_version": "0.9.1",
  "computed": "2026-12-26",
  "codes": [
   {
@@ -160,9 +160,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 1.11676,
+   "mugs": 1.11237,
    "published": 1.15,
-   "deviation": -0.0289,
+   "deviation": -0.03272,
    "anchor": -0.0289,
    "change": null
   },
@@ -178,9 +178,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 0.473204,
+   "mugs": 0.471343,
    "published": 0.49,
-   "deviation": -0.03428,
+   "deviation": -0.03808,
    "anchor": -0.03428,
    "change": null
   },
@@ -196,9 +196,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 1.01465,
+   "mugs": 1.01092,
    "published": 0.97,
-   "deviation": 0.04603,
+   "deviation": 0.04219,
    "anchor": 0.04603,
    "change": null
   },
@@ -214,9 +214,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 0.45999,
+   "mugs": 0.458302,
    "published": 0.44,
-   "deviation": 0.04543,
+   "deviation": 0.04159,
    "anchor": 0.04543,
    "change": null
   },
@@ -232,9 +232,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 1.02717,
+   "mugs": 1.02509,
    "published": 1.15,
-   "deviation": -0.1068,
+   "deviation": -0.1086,
    "anchor": -0.1068,
    "change": null
   },
@@ -250,9 +250,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 0.435243,
+   "mugs": 0.434362,
    "published": 0.49,
-   "deviation": -0.1117,
+   "deviation": -0.1135,
    "anchor": -0.1117,
    "change": null
   },
@@ -268,9 +268,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 1.03357,
+   "mugs": 1.03281,
    "published": 0.97,
-   "deviation": 0.06553,
+   "deviation": 0.06475,
    "anchor": 0.06553,
    "change": null
   },
@@ -286,9 +286,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 0.468568,
+   "mugs": 0.468225,
    "published": 0.44,
-   "deviation": 0.06493,
+   "deviation": 0.06415,
    "anchor": 0.06493,
    "change": null
   },
@@ -304,9 +304,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 0.635769,
+   "mugs": 0.635586,
    "published": 0.62,
-   "deviation": 0.02543,
+   "deviation": 0.02514,
    "anchor": 0.02543,
    "change": null
   },
@@ -322,9 +322,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 0.833129,
+   "mugs": 0.83386,
    "published": 0.824,
-   "deviation": 0.01108,
+   "deviation": 0.01197,
    "anchor": 0.01108,
    "change": null
   },
@@ -340,9 +340,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 1.23981,
+   "mugs": 1.24331,
    "published": 1.224,
-   "deviation": 0.01292,
+   "deviation": 0.01577,
    "anchor": 0.01292,
    "change": null
   },
@@ -358,9 +358,9 @@
    "cite": [
     "dammertz_w7x_kit"
    ],
-   "mugs": 1.41551,
+   "mugs": 1.41079,
    "published": 1.443,
-   "deviation": -0.01905,
+   "deviation": -0.02232,
    "anchor": -0.01905,
    "change": null
   }
@@ -548,8 +548,8 @@
    "deviation": null,
    "tube": "th1507",
    "b_t": 5.56,
-   "best": 1.0055,
-   "best_b_t": 5.5369,
+   "best": 1.002,
+   "best_b_t": 5.5371,
    "anchor": null,
    "change": null
   },
@@ -570,8 +570,8 @@
    "deviation": -0.05245,
    "tube": "eu170-1995",
    "b_t": 6.67,
-   "best": 1.103,
-   "best_b_t": 6.67,
+   "best": 1.1015,
+   "best_b_t": 6.6699,
    "anchor": -0.05245,
    "change": null
   },
@@ -592,8 +592,8 @@
    "deviation": -0.1016,
    "tube": "fzk-coax-140",
    "b_t": 5.62,
-   "best": 1.7199,
-   "best_b_t": 5.5899,
+   "best": 1.7145,
+   "best_b_t": 5.5922,
    "anchor": -0.1016,
    "change": null
   },
@@ -614,8 +614,8 @@
    "deviation": -0.06865,
    "tube": "kit-demo-238",
    "b_t": 9.58,
-   "best": 2.2025,
-   "best_b_t": 9.5309,
+   "best": 2.1996,
+   "best_b_t": 9.5296,
    "anchor": -0.06865,
    "change": null
   },
@@ -636,8 +636,8 @@
    "deviation": null,
    "tube": "fzk-coax-170",
    "b_t": 6.67,
-   "best": 2.4794,
-   "best_b_t": 6.6942,
+   "best": 2.4788,
+   "best_b_t": 6.6969,
    "anchor": null,
    "change": null
   },
@@ -658,8 +658,8 @@
    "deviation": null,
    "tube": "ted-coax-170-2mw",
    "b_t": 6.87,
-   "best": 2.6845,
-   "best_b_t": 6.7971,
+   "best": 2.6818,
+   "best_b_t": 6.7991,
    "anchor": null,
    "change": null
   },
@@ -680,8 +680,8 @@
    "deviation": null,
    "tube": "mit-110-te22-6",
    "b_t": 4.3,
-   "best": 1.6143,
-   "best_b_t": 4.4046,
+   "best": 1.6129,
+   "best_b_t": 4.404,
    "anchor": null,
    "change": null
   },
@@ -702,7 +702,7 @@
    "deviation": null,
    "tube": "mit-110-te22-6-v2005",
    "b_t": 4.3,
-   "best": 1.6522,
+   "best": 1.6525,
    "best_b_t": 4.4039,
    "anchor": null,
    "change": null
@@ -725,8 +725,8 @@
    "deviation": 0.008691,
    "tube": "kit-demo-236",
    "b_t": 9.165,
-   "best": 0.9585,
-   "best_b_t": 9.1478,
+   "best": 0.9537,
+   "best_b_t": 9.1474,
    "anchor": 0.008691,
    "change": null
   }
@@ -744,9 +744,9 @@
    "cite": [
     "thumm2025stateoftheart"
    ],
-   "mugs": 1.0055,
+   "mugs": 1.00196,
    "published": 1.0,
-   "deviation": 0.005503,
+   "deviation": 0.001962,
    "anchor": 0.005503,
    "change": null
   },
@@ -762,9 +762,9 @@
    "cite": [
     "kern1996coaxial"
    ],
-   "mugs": 1.71931,
+   "mugs": 1.71387,
    "published": 1.17,
-   "deviation": 0.4695,
+   "deviation": 0.4648,
    "anchor": 0.4695,
    "change": null
   },
@@ -781,9 +781,9 @@
     "thumm2025stateoftheart",
     "rzesnicki2010record"
    ],
-   "mugs": 2.47942,
+   "mugs": 2.47884,
    "published": 2.2,
-   "deviation": 0.127,
+   "deviation": 0.1267,
    "anchor": 0.127,
    "change": null
   },
@@ -799,9 +799,9 @@
    "cite": [
     "anderson2004psfc"
    ],
-   "mugs": 1.61432,
+   "mugs": 1.6129,
    "published": 1.4,
-   "deviation": 0.1531,
+   "deviation": 0.1521,
    "anchor": 0.1531,
    "change": null
   },
@@ -817,9 +817,9 @@
    "cite": [
     "choi2006v2005"
    ],
-   "mugs": 1.65219,
+   "mugs": 1.65249,
    "published": 1.67,
-   "deviation": -0.01067,
+   "deviation": -0.01049,
    "anchor": -0.01067,
    "change": null
   }
@@ -855,9 +855,9 @@
    "cite": [
     "choi2006v2005"
    ],
-   "mugs": 1.65929,
+   "mugs": 1.65611,
    "published": 1.67,
-   "deviation": -0.006416,
+   "deviation": -0.008317,
    "anchor": -0.006416,
    "change": null
   }
