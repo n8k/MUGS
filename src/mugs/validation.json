@@ -1,6 +1,6 @@
 {
  "chain_version": "0.9.1",
- "computed": "2026-12-26",
+ "computed": "2026-12-27",
  "codes": [
   {
    "id": "code-stated/Kalaria table-2.8/output power",
@@ -381,6 +381,7 @@
    "mugs": 854.356,
    "published": 855.0,
    "deviation": -0.0007532,
+   "inputs": "471c80205ce528a1",
    "anchor": -0.0007532,
    "change": null
   },
@@ -399,6 +400,7 @@
    "mugs": 978.869,
    "published": 1220.0,
    "deviation": -0.1976,
+   "inputs": "bcd9a526f4edf085",
    "anchor": -0.1976,
    "change": null
   },
@@ -418,6 +420,7 @@
    "mugs": 1427.58,
    "published": 1443.0,
    "deviation": -0.01069,
+   "inputs": "d27129e249d5788f",
    "anchor": -0.01069,
    "change": null
   },
@@ -436,6 +439,7 @@
    "mugs": 110.082,
    "published": 110.08,
    "deviation": 1.467e-05,
+   "inputs": "f2fe8e4a921eee2c",
    "anchor": 1.467e-05,
    "change": null
   },
@@ -454,6 +458,7 @@
    "mugs": 923.962,
    "published": 935.0,
    "deviation": -0.01181,
+   "inputs": "f2fe8e4a921eee2c",
    "anchor": -0.01181,
    "change": null
   },
@@ -472,6 +477,7 @@
    "mugs": 110.074,
    "published": 110.069,
    "deviation": 4.865e-05,
+   "inputs": "92c6af6e9c2a713a",
    "anchor": 4.865e-05,
    "change": null
   },
@@ -490,6 +496,7 @@
    "mugs": 833.064,
    "published": 837.0,
    "deviation": -0.004703,
+   "inputs": "92c6af6e9c2a713a",
    "anchor": -0.004703,
    "change": null
   },
@@ -508,6 +515,7 @@
    "mugs": 169.988,
    "published": 170.024,
    "deviation": -0.0002129,
+   "inputs": "eda339e6d78c7935",
    "anchor": -0.0002129,
    "change": null
   },
@@ -526,6 +534,7 @@
    "mugs": 1646.16,
    "published": 1662.0,
    "deviation": -0.009531,
+   "inputs": "eda339e6d78c7935",
    "anchor": -0.009531,
    "change": null
   }
@@ -550,6 +559,7 @@
    "b_t": 5.56,
    "best": 1.002,
    "best_b_t": 5.5371,
+   "inputs": "471c80205ce528a1",
    "anchor": null,
    "change": null
   },
@@ -572,6 +582,7 @@
    "b_t": 6.67,
    "best": 1.1015,
    "best_b_t": 6.6699,
+   "inputs": "bcd9a526f4edf085",
    "anchor": -0.05245,
    "change": null
   },
@@ -594,6 +605,7 @@
    "b_t": 5.62,
    "best": 1.7145,
    "best_b_t": 5.5922,
+   "inputs": "b887eb9a67aaef35",
    "anchor": -0.1016,
    "change": null
   },
@@ -616,6 +628,7 @@
    "b_t": 9.58,
    "best": 2.1996,
    "best_b_t": 9.5296,
+   "inputs": "76bd09d90f2b2633",
    "anchor": -0.06865,
    "change": null
   },
@@ -638,6 +651,7 @@
    "b_t": 6.67,
    "best": 2.4788,
    "best_b_t": 6.6969,
+   "inputs": "eda339e6d78c7935",
    "anchor": null,
    "change": null
   },
@@ -660,6 +674,7 @@
    "b_t": 6.87,
    "best": 2.6818,
    "best_b_t": 6.7991,
+   "inputs": "7f64ab6978c8b812",
    "anchor": null,
    "change": null
   },
@@ -682,6 +697,7 @@
    "b_t": 4.3,
    "best": 1.6129,
    "best_b_t": 4.404,
+   "inputs": "f2fe8e4a921eee2c",
    "anchor": null,
    "change": null
   },
@@ -704,6 +720,7 @@
    "b_t": 4.3,
    "best": 1.6525,
    "best_b_t": 4.4039,
+   "inputs": "92c6af6e9c2a713a",
    "anchor": null,
    "change": null
   },
@@ -727,6 +744,7 @@
    "b_t": 9.165,
    "best": 0.9537,
    "best_b_t": 9.1474,
+   "inputs": "d27129e249d5788f",
    "anchor": 0.008691,
    "change": null
   }
@@ -747,6 +765,7 @@
    "mugs": 1.00196,
    "published": 1.0,
    "deviation": 0.001962,
+   "inputs": "471c80205ce528a1",
    "anchor": 0.005503,
    "change": null
   },
@@ -765,6 +784,7 @@
    "mugs": 1.71387,
    "published": 1.17,
    "deviation": 0.4648,
+   "inputs": "b887eb9a67aaef35",
    "anchor": 0.4695,
    "change": null
   },
@@ -784,6 +804,7 @@
    "mugs": 2.47884,
    "published": 2.2,
    "deviation": 0.1267,
+   "inputs": "eda339e6d78c7935",
    "anchor": 0.127,
    "change": null
   },
@@ -802,6 +823,7 @@
    "mugs": 1.6129,
    "published": 1.4,
    "deviation": 0.1521,
+   "inputs": "f2fe8e4a921eee2c",
    "anchor": 0.1531,
    "change": null
   },
@@ -820,6 +842,7 @@
    "mugs": 1.65249,
    "published": 1.67,
    "deviation": -0.01049,
+   "inputs": "92c6af6e9c2a713a",
    "anchor": -0.01067,
    "change": null
   }
@@ -840,6 +863,7 @@
    "mugs": 1.66485,
    "published": 1.67,
    "deviation": -0.003083,
+   "inputs": "904181cf63ded1c5",
    "anchor": -0.003083,
    "change": null
   },
@@ -858,6 +882,7 @@
    "mugs": 1.65611,
    "published": 1.67,
    "deviation": -0.008317,
+   "inputs": "aa718bce32f378d1",
    "anchor": -0.006416,
    "change": null
   }

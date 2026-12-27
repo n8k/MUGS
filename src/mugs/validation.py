@@ -1,6 +1,6 @@
 """The numbers of mugs-web's /validation page: MUGS against published values.
 
-    python -m mugs validate --write [--accept REASON] [--jobs N]
+    python -m mugs validate --write [--accept REASON] [--no-bump REASON] [--jobs N]
     python -m mugs validate --check [--jobs N]
 
 --write computes every row with the current chain and writes ``validation.json`` next to
@@ -16,6 +16,15 @@ fails is a change for the worse, or one nobody recorded:
   stored one, or its difference moved by more than its class's ``drift``;
 * --write stores new numbers, and refuses if a row falls to a worse status, disappears
   or stops being compared, unless --accept gives a one-line reason, which is stored.
+
+Both also guard the chain version. mugs-web opens the presets from result records
+matched by inputs and chain version, so a solver change under the same version would
+leave old results on its pages. A MUGS value that differs by more than SAME for the
+same inputs and version fails --check, and --write refuses it unless --no-bump gives a
+reason (the version is not deployed yet, or a benchmark's own inputs changed). A preset
+whose inputs changed needs no bump. --check also wants the stored numbers to be the
+running version's, or the comparison would stop working at the first bump. Only what the
+rows hold is seen: a change to the magnet or beam stages alone is not.
 
 A row's ``anchor`` is the difference at its last recorded change. Moves are measured
 from there, not from the last --write, so small steps in one direction still add up to
@@ -43,6 +52,7 @@ import json
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
+from hashlib import sha256
 from pathlib import Path
 import multiprocessing as mp
 
@@ -58,6 +68,7 @@ STAGES = ("cavity", "interaction", "selfconsistent", "output")
 
 GREEN, AMBER, RED = "green", "amber", "red"
 STATUSES = (GREEN, AMBER, RED)      # best first
+SAME = 1e-4     # relative; results of one version agree far better than this between hosts
 
 
 @dataclass(frozen=True)
@@ -191,6 +202,11 @@ def _power(s, place, at="field"):
     return out * s["out_qo_in_w"] / s["out_power_w"] if s.get("out_power_w") else None
 
 
+def _inputs(p) -> str:
+    """A hash of a run's physical inputs, without the chain version."""
+    return sha256(json.dumps(p.physics(), sort_keys=True).encode()).hexdigest()[:16]
+
+
 def _row(cls, name, point, quantity, mugs, published, unit, kind, cite, note=""):
     """``name`` identifies the row within its class from one computation to the next."""
     dev = None
@@ -295,6 +311,12 @@ def compute(jobs=1) -> dict:
                           entries()[c["tube"]]["specs"][c["key"]] / 1e6, "MW", INFERRED,
                           cite(c["tube"], c["key"]), c["note"]))
 
+    of = dict(zip(tubes, params))
+    for r in [*cold, *power, *measured]:            # ids are <class>/<tube>[/...]
+        r["inputs"] = _inputs(of[r["id"].split("/")[1]])
+    for c, r in zip(reruns, rerun):
+        r["inputs"] = _inputs(c["params"])
+
     return dict(chain_version=__version__,
                 computed=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 codes=codes, w7x=w7x, cold=cold, power=power, measured=measured,
@@ -333,6 +355,22 @@ def _line(row, dev, status) -> str:
     return (f"{row['id']}: {percent(dev)} {status} -> {percent(row['deviation'])} {row['status']}")
 
 
+def unversioned(stored, fresh) -> list[str]:
+    """Rows whose MUGS value changed for the same inputs under the same chain version."""
+    if stored["chain_version"] != fresh["chain_version"]:
+        return []
+    old, out = {r["id"]: r for r in rows(stored)}, []
+    for r in rows(fresh):
+        o = old.get(r["id"])
+        if o is None or o.get("inputs") != r.get("inputs"):
+            continue
+        for key in ("mugs", "best"):        # "best": the branch maximum, in the power table
+            a, b = o.get(key), r.get(key)
+            if a != b and (a is None or b is None or abs(b - a) > SAME * abs(a)):
+                out.append(f"{r['id']}: {key} {a} -> {b}")
+    return out
+
+
 def check(stored, fresh) -> list[str]:
     """What CI objects to: fresh results that the stored ones do not describe."""
     old, new = ({r["id"]: r for r in rows(d)} for d in (stored, fresh))
@@ -343,6 +381,10 @@ def check(stored, fresh) -> list[str]:
         if o and (r["status"] != o["status"] or _moved(r, o["deviation"])):
             out.append(("worse: " if _worse(r["status"], o["status"]) else "moved: ")
                        + _line(r, o["deviation"], o["status"]))
+    a, b = stored["chain_version"], fresh["chain_version"]
+    if a != b:
+        out.append(f"outdated: the stored numbers are chain {a}'s, this is {b}")
+    out += [f"chain version {b} not bumped: {line}" for line in unversioned(stored, fresh)]
     return out
 
 
@@ -350,11 +392,25 @@ class Fell(ValueError):
     """Rows got a worse status and no reason was given."""
 
 
-def record(stored, fresh, reason=None) -> list[str]:
+class NotBumped(ValueError):
+    """Results changed under the same chain version and no reason was given."""
+
+
+def record(stored, fresh, reason=None, no_bump=None) -> list[str]:
     """Carry anchors and changes from ``stored`` into ``fresh`` (in place).
 
     Returns one line per recorded change; raises ``Fell`` if a row fell (or went)
-    without a ``reason``."""
+    without a ``reason``, and ``NotBumped`` if results changed for the same inputs and
+    chain version without a ``no_bump`` reason."""
+    changed = unversioned(stored, fresh) if stored else []
+    if changed and not (no_bump or "").strip():
+        raise NotBumped("\n  ".join([
+            f"results changed but the chain version is still {fresh['chain_version']}: bump "
+            "__version__ in src/mugs/chain.py, or say why not (--no-bump REASON):", *changed]))
+    if changed:
+        fresh["no_bump"] = no_bump.strip()
+    elif stored and stored["chain_version"] == fresh["chain_version"] and "no_bump" in stored:
+        fresh["no_bump"] = stored["no_bump"]
     old = {r["id"]: r for r in rows(stored)} if stored else {}
     said, fell = [], []
     for r in rows(fresh):
@@ -383,10 +439,11 @@ def _dump(data, path):
     Path(path).write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def write(path=PATH, jobs=1, reason=None) -> list[str]:
+def write(path=PATH, jobs=1, reason=None, no_bump=None) -> list[str]:
     """Recompute and store; returns the recorded changes (``record``)."""
     fresh = compute(jobs)
-    said = record(load(path) if Path(path).exists() else None, fresh, reason)
+    said = record(load(path) if Path(path).exists() else None, fresh, reason,
+                  no_bump)
     _dump(fresh, path)
     return said
 

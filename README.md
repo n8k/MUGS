@@ -116,7 +116,8 @@ nix run .#mugs-cli -- sweep sweeps/w7x_field_current.toml --out results --jobs 6
 nix run .#mugs-cli -- list results
 nix run .#mugs-cli -- validate --jobs 6        # code benchmarks and measured W7-X points
 python -m mugs validate --check --jobs 6        # what CI runs: have the /validation numbers moved?
-python -m mugs validate --write --jobs 6        # store new ones (a worse status needs --accept "reason")
+python -m mugs validate --write --jobs 6        # store new ones (a worse status needs --accept "reason";
+                                               # changed results need a new chain version)
 nix run .#mugs-cli -- validate --jobs 6 --sensitivity   # plus the input sweep and α fits (~3 min)
 tools/publish_results.sh testing results      # rsync to the EliteDesk (mugs.testing/results)
 ```

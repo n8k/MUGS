@@ -548,7 +548,8 @@ Workflow: `docs/BIBLIOGRAPHY.md`. Current checklist: `python3 tools/bib_todo.py`
 ## Done
 
 - [x] 2026-12-27 — **Presets open from stored results** (`sweeps/web_presets.toml`,
-      `Runner.stored`): no run slot, no wait; changed inputs still run live.
+      `Runner.stored`): no run slot, no wait; changed inputs still run live. `validate --check` fails
+      if results change without a new chain version.
 - [x] 2026-12-26 — **Validation status and CI gate:** green / amber / red per row,
       `python -m mugs validate --check` in CI (PROJECT.md decision).
 - [x] 2026-12-26 — **mugs-web for public visitors:** `/validation` (numbers from
