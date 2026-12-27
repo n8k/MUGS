@@ -161,7 +161,11 @@ chain (MODEL.md §1.5):
     to run it live)
   - `GET /run?…` run chain, return HTML page (query
     parameters, not `POST`: a run is a read-only computation, its URL can be
-    shared, and no form-body parser is needed)
+    shared, and no form-body parser is needed). Inputs with a complete result
+    record (every stage, no errors, this chain version) are answered from the
+    record at once and take no run slot: every preset, from
+    `sweeps/web_presets.toml`. Without one (just after a deploy with a new chain
+    version, until the sweeps are done) they run live
   - `GET /results`, `GET /results/{id}` precomputed records (M5)
   - `GET /about` what MUGS is, how the tube list is chosen, known limits, contact
     (`MUGS_CONTACT`, an e-mail address or URL, plus GitHub issues), how to cite, and
@@ -174,7 +178,9 @@ chain (MODEL.md §1.5):
     (`validation.CLASSES`, PROJECT.md decision 2026-12-26). CI's `validate` step
     recomputes the rows and fails on a change the file does not record. It runs on
     `main` after a merge, so it stops the deploy, not the merge; storing a worse status needs
-    `--accept "reason"`, which the page shows
+    `--accept "reason"`, which the page shows. It also fails if a result changed
+    for the same inputs without a new chain version, or if the file is an older
+    version's: stored results, the presets' pages among them, are matched by version
   - `GET /robots.txt` (production: everything but runs; other tiers: nothing),
     `/favicon.svg`, `/favicon.ico`
   - The pages answer `HEAD` too; `/run` and `/api/run` do not (it would cost a run)

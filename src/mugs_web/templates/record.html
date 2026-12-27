@@ -6,7 +6,7 @@
   Record <code>{{ rec.id }}</code>: <b>{{ p.name }}</b>{% if o.sweep %} (sweep point){% endif %}.
   Computed {{ o.created }} on <code>{{ o.host }}</code> with chain {{ o.chain_version }},
   MUGS commit <code>{{ o.mugs_commit[:12] }}{% if o.mugs_commit.endswith('-dirty') %}-dirty{% endif %}</code>.
-  {% if run_url %}<a href="{{ run_url }}" rel="nofollow">Run these parameters live</a>{% else %}<span class="muted">Outside the live form's bounds (batch only).</span>{% endif %}
+  {% if run_url %}<a href="{{ run_url }}" rel="nofollow">{% if complete %}Open as a run page, to change inputs{% else %}Run these parameters live{% endif %}</a>{% else %}<span class="muted">Outside the live form's bounds (batch only).</span>{% endif %}
 </p>
 {% if o.sweep %}
 <p class="muted">Sweep values:

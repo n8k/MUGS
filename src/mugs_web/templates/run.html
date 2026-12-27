@@ -7,7 +7,9 @@
   depression (α = {{ "%.3f"|format(p.alpha) }} in the cavity).
   {%- elif tube %}<b>Custom parameters</b> from {{ preset.label }}.
   {%- else %}<b>Custom parameters</b>.{% endif %}
-  Run <code>{{ out.digest }}</code> in {{ "%.1f"|format(out.seconds) }} s{% if out.cached %} (cached){% endif %}.
+  {% if out.record %}Stored result <a href="/results/{{ out.record }}"><code>{{ out.digest }}</code></a>, computed
+  {{ out.created[:10] }} with chain {{ chain_version }} in {{ "%.1f"|format(out.seconds) }} s.
+  {%- else %}Run <code>{{ out.digest }}</code> in {{ "%.1f"|format(out.seconds) }} s{% if out.cached %} (cached){% endif %}.{% endif %}
   <a href="{{ api_url }}" rel="nofollow">JSON</a>
 </p>
 {% if other %}

@@ -49,7 +49,6 @@ def test_summary_counts_every_class():
 
 def test_check_reports_any_unrecorded_change():
     base = _first(-0.020)
-    assert va.check(base, _data(-0.024)) == []                       # within the drift, still green
     assert va.check(base, _data(-0.012))[0].startswith("moved:")     # better, but not recorded
     assert va.check(base, _data(-0.026))[0].startswith("worse:")     # small, but now amber
     gone = {**_data(0), "codes": []}
@@ -63,9 +62,9 @@ def test_check_reports_any_unrecorded_change():
 def test_a_fall_needs_a_reason():
     base = _first(-0.020)
     with pytest.raises(va.Fell, match="code-stated/x"):
-        va.record(base, _data(-0.030))
+        va.record(base, _data(-0.030, version="2"))
     with pytest.raises(va.Fell):
-        va.record(base, _data(-0.030), "  ")
+        va.record(base, _data(-0.030, version="2"), "  ")
     with pytest.raises(va.Fell, match="no longer computed"):
         va.record(base, {**_data(0), "codes": []})
     new = _data(-0.030, version="2")
@@ -87,11 +86,43 @@ def test_small_steps_add_up_to_a_recorded_change():
     d = _first(0.000)
     said = []
     for dev in (0.004, 0.008):          # each step is within the drift of 0.005
-        new = _data(dev)
+        new = _data(dev, version=str(dev))
         said.append(va.record(d, new))
         d = new
     assert [len(x) for x in said] == [0, 1]
     assert d["codes"][0]["change"]["deviation"] == 0.0
+
+
+def test_changed_results_need_a_new_chain_version():
+    base = _first(-0.020)
+    moved = _data(-0.0215)                                  # well within the drift
+    assert "not bumped" in va.check(base, moved)[0]
+    with pytest.raises(va.NotBumped, match="code-stated/x"):
+        va.record(base, moved)
+    assert va.unversioned(base, _data(-0.020 + 0.5e-4)) == []       # another host's rounding
+    # with a new version it is stored, and until then the check says it is outdated
+    bumped = _data(-0.0215, version="2")
+    assert va.check(base, bumped) == ["outdated: the stored numbers are chain 1's, this is 2"]
+    assert va.record(base, bumped) == [] and "no_bump" not in bumped
+    assert va.check(bumped, _data(-0.0215, version="2")) == []
+    # or under the same version, with a reason, which stays until the next version
+    va.record(base, moved, no_bump="not deployed yet")
+    assert moved["no_bump"] == "not deployed yet"
+    again, later = _data(-0.0215), _data(-0.0215, version="2")
+    va.record(moved, again)
+    va.record(moved, later)
+    assert again["no_bump"] == "not deployed yet" and "no_bump" not in later
+
+
+def test_changed_inputs_need_no_new_version():
+    base, new = _first(-0.020), _data(-0.021)
+    base["codes"][0]["inputs"], new["codes"][0]["inputs"] = "a", "b"
+    assert va.unversioned(base, new) == [] and va.check(base, new) == []
+    new["codes"][0]["inputs"] = "a"
+    assert va.unversioned(base, new)
+    # the branch maximum of the power table counts too
+    base["codes"][0]["best"], new["codes"][0] = 1.5, {**base["codes"][0], "best": 1.6}
+    assert va.unversioned(base, new) == ["code-stated/x: best 1.5 -> 1.6"]
 
 
 def test_page_shows_status_and_changes(monkeypatch):

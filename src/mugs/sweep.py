@@ -22,8 +22,10 @@ current sweep) is listed under whichever ran first.
 ``preset`` may also name a catalogue entry by id.
 
 Points run in parallel processes (``jobs``). A point whose record already
-exists (same inputs, same chain version) is skipped unless ``force``, so an
-interrupted sweep resumes where it stopped. ``prune_sweep`` removes the records
+exists (same inputs, same chain version) and has the sweep's stages is skipped
+unless ``force``, so an interrupted sweep resumes where it stopped. A record
+that lacks some of the stages is run again with them; if it belongs to another
+sweep it stays that sweep's. ``prune_sweep`` removes the records
 of the same sweep (by name) that are no longer among its points, e.g. those of
 an older chain version; records of other sweeps and single runs are kept.
 """
@@ -128,6 +130,15 @@ def load_sweep(path) -> Sweep:
     return sweep
 
 
+def _recorded(out, rid) -> tuple[set, dict | None]:
+    """(stages, sweep) of the record ``rid`` under ``out``; no stages if there is none."""
+    try:
+        o = json.loads((record_path(out, rid) / "outputs.json").read_text(encoding="utf-8"))
+        return set(o["stages"]), o.get("sweep")
+    except (OSError, ValueError, KeyError, TypeError):
+        return set(), None
+
+
 def run_point(params: GyrotronParams, out, stages=STAGES, sweep_meta=None, commit=None):
     """Run one point and write its record. Returns (id, seconds, errors)."""
     from .chain import run_chain
@@ -147,12 +158,14 @@ def run_sweep(sweep: Sweep, out, jobs=1, force=False, log=print, commit=None) ->
     commit = commit or git_commit()
     out = Path(out)
     points = sweep.points()
-    todo = [p for p in points if force or not (record_path(out, p.digest()) / "outputs.json").exists()]
+    have = {p.digest(): _recorded(out, p.digest()) for p in points}
+    todo = [p for p in points if force or not set(sweep.stages) <= have[p.digest()][0]]
+    meta = {rid: owner or sweep.meta for rid, (_, owner) in have.items()}
     log(f"sweep {sweep.name!r}: {len(points)} points, {len(points) - len(todo)} already "
         f"recorded, running {len(todo)} on {jobs} process(es)")
     done, failed, t0 = 0, {}, time.perf_counter()
     if jobs <= 1:
-        results = (run_point(p, out, sweep.stages, sweep.meta, commit) for p in todo)
+        results = (run_point(p, out, sweep.stages, meta[p.digest()], commit) for p in todo)
         for rid, secs, errs in results:
             done += 1
             if errs:
@@ -160,7 +173,8 @@ def run_sweep(sweep: Sweep, out, jobs=1, force=False, log=print, commit=None) ->
             log(f"  [{done}/{len(todo)}] {rid} {secs:.1f} s{' ERRORS ' + str(errs) if errs else ''}")
     else:
         with ProcessPoolExecutor(jobs, mp_context=mp.get_context("spawn")) as pool:
-            futs = [pool.submit(run_point, p, out, sweep.stages, sweep.meta, commit) for p in todo]
+            futs = [pool.submit(run_point, p, out, sweep.stages, meta[p.digest()], commit)
+                    for p in todo]
             for fut in as_completed(futs):
                 rid, secs, errs = fut.result()
                 done += 1

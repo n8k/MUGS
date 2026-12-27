@@ -3,7 +3,7 @@
     python -m mugs run   [--tube ID] [--params FILE.toml] [--set NAME=VALUE ...] --out DIR
     python -m mugs sweep SWEEP.toml [...] --out DIR [--jobs N] [--force] [--prune] [--dry-run]
     python -m mugs list  DIR
-    python -m mugs validate [--jobs N] [--sensitivity | --check | --write [--accept REASON]]
+    python -m mugs validate [--jobs N] [--sensitivity | --check | --write [--accept REASON] [--no-bump REASON]]
     python -m mugs timedep RUN.toml [...] --out DIR [--jobs N] [--force] [--prune]
 
 `run` starts from the W7-X preset (or the catalogue preset --tube, R20), applies
@@ -120,12 +120,13 @@ def _cmd_list(args) -> int:
 
 
 def _cmd_validate(args) -> int:
-    if args.accept and not args.write:
-        raise ValueError("--accept goes with --write")
+    if (args.accept or args.no_bump) and not args.write:
+        raise ValueError("--accept and --no-bump go with --write")
     if args.write:
         from . import validation
 
-        for line in validation.write(jobs=args.jobs, reason=args.accept):
+        for line in validation.write(jobs=args.jobs, reason=args.accept,
+                                     no_bump=args.no_bump):
             print("changed:", line)
         print(validation.summary(validation.load()))
         return 0
@@ -140,7 +141,9 @@ def _cmd_validate(args) -> int:
         if problems:
             print("validation.json does not describe these results. If the change is meant, run\n"
                   "  python -m mugs validate --write [--accept REASON]\n"
-                  "and commit it; a worse status needs the reason.", file=sys.stderr)
+                  "and commit it; a worse status needs the reason. If the solver's results changed, bump\n"
+                  "__version__ in src/mugs/chain.py first: mugs-web matches stored results by it.",
+                  file=sys.stderr)
         return 1 if problems else 0
     from .validate import (benchmark_kalaria, benchmark_w7x_codes, budget_ratio, format_rows,
                            validate_w7x)
@@ -199,6 +202,8 @@ def main(argv=None) -> int:
                       help="recompute them and fail if the stored ones differ (CI)")
     v.add_argument("--accept", metavar="REASON",
                    help="with --write: store a worse status, with this reason")
+    v.add_argument("--no-bump", metavar="REASON",
+                   help="with --write: store changed results under the same chain version")
     v.set_defaults(fn=_cmd_validate)
     td = sub.add_parser("timedep", help="time-dependent runs (M8 P2), one record each")
     td.add_argument("file", nargs="+", help="run file(s), e.g. timedep/*.toml")
