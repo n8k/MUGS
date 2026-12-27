@@ -764,13 +764,48 @@ judgement. If the match is right, the field fits only with the depression.
   is still untested.
 
 **Next.**
-1. Make the chain's branch end robust (finer steps with retries, as in
-   `tools/fine_fold.py`).
+1. Done in chain 0.9.1, below: make the chain's branch end robust.
 2. Redo the MAGY start-current comparison for all three modes.
 3. Get MAGY's inputs: α convention, depression, B(z), field scaling. The
    thesis (`anderson2005phd`) does not state the depression; `choi2004magy`
    may. Do this before building coupled radial modes.
 
+### The branch end in the chain (2026-12-26, chain 0.9.1)
+
+The chain's fold above could stop early. It now follows the branch along itself
+(pseudo-arclength continuation, `selfconsistent.trace`): B is an unknown like
+the frequency and the amplitude, so the steps do not fail where the branch turns
+back. MIT TE22,6, 96 kV, 40 A, cold beam, slow electrons:
+
+| α | End before | End now | Best power before | Best power now |
+|---|---|---|---|---|
+| 1.20 | 4.4237 T | 4.4212 T | 1.360 MW | 1.354 MW |
+| 1.35 | 4.4043 T | 4.4032 T | 1.562 MW | 1.597 MW |
+| 1.50 | 4.3936 T | 4.3925 T | 1.779 MW | 1.779 MW |
+| 1.575 | 4.3886 T | 4.3883 T | 1.854 MW | 1.851 MW |
+| 1.675 | 4.3862 T | 4.3850 T | 1.888 MW | 1.885 MW |
+| 1.70 | 4.4063 T | 4.3850 T | 1.812 MW | 1.889 MW |
+
+- **Relativistic electrons**, α 1.50, 1.55, 1.58: 4.3840, 4.3815, 4.3804 T
+  (before: 4.3843, 4.3946, 4.3805 T).
+- **The fold is not numerical.** At α 1.45 it lies at 4.3957 T, within 0.04 mT,
+  for 128 to 2048 electrons and 3 to 12 steps per unit ζ, and with 2048
+  electrons the trace goes round it. The ends agree with `tools/fine_fold.py`
+  within about 0.5 mT. The gaps to the measured edges in the table above stand.
+- **Higher current: no jump.** From 40 to 70 A the end falls smoothly, 4.3957,
+  4.3900, 4.3853, 4.3807, 4.3770, 4.3739, 4.3706 T in steps of 5 A. The erratic
+  values above 60 A were the search. At 70 A the efficient branch lies between
+  two folds, 4.371 and 4.403 T.
+- **Two sheets meet at the fold**, and a start value can land on the less
+  efficient one (α 1.375). The chain now looks for the other one there.
+- **Presets.** Power at the stated field is unchanged, and the best power moves
+  by at most 0.5 percent. The end moves by at most 5 mT (KIT 238 GHz,
+  0.05 percent).
+- **Cost.** The stage takes longer for most presets, up to about twice, because
+  more states are carried to the velocity spread. The slowest preset takes about
+  as long as the slowest did before.
+- **Left.** α 1.625 ends about 1.5 mT above its neighbours. The trace needs 256
+  electrons: with 128 it stalled once in 24 cases.
 
 ## P3 step 4: Schlaich's EURIDICE start-up of W7-X SN6 (2026-12-26)
 

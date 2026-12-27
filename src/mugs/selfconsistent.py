@@ -103,6 +103,12 @@ from .modes import chi_prime
 
 SQRT_PI_8 = float(np.sqrt(np.pi / 8))
 JAC_STEP = 1e-6  # finite-difference step in x = (1e3 δω/ω₀, ln ε)
+# Pseudo-arclength continuation (``trace``): relative field step per unit of
+# arclength (5 mT at 4.4 T); first, largest and smallest step; corrector steps
+ARC_B = 1.1e-3
+ARC_STEP = (0.3, 0.6, 0.004)
+ARC_ITER = 8
+ARC_FOLD = (0.3, 2e-5)   # the fold is reached: tangent's B part, relative field step (0.1 mT)
 
 
 @dataclass(frozen=True)
@@ -694,34 +700,82 @@ def start_current_curve(st: Setup, b_t, i_guess, bandwidth_hz, every=8, i_max=np
     return cur, freq, cur_x, freq_x
 
 
-def refine_lower_end(st: Setup, states, below, n=8, accept=None, **kw):
-    """Resolve the branch near its lower end (a fold: no steady state below).
+def trace(st: Setup, start: SteadyState, direction=-1, b_stop=None, n_max=80, tol=1e-8,
+          accept=None):
+    """Follow the branch through ``start`` along itself (pseudo-arclength continuation).
 
-    ``branch`` works on a grid (0.015 T at W7-X) and stops at the first
-    failure, so its lowest state can lie up to a step above the fold, and the
-    efficiency peaks just above the fold, between grid points. One batched
-    solve at n points in the ``below`` [T] under the lowest state and n points
-    between it and the next state, from guesses inter- or extrapolated along the
-    two lowest states, resolves that region to (step)/n. Points below are kept
-    down to the first failure. ``accept`` (state -> bool) filters further (e.g.
-    the frequency window). Returns all states, sorted by B.
+    Continuation in B fails near a fold, where the state changes ever faster with
+    B, and can also fail on the way there. Here B is an unknown like the frequency
+    and the amplitude: y = (1000 (ω/ω_cold − 1), ln ε, (B/B_start − 1)/ARC_B), and
+    each step is taken along the branch's tangent and corrected at right angles to
+    it, so the branch is followed to the fold itself. Three step lengths are tried
+    in one batch; where all fail the step shrinks.
+
+    direction: −1 towards lower B, +1 towards higher. Ends at the fold (B turns
+    back), at ``b_stop``, at a state ``accept`` refuses, or where the step
+    vanishes: with few electrons the equations are rough on the scale of the last
+    0.1 mT, so 256 phases are needed for a reliable end (research/NOTES_MUGS4.md).
+    Returns the states after ``start`` in the order found, and whether the branch
+    ended there (False: ``b_stop`` or ``n_max`` reached).
     """
-    s = sorted(states, key=lambda x: x.b_t)
-    if len(s) < 2:
-        return s
-    s0, s1 = s[0], s[1]
-    down = s0.b_t - below * np.arange(1, n + 1) / n
-    up = s0.b_t + (s1.b_t - s0.b_t) * np.arange(1, n) / n
-    bs = np.r_[down, up]
-    w = (bs - s0.b_t) / (s1.b_t - s0.b_t)
-    guess = np.stack([s0.frequency_hz + w * (s1.frequency_hz - s0.frequency_hz),
-                      np.exp(np.log(s0.eps) + w * (np.log(s1.eps) - np.log(s0.eps)))], -1)
-    got = solve_many(st, bs, guess, **kw)
-    ok = [x.converged and (accept is None or accept(x)) for x in got]
-    new = []
-    for x, good in zip(got[:n], ok[:n]):       # below: contiguous from the lowest state
-        if not good:
+    w0, b0 = st.omega_cold, start.b_t
+
+    def unpack(y):
+        return w0 * (1 + y[:, 0] * 1e-3), np.exp(y[:, 1]), b0 * (1 + ARC_B * y[:, 2])
+
+    def with_jacobian(y):
+        ys = np.concatenate([y] + [y + JAC_STEP * e for e in np.eye(3)])
+        r = shoot(st, *unpack(ys), ohmic=False)["r"].reshape(4, -1)
+        d = np.moveaxis((r[1:] - r[0]) / JAC_STEP, 0, -1)
+        return r[0], np.stack([d.real, d.imag], 1)
+
+    def tangent(J, along):
+        t = np.linalg.svd(J)[2][2]
+        return t if t @ along > 0 else -t
+
+    y = np.array([(2 * np.pi * start.frequency_hz / w0 - 1) * 1e3, np.log(start.eps), 0.0])
+    _, J = with_jacobian(y[None])
+    t = tangent(J[0], np.array([0.0, 0.0, direction]))
+    out, ds, ended = [], ARC_STEP[0], False
+    while len(out) < n_max:
+        length = ds * np.array([1.0, 0.5, 0.25])
+        guess = y + length[:, None] * t
+        Y = guess.copy()
+        for it in range(ARC_ITER):
+            r, J = with_jacobian(Y)
+            done = abs(r) < tol
+            if done[0] or it == ARC_ITER - 1:
+                break
+            for k in np.nonzero(~done)[0]:
+                rhs = -np.array([r[k].real, r[k].imag, t @ (Y[k] - guess[k])])
+                Y[k] += np.clip(np.linalg.lstsq(np.vstack([J[k], t]), rhs, rcond=None)[0], -0.5, 0.5)
+        # close to the prediction and in nearly the same direction: the same branch
+        ok = [k for k in range(3) if done[k]
+              and np.linalg.norm(Y[k] - guess[k]) < 0.5 * length[k] + 1e-3
+              and tangent(J[k], t) @ t > 0.8]
+        if not ok:
+            ds /= 8
+            if ds < ARC_STEP[2]:
+                ended = True
+                break
+            continue
+        k = ok[0]
+        turned = (Y[k, 2] - y[2]) * direction <= 0
+        w, e, b = unpack(Y[k:k + 1])
+        if turned:
+            ended = True
             break
-        new.append(x)
-    new += [x for x, good in zip(got[n:], ok[n:]) if good]
-    return sorted(new + s, key=lambda x: x.b_t)
+        if b_stop is not None and (b[0] - b_stop) * direction > 0:
+            break
+        x = _states(st, b, w, e, abs(r[k:k + 1]), np.array([it + 1]), tol)[0]
+        if accept is not None and not accept(x):
+            ended = True
+            break
+        out.append(x)
+        t = tangent(J[k], t)
+        moved, y = abs(Y[k, 2] - y[2]), Y[k]
+        if abs(t[2]) < ARC_FOLD[0] and moved * ARC_B < ARC_FOLD[1]:
+            ended = True          # along the fold's vertical tangent: B hardly moves
+            break
+        ds = min(ARC_STEP[1], length[k] * (1.6 if k == 0 else 1.0))
+    return out, ended
