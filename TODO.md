@@ -450,6 +450,22 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       W7-X profile: digitise the D-Mag paper's Figs. 4–5 (jagielski2023dmag,
       full text in hand).
 
+- [ ] **Coaxial radial labels against KIT's** (research/NOTES_FEUERSTEIN_2023.md): with
+      a corrugated insert MUGS counts the roots of each cross section; KIT labels a mode
+      by following it from the thin-insert limit through the avoided crossing with the
+      insert's surface wave. For Feuerstein 2023's fundamentals, KIT's TE_{m,10} is
+      MUGS's TE_{m,9} up to R_out/R_in of about 4.3 (the roots agree within 0.8 GHz).
+      Names only (`coax.chi` follows a mode along z). Decide whether `coax` should label
+      by continuation, and check what that does to Franck's Table 3.1 and Rześnicki's
+      App. A.1, which match the present labels.
+- [ ] **Second-harmonic coaxial preset from Feuerstein et al. 2026** (J. Infrared Millim.
+      Terahertz Waves 47:21, CC BY 4.0, doi 10.1007/s10762-026-01128-1; get the PDF): the
+      170 GHz TE34,19 cavity of feuerstein2023secondharmonic with its geometry (20 mm
+      midsection, 3.0/2.5 degree tapers, insert 8.5 mm at 2.5 degrees, 0.3 mm grooves on
+      0.6 mm) and beam (90 keV, 70 A, alpha 1.3, 3.5 T): 1.3 MW at 21 percent, the
+      competitor TE17,10's Q 957 / 495 / 297. A first harmonic-2 coaxial preset, and a P3
+      test (fundamental competitors against a second-harmonic operating mode).
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
