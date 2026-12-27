@@ -216,19 +216,20 @@ power_measured_max_w = { kind = "measured", at = "best" }
 efficiency_total = { kind = "measured", at = "best" }
 
 [th1507.notes]
+voltage_depression_v = "schlaich2015timedependent (ESRAY): 4.6-5.9 kV at 39-42 A in the SN6 short-pulse sweep (cathode minus cavity beam voltage); 3.9 kV at 27.3 A for SN2i at 500 kW, of which about 57 percent (2.2 kV) is neutralised in long pulses"
 internal_mirrors = "rippled-wall launcher and three mirrors (docs/MODEL.md, Q.O. converter)"
 body_voltage_v = "the prototype's depression at 970 kW, 41 A, 44 percent, 11.7 s (dammertz_w7x_kit); the Maquette record used 25 kV, and up to 33 kV costs no power (reference.W7X_140GHZ)"
 status = "polei2026lowfield: TH1507 SN001 (W7-X C1) detuned to 100.9 GHz for X2 start-up at 1.8 T: about 100 kW near the window (launcher optimised for 140 GHz only), 20 ms before the mode is lost, duty 1:250; the window reflects about 10.5 percent at 101 GHz (resonant at 140 and 105 GHz; MUGS W1 gives 10.7 percent for the 1.80 mm disc)"
-frequency_hz = "140.3 GHz short pulse (cold cavity); 139.8 GHz long pulse after thermal expansion (erckmann2007ecrh: typically 200 MHz down-chirp in the first seconds)"
+frequency_hz = "140.3 GHz short pulse (cold cavity); 139.8 GHz long pulse after thermal expansion (erckmann2007ecrh: typically 200 MHz down-chirp in the first seconds) schlaich2015timedependent (SN2i, 500 kW): about 150 MHz down in the first 2 s, in 1-10 MHz jumps, then about 1-1.5 MHz/min; fitted as neutralisation (time constant about 30 ms, 57 percent in steady state) plus thermal expansion (about 140 ms, about 20 micrometres of radius)"
 accelerating_voltage_v = "papers quote 80 or 81 kV; one consistent set kept in src/mugs/reference.py"
-alpha = "papers quote 1.2-1.3; whether this is the depressed cavity value is not stated (TODO)"
+alpha = "papers quote 1.2-1.3; whether this is the depressed cavity value is not stated (TODO) schlaich2015timedependent: in the SN6 short-pulse voltage sweep alpha and the beam voltage are cavity values from ESRAY (alpha 1.02-1.59 over 65-82 kV at 5.604 T)"
 q_diffractive = "cold-cavity calculation"
 beam_radius_m = "erckmann2007ecrh: S/N 1 excites TE28,8 only for cavity beam radii 10.25-10.43 mm (arcing below, wrong mode above), with the optimum shrinking slightly as field and current fall. MUGS puts the first co-rotating coupling maximum at 10.04 mm, so the tube runs at 78-93 percent of peak coupling: a mode-competition check for MUGS-4 P3"
 b_cavity_t = "erckmann2007ecrh: S/N 1 output rose slightly from 5.52 to 5.56 T; voltage then set to keep B/gamma constant, higher voltage excites neighbouring modes"
 efficiency_total = "45-50 percent with the depressed collector. erckmann2007ecrh: S/N 1 gave 1.0 MW at 40 A and 1.15 MW at 50 A in ms pulses (31 and 30 percent without depression); 920 kW at 45 percent for 3 min with 25-30 kV collector depression; 0.92 MW in the directed beam (0.87 MW in the load) for 30 min at IPP"
 has_cavity_profile = "angles, lengths and roundings published, not the non-linear uptaper shape"
 pulse_length_measured_max_s = "Thumm 2025 Tables 4 and 6: 1.0 MW at 50 percent (SDC) for 12 s; 0.92 MW at 44 percent for 1800 s. Table 8 also lists a three-frequency tube from the same group: 103.8/101.25 GHz TE21,6/TE20,6 (0.41/0.31 MW, 27 percent SDC, 10/0.06 s), 140.0 GHz TE28,8 (0.92 MW, 44 percent, 1800 s) and 171/174 GHz TE33,10/TE34,10 (0.4 MW, 30 percent, 0.01 s)"
-general = "beam-tunnel parasitics in the series tubes at 120-130 GHz, roughly 1-5 kW (beam-tunnel calorimetry); they forced lower-efficiency settings to keep the mode in long pulses, and opened tubes had cracked BeO rings near the cavity. Not every series tube was affected. Mechanism: symmetric TE0,p gyro-backward waves at the tunnel exit, barely damped by the ceramic; fix: irregular corrugations in the copper rings (tested on the KIT D-band step-tunable tube)"
+general = "beam-tunnel parasitics in the series tubes at 120-130 GHz, roughly 1-5 kW (beam-tunnel calorimetry); they forced lower-efficiency settings to keep the mode in long pulses, and opened tubes had cracked BeO rings near the cavity. Not every series tube was affected. Mechanism: symmetric TE0,p gyro-backward waves at the tunnel exit, barely damped by the ceramic; fix: irregular corrugations in the copper rings (tested on the KIT D-band step-tunable tube) Mode switch to TE27,8 (co-rotating; KIT writes TE-27,8) at about 137.5 GHz at the edge of stability, in SN5 and at the top of the SN6 sweep (schlaich2015timedependent; KIT minus = co-rotating, the opposite of MUGS)"
 
 # ---------------------------------------------------------------------------
 [th1507u]
@@ -921,7 +922,7 @@ wall_loading_peak_w_per_cm2 = "outer wall, ideal room-temperature copper; about 
 power_measured_max_w = "later EGYC/KIT experiments on this pre-prototype (Thumm 2025 Table 9: 2.2 MW, 30 percent, 1 ms, no depression; Table 5: 2.1 MW at 48 percent with SDC, 1 ms; 2.1 and 1.5 MW at 11 and 35 ms, 47 and 42 percent). In 2007 (rzesnicki2007fzka7299): 1.15 MW at 6.716 T and about 74 kV, alpha about 1.1; TE33,19 takes over above that voltage, which the simulation did not predict"
 efficiency_output_measured = "30 percent at 2.2 MW (Thumm 2025 Table 9). In 2007: about 20 percent, best near 60 A; simulations expected over 30 percent"
 has_startup = "simulated mode sequence at 6.667 and 6.716 T (Fig. 3.15) and measured sequences (Figs. 4.7-4.10), as figures only"
-general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised). gantenbein2010parasitic: a weak beam-tunnel parasitic near 159 GHz with the original tunnel; a corrugated beam tunnel removed it, after which the tube reached 2.2 MW at 30 percent without depression"
+general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised). gantenbein2010parasitic: a weak beam-tunnel parasitic near 159 GHz with the original tunnel; a corrugated beam tunnel removed it, after which the tube reached 2.2 MW at 30 percent without depression At 82.4 kV, 63.1 A the lower azimuthal neighbour TE33,19 (just under 168 GHz) oscillated in intervals alongside TE34,19 at 170.04 GHz, with low-frequency modulation (schlaich2015timedependent Section 5.3.3)."
 
 # ===========================================================================
 # Entries below come from the performance tables of Thumm 2025

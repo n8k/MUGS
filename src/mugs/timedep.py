@@ -79,16 +79,20 @@ class DiodeGun:
 
     A diode gun with fixed coils: the cathode field scales with the voltage, so
     p⊥ in the cavity does (adiabatic invariant), as in ``validate.diode_alpha``.
+    ``perp_exponent`` k generalises this to p⊥ ∝ V^k, for a gun whose optics
+    give α(V) differently: KIT's ESRAY values along W7-X SN6's voltage sweep
+    follow k = 1.267 to 0.15 percent (schlaich2015timedependent Fig. 3.1).
     The space-charge depression follows ``beam.space_charge_depression``
     (iterated with α), scaled so that at the preset's voltage and current it is
     the preset's ``depression_v``; the preset's neutralisation is then applied
     (``beam.neutralise``). At the preset's (V, I) this is the chain's beam.
     """
 
-    def __init__(self, p):
+    def __init__(self, p, perp_exponent=1.0):
         from .beam import split_momentum, space_charge_depression
 
         self.p = p
+        self.perp_exponent = float(perp_exponent)
         self._vsc = lambda v, i, a: space_charge_depression(
             v, i, a, p.beam_radius_m, p.cavity_radius_m, inner_radius_m=p.insert_radius_m)
         ref = self._vsc(p.voltage_v, p.current_a, p.alpha)
@@ -100,7 +104,7 @@ class DiodeGun:
         from .interaction import Beam
 
         p = self.p
-        pp = self.p_perp * voltage_v / p.voltage_v
+        pp = self.p_perp * (voltage_v / p.voltage_v) ** self.perp_exponent
         a = p.alpha
         for _ in range(30):
             dep = self.scale * self._vsc(voltage_v, current_a, a)
@@ -416,7 +420,23 @@ def setup_for(p, n_electrons=128, steps_per_unit=3.0, spread_classes=None, sprea
     return selfconsistent.setup(ctx["beam"], ctx["mode"], **kw)
 
 
-def gun_for(p, n_electrons=128, steps_per_unit=3.0, spread_classes=None, spread_phases=None):
+def _no_coarser(kw, ref_beam, beam, mode):
+    """Setup keywords for ``beam`` whose z grid is no coarser than ``ref_beam``'s.
+
+    MUGS-3's grid is set in ζ (``steps_per_unit``), and dζ/dz ∝ β⊥²: in a
+    voltage ramp from far below the operating point (W7-X from 25 kV, α 0.4)
+    the grid would fall to 17 nodes over the cavity, coarser than a wavelength,
+    and the field equation diverges. The step per unit ζ is raised so that the
+    grid in z stays the preset beam's (or finer)."""
+    from .selfconsistent import _s
+
+    w = float(mode.omega.real)
+    f = max(1.0, _s(ref_beam, w) / _s(beam, w))
+    return {**kw, "steps_per_unit": kw["steps_per_unit"] * f}
+
+
+def gun_for(p, n_electrons=128, steps_per_unit=3.0, spread_classes=None, spread_phases=None,
+            perp_exponent=1.0):
     """(DiodeGun, rebuild) for a voltage ramp: ``rebuild(beam)`` is the Setup of
     the chain's cold mode for another cavity beam, built as ``setup_for``."""
     from . import chain, selfconsistent
@@ -433,7 +453,8 @@ def gun_for(p, n_electrons=128, steps_per_unit=3.0, spread_classes=None, spread_
                   distribution=p.spread_distribution,
                   n_electrons=spread_phases or chain.SC_SPREAD_PHASES)
     mode = ctx["mode"]
-    return DiodeGun(p), (lambda beam: selfconsistent.setup(beam, mode, **kw)[0])
+    return DiodeGun(p, perp_exponent), (
+        lambda beam: selfconsistent.setup(beam, mode, **_no_coarser(kw, ctx["beam"], beam, mode))[0])
 
 
 # --------------------------------------------------------------------------- #
@@ -454,13 +475,13 @@ def default_angles(sts) -> int:
     in ψ; cross-saturation (|A_j|² on mode i) has no ψ dependence and is kept.
     The first term left is of order N: with 5 angles an established field of
     0.07 held a suppressed mode at 1e-5 (W7-X, TE25,9 over TE28,8), with 7 at
-    about 1e-8."""
-    if len(sts) == 1:
+    about 1e-8. Modes with the same ℓ (TE28,8 and TE28,7 co) see a beamlet with
+    the same e^{iℓψ}: their cross terms do not depend on ψ, so they couple
+    through the beam as they do in any beam, and every angle gives the same
+    result for them."""
+    ells = sorted(set(azimuthal_index(st) for st in sts))
+    if len(ells) == 1:
         return 1
-    ells = [azimuthal_index(st) for st in sts]
-    if len(set(ells)) < len(ells):
-        raise ValueError("two modes with the same ℓ: their coupling would depend on the "
-                         "beam's ψ distribution, which is not modelled")
     diffs = {abs(a - b) for a in ells for b in ells if a != b}
     n = 7
     while any(d % n == 0 for d in diffs) or any(n % q == 0 for q in range(2, int(n**0.5) + 1)):
@@ -585,7 +606,8 @@ class MultiSeries:
 
 def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track=True,
               record_every=1, beam_on=True, omega0s=None, n_angles=None,
-              progress_every=None, gun=None) -> MultiSeries:
+              progress_every=None, gun=None, rebuild_tol=REBUILD_TOL,
+              floor_w=0.0) -> MultiSeries:
     """Advance several modes of one cavity together (BDF2, as ``run``).
 
     ``sts``: one Setup per mode on a common z grid (``setups_for``); the first
@@ -596,7 +618,16 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
     (``default_angles``). ``dt_s``: default a tenth of the shortest cold field
     time among the modes. ``gun``: (``DiodeGun``, rebuild) from ``modes_gun_for``
     for a voltage ramp, as in ``run``: every mode's Setup is rebuilt for the new
-    beam and each field keeps its physical energy.
+    beam and each field keeps its physical energy. ``rebuild_tol``: relative
+    change of V or I that rebuilds the beam (default ``REBUILD_TOL``; a long
+    ramp with many modes may take 1e-3, where a rebuild moves Δ by about 1e-3).
+
+    ``floor_w``: a noise floor [W]. A mode whose diffracted power falls below it
+    is rescaled to it (its field and the previous step's together, so the time
+    stepping sees no jump). Without it a mode that decays for a microsecond
+    early in a ramp (e^{−ωt/2Q}, about e^{−500} at 140 GHz) leaves round-off
+    and can never start; real tubes and EURIDICE keep every mode at shot-noise
+    level (10–100 W in schlaich2015timedependent Fig. 3.6).
     """
     import sys
     import time
@@ -642,7 +673,7 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
         cur, b = ramp.at(t, built[1] if gun else beam.current_a, b_t)
         if gun:
             v_now = ramp.voltage(t, gun[0].p.voltage_v)
-            moved = abs(v_now / built[0] - 1) > REBUILD_TOL or abs(cur / built[1] - 1) > REBUILD_TOL
+            moved = abs(v_now / built[0] - 1) > rebuild_tol or abs(cur / built[1] - 1) > rebuild_tol
             settled = t >= ramp.t[-1] and (v_now, cur) != built
             if moved or settled:
                 sts_new = gun[1](gun[0].beam(v_now, cur))
@@ -725,6 +756,17 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
                         gs[k] = _Grid(sts[k], gs[k].omega - rate)
                         lefts[k].clear()
                 since_track, turn = 0, np.zeros(m)
+        if floor_w > 0 and beam_on:
+            for k, g in enumerate(gs):
+                K = g.k_per_amp * cur1
+                c_p = beam.voltage_v * cur1 * el_per_perp / (K / 2) if K else 0.0
+                p_dif = c_p * (g.k_out.real * abs(A_new[k][-1]) ** 2
+                               + g.k_in.real * abs(A_new[k][0]) ** 2)
+                if 0 < p_dif < floor_w:
+                    f = np.sqrt(floor_w / p_dif)
+                    A_new[k] = A_new[k] * f
+                    As[k] = As[k] * f
+                    W_prev[0][k] *= f * f      # the stored energy at t, as rescaled
         As_old, As = As, A_new
         t += dt_s
     arr = {k: np.array(v) for k, v in rec.items()}
@@ -768,10 +810,11 @@ def _modes_builder(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes
            for m, pp, rot in modes]
 
     def build(beam):
-        st0, cp0 = selfconsistent.setup(beam, op, **kw)
+        kb = _no_coarser(kw, ctx["beam"], beam, op)
+        st0, cp0 = selfconsistent.setup(beam, op, **kb)
         out = [(st0, cp0)]
         for md, rot in mds:
-            st, cp = selfconsistent.setup(beam, md, rotation=rot, **kw)
+            st, cp = selfconsistent.setup(beam, md, rotation=rot, **kb)
             out.append((replace(st, z=st0.z.copy(), radius=md.profile.radius(st0.z)), cp))
         return out
 
@@ -790,12 +833,12 @@ def setups_for(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=Non
 
 
 def modes_gun_for(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=None,
-                  spread_phases=None):
+                  spread_phases=None, perp_exponent=1.0):
     """(DiodeGun, rebuild) for a voltage ramp with several modes (``run_modes(gun=)``):
     ``rebuild(beam)`` gives the Setups of ``setups_for`` for another cavity beam."""
     build, _ = _modes_builder(p, modes, n_electrons, steps_per_unit, spread_classes,
                               spread_phases)
-    return DiodeGun(p), (lambda beam: [st for st, _ in build(beam)])
+    return DiodeGun(p, perp_exponent), (lambda beam: [st for st, _ in build(beam)])
 
 
 # --------------------------------------------------------------------------- #
@@ -803,7 +846,7 @@ def modes_gun_for(p, modes, n_electrons=128, steps_per_unit=3.0, spread_classes=
 # --------------------------------------------------------------------------- #
 RUN_KEYS = {"name", "tube", "params", "b_t", "t_end_ns", "dt_fraction", "seed",
             "record_every", "ramp", "spread_phases", "modes", "competitors", "n_angles",
-            "n_electrons"}
+            "n_electrons", "perp_exponent", "rebuild_tol", "floor_w"}
 
 
 @dataclass(frozen=True)
@@ -826,6 +869,9 @@ class RunSpec:
     modes: tuple = ()              # other modes (m, p, rotation) run with the operating one (P3)
     n_angles: int | None = None    # guiding-centre angles (default ``default_angles``)
     n_electrons: int | None = None     # phases per beamlet without spread (default 128)
+    perp_exponent: float = 1.0     # the gun's p⊥ ∝ V^k (DiodeGun), with a voltage ramp
+    rebuild_tol: float | None = None   # several modes: beam rebuild tolerance (REBUILD_TOL)
+    floor_w: float = 0.0           # several modes: noise floor per mode [W] (run_modes)
 
     def settings(self) -> dict:
         return dict(b_t=self.b_t, t_end_s=self.t_end_s, ramp_t_s=list(self.ramp_t_s),
@@ -836,7 +882,10 @@ class RunSpec:
                     **({"spread_phases": self.spread_phases} if self.spread_phases else {}),
                     **({"modes": [list(x) for x in self.modes]} if self.modes else {}),
                     **({"n_angles": self.n_angles} if self.n_angles else {}),
-                    **({"n_electrons": self.n_electrons} if self.n_electrons else {}))
+                    **({"n_electrons": self.n_electrons} if self.n_electrons else {}),
+                    **({"perp_exponent": self.perp_exponent} if self.perp_exponent != 1.0 else {}),
+                    **({"rebuild_tol": self.rebuild_tol} if self.rebuild_tol else {}),
+                    **({"floor_w": self.floor_w} if self.floor_w else {}))
 
     def digest(self) -> str:
         """Record id: the run's name, the parameters' digest (inputs and chain
@@ -857,7 +906,9 @@ def load_run(path) -> RunSpec:
     voltage_kv lists (piecewise linear; a voltage ramp moves the beam through
     ``DiodeGun``). Several modes (M8 P3): ``modes`` = [[m, p, "co"|"counter"], ...]
     and/or ``competitors`` = N (the first N of ``chain.competitor_candidates``),
-    run with the operating mode; ``n_angles`` guiding-centre angles."""
+    run with the operating mode; ``n_angles`` guiding-centre angles. With a
+    voltage ramp, ``perp_exponent`` sets the gun's p⊥ ∝ V^k (``DiodeGun``); with
+    several modes, ``rebuild_tol`` and ``floor_w`` go to ``run_modes``."""
     import tomllib
     from pathlib import Path
 
@@ -895,7 +946,7 @@ def load_run(path) -> RunSpec:
     if data.get("competitors"):
         modes += [tuple(c[:3]) for c in _competitors(p)[:int(data["competitors"])]
                   if tuple(c[:3]) not in modes]
-    return RunSpec(
+    spec = RunSpec(
         name=str(data["name"]), params=p, b_t=float(data.get("b_t", p.b_cavity_t)),
         t_end_s=1e-9 * float(data["t_end_ns"]), ramp_t_s=t,
         ramp_current_a=tuple(map(float, ramp["current_a"])) if "current_a" in ramp else None,
@@ -906,7 +957,13 @@ def load_run(path) -> RunSpec:
         record_every=int(data.get("record_every", 20)),
         spread_phases=int(data["spread_phases"]) if "spread_phases" in data else None,
         modes=tuple(modes), n_angles=int(data["n_angles"]) if "n_angles" in data else None,
-        n_electrons=int(data["n_electrons"]) if "n_electrons" in data else None)
+        n_electrons=int(data["n_electrons"]) if "n_electrons" in data else None,
+        perp_exponent=float(data.get("perp_exponent", 1.0)),
+        rebuild_tol=float(data["rebuild_tol"]) if "rebuild_tol" in data else None,
+        floor_w=float(data.get("floor_w", 0.0)))
+    if not spec.modes and (spec.rebuild_tol or spec.floor_w):
+        raise ValueError("rebuild_tol and floor_w need several modes (modes or competitors)")
+    return spec
 
 
 def _competitors(p):
@@ -936,7 +993,8 @@ def run_spec(spec: RunSpec):
     ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t, spec.ramp_voltage_v)
     gun = None
     if spec.ramp_voltage_v:
-        gun = gun_for(spec.params, spread_phases=spec.spread_phases)
+        gun = gun_for(spec.params, spread_phases=spec.spread_phases,
+                      perp_exponent=spec.perp_exponent)
         i0, _ = ramp.at(0.0, spec.params.current_a, spec.b_t)
         z_preset = st.z
         st = gun[1](gun[0].beam(ramp.voltage(0.0, spec.params.voltage_v), i0))
@@ -982,13 +1040,14 @@ def _run_spec_modes(spec: RunSpec, t0):
     ramp = Ramp(spec.ramp_t_s, spec.ramp_current_a, spec.ramp_b_t, spec.ramp_voltage_v)
     gun = None
     if spec.ramp_voltage_v:
-        gun = modes_gun_for(spec.params, spec.modes, **kw)
+        gun = modes_gun_for(spec.params, spec.modes, perp_exponent=spec.perp_exponent, **kw)
         i0, _ = ramp.at(0.0, spec.params.current_a, spec.b_t)
         sts_v = gun[1](gun[0].beam(ramp.voltage(0.0, spec.params.voltage_v), i0))
         A0s = [_regrid(a.z, A, b.z) for a, b, A in zip(sts, sts_v, A0s)]
         sts = sts_v
     ms = run_modes(sts, spec.b_t, spec.t_end_s, A0s, dt_s=dt, ramp=ramp, n_angles=spec.n_angles,
-                   record_every=spec.record_every, gun=gun,
+                   record_every=spec.record_every, gun=gun, floor_w=spec.floor_w,
+                   rebuild_tol=spec.rebuild_tol or REBUILD_TOL,
                    progress_every=int(os.environ.get("MUGS_PROGRESS_EVERY", "1000")))
     res = ChainResult(params=spec.params)
     s, a = res.scalars, res.arrays

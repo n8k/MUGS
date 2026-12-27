@@ -75,8 +75,37 @@ def test_default_angles(pair):
     from dataclasses import replace
     # ℓ 27 and 6 (TE7,p co): 21 is a multiple of 7, so 11
     assert td.default_angles([st0, replace(st1, m=7, rotation="co")]) == 11
-    with pytest.raises(ValueError, match="same ℓ"):
-        td.default_angles([st0, replace(st1, m=28, rotation="co")])
+    # same ℓ (TE28,8 and TE28,7 co): no cross term to cancel between them
+    same = replace(st1, m=28, rotation="co")
+    assert td.default_angles([st0, same]) == 1
+    assert td.default_angles([st0, same, st1]) == 7
+
+
+def test_modes_with_the_same_ell_couple_at_any_angle_count():
+    """TE28,8 and TE28,7 co share ℓ = 27: every beamlet sees them with the same
+    e^{iℓψ}, so their beam coupling is that of one beamlet, whatever the angles."""
+    pairs = td.setups_for(w7x_params(), [(28, 7, "co")], n_electrons=32)
+    sts = [st for st, _ in pairs]
+    A0s = [td.seed_profile(st, cp, 1e-2) for st, cp in pairs]
+    one = td.run_modes(sts, B, 5e-9, A0s, ramp=RAMP, n_angles=1, record_every=50)
+    seven = td.run_modes(sts, B, 5e-9, A0s, ramp=RAMP, n_angles=7, record_every=50)
+    assert seven.n_angles == 7
+    for a, b in zip(one.field_profiles, seven.field_profiles):
+        assert np.allclose(b, a, rtol=1e-9, atol=1e-14)
+    assert abs(one.field_profiles[1]).max() != pytest.approx(1e-2, rel=1e-3)   # coupled: it moved
+
+
+def test_a_noise_floor_keeps_a_decaying_mode_at_the_floor():
+    """TE29,8, which cannot start at 5.60 T, seeded far below 10 W: pinned at the
+    10 W floor while TE28,8 grows; without the floor it decays."""
+    pairs = td.setups_for(w7x_params(), [(29, 8, "co")], n_electrons=32)
+    sts = [st for st, _ in pairs]
+    A0s = [td.seed_profile(*pairs[0], 1e-3), td.seed_profile(*pairs[1], 1e-8)]
+    ms = td.run_modes(sts, B, 20e-9, A0s, ramp=RAMP, record_every=20, floor_w=10.0)
+    dif = ms.power_diffracted_w[ms.t > 5e-9, 1]
+    assert dif.min() >= 10.0 * 0.999 and dif.max() < 10.0 * 1.01
+    bare = td.run_modes(sts, B, 20e-9, A0s, ramp=RAMP, record_every=20)
+    assert bare.power_diffracted_w[-1, 1] < 1e-3
 
 
 def test_a_mode_that_cannot_start_leaves_the_other_alone():
@@ -135,6 +164,16 @@ def test_run_file_with_modes(tmp_path):
     bad.write_text('name = "b"\nt_end_ns = 1\nmodes = [[25, 9, "sideways"]]\n')
     with pytest.raises(ValueError, match="counter"):
         td.load_run(bad)
+    g = tmp_path / "g.toml"
+    g.write_text('name = "g"\nt_end_ns = 1\nmodes = [[25, 9, "counter"]]\nperp_exponent = 1.267\n'
+                 'rebuild_tol = 1e-3\nfloor_w = 10.0\n')
+    spec = td.load_run(g)
+    assert (spec.perp_exponent, spec.rebuild_tol, spec.floor_w) == (1.267, 1e-3, 10.0)
+    assert spec.settings()["floor_w"] == 10.0
+    one = tmp_path / "one.toml"
+    one.write_text('name = "one"\nt_end_ns = 1\nfloor_w = 10.0\n')
+    with pytest.raises(ValueError, match="several modes"):
+        td.load_run(one)
 
 
 def test_relativistic_electrons_with_several_modes():
