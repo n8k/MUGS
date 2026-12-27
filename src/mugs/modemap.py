@@ -99,9 +99,12 @@ class StartUp:
 
 
 def run_point(p, b_cavity_t, b_cathode_t, modes, startup: StartUp = StartUp(),
-              anchor: Anchor = ANDERSON, spread_phases=8, n_electrons=None, dt_fraction=0.1):
+              anchor: Anchor = ANDERSON, spread_phases=8, n_electrons=None, dt_fraction=0.1,
+              floor_w=10.0):
     """One map point: a dict with α, r_b, the strongest mode and each mode's final
-    power. ``modes``: the other modes, (m, p, rotation) each."""
+    power. ``modes``: the other modes, (m, p, rotation) each. ``floor_w``: noise
+    floor per mode (``timedep.run_modes``; default 10 W, as the 2026-12-27 runs:
+    without one, a mode that decays early in the rise can never start)."""
     import time
 
     from . import timedep as td
@@ -122,7 +125,7 @@ def run_point(p, b_cavity_t, b_cathode_t, modes, startup: StartUp = StartUp(),
     A0s = [td._regrid(a.z, A, b.z) for a, b, A in zip(sts0, sts, A0s)]
     ramp = td.Ramp(t=(0.0, startup.rise_s), voltage_v=(startup.v_start_v, q.voltage_v))
     ms = td.run_modes(sts, b_cavity_t, startup.rise_s + startup.hold_s, A0s, dt_s=dt, ramp=ramp,
-                      gun=gun, record_every=50)
+                      gun=gun, record_every=50, floor_w=floor_w)
     k = int(np.argmax(ms.power_w[-1]))
     out.update(alpha=q.alpha, beam_radius_m=q.beam_radius_m, mode=ms.labels[k],
                power_w=float(ms.power_w[-1, k]), seconds=time.perf_counter() - t0,

@@ -1014,6 +1014,13 @@ TE-19,7. Mode at the end:
   linear analysis has TE22,6 first in V-2005 there.
 - What would settle it: 10 or more noise seeds per point at 4.405, 4.410 and 4.415 T in
   both cavities, about 60 runs of 10 minutes.
+- **The batch (2026-12-27):** `tools/mit_seed_batch.py`, 3 fields × 2 cavities × 10 draws.
+  Draw 0 is the run above (every mode seeded alike, 10 W floor each); draw n > 0 draws each
+  mode's floor log-uniform in 3–100 W (the floors tried here; Schlaich's EURIDICE floor is
+  10–100 W) and scales its seed by 10^U(−1, 1) with a random phase, the same draws in both
+  cavities. `summary` gives TE19,7's share per field and cavity with Fisher's exact test.
+  Draw 0 at 4.410 T reproduces the table: V-2003 TE-19,7 1.54 MW, V-2005 TE22,6 1.22 MW
+  (595 s each on one core). `modemap.run_point` now has a 10 W floor by default.
 
 ### MAGY's start currents
 

@@ -627,7 +627,8 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
     stepping sees no jump). Without it a mode that decays for a microsecond
     early in a ramp (e^{−ωt/2Q}, about e^{−500} at 140 GHz) leaves round-off
     and can never start; real tubes and EURIDICE keep every mode at shot-noise
-    level (10–100 W in schlaich2015timedependent Fig. 3.6).
+    level (10–100 W in schlaich2015timedependent Fig. 3.6). A sequence gives each
+    mode its own floor (a noise draw, ``tools/mit_seed_batch.py``).
     """
     import sys
     import time
@@ -635,6 +636,9 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
     t_wall = time.perf_counter()
     ramp = ramp or Ramp()
     m = len(sts)
+    floors = np.broadcast_to(np.asarray(floor_w, dtype=float), (m,))
+    if (floors < 0).any():
+        raise ValueError("floor_w must be >= 0")
     if any(s.z.size != sts[0].z.size or not np.allclose(s.z, sts[0].z) for s in sts):
         raise ValueError("the modes need a common z grid (setups_for)")
     n_angles = default_angles(sts) if n_angles is None else int(n_angles)
@@ -756,14 +760,14 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
                         gs[k] = _Grid(sts[k], gs[k].omega - rate)
                         lefts[k].clear()
                 since_track, turn = 0, np.zeros(m)
-        if floor_w > 0 and beam_on:
+        if floors.any() and beam_on:
             for k, g in enumerate(gs):
                 K = g.k_per_amp * cur1
                 c_p = beam.voltage_v * cur1 * el_per_perp / (K / 2) if K else 0.0
                 p_dif = c_p * (g.k_out.real * abs(A_new[k][-1]) ** 2
                                + g.k_in.real * abs(A_new[k][0]) ** 2)
-                if 0 < p_dif < floor_w:
-                    f = np.sqrt(floor_w / p_dif)
+                if 0 < p_dif < floors[k]:
+                    f = np.sqrt(floors[k] / p_dif)
                     A_new[k] = A_new[k] * f
                     As[k] = As[k] * f
                     W_prev[0][k] *= f * f      # the stored energy at t, as rescaled
