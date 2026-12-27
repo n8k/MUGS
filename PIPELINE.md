@@ -66,7 +66,7 @@ the EliteDesk's agent, where `.#image` is the x86_64 image both tiers run.
 | clone | `woodpeckerci/plugin-git` with `extra_hosts: gitea.local:192.168.1.5` | always |
 | lint | `nix develop .#ci -c ruff check .` (rules pinned in `pyproject.toml`) | always |
 | test | `nix develop .#ci -c pytest -q` | always |
-| build | `nix flake check --print-build-logs`: suite again in the sandbox; `mugs` and `mugs-web` packages | always |
+| build | `nix flake check --no-build` (every output evaluates), then `nix build .#mugs .#mugs-web`. The sandboxed suite (`checks.tests`) is left to local `nix flake check`: in CI it repeated the test step and the two passed the 60-minute timeout (2026-12-27) | always |
 | smoke | `examples/mugs0_chain.py` and `mugs1_cavity.py` from a temp dir | always |
 
 ### `.woodpecker/image.yaml` (after `ci`, on `main` when the image changed; EliteDesk agent)

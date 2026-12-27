@@ -58,10 +58,15 @@ steps:
 
   # checks.tests runs the suite again in the Nix sandbox; checks.mugs and
   # checks.mugs-web build both packages into the host store.
+  # The test step above already runs the whole suite; `nix flake check` would run it a
+  # second time (checks.tests, in the sandbox) and the two together passed the 60-minute
+  # pipeline timeout (pipelines 207-209). Here: evaluate every output, then build the two
+  # packages. `nix flake check` with the sandboxed tests stays available locally.
   - name: build
     <<: *host_nix
     commands:
-      - nix flake check --print-build-logs
+      - nix flake check --no-build
+      - nix build --no-link --print-build-logs .#mugs .#mugs-web
 
   # W7-X benchmark scripts, run from a temp dir so the committed figures are not
   # overwritten. The ci shell puts src/ on PYTHONPATH.
