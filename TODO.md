@@ -107,9 +107,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           140.276; measured 140.297, corridor 711–820 kW); TE28,8's rise inside
           the band of KIT's two codes; transients differ, as they do between
           those codes. Tolerances approved 2026-12-26 (PROJECT.md decision
-          log); the cold run meets them. Left: the run with the 8 percent α spread
-          (`timedep/manual/mugs4_p3_w7x_schlaich_startup_spread.toml`, EliteDesk)
-          and both records published (R27).
+          log); the cold run meets them. With the 8 percent α spread (EliteDesk,
+          2026-12-27): the beam gives 799 kW at 140.2872 GHz, the same as cold
+          (798 kW, 140.2878). Left: read the spread record's diffracted power,
+          end-mode share and rise times against the criteria, and publish both
+          records (R27).
     - [ ] Extra test, outcome open (not a criterion): Tax 2013's measured
           start-up of the MIT V-2005 tube (research/NOTES_TAX_2013.md,
           data/reference/tax2013_startup.csv): backward-wave TE21,6,4,

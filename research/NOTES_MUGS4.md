@@ -931,16 +931,39 @@ diffracted plus 12.1 kW ohmic (0.6 percent).
 The transients are reported, not scored: KIT's own two codes disagree on
 them. The cold run meets 1–4.
 
+**The 8 percent α spread** (2026-12-27, EliteDesk, chain 0.9.1).
+`timedep/manual/mugs4_p3_w7x_schlaich_startup_spread.toml` (δv⊥/v⊥ = 0.0286,
+16 phases per class), as EVRIDIKI and SELFT have it. Run beside the cold file
+on the same checkout:
+
+| run | record | beam gives | frequency | time |
+|---|---|---|---|---|
+| cold | 0d41a7623d659fe6 | 797.8 kW | 140.28776 GHz | 6447 s |
+| spread | 49dc7b9669b20a36 | 799.1 kW | 140.28721 GHz | 32276 s |
+
+- **The spread changes almost nothing:** 1.3 kW more from the beam and
+  0.55 MHz lower than the cold record.
+- **Frequency:** 16.8 MHz under EVRIDIKI, 11.2 MHz over SELFT and 9.8 MHz
+  under the measurement, inside criterion 3's 20 MHz.
+- **Power:** the line above is the beam's power. The diffracted power, the
+  end mode's share and TE28,8's 10/100/600 kW times (criteria 1, 2 and 4)
+  are in the records' arrays and are to be read from them. With the first
+  cold run's 12.1 kW ohmic loss the diffracted power would be about 787 kW,
+  inside the 711–820 kW corridor and 3–5 percent over the KIT codes.
+- **The cold record is under the first cold run** (Claude workspace, before
+  chain 0.9.1): 797.8 kW from the beam at the last step, against 814.6 kW
+  there (807 kW in the table above). The frequency agrees to 0.3 MHz. The
+  first run's own two values show the beam power moving by several kW at the
+  end, so this may be the same wander; not yet checked against the record's
+  arrays. 0.9.1 changed the chain's steady-state code, not `timedep`.
+- **Cost:** 5.0 times the cold run on the EliteDesk.
+
 **Not yet.**
-- **The 8 percent α spread.** EVRIDIKI and SELFT both have it.
-  `timedep/manual/mugs4_p3_w7x_schlaich_startup_spread.toml` (δv⊥/v⊥ =
-  0.0286, 16 phases per class) is about 6 times the cold run's cost, so the
-  EliteDesk runs it.
 - An EVR− analogue (without TE28,7 co), to see whether the weak early state
   needs it.
 - **B(z).** EVR-BZ and SELFT-BZ treat it; MUGS uses one field.
-- **Records (R27):** the cold and spread records, run on the EliteDesk and
-  published.
+- **Records (R27):** the cold and spread records, run on the EliteDesk, are
+  to be published.
 - **Tax 2013** (the MIT V-2005 start-up) stays an extra test with an open
   outcome. A first look with linear start currents (2026-12-26) found none of
   its backward-wave q ≥ 2 modes starting at 47–69 kV, and TE23,6 first, which
