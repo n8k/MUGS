@@ -266,6 +266,12 @@ def test_published_rows_compare_like_with_like():
     r = got["Highest measured output power"]
     assert (r["kind"], r["variance"], r["other_variance"]) == ("measured", "+10.0 %", "+20.0 %")
     assert "4.405 T" in r["place"]
+    # ... or at its own field where the catalogue has one (Kern Table 7.3: 5.63 T)
+    s = {"out_best_power_w": 1.71e6, "out_best_b_t": 5.592, "out_power_w": 1.287e6}
+    r = rows("fzk-coax-140", s)["Highest measured output power"]
+    assert r["variance"] == "—" and "measured at 5.63 T: run that field" in r["note"]
+    r = rows("fzk-coax-140", s, b_cavity_t=5.63)["Highest measured output power"]
+    assert (r["mugs"], r["variance"]) == ("1.287 MW", "+10.0 %")
     # a target has no variance; a lower bound is only met or not
     assert got["Output power"]["kind"] == "target" and got["Output power"]["variance"] == "—"
     r = rows("ted-coax-170-2mw", {"out_best_eta_total": 0.65})["Total efficiency"]
