@@ -4,8 +4,7 @@
 # live run (R21). Six tubes, about 25 s each, so under a minute with --jobs 6 on
 # the EliteDesk (chain 0.6.3).
 #   nix run .#mugs-cli -- sweep sweeps/catalogue_alpha_readings.toml --out results --jobs 6
-# The presets themselves are not swept here: the W7-X preset is already a point
-# of w7x_field_current.toml, and a record belongs to one sweep.
+# The presets themselves are in web_presets.toml.
 # The illustrative magnet, beam and orbit stages are left out: nothing after the
 # cavity depends on them, and the invented magnet cannot carry KIT 238 GHz's
 # 50:1 compression (a stage error would fail the CI sweep).

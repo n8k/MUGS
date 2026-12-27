@@ -4,7 +4,8 @@ Endpoints (ARCHITECTURE.md, mugs-web):
   GET /          form, filled with a catalogue preset: ?tube=<id> (default the
                  W7-X TH1507; ?preset=w7x still works), its inputs marked published,
                  derived or assumed (R21)
-  GET /run?...   validate, run the light stages, show plots and the W7-X comparison
+  GET /run?...   validate, run the light stages, show plots and the W7-X comparison;
+                 inputs with a complete result record (the presets) come from that
   GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs;
                  a non-finite scalar, e.g. an infinite start current, is null)
   GET /about     what MUGS is, the tube list, links to MODEL.md, ARCHITECTURE.md, LICENSE
@@ -46,7 +47,7 @@ from . import __version__
 from .forms import (GROUPS, PRESETS, W7X_TUBE, RunForm, input_rows, parse, params_for,
                     preset_form, presets, tube_choices, tube_of)
 from .records import RecordIndex
-from .runner import Busy, Runner, RunTimeout
+from .runner import Busy, Runner, RunTimeout, complete
 from .security import SecurityHeaders, csp_nonce
 from .visits import VisitLog
 
@@ -216,11 +217,21 @@ def run_hint(typical: float | None) -> str:
     return f"A run takes about {low}–{high} seconds, and results of previous runs are cached."
 
 
+def _hint(request, tube) -> str:
+    """``run_hint``, and that the tube's preset opens at once if its record is there."""
+    hint = run_hint(request.app.state.runner.typical_seconds)
+    rec = _records(request).get(presets()[tube].params.digest()) if tube in presets() else None
+    if not complete(rec):
+        return hint
+    return "The preset as it stands opens at once, from a stored result. With changed inputs: " \
+        + hint[0].lower() + hint[1:]
+
+
 def _form_page(request, form_values, errors=(), status=200):
     return templates.TemplateResponse(
         request, "index.html",
         dict(values=form_values, errors=list(errors), **_tube_context(form_values),
-             run_hint=run_hint(request.app.state.runner.typical_seconds)),
+             run_hint=_hint(request, form_values.get("tube"))),
         status_code=status,
     )
 
@@ -238,7 +249,10 @@ async def _run(request: Request):
     if form is None:
         return None, None, errors
     params = params_for(form)
-    out = await request.app.state.runner.run(params, STAGES)
+    runner, idx = request.app.state.runner, _records(request)
+    out = await asyncio.to_thread(lambda: runner.stored(params, idx.get(params.digest())))
+    if out is None:
+        out = await runner.run(params, STAGES)
     return form, out, []
 
 
@@ -276,7 +290,7 @@ async def run(request: Request):
         dict(values=values, out=out, p=out.params, is_w7x=out.params.name == W7X_140GHZ["name"],
              api_url="/api/run?" + urlencode(_clean(values)), named_tube=tube, reading=reading,
              other=other, published=published, sources=sources,
-             run_hint=run_hint(request.app.state.runner.typical_seconds), **ctx),
+             run_hint=_hint(request, values.get("tube")), **ctx),
     )
 
 
@@ -316,7 +330,7 @@ async def api_run(request: Request):
         params=out.params.physics(), preset=out.params.name, digest=out.digest,
         tube=dict(zip(("id", "reading"), tube_of(out.params), strict=True)),
         scalars={k: (v if math.isfinite(v) else None) for k, v in out.scalars.items()}, comparison=out.comparison, timings=out.timings,
-        errors=out.errors, seconds=out.seconds, cached=out.cached, version=chain_version,
+        errors=out.errors, seconds=out.seconds, cached=out.cached, record=out.record, version=chain_version,
     )
 
 
@@ -357,7 +371,7 @@ async def result_record(request: Request, rid: str):
         run_url = None
     return templates.TemplateResponse(
         request, "record.html",
-        dict(rec=rec, o=o, out=out, p=rec.params, run_url=run_url,
+        dict(rec=rec, o=o, out=out, p=rec.params, run_url=run_url, complete=complete(rec),
              is_w7x=rec.params.name == W7X_140GHZ["name"]))
 
 

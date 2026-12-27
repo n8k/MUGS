@@ -1,4 +1,6 @@
 """Run the chain in a child process: one at a time, with a hard timeout, cached.
+Inputs with a complete result record (every catalogue preset, once the tier's sweeps
+have run) are answered from it instead (``Runner.stored``).
 
 The child does the physics and renders the SVGs, so a stuck or slow run can be
 killed without touching the web server, and the server's event loop (and
@@ -11,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import multiprocessing as mp
 import time
 from collections import OrderedDict, deque
@@ -42,6 +45,8 @@ class RunOutput:
     seconds: float
     cached: bool = False
     stages: list = field(default_factory=list)
+    record: str | None = None    # id of the stored record this came from, instead of a run
+    created: str = ""            # when that record was computed
 
 
 def _child(params, stages, conn):
@@ -67,6 +72,12 @@ def _child(params, stages, conn):
 
 def _noop():
     pass
+
+
+def complete(rec) -> bool:
+    """Whether a result record has everything a run page shows: every stage, no errors."""
+    return rec is not None and not rec.outputs.get("errors") \
+        and set(STAGES) <= set(rec.outputs.get("stages", []))
 
 
 class Runner:
@@ -159,6 +170,26 @@ class Runner:
         self._cache[key] = out
         while len(self._cache) > self.cache_size:
             self._cache.popitem(last=False)
+        return out
+
+    def stored(self, params: GyrotronParams, rec) -> RunOutput | None:
+        """The result record ``rec`` as a run's output, or None if it is not a complete,
+        error-free run of ``params`` (then the caller runs them). Takes no run slot."""
+        t0 = time.perf_counter()
+        try:
+            o = rec.outputs
+            if rec.id != params.digest() or not complete(rec):
+                return None
+            out = RunOutput(
+                params=params, digest=rec.id, svgs=rec.svgs(), timings=o["timings"], errors={},
+                scalars={k: (math.inf if v is None else v) for k, v in rec.scalars.items()},
+                comparison=o["comparison"], seconds=sum(o["timings"].values()), cached=True,
+                stages=list(o["stages"]), record=rec.id, created=o["created"])
+        except (OSError, KeyError, TypeError, AttributeError):   # e.g. pruned meanwhile
+            return None
+        if set(out.svgs) != set(o["plots"]):
+            return None
+        self._log(params, STAGES, time.perf_counter() - t0, "stored", "ok")
         return out
 
     @staticmethod

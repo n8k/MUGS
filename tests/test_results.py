@@ -1,6 +1,8 @@
 """Result records, sweeps and the batch CLI (M5)."""
 
+import json
 import math
+import os
 from dataclasses import replace
 
 import numpy as np
@@ -184,6 +186,36 @@ def test_catalogue_sweep_and_catalogue_preset(tmp_path):
         sw.load_sweep(_sweep_file(tmp_path, 'name = "k"\ncatalogue = "presets"\n[axes]\nalpha = [1.2]'))
 
 
+def test_a_sweep_completes_another_sweeps_record_and_leaves_it_there(tmp_path):
+    quiet = dict(log=lambda *_: None, commit="c")
+    base = replace(w7x_params(), name="demo")
+    part = sw.Sweep("part", base, {"mode_m": [27, 28]}, ("modes",))
+    full = sw.Sweep("full", base, {}, ("magnet", "modes"), (replace(base, mode_m=28, name="tube"),))
+    sw.run_sweep(part, tmp_path, **quiet)
+    assert sw.run_sweep(full, tmp_path, **quiet)["ran"] == 1
+    rec = rs.read_record(tmp_path, full.points()[0].digest())
+    assert rec.outputs["stages"] == ["magnet", "modes"] and rec.outputs["sweep"]["name"] == "part"
+    # neither runs it again, and neither prunes it
+    for s in (part, full):
+        assert sw.run_sweep(s, tmp_path, **quiet)["ran"] == 0
+        assert sw.prune_sweep(s, tmp_path, log=lambda *_: None) == []
+
+
+def test_web_presets_sweep_covers_every_preset_and_runs_after_w7x():
+    from pathlib import Path
+
+    from mugs import catalogue
+    from mugs.chain import STAGES
+
+    folder = Path(__file__).parents[1] / "sweeps"
+    s = sw.load_sweep(folder / "web_presets.toml")
+    assert s.stages == STAGES
+    assert {p.digest() for p in s.points()} == {catalogue.preset(t).params.digest()
+                                                for t in catalogue.complete_presets()}
+    order = sorted(f.name for f in folder.glob("*.toml"))       # as the shell expands it
+    assert order.index("w7x_field_current.toml") < order.index("web_presets.toml")
+
+
 def test_example_sweep_file_loads():
     from pathlib import Path
 
@@ -281,3 +313,74 @@ def _write_w7x_record(root):
 
     res = ChainResult(params=w7x_params(), scalars={"x": 1.0})
     return str(write_record(res, root, svgs={}, commit="test"))
+
+
+# ---- presets from stored results ---------------------------------------------------------
+
+@pytest.fixture
+def stored(tmp_path, monkeypatch):
+    """The app with a complete record of the W7-X preset and a runner that may not run."""
+    from fastapi.testclient import TestClient
+
+    from mugs_web.app import app
+    from mugs_web.runner import Busy, Runner
+
+    class NoRuns(Runner):
+        async def run(self, params, stages=None):
+            raise Busy("a live run was asked for")
+
+    path = rs.write_record(run_chain(w7x_params()), tmp_path, commit="c0ffee")
+    monkeypatch.setenv("MUGS_RESULTS_DIR", str(tmp_path))
+    app.state.runner, app.state.records = NoRuns(timeout=60), None
+    with TestClient(app) as c:
+        yield c, path
+    app.state.records = None
+
+
+def _query(**change):
+    from mugs_web.forms import preset_form
+
+    q = {k: v for k, v in preset_form("th1507").model_dump().items() if v is not None}
+    return {**q, **change}
+
+
+def _edit(path, **change):
+    f = path / "outputs.json"
+    f.write_text(json.dumps({**json.loads(f.read_text()), **change}))
+    os.utime(f, (1, 1))         # another mtime, so the index reads it again
+
+
+def test_preset_opens_from_its_record_without_a_run(stored):
+    c, path = stored
+    r = c.get("/run", params=_query())
+    assert r.status_code == 200 and "Stored result" in r.text and f"/results/{path.name}" in r.text
+    assert "Published values for this tube" in r.text and r.text.count("<svg") >= 10
+    j = c.get("/api/run", params=_query()).json()
+    assert j["record"] == path.name and j["cached"] is True and j["preset"] == w7x_params().name
+    assert j["scalars"]["out_best_power_w"] == rs.read_record(path.parent, path.name).scalars[
+        "out_best_power_w"]
+    assert "opens at once, from a stored result" in c.get("/?tube=th1507").text
+    assert "opens at once" not in c.get("/?tube=eu170-1995").text       # no record of that one
+    assert "Open as a run page" in c.get(f"/results/{path.name}").text
+
+
+def test_changed_inputs_still_run_live(stored):
+    c, _ = stored
+    assert c.get("/run", params=_query(current_a=39.0)).status_code == 503
+
+
+@pytest.mark.parametrize("change", [
+    dict(stages=["modes", "cavity"]), dict(errors={"beam": "failed"}), dict(plots=["not-there"])])
+def test_an_incomplete_record_is_not_used(stored, change):
+    c, path = stored
+    _edit(path, **change)
+    assert c.get("/run", params=_query()).status_code == 503
+
+
+def test_a_vanished_record_is_not_used(stored):
+    import shutil
+
+    c, path = stored
+    assert c.get("/run", params=_query()).status_code == 200
+    shutil.rmtree(path)
+    assert c.get("/run", params=_query()).status_code == 503
