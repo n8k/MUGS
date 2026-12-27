@@ -981,11 +981,19 @@ page by page) leaves out the 1.6 kV depression, because poor vacuum neutralised 
   1.6 kV depression: at 5.592 T (the preset's best field) TE27,16 takes over and stays when
   the voltage returns, with 0.80 MW. At 5.63 T TE28,16 survives, with 1.46 MW before and
   after.
+- **Repeated at Kern's conditions (evening, no depression):** 87 → 91 → 87 kV at 5.62 T
+  switches to TE27,16, which stays with 0.58 MW; at 5.63 T TE28,16 survives, 1.65 MW before
+  and after. So 5.62–5.63 T is where MUGS too puts the lowest field that stands the overshoot.
 - **So the +46 percent row compares different fields.** It sets MUGS's best power
   (1.71 MW out, at 5.592 T) against 1.17 MW measured at 5.63 T. At 5.63 T the preset gives
   1.34 MW out, 15 percent above the measurement (1.57 MW without the depression, 34
   percent). Kern gives window reflection and averaging over poorly reproducible pulses as
   further reasons for the low measured power.
+- **The row now uses +34 percent, not +15.** Kern compares without the depression (poor
+  vacuum, space charge partly neutralised), so 5.63 T with no depression is the fair case.
+  Table 7.3 gives 5.63 T with the 1.17 MW, but Sec. 7.4 and Fig. 7.7 say 5.62 T, where MUGS
+  gives 1.66 MW without the depression (+42 percent) and 1.50 MW with it (+28 percent). The
+  excess is not explained by the field alone: Kern's own simulation is 43 percent high too.
 
 ### V-2003 against V-2005: TE19,7 appears, the cavity difference is not established
 
@@ -1004,7 +1012,8 @@ TE-19,7. Mode at the end:
 - **TE19,7 now takes the low-field edge of TE22,6,** next to its best point, as measured in
   V-2003 (choi2006v2005). It never ran in the first mode-map runs above. Those had no noise
   floor: at 4.400 T in V-2003 a floor of 10 W gives TE19,7 and no floor gives TE22,6.
-  **The mode-map runs should be repeated with a floor** (`modemap.run_point` has none).
+  **The mode-map runs should be repeated with a floor** (`modemap.run_point` has one since
+  the evening of 2026-12-27, 10 W by default).
 - **The cavity difference is not established.** With a 10 W floor alone, 4.410 T looked
   like Choi's result: TE19,7 in V-2003, TE22,6 in V-2005. Another floor reverses V-2003.
   Between about 4.400 and 4.415 T the start-up noise picks the mode. TE19,7 reaches up to
@@ -1020,7 +1029,7 @@ TE-19,7. Mode at the end:
   10–100 W) and scales its seed by 10^U(−1, 1) with a random phase, the same draws in both
   cavities. `summary` gives TE19,7's share per field and cavity with Fisher's exact test.
   Draw 0 at 4.410 T reproduces the table: V-2003 TE-19,7 1.54 MW, V-2005 TE22,6 1.22 MW
-  (595 s each on one core). `modemap.run_point` now has a 10 W floor by default.
+  (595 s each on one core). `modemap.run_point` now keeps a 10 W floor (`StartUp.floor_w`, PR #140).
 
 ### MAGY's start currents
 

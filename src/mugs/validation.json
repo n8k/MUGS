@@ -770,22 +770,22 @@
    "change": null
   },
   {
-   "id": "measured-max/fzk-coax-140",
+   "id": "measured-max/fzk-coax-140/own-field",
    "cls": "measured-max",
    "status": "red",
    "point": "FZK 140 GHz coaxial experiment (TE28,16)",
-   "quantity": "highest measured output",
+   "quantity": "highest measured output, 5.63 T",
    "unit": "MW",
    "kind": "inputs partly inferred",
-   "note": "the source's own simulation is also far above it (1.67 MW)",
+   "note": "at the measurement's field and, as the source compares it, without space-charge depression: with the preset's 1.6 kV MUGS gives 1.34 MW (+15%). At MUGS's best field, 5.592 T, the preset gives 1.71 MW (+46%), but there a voltage overshoot of 4 kV, which the source reports, switches the tube to TE27,16 in a multimode run. The source's own simulation is also far above the measurement (1.67 MW), and its text gives 5.62 T where its table gives 5.63 T",
    "cite": [
     "kern1996coaxial"
    ],
-   "mugs": 1.71387,
+   "mugs": 1.56967,
    "published": 1.17,
-   "deviation": 0.4648,
-   "inputs": "b887eb9a67aaef35",
-   "anchor": 0.4695,
+   "deviation": 0.3416,
+   "inputs": "1c2a7a1a45ad3536",
+   "anchor": 0.3416,
    "change": null
   },
   {

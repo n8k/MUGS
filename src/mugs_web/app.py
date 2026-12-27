@@ -106,8 +106,8 @@ PUBLISHED = [
      "MW", ".3f"),
     ("output_power_w", "Output power", {"point": "out_power_w", "best": "out_best_power_w"}, 1e-6,
      "MW", ".3f"),
-    ("power_measured_max_w", "Highest measured output power", {"best": "out_best_power_w"}, 1e-6,
-     "MW", ".3f"),
+    ("power_measured_max_w", "Highest measured output power",
+     {"point": "out_power_w", "best": "out_best_power_w"}, 1e-6, "MW", ".3f"),
     ("efficiency_total", "Total efficiency",
      {"point": "out_eta_total", "best": "out_best_eta_total"}, 1, "", ".3f"),
 ]
@@ -137,15 +137,14 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
 
     MUGS is compared where the catalogue says: a calculation at the field it was
     made for (no difference if this run is at another), a measurement at MUGS's
-    branch maximum. A target is shown without a difference. ``other``: the
+    branch maximum, or at its own field where the catalogue has it. A target is shown without a difference. ``other``: the
     scalars of the other pitch-factor reading, for a second difference."""
     from mugs import bibliography, catalogue
 
     entry, pr = catalogue.entries()[tube], presets()[tube]
     spec, cite, notes = entry.get("specs", {}), entry.get("cite", {}), entry.get("notes", {})
     refs = catalogue.references(tube)
-    b_pub, b_run = spec["b_cavity_t"], params.b_cavity_t
-    same_field = abs(b_run - b_pub) <= SAME_FIELD_T
+    b_run = params.b_cavity_t
     borrowed_loss = (tube != W7X_TUBE and params.converter_loss > 0
                      and pr.inputs["converter_loss"].kind == catalogue.ASSUMED)
     rows, used = [], []
@@ -156,6 +155,8 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
         if ref.cavity:      # an interaction code's power: compared before the converter
             label, where = "Power leaving the cavity", {"point": "sc_power_diffracted_w"}
         target = ref.kind == catalogue.TARGET
+        b_pub = ref.b_t or spec["b_cavity_t"]
+        same_field = abs(b_run - b_pub) <= SAME_FIELD_T
         at = ref.at or ("best" if "best" in where else "point")
         m, alt = _scalar(scalars, where[at]), _scalar(other, where[at])
         best = _scalar(scalars, "out_best_b_t")
@@ -171,7 +172,7 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
                 diff = "above" if m >= spec[key] else "below"
         elif at == "point" and not same_field:
             diff = alt_diff = "—"
-            extra.append(f"published at {b_pub:g} T: run that field to compare")
+            extra.append(f"{'measured' if ref.b_t else 'published'} at {b_pub:g} T: run that field to compare")
         else:
             diff, alt_diff = variance(m, spec[key]), variance(alt, spec[key])
             if at == "point" and m is None:

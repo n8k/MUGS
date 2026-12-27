@@ -90,15 +90,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           First runs 2026-12-27 (research/NOTES_MUGS4.md, "Three checks"): with a
           noise floor TE19,7 takes TE22,6's low-field edge, but in both cavities;
           at 4.400-4.415 T the start-up noise picks the mode. Next: 10 or more seeds
-          per point in both cavities (EliteDesk), and a noise floor in
-          `modemap.run_point`, whose first map runs had none.
-          2026-12-27: `modemap.run_point` has a 10 W floor by default, and
-          `run_modes(floor_w=)` takes one floor per mode. `tools/mit_seed_batch.py`
-          runs the batch (draw 0 is the notes' run; draws 1-9 vary each mode's
-          floor 3-100 W and its seed); draw 0 at 4.410 T reproduces the notes
-          (V-2003 TE-19,7 1.54 MW, V-2005 TE22,6 1.22 MW). On the EliteDesk (Nate):
-          the seed batch (about 2 h at 6 jobs) and the 42-point map again with
-          the floor (`tools/mit_modemap.py`, about 1-1.5 h).
+          per point in both cavities (EliteDesk). `modemap.run_point` now keeps a
+          noise floor (10 W, `StartUp.floor_w`); the first map runs had none and
+          are to be repeated. `run_modes(floor_w=)` also takes one floor per mode;
+          `tools/mit_seed_batch.py` runs the seed batch (draw 0 is the notes' run;
+          draws 1-9 vary each mode's floor 3-100 W and its seed); draw 0 at
+          4.410 T reproduces the notes (V-2003 TE-19,7 1.54 MW, V-2005 TE22,6
+          1.22 MW). On the EliteDesk (Nate): the seed batch (about 2 h at 6 jobs)
+          and the 42-point map again with the floor (`tools/mit_modemap.py`,
+          about 1-1.5 h).
           The V-2003 map's measured points (anderson2004psfc Fig. 3, lower
           and upper cathode-field limits per mode) agree with Choi's lines
           within 2 mT; with them come the probe and EGUN α along the TE22,6
