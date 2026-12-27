@@ -151,7 +151,8 @@ chain (MODEL.md §1.5):
     preset's run page shows the catalogue's published results next to
     MUGS's, each marked measured, calculated or target and compared where the
     catalogue's `[<tube>.compare]` says (`catalogue.references`: the cold cavity,
-    the published field, or MUGS's branch maximum for measurements; an interaction
+    the published field, or MUGS's branch maximum for measurements, or the field
+    of the measurement (`b_t`); an interaction
     code's power before the converter; a target gets
     no difference), with the relative difference ("Variance"; a second column for
     the other reading of alpha) and the cited sources as

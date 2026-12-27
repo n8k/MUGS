@@ -136,12 +136,14 @@ class Reference:
                               # maximum: the field an operator tunes to); None for a target
     lower_bound: bool = False # published as "above" this value
     cavity: bool = False      # an output power taken at the cavity exit, before any converter
+    b_t: float | None = None  # POINT: its own field [T] where it is not the tube's (a
+                              # measurement whose field is published)
 
 
 def references(tube_id) -> dict:
     """The ``Reference`` of each published result listed in ``[<tube>.compare]``."""
     return {k: Reference(k, r["kind"], r.get("at"), r.get("bound") == "lower",
-                         r.get("place") == "cavity")
+                         r.get("place") == "cavity", r.get("b_t"))
             for k, r in entries()[tube_id].get("compare", {}).items()}
 
 

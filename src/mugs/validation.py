@@ -155,10 +155,20 @@ MEASURED_NOTE = {
                       "competition cost this cavity its most efficient region",
     "mit-110-te22-6-v2005": "measured at 97 kV and 41 A, MUGS at 96 kV and 40 A; see the re-run "
                             "below",
-    "fzk-coax-140": "the source's own simulation is also far above it (1.67 MW)",
+    "fzk-coax-140": "at the measurement's field and, as the source compares it, without space-charge "
+                    "depression: with the preset's 1.6 kV MUGS gives {preset:.2f} MW "
+                    "({preset_dev:+.0%}). At MUGS's best field, {best_b:.3f} T, the preset gives "
+                    "{best:.2f} MW ({best_dev:+.0%}), but there a voltage overshoot of 4 kV, "
+                    "which the source reports, switches the tube to TE27,16 in a multimode run. "
+                    "The source's own simulation is also far above the measurement (1.67 MW), "
+                    "and its text gives 5.62 T where its table gives 5.63 T",
     "fzk-coax-170": "reached with a stronger beam than the preset's (2.2 MW at 30 percent is "
                     "about 7.3 MW of beam power, against 6.0 MW)",
 }
+
+# Tubes whose highest measured power is compared at the measurement's own field
+# (catalogue ``b_t``) instead of MUGS's best one, with the source's conditions
+MEASURED_AT = {"fzk-coax-140": dict(depression_v=0.0)}
 
 
 def _rerun_cases():
@@ -237,12 +247,23 @@ def compute(jobs=1) -> dict:
     # the published field, also where the preset opens at another (catalogue.OPEN_FIELD_T)
     params = [replace(preset(t).params, b_cavity_t=entries()[t]["specs"]["b_cavity_t"])
               for t in tubes] + [c["params"] for c in reruns]
+    own_field = {t: references(t)["power_measured_max_w"].b_t for t in tubes
+                 if "power_measured_max_w" in references(t)}
+    if {t for t, b in own_field.items() if b} != set(MEASURED_AT):
+        raise RuntimeError("validation.MEASURED_AT does not match the catalogue's b_t")
+    at_own = {}                         # tube -> (at the source's conditions, as the preset)
+    for t, change in MEASURED_AT.items():
+        p = replace(preset(t).params, b_cavity_t=own_field[t])
+        at_own[t] = (replace(p, **change), p)
+        params += at_own[t]
     if jobs > 1:
         with ProcessPoolExecutor(jobs, mp_context=mp.get_context("spawn")) as pool:
             out = list(pool.map(_run, params))
     else:
         out = [_run(p) for p in params]
     scalars = dict(zip(tubes, out))
+    own_out = iter(out[len(tubes) + len(reruns):])
+    own = {t: (next(own_out), next(own_out)) for t in at_own}
 
     def cite(tube, key):
         c = entries()[tube]["cite"]
@@ -294,15 +315,23 @@ def compute(jobs=1) -> dict:
                    best_b_t=round(s["out_best_b_t"], 4))
         power.append(row)
 
-    # the highest measured output against MUGS's best field, as the run page has it
+    # the highest measured output against MUGS's best field, as the run page has it,
+    # or against MUGS at the measurement's field (MEASURED_AT)
     measured = []
     for t in tubes:
         spec, s = entries()[t]["specs"], scalars[t]
         if "power_measured_max_w" in spec and s.get("out_best_power_w"):
-            measured.append(_row(
-                "measured-max", t, preset(t).label, "highest measured output", s["out_best_power_w"] / 1e6,
-                spec["power_measured_max_w"] / 1e6, "MW", INFERRED,
-                cite(t, "power_measured_max_w"), MEASURED_NOTE[t]))
+            pub, w, what, note = (spec["power_measured_max_w"], s["out_best_power_w"],
+                                  "highest measured output", MEASURED_NOTE[t])
+            name = t
+            if t in own:
+                here, as_preset = (x["out_power_w"] for x in own[t])
+                note = note.format(preset=as_preset / 1e6, preset_dev=as_preset / pub - 1,
+                                   best=w / 1e6, best_dev=w / pub - 1, best_b=s["out_best_b_t"])
+                # its own id: a change of comparison is not a change of the solver
+                w, what, name = here, f"{what}, {own_field[t]:g} T", f"{t}/own-field"
+            measured.append(_row("measured-max", name, preset(t).label, what, w / 1e6, pub / 1e6, "MW",
+                                 INFERRED, cite(t, "power_measured_max_w"), note))
 
     rerun = []
     for c, s in zip(reruns, out[len(tubes):]):
@@ -313,7 +342,8 @@ def compute(jobs=1) -> dict:
 
     of = dict(zip(tubes, params))
     for r in [*cold, *power, *measured]:            # ids are <class>/<tube>[/...]
-        r["inputs"] = _inputs(of[r["id"].split("/")[1]])
+        t = r["id"].split("/")[1]
+        r["inputs"] = _inputs(at_own[t][0] if r in measured and t in at_own else of[t])
     for c, r in zip(reruns, rerun):
         r["inputs"] = _inputs(c["params"])
 

@@ -554,7 +554,7 @@ frequency_hz = { kind = "calculated", at = "point" }
 efficiency_electronic = { kind = "calculated", at = "point" }
 power_cavity_exit_w = { kind = "calculated", at = "point" }
 output_power_w = { kind = "target" }
-power_measured_max_w = { kind = "measured", at = "best" }
+power_measured_max_w = { kind = "measured", at = "point", b_t = 5.63 }
 
 [fzk-coax-140.notes]
 output_coupling = "phase 1 (1995-96) axial output; quasi-optical output planned for phase 2 (status)"
@@ -568,7 +568,7 @@ cavity_rounding_in_m = "6 mm parabolic smoothing at the downtaper-to-flat corner
 wall_loading_peak_w_per_cm2 = "outer wall; inner conductor 0.3 kW/cm2; sigma = 1.42e7 S/m (hot, rough OFHC copper)"
 efficiency_output = "axial output; 32.3 percent expected with radial output (15 percent losses)"
 frequency_measured_hz = "short pulses (a few 100 us), axial output, B = 5.63 T"
-power_measured_max_w = "1.17 MW at 27.2 percent; below simulation, attributed to window reflection and up to 4 kV voltage overshoot"
+power_measured_max_w = "1.17 MW at 27.2 percent, 5.63 T in Kern Table 7.3 (the text of Sec. 7.4 and Fig. 7.7 give 5.62 T); below simulation, attributed to window reflection and up to 4 kV voltage overshoot. Kern compares it with no space-charge depression"
 voltage_depression_v = "not used in the comparison: poor vacuum, space charge partly neutralised"
 beam_radius_m = "approximate: Kern p. 177 gives an electron beam radius of about 10 mm, Re/Ro about 1/3, and Fig. 2.8 (p. 23) draws the beam at Re/Ro 0.325-0.345 (9.7-10.3 mm); no exact value in Tables 7.1-7.3 or Figs. 7.2-7.3. The TE28,16 co-rotating coupling maximum at 29.81 mm is 10.05 mm"
 limiting_current_a = "coaxial; the same cavity without inner conductor would have 80 A and over 10 kV depression"
