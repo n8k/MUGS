@@ -504,7 +504,8 @@ nothing yet.
   +34 mT to survive to 96 kV. The offset check below shows this comes from
   TE23,6 alone, not from a trend in α.
 - TE-19,7 never ran in any of the eight runs, at the TE19,7 point or
-  elsewhere.
+  elsewhere. (These runs had no noise floor; with one it does run, see "Three
+  checks", 2026-12-27.)
 - At points near a fold, 450 ns is too short for the end state to settle.
 
 ### Offset check: MUGS-3 folds against the measured low-field edges (2026-12-26)
@@ -765,7 +766,8 @@ judgement. If the match is right, the field fits only with the depression.
 
 **Next.**
 1. Done in chain 0.9.1, below: make the chain's branch end robust.
-2. Redo the MAGY start-current comparison for all three modes.
+2. Done 2026-12-27 (NOTES_ANDERSON_2005): redo the MAGY start-current comparison for all
+   three modes.
 3. Get MAGY's inputs: α convention, depression, B(z), field scaling. The
    thesis (`anderson2005phd`) does not state the depression; `choi2004magy`
    may. Do this before building coupled radial modes.
@@ -943,3 +945,78 @@ them. The cold run meets 1–4.
   outcome. A first look with linear start currents (2026-12-26) found none of
   its backward-wave q ≥ 2 modes starting at 47–69 kV, and TE23,6 first, which
   was not seen (research/NOTES_TAX_2013.md).
+
+## Three checks: FZK 140 GHz, V-2003 against V-2005, MAGY's start currents (2026-12-27)
+
+Chain 0.9.1. Tools: `tools/multimode_checks.py`, `tools/magy_start_currents.py`. Slow
+electrons; every mode has a noise floor of 10 W unless stated.
+
+### FZK 140 GHz: mode competition sets the usable field
+
+**Set-up.** TE28,16 with TE27,16 co, TE29,16 co, TE25,17 counter and TE26,17 counter.
+50 A; p⊥ ∝ V. The voltage rises 50 → 87 kV in 300 ns, holds to 450 ns, then rises to 97 kV
+at 850 ns. Cold beam, as in Kern's stability maps, or the preset's 6 percent spread.
+Kern (kern1996coaxial ch. 7, read 2026-12-27 through an automated extract of the PDF, not
+page by page) leaves out the 1.6 kV depression, because poor vacuum neutralised the beam.
+
+| B | Depression | Mode at 87 kV | Power given by the beam | TE28,16 lost at |
+|---|---|---|---|---|
+| 5.58 T | none | TE27,16 | 1.23 MW | never ran |
+| 5.59 T | none | TE27,16 | 1.06 MW | 87.0 kV |
+| 5.60 T | none | TE28,16 | 1.85 MW (1.74 with spread) | 88.0 kV |
+| 5.62 T | none | TE28,16 | 1.75 MW (1.68 with spread) | 90.2 kV |
+| 5.64 T | none | TE28,16 | 1.52 MW | 93.0 kV |
+| 5.66 T | none | TE28,16 | 1.24 MW | 95.4 kV |
+| 5.59 T | 1.6 kV | TE28,16 | 1.82 MW | 88.2 kV |
+| 5.62 T | 1.6 kV | TE28,16 | 1.55 MW | 91.8 kV |
+
+- **Kern's simulation is reproduced.** At his point (5.62 T, no depression, 6 percent
+  spread) MUGS gives 1.68 MW against his multimode 1.67 MW, and TE27,16 takes over at
+  higher voltage, as he describes. He puts the upper edge near 87 kV; MUGS has 90 kV at
+  5.62 T. The red preset row (−10 percent) is the depression, not the physics.
+- **Competition does not lower the power; it sets how close to the optimum the tube can
+  run.** Where TE28,16 runs alone it gives its single-mode power, but at the optimum field
+  the margin to TE27,16 is only about 1 kV.
+- **A 4 kV overshoot, the size Kern reports, decides it.** 87 → 91 → 87 kV, cold beam,
+  1.6 kV depression: at 5.592 T (the preset's best field) TE27,16 takes over and stays when
+  the voltage returns, with 0.80 MW. At 5.63 T TE28,16 survives, with 1.46 MW before and
+  after.
+- **So the +46 percent row compares different fields.** It sets MUGS's best power
+  (1.71 MW out, at 5.592 T) against 1.17 MW measured at 5.63 T. At 5.63 T the preset gives
+  1.34 MW out, 15 percent above the measurement (1.57 MW without the depression, 34
+  percent). Kern gives window reflection and averaging over poorly reproducible pulses as
+  further reasons for the low measured power.
+
+### V-2003 against V-2005: TE19,7 appears, the cavity difference is not established
+
+**Set-up.** The same beam in both cavities: 96 kV, 40 A, α 1.45, radius 10.02 mm, 2.5
+percent spread, 60 → 96 kV in 300 ns, held to 330–450 ns; TE22,6, TE21,6, TE23,6, TE-20,7,
+TE-19,7. Mode at the end:
+
+| B | V-2003 | V-2005 |
+|---|---|---|
+| 4.400 T | TE19,7 (1.59 MW) | TE19,7 (1.64 MW) |
+| 4.405 T | – | TE19,7; mixed at 100 W floor |
+| 4.410 T | TE19,7; TE22,6 at 3 W and 100 W | TE22,6 at 3, 10 and 100 W |
+| 4.415 T | TE22,6; TE19,7 at 100 W | TE22,6 |
+| 4.420 T | TE22,6 (1.56 MW) | TE22,6 (1.58 MW) |
+
+- **TE19,7 now takes the low-field edge of TE22,6,** next to its best point, as measured in
+  V-2003 (choi2006v2005). It never ran in the first mode-map runs above. Those had no noise
+  floor: at 4.400 T in V-2003 a floor of 10 W gives TE19,7 and no floor gives TE22,6.
+  **The mode-map runs should be repeated with a floor** (`modemap.run_point` has none).
+- **The cavity difference is not established.** With a 10 W floor alone, 4.410 T looked
+  like Choi's result: TE19,7 in V-2003, TE22,6 in V-2005. Another floor reverses V-2003.
+  Between about 4.400 and 4.415 T the start-up noise picks the mode. TE19,7 reaches up to
+  4.415 T in V-2003 and 4.405 T in V-2005, the right direction, but at 4.410–4.415 T that
+  is 2 of 5 runs against 0 of 4, which chance can give.
+- **At rb/a 0.48 (9.5 mm), 4.420 T, both cavities end in TE19,7** (one run each). Choi's
+  linear analysis has TE22,6 first in V-2005 there.
+- What would settle it: 10 or more noise seeds per point at 4.405, 4.410 and 4.415 T in
+  both cavities, about 60 runs of 10 minutes.
+
+### MAGY's start currents
+
+In research/NOTES_ANDERSON_2005.md ("Redone 2026-12-27"). In short: on the field scale
+MUGS agrees with MAGY within the reading error, but the comparison cannot tell a fixed cold
+field from a self-consistent one until MAGY's assumption is known.

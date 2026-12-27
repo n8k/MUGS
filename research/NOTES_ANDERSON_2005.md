@@ -27,7 +27,7 @@ linear theory (their Eq. 2.19, Gaussian profile); Fig. 4-5 from MAGY
 MUGS-2 here: the digitised Anderson cavity (R 19.80 mm), the same inputs,
 `interaction.start_current_amps`, B from 4.40 to 4.80 T.
 
-- **Corrected 2026-12-26: the comparison below has to be redone.** These MUGS-2
+- **Corrected 2026-12-26: the comparison below has to be redone** (done, next item). These MUGS-2
   start currents keep the cold field shape, which is unreliable in an open
   cavity (research/NOTES_LINEAR_START.md). Self-consistently (`linear.py`,
   same inputs) the minimum nearest MAGY's is, for TE22,6, 4.553 T and 8.2 A
@@ -36,6 +36,31 @@ MUGS-2 here: the digitised Anderson cavity (R 19.80 mm), the same inputs,
   4.62 T, 6 A). Each curve has several minima, and TE21,6's was not scanned
   far enough to match one, so agreement on the field scale is not
   established.
+- **Redone 2026-12-27** (`tools/magy_start_currents.py`), all three modes, minima as field
+  and current; in brackets MUGS minus MAGY:
+
+  | MUGS curve | TE21,6 | TE22,6 | TE23,6 | Mean |
+  |---|---|---|---|---|
+  | MAGY | 4.41 T, 6 A | 4.52 T, 6 A | 4.62 T, 6 A | |
+  | fixed field, no depression | 4.415 T, 7.5 A (+5 mT) | 4.533 T, 5.7 A (+13) | 4.651 T, 5.0 A (+31) | +16 mT |
+  | fixed field, 5 kV | 4.381 T, 7.3 A (−29) | 4.499 T, 5.6 A (−21) | 4.616 T, 4.9 A (−4) | −18 mT |
+  | self-consistent, first, no depression | 4.421 T, 11.6 A (+11) | 4.553 T, 8.2 A (+32) | 4.684 T, 6.4 A (+64) | +36 mT |
+  | self-consistent, first, 5 kV | 4.387 T, 11.3 A (−23) | 4.517 T, 8.0 A (−3) | 4.647 T, 6.2 A (+27) | +1 mT |
+  | self-consistent, second, 5 kV | 4.459 T, 5.5 A (+49) | 4.589 T, 4.1 A (+69) | 4.719 T, 3.4 A (+99) | +72 mT |
+
+  - **The field scale agrees** on average within 0.8 percent (0.4 percent for the three
+    closest curves). The field alone cannot tell them apart: fixed field with or without depression
+    and self-consistent with depression fit equally well (rms about 20 mT).
+  - **The currents favour the fixed field** (5–7.5 A against MAGY's 6 A; self-consistent
+    6–11 A). Choi 2006, the same group, computed start currents from MAGY's cold fields.
+    So Fig. 4-5 is probably a fixed-field curve, but the source was not checked: MIT's
+    repository could not be read on 2026-12-27.
+  - **The mode spacing differs.** From TE21,6 to TE23,6 MUGS has 235–263 mT and the thesis's
+    own linear theory 250 mT, but MAGY 210 mT, with about ±14 mT of reading error. So MUGS
+    puts TE23,6 26–53 mT too high relative to TE21,6. This has the sign of TE23,6's larger
+    fold gap (research/NOTES_MUGS4.md), but rests on values read by eye.
+  - **Needed:** Fig. 4-5 digitised, and the thesis's sentence on how MAGY's start currents
+    were computed.
 - **As first read (2026-12-23), MUGS agrees with MAGY on the field scale**: TE22,6 within 0.01–0.02 T
   (0.3 percent) and the minimum start current within 0.3 A; TE23,6 within
   0.03 T. The authors' own single-mode theory sits about 0.1 T (2 percent)

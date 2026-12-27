@@ -87,6 +87,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           choi2005_fig5_v2003_modemap.csv), with power against field for both
           (choi2005_fig3.csv). Test: TE19,7 near the TE22,6 optimum for V-2003,
           absent for V-2005.
+          First runs 2026-12-27 (research/NOTES_MUGS4.md, "Three checks"): with a
+          noise floor TE19,7 takes TE22,6's low-field edge, but in both cavities;
+          at 4.400-4.415 T the start-up noise picks the mode. Next: 10 or more seeds
+          per point in both cavities (EliteDesk), and a noise floor in
+          `modemap.run_point`, whose first map runs had none.
           The V-2003 map's measured points (anderson2004psfc Fig. 3, lower
           and upper cathode-field limits per mode) agree with Choi's lines
           within 2 mT; with them come the probe and EGUN α along the TE22,6
