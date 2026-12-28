@@ -118,6 +118,9 @@ COLD = {
                                            "from the published frequencies"),
     "mit-110-te22-6-v2005": (GEOMETRY, GEOMETRY, "wall digitised from a figure; its radius was "
                                                  "set from the published frequencies"),
+    "mit-170-te28-8": (GEOMETRY, GEOMETRY, "every dimension published, but the drawing and the text "
+                                           "disagree on the iris depth; the drawing's was kept "
+                                           "because it gives this Q (the text's gives 1738)"),
     "fzk-coax-170": (GEOMETRY, GEOMETRY, "the axial position of the insert's quoted radius was "
                                          "chosen to match this source's frequencies and Q"),
 }
@@ -147,6 +150,8 @@ POWER = {
     "mit-110-te22-6-v2005": ("output_power_w", "window", "target", NOT_COMPARED,
                              "no steady state at the design field of 4.3 T, as for the V-2003 "
                              "cavity"),
+    "mit-170-te28-8": ("output_power_w", "window", "target", NOT_COMPARED,
+                       "the design target; the preset is the highest measured point, 1.50 MW, below"),
 }
 
 MEASURED_NOTE = {
@@ -155,6 +160,9 @@ MEASURED_NOTE = {
                       "competition cost this cavity its most efficient region",
     "mit-110-te22-6-v2005": "measured at 97 kV and 41 A, MUGS at 96 kV and 40 A; see the re-run "
                             "below",
+    "mit-170-te28-8": "the source puts 8 percent of the power in a copper guide and a silica window "
+                      "that MUGS does not model, so agreement at the window flatters MUGS by that "
+                      "much; the velocity spread is the source's upper limit",
     "fzk-coax-140": "at the measurement's field and, as the source compares it, without space-charge "
                     "depression: with the preset's 1.6 kV MUGS gives {preset:.2f} MW "
                     "({preset_dev:+.0%}). At MUGS's best field, {best_b:.3f} T, the preset gives "

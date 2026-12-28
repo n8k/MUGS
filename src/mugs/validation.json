@@ -1,6 +1,6 @@
 {
  "chain_version": "0.9.1",
- "computed": "2026-12-27",
+ "computed": "2026-12-28",
  "codes": [
   {
    "id": "code-stated/Kalaria table-2.8/output power",
@@ -501,6 +501,44 @@
    "change": null
   },
   {
+   "id": "frequency/mit-170-te28-8",
+   "cls": "frequency",
+   "status": "green",
+   "point": "MIT 170 GHz 1.5 MW, iris cavity (TE28,8)",
+   "quantity": "frequency",
+   "unit": "GHz",
+   "kind": "depends on modelled geometry",
+   "note": "every dimension published, but the drawing and the text disagree on the iris depth; the drawing's was kept because it gives this Q (the text's gives 1738)",
+   "cite": [
+    "kimura1997phd"
+   ],
+   "mugs": 170.062,
+   "published": 170.066,
+   "deviation": -2.14e-05,
+   "inputs": "c6df9652e5d2f782",
+   "anchor": -2.14e-05,
+   "change": null
+  },
+  {
+   "id": "q/mit-170-te28-8",
+   "cls": "q",
+   "status": "green",
+   "point": "MIT 170 GHz 1.5 MW, iris cavity (TE28,8)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "every dimension published, but the drawing and the text disagree on the iris depth; the drawing's was kept because it gives this Q (the text's gives 1738)",
+   "cite": [
+    "kimura1997phd"
+   ],
+   "mugs": 1382.41,
+   "published": 1383.0,
+   "deviation": -0.0004244,
+   "inputs": "c6df9652e5d2f782",
+   "anchor": -0.0004244,
+   "change": null
+  },
+  {
    "id": "frequency/fzk-coax-170",
    "cls": "frequency",
    "status": "green",
@@ -725,6 +763,29 @@
    "change": null
   },
   {
+   "id": "code-inferred/mit-170-te28-8/power",
+   "cls": "code-inferred",
+   "status": null,
+   "point": "MIT 170 GHz 1.5 MW, iris cavity (TE28,8)",
+   "quantity": "target, window",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "the design target; the preset is the highest measured point, 1.50 MW, below",
+   "cite": [
+    "kimura1997phd"
+   ],
+   "mugs": 1.51658,
+   "published": 1.0,
+   "deviation": null,
+   "tube": "mit-170-te28-8",
+   "b_t": 6.701,
+   "best": 1.5351,
+   "best_b_t": 6.6931,
+   "inputs": "c6df9652e5d2f782",
+   "anchor": null,
+   "change": null
+  },
+  {
    "id": "code-inferred/kit-demo-236/power",
    "cls": "code-inferred",
    "status": "green",
@@ -845,6 +906,25 @@
    "deviation": -0.01049,
    "inputs": "92c6af6e9c2a713a",
    "anchor": -0.01067,
+   "change": null
+  },
+  {
+   "id": "measured-max/mit-170-te28-8",
+   "cls": "measured-max",
+   "status": "green",
+   "point": "MIT 170 GHz 1.5 MW, iris cavity (TE28,8)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "the source puts 8 percent of the power in a copper guide and a silica window that MUGS does not model, so agreement at the window flatters MUGS by that much; the velocity spread is the source's upper limit",
+   "cite": [
+    "kimura1997phd"
+   ],
+   "mugs": 1.53508,
+   "published": 1.5,
+   "deviation": 0.02339,
+   "inputs": "c6df9652e5d2f782",
+   "anchor": 0.02339,
    "change": null
   }
  ],

@@ -1,0 +1,8 @@
+# Kimura 1997 PhD thesis, Table 4.2: measured operating points of the MIT 170 GHz tube
+# [@kimura1997phd]. Power at the window (11 percent below the cavity's, Sec. 3.8).
+mode,cathode_kv,current_a,b_cavity_t,alpha,beam_radius_mm,detuning,power_mw,efficiency_pct
+"TE27,8",83.0,36.5,6.580,1.41,8.37,0.49,1.09,36.1
+"TE27,8",84.1,54.7,6.532,1.43,8.35,0.54,1.56,33.9
+"TE28,8",84.0,36.4,6.717,1.59,8.42,0.47,1.07,35.0
+"TE28,8",86.5,48.8,6.701,1.53,8.40,0.52,1.50,35.6
+"TE29,8",86.9,35.2,6.850,1.41,8.42,0.56,1.10,35.8
