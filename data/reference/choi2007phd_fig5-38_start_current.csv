@@ -1,0 +1,39 @@
+# Choi 2007 (MIT thesis), Fig. 5-38: measured start current of TE22,6 against the main field,
+# MIT 110 GHz tube, V-2005 cavity [@choi2007phd]. "axial": axial output; "converter": internal
+# mode converter. Digitised 2026-12-28 from the 400 dpi scan (marker centres, axes from the
+# frame; about 1 mT and 0.3 A). The two points at about 4.50 T overlap: read by eye.
+# Voltage and alpha are not stated (nominal 96 kV; alpha changes with the current).
+output,b_t,start_current_a
+axial,4.3666,31.3
+axial,4.3910,27.5
+axial,4.4087,23.2
+axial,4.4206,21.9
+axial,4.4360,20.0
+axial,4.4492,18.1
+axial,4.4606,18.8
+axial,4.4739,17.5
+axial,4.4882,17.5
+axial,4.5000,17.5
+axial,4.5140,15.0
+axial,4.5273,16.9
+axial,4.5447,16.9
+axial,4.5484,19.4
+converter,4.3662,41.3
+converter,4.3691,40.3
+converter,4.3776,36.9
+converter,4.3881,32.5
+converter,4.3997,28.9
+converter,4.4111,26.4
+converter,4.4233,24.6
+converter,4.4370,23.2
+converter,4.4498,21.9
+converter,4.4623,21.3
+converter,4.4795,18.8
+converter,4.4970,17.5
+converter,4.5111,16.3
+converter,4.5274,14.4
+converter,4.5398,14.1
+converter,4.5522,14.4
+converter,4.5588,13.8
+converter,4.5733,13.1
+converter,4.5828,13.1

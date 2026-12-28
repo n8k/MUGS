@@ -58,5 +58,21 @@ With the wall kept to 60 mm the run says "converged" with an energy balance 16 t
 38 percent off and 26 W instead of 35. Cut at 47.2 mm the error is 0.4 percent. The
 field turns fast in the open taper and the integration steps do not follow it.
 **Every catalogue preset balances to 0.11 percent or better**, so none is
-affected, but a user profile with a long open taper would be. A guard on
-`energy_error`, or steps set by k_z, is wanted.
+affected, but a user profile with a long open taper would be.
+
+**Fixed in chain 0.9.2** (2026-12-28). Steps over which the wave turns by more than 0.45 rad are
+split (`selfconsistent._split_steps`), and a state whose powers differ by more than 5 percent is no
+longer reported (2 percent was too strict: the weak end of the MIT branch, efficiency 0.024, is 2.2
+percent off). The published tubes turn at most 0.40 rad per step, so their results are unchanged
+to the last digit at the stated points. With alpha 10 percent lower some steps are split, and the
+best power moves by about 0.001 percent. Power out at 9.535 T, 20 mA, against the wall's length:
+
+| Wall kept to | 0.9.1 | balance off by | 0.9.2 | balance off by |
+|---|---|---|---|---|
+| 47.2 mm | 34.7 W | 0.4 % | 34.9 W | 0.04 % |
+| 53 mm | 32.6 W | 5 % | 35.1 W | 0.1 % |
+| 60 mm | 23.7 W | 20 % | 35.0 W | 0.2 % |
+| 75 mm | 2.4 W | 41 % | 34.2 W | 0.7 % |
+
+(Taper carried on at its last slope.) The power given by the beam, 80–81 W, was right all along: only
+its split between output and wall was wrong. TWANG gives about 35 W.

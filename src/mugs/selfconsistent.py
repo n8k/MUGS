@@ -174,7 +174,7 @@ def spread_classes(beam: Beam, velocity_spread, n_spread=25, distribution="alpha
 
 def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=10.0,
           conductivity=None, velocity_spread=0.0, n_spread=25, distribution="alpha",
-          electron_model="slow"):
+          electron_model="slow", max_phase=None):
     """A Setup and MUGS-2's ``Coupled`` for a cold mode (``cavity.CavityMode``).
 
     ``velocity_spread`` (rms δv⊥/v⊥, default 0) splits the beam into
@@ -188,11 +188,18 @@ def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=
     Defaults (converged, W7-X at 5.56 T, against 512 electrons and 40 steps per
     unit ζ): 128 electrons, η_el within 0.002 and Q within 6; the step barely
     matters. As in MUGS-2 the error falls as 1/N (electrons near u → 1).
+
+    ``max_phase`` [rad]: split every step over which the free wave would turn
+    (or grow) by more than this, |k_z| h (``_split_steps``). The steps are set
+    by the electrons, and a long open taper turns the wave much faster than
+    that. Default None: even steps, which ``timedep`` needs.
     """
     cp = couple(beam, mode, n=n, rotation=rotation, conductivity=conductivity)
     zp = mode.profile.z
     steps = max(1, int(np.ceil((zp[-1] - zp[0]) * _s(beam, mode.omega.real) * steps_per_unit)))
     z = np.linspace(zp[0], zp[-1], 2 * steps + 1)
+    if max_phase is not None:
+        z = _split_steps(z, mode, max_phase)
     k_const = normalised_current(1.0, 1.0, beam.gamma, beam.beta_perp, 1.0, 1.0, n, cp.coupling)
     f_in = float(abs(np.asarray(cp.profile.f(cp.profile.start))))
     u, w = spread_classes(beam, velocity_spread, n_spread, distribution)
@@ -205,6 +212,26 @@ def setup(beam: Beam, mode, n=1, rotation="co", n_electrons=128, steps_per_unit=
                u0=np.repeat(u, n_e), w=np.repeat(w, n_e), velocity_spread=float(velocity_spread),
                electron_model=electron_model, rotation=rotation)
     return st, cp
+
+
+def _split_steps(z, mode, max_phase):
+    """The grid ``z`` (nodes and midpoints) with each step cut into equal parts
+    of at most ``max_phase`` in |k_z| h at the cold frequency; the same array
+    if none needs it. RK4 loses about (|k_z| h)⁶/144 of the wave's amplitude
+    per step: 0.2 percent at 0.8, 2 percent at 1.2."""
+    k2 = (mode.omega.real / C) ** 2 - (chi_prime(mode.m, mode.p) / mode.profile.radius(z)) ** 2
+    k = np.sqrt(abs(k2))
+    k = np.maximum(np.maximum(k[:-2:2], k[1:-1:2]), k[2::2])
+    nodes = z[::2]
+    parts = np.maximum(1, np.ceil(k * np.diff(nodes) / max_phase)).astype(int)
+    if parts.max() == 1:
+        return z
+    nodes = np.concatenate([np.linspace(a, b, m, endpoint=False)
+                            for a, b, m in zip(nodes[:-1], nodes[1:], parts)] + [nodes[-1:]])
+    out = np.empty(2 * nodes.size - 1)
+    out[::2] = nodes
+    out[1::2] = (nodes[:-1] + nodes[1:]) / 2
+    return out
 
 
 def _s(beam, omega):
@@ -241,9 +268,10 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True)
     grid = (-1,) + (1,) * omega.ndim
     kz2 = k0**2 - (chi / st.radius.reshape(grid)) ** 2
     kap2 = (kz2 + 1j * k0**2 / st.q_ohmic) / s**2            # (2·steps + 1,) + S
-    h = (st.z[2] - st.z[0]) * s
-    he = h[..., None]
     steps = (st.z.size - 1) // 2
+    dz = np.diff(st.z[::2])
+    if np.ptp(dz) < 1e-9 * dz[0]:      # even steps: one h, free of rounding
+        dz = np.full(steps, st.z[2] - st.z[0])
 
     kin = _kz_branch(kap2[0])
     A = eps.astype(complex)
@@ -278,6 +306,8 @@ def shoot(st: Setup, omega, eps, b_t, current_a=None, history=False, ohmic=True)
 
     with np.errstate(over="ignore", invalid="ignore"):
         for k in range(steps):
+            h = dz[k] * s
+            he = h[..., None]
             k2a, k2m, k2b = kap2[2 * k], kap2[2 * k + 1], kap2[2 * k + 2]
             p1, q1, c1 = rhs(A, P, a, k2a)
             p2, q2, c2 = rhs(A + h / 2 * p1, P + h / 2 * q1, _ax(a, he / 2, c1), k2m)
