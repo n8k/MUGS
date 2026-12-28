@@ -1124,14 +1124,23 @@ cold beam, states above 0.2 MW, 15 mT steps):
   4.478 T at 96 kV. Start currents put MUGS's edge there at 4.540 T. For TE22,6's lowest point
   (4.364 T) they give 4.398 T, so 34 mT against 62 mT. α and the cathode field differ
   between the figures, and Fig. 8's cathode field is not given.
-- **Open question:** was TE23,6 in the map excited lower in the voltage rise and then held to
-  96 kV, or was the voltage lower when the mode was read? MUGS's map runs start every mode in
-  the rise too, and lose TE23,6. How the map's modes were read (time in the pulse, voltage)
-  is worth looking up in anderson2004psfc and Anderson's thesis.
-- Until the edges agree, a cavity comparison at them (also at 9.5 mm) says little.
+- **Answered from Anderson's thesis** (2026-12-28, research/NOTES_ANDERSON_2005.md, "Read from
+  the thesis"): the map's modes are flat-top modes at 96 kV, so the voltage rise does not
+  explain the misses. At their best points the three TE_m,6 modes end 37–53 mT below MUGS at
+  α 1.4, a nearly common offset. So **the shifts in the table above do not grow with the mode's
+  frequency alone:** they add this offset to the low α (1.0–1.05) the map's scaling gives the
+  TE23,6 points.
+- **With the field raised by 36 mT everywhere** (measured mode alone, as above; TE19,7 left
+  out), TE22,6 can run at every missed point at the scaling's α, within 0.05. TE23,6 needs α
+  1.7 at its lowest field and 1.2 at its highest, where the scaling gives 1.05 and 1.00.
+  TE20,7 fits its two highest points, needs more α at five and finds no state at three. So a
+  common offset explains TE22,6, and TE23,6 only with a higher α than the scaling.
+- **Two things to settle:** the field scale (0.8–1.3 percent), and α at high cathode field. The
+  scaling is anchored at the best TE22,6 point only.
+- Until then a cavity comparison at the edges (also at 9.5 mm) says little.
 
 ### MAGY's start currents
 
-In research/NOTES_ANDERSON_2005.md ("Redone 2026-12-27"). In short: on the field scale
-MUGS agrees with MAGY within the reading error, but the comparison cannot tell a fixed cold
-field from a self-consistent one until MAGY's assumption is known.
+In research/NOTES_ANDERSON_2005.md ("Read from the thesis", 2026-12-28). In short: with the
+figure read properly, MUGS's fixed-field start currents without depression lie within 5 mT of
+MAGY's for all three modes, and MUGS-3 loses TE22,6 at the same voltage as MAGY at 4.4 T.

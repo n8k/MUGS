@@ -1,5 +1,5 @@
-"""MIT 110 GHz start-current minima against MAGY's (anderson2005phd Fig. 4-5, read by
-eye, about ±10 mT and ±1 A): 96 kV, alpha 1.435, beam radius 10.5 mm, cold beam, the
+"""MIT 110 GHz start-current minima against MAGY's (anderson2005phd Fig. 4-5, read from
+a 300 dpi render; its curves have a point every 10 mT, so about ±5 mT and ±0.5 A): 96 kV, alpha 1.435, beam radius 10.5 mm, cold beam, the
 V-2003 cavity. Fixed cold field (MUGS-2) and self-consistent (``linear``), with and
 without a 5 kV depression. See research/NOTES_ANDERSON_2005.md.
 
@@ -10,7 +10,7 @@ from dataclasses import replace
 
 import numpy as np
 
-MAGY = {21: (4.41, 6.0), 22: (4.52, 6.0), 23: (4.62, 6.0)}      # TE_m,6: T, A
+MAGY = {21: (4.410, 6.4), 22: (4.529, 5.9), 23: (4.651, 6.1)}      # TE_m,6: T, A
 B = np.arange(4.30, 4.80, 0.002)
 
 

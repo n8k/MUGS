@@ -101,9 +101,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           in V-2005 (p = 0.33), so the measured difference is not reproduced; the
           map scores 12 of 42 (0.29, criterion 0.70: not met). In 23 of the 30
           misses the measured mode has no high-power state at that field, and
-          alpha alone does not explain it. Next: how the measured map's modes
-          were read (time in the pulse, voltage) in anderson2004psfc and
-          Anderson's thesis; then the low-field edges, before more cavity runs.
+          alpha alone does not explain it. Anderson's thesis (read 2026-12-28)
+          rules out the voltage rise, and puts all three TE_m,6 ends 37-53 mT below
+          MUGS, while MAGY's voltage scan there agrees with MUGS
+          (research/NOTES_ANDERSON_2005.md). Next: the field scale (0.8-1.3
+          percent), and alpha at high cathode field, before more cavity runs.
           Nate decides what the unmet criterion means for M8.
           The V-2003 map's measured points (anderson2004psfc Fig. 3, lower
           and upper cathode-field limits per mode) agree with Choi's lines
