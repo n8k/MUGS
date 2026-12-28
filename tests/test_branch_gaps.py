@@ -32,3 +32,14 @@ def test_branch_is_whole(tube):
     assert eta[-1] < chain.SC_MIN_ETA                         # ends by its power, not by a stall
     above = eta[b > 4.42]
     assert (np.diff(above) < 0).all()                         # and falls smoothly
+
+
+def test_weak_end_does_not_rise_again():
+    # TED coaxial tube at 6 percent more voltage: the tail rose from 2 to 4 percent
+    p = catalogue.preset("ted-coax-170-2mw").params
+    a = chain.run_chain(replace(p, voltage_v=1.06 * p.voltage_v, b_cavity_t=6.864947),
+                        stages=STAGES).arrays
+    eta = a["sc_eta_el"]
+    tail = eta[int(np.argmax(eta)):]
+    assert eta[-1] < 0.05
+    assert (np.diff(tail)[tail[:-1] < 0.1] < 0.003).all()

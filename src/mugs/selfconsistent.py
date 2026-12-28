@@ -111,7 +111,8 @@ ARC_ITER = 8
 NEAR_DF = (-0.02, 0.0, 0.02)      # start values of ``solve_near``: cold bandwidths ...
 NEAR_EPS = (0.97, 1.0, 1.03)      # ... and amplitude factors around the branch's value
 NEAR_ETA = 0.05                   # largest distance from the branch's efficiency there
-NEAR_WEAK = 0.1                   # weak end of a branch: below this efficiency
+NEAR_WEAK = 0.1                   # weak end of a branch: below this efficiency ...
+NEAR_RISE = 0.003                 # ... a rise by more than this is another solution
 ARC_FOLD = (0.3, 2e-5)   # the fold is reached: tangent's B part, relative field step (0.1 mT)
 
 
@@ -641,6 +642,16 @@ def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_i
     return min(got, key=lambda s: abs(s.eta_el - eta), default=None)
 
 
+def _falling(states):
+    """The states (rising in field) up to where the weak end of the branch, above its best
+    point and below ``NEAR_WEAK``, rises again: from there it is another solution."""
+    top = max(range(len(states)), key=lambda k: states[k].eta_el, default=0)
+    for k in range(top + 1, len(states)):
+        if states[k - 1].eta_el < NEAR_WEAK and states[k].eta_el > states[k - 1].eta_el + NEAR_RISE:
+            return states[:k]
+    return states
+
+
 def mend(st: Setup, states, step, b_hi, bandwidth_hz, eta_min, accept=lambda s: True, tol=1e-6):
     """Fill the holes of a followed branch and carry a false upper end on.
 
@@ -648,9 +659,10 @@ def mend(st: Setup, states, step, b_hi, bandwidth_hz, eta_min, accept=lambda s: 
     wider than a grid step are filled from both sides, and above the last state
     the branch goes on in steps of ``step`` (or a half or a quarter of it where
     that fails) until the efficiency falls below ``eta_min`` or no state is left.
-    States that were there stay as they are.
+    States that were there stay as they are, except beyond a weak end that rises
+    again (``_falling``).
     """
-    out = sorted(states, key=lambda s: s.b_t)
+    out = _falling(sorted(states, key=lambda s: s.b_t))
     if len(out) < 2:
         return out
     kw = dict(bandwidth_hz=bandwidth_hz, accept=accept, tol=tol)
