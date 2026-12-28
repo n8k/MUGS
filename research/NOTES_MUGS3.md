@@ -289,3 +289,19 @@ CSV in Hermes' folder `/opt/data/mugs-results/2026-12-28-gap-scan/`, SHA-256
 - **Left:** three curves of 110 stop at 7 to 9 percent efficiency instead of 2 (`mit-170-te28-8` at 1.4 times the
   current and at the high-current corner, `mit-110-te22-6` at that corner). The full scan was not repeated
   with 0.9.4: each setting was run at one field, the wrong one at 12.
+
+### Not yet the same on every machine (chain 0.9.5, 2026-12-29)
+
+CI on the EliteDesk refused 0.9.4: V-2005 at the setting above gave 0.297 at 4.3742 T, where this machine gives
+0.476. Random changes of 1e-5 in the start values reproduce it: 11 of 24 runs wrong, now none. Two causes:
+
+- **Wrong state on the right curve (8 runs):** every start value stalled at that very field, and the last resort took
+  any state from the start batch. Now start values five times as far, more electrons, and a field 0.002 percent off are
+  tried, and a start-batch state counts only if it lies near the curve.
+- **Wrong curve (3 runs):** the wide batch refined its four most efficient states, all at the fold, where refining
+  fails. It now refines the best at each field and compares the curves.
+- **A curve stitched from two sheets**, found by the same noise at that corner of the V-2003 cavity (best 0.235 instead of
+  0.54): following hopped from one to the other. The curve now goes through every refined start state that lies
+  more than 0.05 above it.
+
+Check: all 110 settings at one field, with noise: every one on its curve, best efficiency within 0.005 of 0.9.4's.

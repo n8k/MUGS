@@ -627,13 +627,14 @@ def branch(st: Setup, seed: SteadyState, step, b_lo, b_hi, every=2, stop=None, *
     return states, ends_below
 
 
-def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_iter=40, tol=1e-10):
+def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_iter=40, tol=1e-10,
+               wide=False):
     """The state of a branch at ``b_t`` from its known states, or None.
 
     With a finite number of electrons the equations are slightly rough, and one
     start value can stall next to the root. Here a batch of start values lies
     around the value interpolated (or extrapolated) from the branch (``NEAR_DF`` cold
-    bandwidths, ``NEAR_EPS`` in amplitude). Of the accepted states the one
+    bandwidths, ``NEAR_EPS`` in amplitude; ``wide``: 5 times as far as well). Of the accepted states the one
     nearest to the branch's own efficiency is taken, if within ``NEAR_ETA``; or,
     where the power falls steeply, down to ``NEAR_DROP`` below it if the frequency
     goes on smoothly (within ``NEAR_SMOOTH`` cold bandwidths).
@@ -641,7 +642,8 @@ def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_i
     b = np.array([s.b_t for s in known])
     f, le, eta = (float(_linear(np.array([b_t]), b, np.array(v))[0]) for v in (
         [s.frequency_hz for s in known], np.log([s.eps for s in known]), [s.eta_el for s in known]))
-    gs = [(f + df * bandwidth_hz, np.exp(le) * m) for df in NEAR_DF for m in NEAR_EPS]
+    gs = [(f + k * df * bandwidth_hz, np.exp(le) * m ** k) for k in ((1, 5) if wide else (1,))
+          for df in NEAR_DF for m in NEAR_EPS]
     got = [s for s in solve_many(st, [b_t] * len(gs), gs, max_iter=max_iter, tol=tol)
            if s.converged and accept(s) and (
                abs(s.eta_el - eta) < NEAR_ETA

@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from mugs import catalogue, chain
+from mugs import catalogue, chain, selfconsistent
 
 STAGES = ("cavity", "interaction", "selfconsistent")
 
@@ -54,3 +54,25 @@ def test_main_sheet_away_from_the_presets_settings(b_t, eta):
                                 alpha=1.1 * p.alpha, b_cavity_t=b_t), stages=STAGES)
     assert r.scalars["sc_eta_el"] == pytest.approx(eta, abs=0.012)
     assert r.scalars["sc_best_eta_el"] == pytest.approx(0.547, abs=0.005)
+
+
+# 0.9.4 passed the test above on one machine and gave 0.297 on another, whose arithmetic rounds
+# differently. Start values changed at random by 1e-5 imitate that; these three went wrong.
+# V-2003 failed in a third way: a curve stitched from two solutions.
+@pytest.mark.parametrize("tube, b_t, eta, best, noise", [
+    ("mit-110-te22-6-v2005", 4.3742, 0.476, 0.547, 2), ("mit-110-te22-6-v2005", 4.3742, 0.476, 0.547, 5),
+    ("mit-110-te22-6-v2005", 4.383, 0.318, 0.547, 1), ("mit-110-te22-6", 4.37376, 0.440, 0.542, 2)])
+def test_state_does_not_hang_on_rounding(tube, b_t, eta, best, noise, monkeypatch):
+    solve, rng = selfconsistent.solve_many, np.random.default_rng(noise)
+
+    def noisy(st, b, guesses, *args, **kw):
+        g = np.array(guesses, dtype=float).reshape(-1, 2)
+        g *= 1 + np.stack([1e-8 * rng.standard_normal(len(g)), 1e-5 * rng.standard_normal(len(g))], -1)
+        return solve(st, b, g, *args, **kw)
+
+    monkeypatch.setattr(selfconsistent, "solve_many", noisy)
+    p = catalogue.preset(tube).params
+    s = chain.run_chain(replace(p, voltage_v=0.94 * p.voltage_v, current_a=1.4 * p.current_a,
+                                alpha=1.1 * p.alpha, b_cavity_t=b_t), stages=STAGES).scalars
+    assert s["sc_eta_el"] == pytest.approx(eta, abs=0.012)
+    assert s["sc_best_eta_el"] == pytest.approx(best, abs=0.005)

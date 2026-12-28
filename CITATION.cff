@@ -5,7 +5,7 @@ title: "MUGS: Mostly Unified Gyrotron Simulator"
 authors:
   - family-names: Kemppainen
     given-names: Nathan
-version: 0.9.4
+version: 0.9.5
 license: MIT
 url: https://mugs.n8k.org
 repository-code: https://github.com/n8k/MUGS
