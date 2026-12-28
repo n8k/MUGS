@@ -1676,6 +1676,84 @@ frequency_cold_hz = "Table III cold-cavity code; measured within 45 MHz for five
 alpha = "Table I design value; convention not stated, so a preset takes it as after depression (R20, 2026-12-24). Capacitive probe about 1.3 (10-15 percent error; choi2005iter120, choi2007sdc). MAGY reproduced the converter tube's 1.5 MW at 42 A with alpha 1.3 and 7 percent velocity spread (choi2007sdc)"
 has_cavity_profile = "Fig. 2 digitised in reference.CHOI_2006_FIG2; the non-linear uptaper (CASCADE) is not given numerically"
 # ---------------------------------------------------------------------------
+[mit-170-te28-8]
+label = "MIT 170 GHz 1.5 MW, iris cavity (TE28,8)"
+names = ["MIT 170 GHz ITER gyrotron experiment", "MIT 1 MW, 170 GHz gyrotron", "Kimura 1997 gyrotron"]
+facility = "MIT Plasma Science and Fusion Center"
+status = "built; 3 microsecond pulses (1997)"
+basis = "mixed"
+
+[mit-170-te28-8.specs]
+frequency_hz = 170.11e9
+frequency_cold_hz = 170.066e9
+frequency_measured_hz = 170.11e9
+mode_m = 28
+mode_p = 8
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.0e6
+pulse_length_s = 3e-6
+accelerating_voltage_v = 86.5e3
+current_a = 48.8
+alpha = 1.53
+alpha_convention = "cavity, after depression"
+beta_perp_spread_rms = 0.113
+beam_radius_m = 8.40e-3
+limiting_current_a = 74.0
+gun_type = "triode"
+emitter_radius_m = 49.5e-3
+emitter_width_m = 3.5e-3
+cathode_angle_deg = 35
+cathode_anode_distance_m = 5.0e-3
+emitter_current_density_a_per_cm2 = 3.5
+b_cavity_t = 6.701
+compression = 35
+cathode_cavity_distance_m = 0.5375
+cavity_radius_m = 16.89e-3
+cavity_length_m = 8.0e-3
+cavity_downtaper_deg = 3.2
+cavity_downtaper_length_m = 12e-3
+cavity_uptaper_nonlinear = true
+cavity_profile_table = "KIMURA_1997_FIG3_3"
+q_diffractive = 1383
+wall_loading_peak_w_per_cm2 = 2300.0
+power_measured_max_w = 1.50e6
+efficiency_output_measured = 0.356
+output_coupling = "axial"
+window_material = "fused silica"
+window_thickness_m = 3.91e-3
+collector_stages = 0
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = true
+has_startup = true
+
+[mit-170-te28-8.cite]
+"*" = "kimura1997phd"
+
+[mit-170-te28-8.compare]
+frequency_cold_hz = { kind = "calculated", at = "cold" }
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "measured", at = "point" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "best" }
+
+[mit-170-te28-8.notes]
+general = "The operating point is the highest TE28,8 power measured (Table 4.2). Five measured points in TE27,8, TE28,8 and TE29,8 with field, alpha and beam radius: data/reference/kimura1997_table4-2.csv. Axial output through a 78 cm copper guide, no converter"
+output_power_w = "design target; design point 83 kV, 38 A, alpha 1.6, 6.70 T (multimode): 1.07 MW calculated, 1.07 MW measured at 84.0 kV, 36.4 A, 6.717 T"
+power_measured_max_w = "at the window, plus or minus 5 percent. The thesis puts 11 percent between cavity and window (cavity wall 2.2, guide 4.4, silica window 3.9), so about 1.69 MW in the cavity; MUGS models neither the guide nor the silica window. TE27,8 reached 1.56 MW at 54.7 A"
+alpha = "capacitive probe, error bars about 0.10 to 0.14. Convention inferred, not stated: Table 4.2's detunings come out within 0.01 with alpha at the depressed energy, and 0.06 to 0.12 too high at the full energy"
+beta_perp_spread_rms = "at 48 A, from the alpha at which electrons start to reflect, assuming a flat-top distribution; the thesis calls it an upper limit. 3.7 percent at 11 A, 5.5 at 21 A, 8.9 at 38 A. EGUN alone 2.1 percent, 4 percent estimated with roughness and misalignment"
+compression = "Table 3.5 design value; the measured points are not given"
+cavity_profile_table = "computed from the dimensions on Fig. 3.3; the drawing and the text disagree on the iris depth, see reference.py"
+q_diffractive = "Sec. 3.3.1 cold cavity; 1385 in Table 3.3, 1354 with the beam (Fig. 3.4). Higher axial modes 285 and 140"
+wall_loading_peak_w_per_cm2 = "at 1 MW, ideal copper"
+has_gun_geometry = "main dimensions only (Table 3.5)"
+has_start_currents = "calculated, Fig. 3.8 (83 kV, alpha 1.6)"
+has_startup = "measured modes over the voltage rise at 6.77 T with the measured alpha, Fig. 4.8; mode map at 82.3 kV, 25 A, Fig. 4.9 (data/reference/kimura1997_fig4-9_modemap.csv)"
+window_thickness_m = "matched to TE28,8; about 25 percent of the power is reflected at TE27,8 and TE29,8, which MUGS does not model"
+# ---------------------------------------------------------------------------
 [mit-120-te24-6]
 names = ["MIT 120 GHz ITER start-up gyrotron design", "120 GHz TE24,6 design (MIT)"]
 facility = "MIT Plasma Science and Fusion Center (design study)"

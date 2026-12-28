@@ -1,0 +1,16 @@
+# Kimura 1997 PhD thesis, Table 4.1: measured and cold-cavity frequencies of the MIT
+# 170 GHz tube [@kimura1997phd]. TE30,8's calculated value is 42 MHz from MUGS where the
+# other eleven agree within 5 MHz: possibly a misprint.
+m,p,f_measured_ghz,f_cold_ghz
+27,8,166.650,166.595
+30,7,166.770,166.772
+22,10,168.400,168.350
+25,9,169.507,169.445
+28,8,170.110,170.066
+31,7,170.190,170.167
+23,10,172.008,171.965
+26,9,173.124,172.981
+29,8,173.518,173.526
+24,10,175.662,175.565
+27,9,176.618,176.504
+30,8,177.029,176.931
