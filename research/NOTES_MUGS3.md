@@ -241,3 +241,30 @@ mode and the neighbours TE27,8 and TE29,8 are still fixed-profile values
   (`research/NOTES_VALIDATION.md`).
 - Q0 converter, W1 window, K0 collector, then the whole-tube energy balance
   (R5a–R5d), and agreeing the tolerance.
+
+## Holes and false upper ends of the branch (chain 0.9.3, 2026-12-28)
+
+At 96 kV, 40 A, alpha 1.4 the MIT V-2005 tube had "no steady state" at 4.457 T, with 1.26 MW at 4.450 T.
+With 128 electrons the equations are slightly rough, and Newton's method from one start value can
+stall next to the root. That left holes, and it ended branches: the first field that failed on the way up was
+taken for the branch's end, and any field entered above it had no start value.
+
+**Scan:** all ten presets at 13 fields each, 0.1 to 2.5 percent above the branch's lower end.
+
+| | 0.9.2 | 0.9.3 |
+|---|---|---|
+| Fields without a state, below one that has it | 9 | 0 |
+| Weak-end fields newly found | – | 2 |
+| Wrong state reported | 1 | 0 |
+
+- **Affected:** `fzk-coax-170` (six fields, 6.75–6.82 T, up to 0.31 efficiency), `ted-coax-170-2mw`,
+  `mit-110-te22-6` and `mit-110-te22-6-v2005`. The other six had none.
+- **The wrong state:** V-2005 at 4.450 T gave efficiency 0.068, a side solution found directly at that field
+  because the branch had stopped early. It is 0.349.
+- One value moved without having been missing: `ted-coax-170-2mw` at 6.866 T, 0.293 → 0.302, now in line with
+  its neighbours.
+- **The repair** (`selfconsistent.mend`, `solve_near`) tries nine start values around the branch's own at each hole,
+  and carries the upper end on until the efficiency is below 2 percent. Below 10 percent it must go on falling:
+  without that rule two branches ran on into another solution whose efficiency rises again (3 to 4 percent).
+- States found before stay the same (to 2e-10), and so do all values on the validation page.
+- `mit-110-te22-6` ends at 0.037 and `fzk-coax-170` at 0.030, where that rule or the solver stops them.

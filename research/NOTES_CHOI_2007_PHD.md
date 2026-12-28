@@ -50,12 +50,11 @@ minus measured, in mT (converter output):
 |---|---|---|---|
 | 1.3 | as stated | -8 | 4 of 11 |
 | 1.3 | +36 mT | +27 | 1 of 11 |
-| 1.4 | as stated | +6 | 4 of 11 |
+| 1.4 | as stated | +7 | 3 of 11 |
 | 1.4 | +36 mT | +42 | 0 of 11 |
 
 - It does not decide. The frequencies fit better without a shift, but then the lowest fields measured
-  have no steady state in MUGS; with 36 mT nearly all have one. (Part of the missing states are holes
-  in MUGS's branch, see TODO.) The stated precision is 20 MHz, and the cavity's 0.01 mm tolerance
+  have no steady state in MUGS; with 36 mT nearly all have one. The stated precision is 20 MHz, and the cavity's 0.01 mm tolerance
   is worth 55 MHz.
 
 ## Choi's own calculations do not share one field scale

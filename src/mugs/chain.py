@@ -40,7 +40,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, linear, magnet, modes,
                orbit, selfconsistent, window)
 
-__version__ = "0.9.2"
+__version__ = "0.9.3"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -832,6 +832,9 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                 br, eb = lower_end(br) if eb else (br, eb)
                 if max(y.eta_el for y in br) > max(y.eta_el for y in branch):
                     seed, branch, ends_below = other, br, eb
+        if branch:
+            branch = selfconsistent.mend(st_b, branch, step, grid[-1], f0 / mode.q_diffractive,
+                                         SC_MIN_ETA, accept=valid)
         if p.velocity_spread > 0:
             seed = next(iter(to_spread([seed])), None) if seed is not None else None
             seed = seed if seed is not None and valid(seed) else None
@@ -845,6 +848,11 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             le = np.interp(p.b_cavity_t, kb, np.log([x.eps for x in branch]))
             x = selfconsistent.solve_many(st, [p.b_cavity_t], [(f, np.exp(le))])[0]
             here = x if valid(x) else None
+            if here is None:        # stalled next to the root: more start values, then more electrons
+                near = dict(b_t=p.b_cavity_t, known=branch, bandwidth_hz=f0 / mode.q_diffractive, accept=valid)
+                here = selfconsistent.solve_near(st, **near)
+                if here is None and p.velocity_spread == 0:
+                    here = selfconsistent.solve_near(st_end, **near, tol=1e-8)
         if here is None:
             here = max((x for x in at_here if x.eta_el >= SC_MIN_ETA), key=lambda x: x.eta_el,
                        default=None)
