@@ -131,6 +131,8 @@ def faults(rows):
         out["lower end moves"].append((min(lows), f"to {max(lows):.4f} T with the entered field"))
     for r in rows:
         e = json.loads(r["curve_eta"])
+        if not e:
+            continue
         weak = [k for k in range(int(np.argmax(e)) + 1, len(e)) if e[k - 1] < 0.1 and e[k] > e[k - 1] + 0.003]
         if weak:
             out["rises at the weak end"].append((float(r["b_cavity_t"]), f"{e[weak[0]]:.3f}"))
