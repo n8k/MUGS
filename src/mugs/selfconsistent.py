@@ -108,6 +108,10 @@ JAC_STEP = 1e-6  # finite-difference step in x = (1e3 δω/ω₀, ln ε)
 ARC_B = 1.1e-3
 ARC_STEP = (0.3, 0.6, 0.004)
 ARC_ITER = 8
+NEAR_DF = (-0.02, 0.0, 0.02)      # start values of ``solve_near``: cold bandwidths ...
+NEAR_EPS = (0.97, 1.0, 1.03)      # ... and amplitude factors around the branch's value
+NEAR_ETA = 0.05                   # largest distance from the branch's efficiency there
+NEAR_WEAK = 0.1                   # weak end of a branch: below this efficiency
 ARC_FOLD = (0.3, 2e-5)   # the fold is reached: tangent's B part, relative field step (0.1 mT)
 
 
@@ -617,6 +621,58 @@ def branch(st: Setup, seed: SteadyState, step, b_lo, b_hi, every=2, stop=None, *
             fill = solve_many(st, bf, np.stack([f, np.exp(le)], -1), **kw)
             states = sorted(known + [s for s in fill if s.converged], key=lambda s: s.b_t)
     return states, ends_below
+
+
+def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_iter=40, tol=1e-10):
+    """The state of a branch at ``b_t`` from its known states, or None.
+
+    With a finite number of electrons the equations are slightly rough, and one
+    start value can stall next to the root. Here a batch of start values lies
+    around the value interpolated (or extrapolated) from the branch (``NEAR_DF`` cold
+    bandwidths, ``NEAR_EPS`` in amplitude). Of the accepted states the one
+    nearest to the branch's own efficiency is taken, if within ``NEAR_ETA``.
+    """
+    b = np.array([s.b_t for s in known])
+    f, le, eta = (float(_linear(np.array([b_t]), b, np.array(v))[0]) for v in (
+        [s.frequency_hz for s in known], np.log([s.eps for s in known]), [s.eta_el for s in known]))
+    gs = [(f + df * bandwidth_hz, np.exp(le) * m) for df in NEAR_DF for m in NEAR_EPS]
+    got = [s for s in solve_many(st, [b_t] * len(gs), gs, max_iter=max_iter, tol=tol)
+           if s.converged and accept(s) and abs(s.eta_el - eta) < NEAR_ETA]
+    return min(got, key=lambda s: abs(s.eta_el - eta), default=None)
+
+
+def mend(st: Setup, states, step, b_hi, bandwidth_hz, eta_min, accept=lambda s: True, tol=1e-6):
+    """Fill the holes of a followed branch and carry a false upper end on.
+
+    ``branch`` gives up at a field where its one or two start values stall. Holes
+    wider than a grid step are filled from both sides, and above the last state
+    the branch goes on in steps of ``step`` (or a half or a quarter of it where
+    that fails) until the efficiency falls below ``eta_min`` or no state is left.
+    States that were there stay as they are.
+    """
+    out = sorted(states, key=lambda s: s.b_t)
+    if len(out) < 2:
+        return out
+    kw = dict(bandwidth_hz=bandwidth_hz, accept=accept, tol=tol)
+    for lo, hi in [(a.b_t, b.b_t) for a, b in zip(out[:-1], out[1:])]:
+        n = int(round((hi - lo) / step))
+        for b in np.linspace(lo, hi, n + 1)[1:-1] if n > 1 else ():
+            s = solve_near(st, b, out, **kw)
+            if s is not None:
+                out = sorted(out + [s], key=lambda s: s.b_t)
+    while out[-1].eta_el >= eta_min:
+        for part in (1.0, 0.5, 0.25):
+            b = out[-1].b_t + part * step
+            s = solve_near(st, b, out, **kw) if b <= b_hi + 1e-9 else None
+            # at the weak end the power must go on falling, or this is another solution
+            if s is not None and (out[-1].eta_el > NEAR_WEAK
+                                  or s.eta_el < (1 - 0.1 * part) * out[-1].eta_el):
+                break
+            s = None
+        if s is None:
+            break
+        out.append(s)
+    return out
 
 
 def start_current(st: Setup, b_t, guesses, eps=1e-10, max_iter=40, tol=1e-8):

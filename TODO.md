@@ -384,9 +384,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       steps split where the wave turns fast, and a state whose powers differ by
       more than 5 percent is not reported (research/NOTES_BRAUNMUELLER_2016.md).
       Presets unchanged to the last digit.
-- [ ] **A hole in a MUGS-3 branch:** `mit-110-te22-6-v2005`, 96 kV, 40 A, alpha 1.4:
-      "no steady state" at 4.457 T, 1.26 MW at 4.450 T and states above. The branch steps
-      from 4.445 to 4.473 T there. Older than chain 0.9.2.
+- [x] **Holes and false upper ends in MUGS-3 branches** (2026-12-28, chain 0.9.3,
+      research/NOTES_MUGS3.md): `selfconsistent.mend`. Four of ten presets were affected.
 - [ ] **The same in MUGS-4:** `timedep` needs even steps, so it does not split
       them. No preset is affected (0.40 rad per step or less); a user wall with a long
       open taper would be. Check its energy balance, or refuse such a wall.

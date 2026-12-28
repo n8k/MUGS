@@ -1,0 +1,34 @@
+"""MUGS-3's branch over the field has no holes and no false upper end."""
+
+from dataclasses import replace
+
+import numpy as np
+import pytest
+
+from mugs import catalogue, chain
+
+STAGES = ("cavity", "interaction", "selfconsistent")
+
+
+@pytest.fixture(scope="module")
+def tube():
+    return replace(catalogue.preset("mit-110-te22-6-v2005").params, alpha=1.4,
+                   depression_v=5.15e3, velocity_spread=0.0)
+
+
+# Before: "no steady state" at 4.457 T, with 1.26 MW at 4.450 T and states up to 4.51 T
+@pytest.mark.parametrize("b_t, eta", [(4.457, 0.315), (4.468, 0.206), (4.492, 0.090)])
+def test_steady_state_where_the_solver_stalled(tube, b_t, eta):
+    s = chain.run_chain(replace(tube, b_cavity_t=b_t), stages=STAGES).scalars
+    assert s["sc_converged"] == 1
+    assert s["sc_eta_el"] == pytest.approx(eta, abs=0.01)
+
+
+def test_branch_is_whole(tube):
+    a = chain.run_chain(replace(tube, b_cavity_t=4.45), stages=STAGES).arrays
+    b, eta = a["sc_b"], a["sc_eta_el"]
+    step = a["int_b"][1] - a["int_b"][0] if "int_b" in a else 0.0143
+    assert np.diff(b).max() < 1.5 * step                      # no hole
+    assert eta[-1] < chain.SC_MIN_ETA                         # ends by its power, not by a stall
+    above = eta[b > 4.42]
+    assert (np.diff(above) < 0).all()                         # and falls smoothly
