@@ -380,10 +380,18 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       MIT 110 GHz tube (anderson2004psfc). Open: spread in MUGS-2 and in the
       start current shown by MUGS-2; energy spread; spread values for the W7-X
       preset (TH1507U gun: 2 percent rms, Avramidis) — preset unchanged so far.
-- [ ] **MUGS-3 accuracy in a long open output taper:** a run can say
-      "converged" with the energy balance 16 to 38 percent off
-      (research/NOTES_BRAUNMUELLER_2016.md). No preset is affected. Guard on
-      `energy_error`, or set the steps by k_z.
+- [x] **MUGS-3 accuracy in a long open output taper** (2026-12-28, chain 0.9.2):
+      steps split where the wave turns fast, and a state whose powers differ by
+      more than 5 percent is not reported (research/NOTES_BRAUNMUELLER_2016.md).
+      Presets unchanged to the last digit.
+- [ ] **A hole in a MUGS-3 branch:** `mit-110-te22-6-v2005`, 96 kV, 40 A, alpha 1.4:
+      "no steady state" at 4.457 T, 1.26 MW at 4.450 T and states above. The branch steps
+      from 4.445 to 4.473 T there. Older than chain 0.9.2.
+- [ ] **The same in MUGS-4:** `timedep` needs even steps, so it does not split
+      them. No preset is affected (0.40 rad per step or less); a user wall with a long
+      open taper would be. Check its energy balance, or refuse such a wall.
+- [ ] **Interaction after the cavity** (research/NOTES_CHOI_2007_PHD.md): MAGY loses
+      1.58 → 1.44 MW in the MIT launcher. Needs B(z) in MUGS-3 and the launcher wall.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
@@ -401,7 +409,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       on two other tubes are off by 0.5 and 1.5 percent the same way, and MUGS
       agrees with the authors' codes once they are corrected (2026-12-28,
       research/NOTES_BRAUNMUELLER_2016.md, NOTES_GANTENBEIN_1993.md); the MIT
-      170 GHz tube has no common shift. Against the
+      170 GHz tube has no common shift. Choi's thesis (research/NOTES_CHOI_2007_PHD.md):
+      measured start currents at 29–41 A need 24–34 mT for any alpha, at 22 A none; the
+      field was set by current times 0.0976 T/A with no stated error. Check Tax's
+      0.095276 T/A at its source, and whether it is the same magnet. Against the
       measured edges, TE22,6's fold is 16–32 mT high and TE23,6's 69–88 mT,
       depending on alpha's convention and the electron model
       (`tools/fine_fold.py`): no common shift explains both.

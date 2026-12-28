@@ -40,7 +40,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, linear, magnet, modes,
                orbit, selfconsistent, window)
 
-__version__ = "0.9.1"
+__version__ = "0.9.2"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -74,7 +74,12 @@ COMP_STRIDE = 4
 # branch over B gets a looser tolerance and is cut where η_el drops below
 # SC_MIN_ETA: above about 5.7 T at W7-X it carries on with almost no power, at
 # frequencies far above the cold mode, and following it would double the time.
-SC_KW = dict(n_electrons=128, steps_per_unit=3.0)
+# max_phase splits the steps where the wave turns fast (long open output taper);
+# the catalogue's tubes stay at 0.40 rad or less, so their grids are the even ones.
+SC_KW = dict(n_electrons=128, steps_per_unit=3.0, max_phase=0.45)
+# A state whose powers do not balance to this is not reported. The relative error grows
+# as the power falls: 2 to 3 percent is normal at the weak end of a branch.
+SC_MAX_ENERGY_ERROR = 0.05
 SC_MIN_ETA = 0.02
 SC_EVERY = 2    # continuation on every 2nd point of the interaction grid, the rest batched
 SC_START_F = (0.03, 0.06, 0.1)      # start amplitudes (MUGS-2's F) besides MUGS-2's own
@@ -616,8 +621,16 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         grid = state["int_b"]
         step = float(grid[1] - grid[0])
 
+        unbalanced = []     # energy errors of the states at the entered B refused for it
+
         def valid(x):
-            return x.converged and abs(x.frequency_hz - f0) < window
+            if not (x.converged and abs(x.frequency_hz - f0) < window):
+                return False
+            if x.energy_error <= SC_MAX_ENERGY_ERROR:
+                return True
+            if x.b_t == p.b_cavity_t and x.eta_el >= SC_MIN_ETA:
+                unbalanced.append(x.energy_error)
+            return False
 
         def to_spread(states):
             """Carry cold-beam states to the entered spread (None where lost)."""
@@ -857,6 +870,8 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         else:
             s["sc_eta_el"] = 0.0
             s["sc_power_rf_w"] = 0.0
+            if unbalanced:
+                s["sc_unbalanced_error"] = min(unbalanced)
         # Start current with the beam shaping the field (research/NOTES_MUGS3.md)
         st_ist, _ = selfconsistent.setup(bm, mode, **{**sc_kw, "n_electrons": SC_IST_ELECTRONS},
                                          **spread)

@@ -26,6 +26,9 @@
   {{ "%.2f"|format(s.sc_power_diffracted_w / 1e6) }} MW leaving towards the launcher and
   {{ "%.1f"|format(s.sc_power_ohmic_w / 1e3) }} kW into the wall. Self-consistent diffractive
   Q = <b>{{ "%.0f"|format(s.sc_q_diffractive) }}</b>{% if "cavity_q_diffractive" in s %} (cold {{ "%.0f"|format(s.cavity_q_diffractive) }}){% endif %}.
+  {% elif "sc_unbalanced_error" in s %}
+  <b>No reliable steady state</b> at {{ p.b_cavity_t }} T: a state was found, but the power the beam gives
+  and the power that leaves differ by {{ "%.0f"|format(100 * s.sc_unbalanced_error) }} %, so its numbers are not shown.
   {% else %}
   <b>No steady state found</b> at {{ p.b_cavity_t }} T: either the beam cannot sustain the mode here, or
   this field lies beyond the end of the branch, or the state here has η<sub>el</sub> below 2 % (not followed).

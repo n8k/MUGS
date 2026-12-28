@@ -1,0 +1,28 @@
+# Choi 2007 (MIT thesis), Fig. 5-39: measured TE22,6 frequency against beam voltage and against
+# main field, MIT 110 GHz tube, V-2005 cavity, converter output [@choi2007phd]. Stated precision
+# of the frequency +-20 MHz. Digitised 2026-12-28 from the 400 dpi scan (marker centres; about
+# 0.2 kV, 0.5 mT, 3 MHz). The field of the voltage scan and the voltage of the field scan are
+# not stated.
+scan,value,frequency_ghz
+b_t,4.3693,110.059
+b_t,4.3779,110.060
+b_t,4.3893,110.080
+b_t,4.4038,110.080
+b_t,4.4143,110.109
+b_t,4.4257,110.109
+b_t,4.4352,110.119
+b_t,4.4456,110.129
+b_t,4.4570,110.129
+b_t,4.4636,110.129
+b_t,4.4760,110.149
+voltage_kv,67.7437,110.220
+voltage_kv,69.2450,110.200
+voltage_kv,75.1628,110.170
+voltage_kv,76.6732,110.150
+voltage_kv,80.3946,110.130
+voltage_kv,84.0972,110.110
+voltage_kv,88.4690,110.100
+voltage_kv,92.8387,110.100
+voltage_kv,95.0470,110.070
+voltage_kv,96.5558,110.049
+voltage_kv,97.3623,110.039

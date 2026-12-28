@@ -223,7 +223,8 @@ lower end again, not physics; not checked.
   peak field MUGS needs, so it makes the 0.9 percent offset worse. Cavity
   placement is ruled out.
 - **Field offset, what is left:** (a) the experiment's field axis comes from
-  a current calibration (Tax 2013: 0.095276 T/A); a 1 percent calibration
+  a current calibration (Tax 2013: 0.095276 T/A; Choi's thesis has 0.0976, see
+  research/NOTES_CHOI_2007_PHD.md); a 1 percent calibration
   error is plausible (D-Mag found its maker's T/A off by up to 25 percent at
   mid currents); but MAGY's curve sits at the same field as the experiment,
   which points to (b) a model difference: MUGS's weakly relativistic

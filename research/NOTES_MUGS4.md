@@ -1162,8 +1162,11 @@ c3c06216…): **20 of 42 (48 percent) against 12 (29 percent)**. Eight gained, n
   [@braunmueller2016phd], the KfK 140 GHz tube +80 mT (1.5 percent) on its coil field and
   −70 mT on its probe field [@gantenbein1993phd], the MIT 170 GHz tube no common shift
   [@kimura1997phd]. In the first two MUGS agrees with the authors' own codes at the shifted
-  field. So +36 mT (0.8 percent) is the size of error a stated field can have. That makes the
-  stated field the likeliest cause here; it is not shown.
+  field. So +36 mT (0.8 percent) is the size of error a stated field can have.
+- **Cause still open** (Choi's thesis, research/NOTES_CHOI_2007_PHD.md). For a common offset: the
+  measured start currents at 29–41 A need 24–34 mT too, for any α from 1.2 to 1.6. Against a plain
+  calibration error: at 22 A they need about none, and the only other constant known for the magnet
+  would move the true field the other way. The measured frequencies do not decide.
 
 ### MAGY's start currents
 
