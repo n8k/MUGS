@@ -40,7 +40,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, linear, magnet, modes,
                orbit, selfconsistent, window)
 
-__version__ = "0.9.4"
+__version__ = "0.9.5"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -96,6 +96,8 @@ SC_WIDE_STEPS = (-2, 4)   # interaction-grid steps from MUGS-2's best B, in half
 SC_WIDE_DF = (-0.4, 0.0, 0.4, 0.8)      # cold bandwidths from the cold mode
 SC_WIDE_F = (0.03, 0.06, 0.1, 0.15, 0.2)
 SC_WIDE_ITER = 25
+SC_WIDE_REFINE = 10       # fields of it whose best state is refined
+SC_WIDE_SEEDS = 4         # seeds of it whose branches are compared
 SC_SEED_TRIES = 4   # seeds tried in turn while the branch from one is a dead end
 SC_MIN_BRANCH = 3   # states a followed branch needs not to count as a dead end
 # Self-consistent start current (linear limit) along B: the root is followed by
@@ -685,8 +687,9 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         # The best few distinct candidates are refined with the full electron
         # count in one batch: the most efficient often sits at the branch's
         # lower end, where the refined state may not converge.
-        def refine(cands, max_iter=SC_START_ITER):
-            """The best few start states with the full electron count."""
+        def refine(cands, max_iter=SC_START_ITER, per_field=False):
+            """The best few start states with the full electron count; ``per_field``: the best
+            at each field, since the most efficient crowd at the fold, where refining fails."""
             good = sorted((x for x in cands if valid(x) and x.eta_el >= SC_MIN_ETA),
                           key=lambda x: -x.eta_el)
             top, seen = [], set()
@@ -695,7 +698,9 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                 if key not in seen:
                     seen.add(key)
                     top.append(x)
-            top = top[:SC_SEED_REFINE]
+            if per_field:
+                top = list({x.b_t: x for x in reversed(top)}.values())[::-1]
+            top = top[:SC_WIDE_REFINE if per_field else SC_SEED_REFINE]
             cand = []
             if top:
                 refined = selfconsistent.solve_many(st_b, [x.b_t for x in top],
@@ -847,6 +852,18 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                         seed, branch, ends_below = other, br, eb
             return seed, branch, ends_below
 
+        def mended(br, known):
+            """The branch without holes, and through every refined start state that lies
+            clearly above it: following can hop to a side sheet and back (MIT V-2003 at
+            90 kV, 56 A, alpha 1.54). Above such a state it is followed anew."""
+            for x in sorted(known, key=lambda x: x.b_t):
+                if len(br) >= 2 and br[0].b_t <= x.b_t <= br[-1].b_t and x.eta_el > (
+                        np.interp(x.b_t, [y.b_t for y in br], [y.eta_el for y in br])
+                        + selfconsistent.NEAR_ETA):
+                    br = [y for y in br if y.b_t < x.b_t and y.eta_el >= x.eta_el] + [x]
+            return selfconsistent.mend(st_b, br, step, grid[-1], f0 / mode.q_diffractive,
+                                       SC_MIN_ETA, accept=valid) if br else br
+
         def best(br):
             return max((y.eta_el for y in br), default=0.0)
 
@@ -856,6 +873,7 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         # sheet, and which of the two hangs on the last digits of the entered field
         # (MIT V-2005 at 90 kV, 56 A, alpha 1.54: 0.30 or 0.55 at best). MUGS-2's best
         # efficiency tells: far below it, search once more with a wide batch.
+        widened = False
         if best(branch) < SC_WIDE_BELOW * s["best_eta_el"]:
             bw = f0 / mode.q_diffractive
             lo, hi = (min(max(k_best + k, 0), grid.size - 1) for k in SC_WIDE_STEPS)
@@ -864,30 +882,51 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
                     for df in SC_WIDE_DF for F in SC_WIDE_F]
             got = selfconsistent.solve_many(st_start, [x[0] for x in wide], [x[1:] for x in wide],
                                             max_iter=SC_WIDE_ITER, tol=1e-6)
-            other = main_branch(refine(got, SC_WIDE_ITER))
-            if best(other[1]) > best(branch):
-                seed, branch, ends_below = other
-        if branch:
-            branch = selfconsistent.mend(st_b, branch, step, grid[-1], f0 / mode.q_diffractive,
-                                         SC_MIN_ETA, accept=valid)
+            # every seed gets its own branch: the first long one can be the side sheet, and
+            # the main one can look short until it is mended
+            wide_seeds = sorted(refine(got, SC_WIDE_ITER, per_field=True), key=lambda x: -x.eta_el)
+            for x in wide_seeds[:SC_WIDE_SEEDS]:
+                if x.eta_el <= best(branch):
+                    break
+                sd, br, eb = main_branch([x])
+                br = mended(br, wide_seeds)
+                if best(br) > best(branch):
+                    seed, branch, ends_below, widened = sd, br, eb, True
+        if not widened:
+            branch = mended(branch, cand)
         if p.velocity_spread > 0:
             seed = next(iter(to_spread([seed])), None) if seed is not None else None
             seed = seed if seed is not None and valid(seed) else None
             branch = spread_low_end(branch, [x for x in to_spread(branch) if on_branch(x)])
             at_here = [x for x in to_spread(at_here) if valid(x)]
-        if seed is not None and seed.b_t == p.b_cavity_t:
+        kb = np.array([x.b_t for x in branch])
+        covered = len(branch) >= 2 and kb[0] <= p.b_cavity_t <= kb[-1]
+        # the seed's own state, unless the branch has left its sheet (``mended``)
+        if seed is not None and seed.b_t == p.b_cavity_t and not (covered and abs(
+                seed.eta_el - np.interp(p.b_cavity_t, kb, [x.eta_el for x in branch]))
+                > selfconsistent.NEAR_ETA):
             here = seed
-        elif len(branch) >= 2 and branch[0].b_t <= p.b_cavity_t <= branch[-1].b_t:
-            kb = np.array([x.b_t for x in branch])
+        elif covered:
             f = np.interp(p.b_cavity_t, kb, [x.frequency_hz for x in branch])
             le = np.interp(p.b_cavity_t, kb, np.log([x.eps for x in branch]))
             x = selfconsistent.solve_many(st, [p.b_cavity_t], [(f, np.exp(le))])[0]
             here = x if valid(x) else None
-            if here is None:        # stalled next to the root: more start values, then more electrons
-                near = dict(b_t=p.b_cavity_t, known=branch, bandwidth_hz=f0 / mode.q_diffractive, accept=valid)
-                here = selfconsistent.solve_near(st, **near)
-                if here is None and p.velocity_spread == 0:
-                    here = selfconsistent.solve_near(st_end, **near, tol=1e-8)
+            eta = float(np.interp(p.b_cavity_t, kb, [y.eta_el for y in branch]))
+            # stalled next to the root, or jumped to another solution there: more start
+            # values, then more electrons, then a field 0.002 percent off
+            if here is None or abs(here.eta_el - eta) > selfconsistent.NEAR_ETA:
+                near = dict(known=branch, bandwidth_hz=f0 / mode.q_diffractive, accept=valid)
+                b, wide = p.b_cavity_t, dict(near, wide=True, tol=1e-6)
+                tries = [(st, b, near), (st, b, wide)]
+                tries += [(st_end, b, wide)] if p.velocity_spread == 0 else []
+                tries += [(st, b * (1 + d), wide) for d in (2e-5, -2e-5)]
+                for setup, b_try, kw in tries:
+                    y = selfconsistent.solve_near(setup, b_try, **kw)
+                    if y is not None:
+                        break
+                if y is not None and (here is None or abs(y.eta_el - eta) < abs(here.eta_el - eta)):
+                    here = y
+            at_here = [y for y in at_here if abs(y.eta_el - eta) < selfconsistent.NEAR_DROP]
         if here is None:
             here = max((x for x in at_here if x.eta_el >= SC_MIN_ETA), key=lambda x: x.eta_el,
                        default=None)
