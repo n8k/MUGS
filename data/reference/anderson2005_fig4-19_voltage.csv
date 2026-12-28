@@ -1,0 +1,25 @@
+# Anderson, 'Experimental Study of a 1.5-MW, 110-GHz Gyrotron Oscillator', PhD thesis, MIT (2005),
+# anderson2005phd, Fig. 4-19: TE22,6 power against beam voltage at 40 A, 4.4 T, V-2003 cavity.
+# Marker centres in a 300 dpi render, axes from the frame; about +/-0.1 kV and +/-5 kW.
+source,voltage_kv,power_kw
+MAGY,67.0,0
+MAGY,69.0,17
+MAGY,71.0,70
+MAGY,73.0,120
+MAGY,74.9,203
+MAGY,76.8,291
+MAGY,78.9,400
+MAGY,80.9,483
+MAGY,82.9,643
+MAGY,84.9,762
+MAGY,86.9,900
+MAGY,88.9,1060
+MAGY,91.0,1221
+MAGY,92.9,1380
+MAGY,95.0,1600
+MAGY,97.0,0
+measured,74.9,0
+measured,83.8,167
+measured,88.3,379
+measured,92.0,756
+measured,96.4,1012

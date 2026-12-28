@@ -1072,8 +1072,75 @@ TE-19,7. Mode at the end:
   the end or not, all fields together, V-2003 against V-2005, Fisher two-sided, p < 0.05.
   With 30 runs a cavity it sees 6 against 0 or 12 against 3, not a small difference.
 
+**Result of the seed batch (EliteDesk, 2026-12-28; `research/figures/mit_seeds_2026-12-27.csv`):
+MUGS does not reproduce the measured cavity difference.** Runs ending in TE19,7:
+
+| B | V-2003 | V-2005 |
+|---|---|---|
+| 4.405 T | 2 of 10 | 2 of 10 |
+| 4.410 T | 1 of 10 | 2 of 10 |
+| 4.415 T | 1 of 10 | 4 of 10 |
+| all | 4 of 30 (13 percent) | 8 of 30 (27 percent) |
+
+- The test fixed beforehand gives p = 0.33. The lean is the opposite of Choi's, and V-2003
+  would have needed 17 of 30 against V-2005's 8. Pairs with the same noise: V-2003 alone once,
+  V-2005 alone five times (p = 0.22).
+- **The batch ran the tool from before PR #146:** 30 ns hold, only the winning mode's power,
+  draws 1–10, 11–20 and 21–30 at the three fields. All eight V-2005 runs at 4.405 T that did
+  not end in TE19,7 had 0.4–0.7 MW, so probably mixed or still changing. Three V-2003 runs
+  had an energy error above 2e-3; if all three had gone to TE19,7 it would be 7 against 8.
+- One beam only: α 1.45, 10.02 mm. Choi's analysis has rb/a 0.48.
+
+### The mode map with a noise floor (2026-12-28)
+
+`tools/mit_modemap.py`, V-2003, 42 points, 10 W floor, 150 ns hold (EliteDesk;
+`research/figures/mit_modemap_floor10_2026-12-28.csv`). **12 of 42 points match, 29 percent;
+the criterion is 70 percent: not met.** TE22,6 at every point would score the same.
+
+Each point was then solved for the measured mode alone (`tools/mit_modemap_diagnose.py`:
+cold beam, states above 0.2 MW, 15 mT steps):
+
+| Measured | Match | Misses where it has no such state | Field increase it needs |
+|---|---|---|---|
+| TE21,6 | 7 of 7 | – | none |
+| TE19,7 | 1 of 7 | 1 of 6 | 15 mT |
+| TE22,6 | 4 of 12 | 6 of 8 | 15–45 mT |
+| TE20,7 | 0 of 10 | 10 of 10 | 30–90 mT |
+| TE23,6 | 0 of 6 | 6 of 6 | 75–105 mT |
+
+- **Mode competition is not the main cause.** In 23 of the 30 misses the measured mode has no
+  such state there, so perfect competition would reach 19 of 42 (45 percent).
+- **Not α alone.** Of those 23 points, 13 have no state at any α from 1.0 to 2.4 at the
+  point's field and beam radius. The other 10 need 1.4–2.4 where the map's scaling gives
+  1.0–1.7, always at least 10 percent more, and the probe reads 10 percent less than the
+  scaling (Fig. 6: 1.04–1.33).
+- **The voltage scan agrees better than the map** (Fig. 8: 4.4 T, measured α, self-consistent
+  start current at 40 A, 5 kV depression). TE22,6 can start up to 96 kV (38 A), measured to
+  95.9. TE23,6 can start up to between 70 and 77 kV (32 A at 70, 64 A at 74, 47 A at 77.4),
+  measured to 77.4. Without depression TE22,6 stops near 88 kV and TE23,6 near 66 kV. The
+  values scatter by tens of percent from point to point.
+- **The two measurements do not obviously fit each other.** Scaled by B ∝ γ, Fig. 8's last
+  TE23,6 point (77.4 keV, 4.4 T) lies at 4.54 T at 96 kV, but the map has TE23,6 down to
+  4.478 T at 96 kV. Start currents put MUGS's edge there at 4.540 T. For TE22,6's lowest point
+  (4.364 T) they give 4.398 T, so 34 mT against 62 mT. α and the cathode field differ
+  between the figures, and Fig. 8's cathode field is not given.
+- **Answered from Anderson's thesis** (2026-12-28, research/NOTES_ANDERSON_2005.md, "Read from
+  the thesis"): the map's modes are flat-top modes at 96 kV, so the voltage rise does not
+  explain the misses. At their best points the three TE_m,6 modes end 37–53 mT below MUGS at
+  α 1.4, a nearly common offset. So **the shifts in the table above do not grow with the mode's
+  frequency alone:** they add this offset to the low α (1.0–1.05) the map's scaling gives the
+  TE23,6 points.
+- **With the field raised by 36 mT everywhere** (measured mode alone, as above; TE19,7 left
+  out), TE22,6 can run at every missed point at the scaling's α, within 0.05. TE23,6 needs α
+  1.7 at its lowest field and 1.2 at its highest, where the scaling gives 1.05 and 1.00.
+  TE20,7 fits its two highest points, needs more α at five and finds no state at three. So a
+  common offset explains TE22,6, and TE23,6 only with a higher α than the scaling.
+- **Two things to settle:** the field scale (0.8–1.3 percent), and α at high cathode field. The
+  scaling is anchored at the best TE22,6 point only.
+- Until then a cavity comparison at the edges (also at 9.5 mm) says little.
+
 ### MAGY's start currents
 
-In research/NOTES_ANDERSON_2005.md ("Redone 2026-12-27"). In short: on the field scale
-MUGS agrees with MAGY within the reading error, but the comparison cannot tell a fixed cold
-field from a self-consistent one until MAGY's assumption is known.
+In research/NOTES_ANDERSON_2005.md ("Read from the thesis", 2026-12-28). In short: with the
+figure read properly, MUGS's fixed-field start currents without depression lie within 5 mT of
+MAGY's for all three modes, and MUGS-3 loses TE22,6 at the same voltage as MAGY at 4.4 T.

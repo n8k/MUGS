@@ -10,6 +10,39 @@ for word; only what is new is listed here. Catalogue: `mit-110-te22-6`.
 
 ## What the thesis adds
 
+### Read from the thesis (2026-12-28, PDF from Nate; Secs. 2.4, 4.1–4.4, 6.3)
+
+- **Fig. 4-5 (MAGY start currents) at 300 dpi:** minima at 4.410, 4.529 and 4.651 T, 6.4, 5.9
+  and 6.1 A (TE21,6, TE22,6, TE23,6; about ±5 mT, ±0.5 A). The earlier reading by eye had TE23,6
+  at 4.62 T. MUGS with a fixed cold field and no depression gives 4.415, 4.533 and 4.651 T, 7.5,
+  5.7 and 5.0 A: **within 5 mT for all three modes.** Every other MUGS curve is off by 4 to
+  106 mT, so the figure is most likely a fixed-field calculation without depression. The
+  thesis does not say; Sec. 2.4 only says the user may give MAGY initial cold-cavity profiles.
+- **Withdrawn: "the mode spacing differs"** (2026-12-27, below). It came from the 4.62 T reading.
+- **Fig. 4-19 (MAGY power over voltage, TE22,6, 4.4 T, 40 A), digitised**
+  (`data/reference/anderson2005_fig4-19_voltage.csv`, `tools/magy_voltage_scan.py`). MUGS-3 with
+  its 5.3 kV depression and p⊥ ∝ V (α 1.4 at 96 kV) follows the curve: 265 against 203 kW at
+  75 kV, 1.02 against 0.90 MW at 87, 1.61 against 1.60 MW at 95, and **both lose the mode
+  between 95 and 97 kV.** MAGY's α during the scan is not given.
+- **Fig. 4-16 (power over field, 96 kV) does not fit Fig. 4-19.** Its MAGY curve ends at
+  4.364 T, but at 4.4 T the voltage scan is already at its end at 95–97 kV. Scaled by B ∝ γ
+  that end is at about 4.40 T at 96 kV, where MUGS has it (4.400 T). So MAGY's field scan is
+  about 36 mT (0.8 percent) below MAGY's own voltage scan and MUGS. The thesis does not
+  explain it; an adjusted field axis or other beam inputs are possible.
+- **The measured low-field ends have nearly the same offset in all three modes** (Fig. 4-16,
+  MUGS at α 1.4): TE21,6 4.231 against 4.284 T (53 mT), TE22,6 4.363 against 4.400 T (37 mT),
+  TE23,6 4.477 against 4.519 T (42 mT). That looks like a field scale 0.8–1.3 percent
+  apart, not an error that grows with the mode. α at the TE21,6 and TE23,6 points is not given.
+- **The map's modes are flat-top modes.** Voltage and current were held at 96 kV and 40 A
+  (p. 73), and TE23,6 gave 1.1 MW at 4.487 T by calorimeter over pulses of about 2.6 µs (pp.
+  75–76). A mode read during the voltage rise does not explain the map.
+- TE19,7 and TE20,7 are counter-rotating (p. 135), as MUGS assumes. The internal-converter
+  tube, same gun and cavity, has TE21,6, TE22,6 and TE23,6 limits "about the same" (p. 135).
+- α probe error: ±10 percent on p. 70, around 20 percent on p. 78. The text gives α 1.4 and
+  10.24 mm for Figs. 4-4 and 4-5, the caption of 4-4 α 1.435 and 10.5 mm; for TE22,6 the
+  difference is 4 mT in MUGS.
+- The voltage rise takes about 1 µs (Fig. 4-15); the MUGS map runs use 300 ns.
+
 ### Start-oscillation currents against magnetic field (Figs. 4-4, 4-5)
 
 Both plots: 96 kV, alpha 1.435, beam radius 10.5 mm, starting currents of
@@ -36,7 +69,7 @@ MUGS-2 here: the digitised Anderson cavity (R 19.80 mm), the same inputs,
   4.62 T, 6 A). Each curve has several minima, and TE21,6's was not scanned
   far enough to match one, so agreement on the field scale is not
   established.
-- **Redone 2026-12-27** (`tools/magy_start_currents.py`), all three modes, minima as field
+- **Redone 2026-12-27, with MAGY read by eye (replaced by "Read from the thesis" above)**, all three modes, minima as field
   and current; in brackets MUGS minus MAGY:
 
   | MUGS curve | TE21,6 | TE22,6 | TE23,6 | Mean |
