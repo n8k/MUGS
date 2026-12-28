@@ -268,3 +268,24 @@ taken for the branch's end, and any field entered above it had no start value.
   without that rule two branches ran on into another solution whose efficiency rises again (3 to 4 percent).
 - States found before stay the same (to 2e-10), and so do all values on the validation page.
 - `mit-110-te22-6` ends at 0.037 and `fzk-coax-170` at 0.030, where that rule or the solver stops them.
+
+## Away from the presets' own settings (chain 0.9.4, 2026-12-28)
+
+`tools/gap_scan.py` on the EliteDesk, chain 0.9.3: ten presets at 11 settings (voltage +-6 percent, current
++-40 percent, alpha +-10 percent, one at a time and four corners), 13 fields each: 110 settings, 1430 fields.
+CSV in Hermes' folder `/opt/data/mugs-results/2026-12-28-gap-scan/`, SHA-256
+7c26ad02cea675f2993b36bad647e8447f742883b9c2be2c8f69086fc58fb6ef.
+
+- **One setting was wrong:** V-2005 at 90.2 kV, 56 A, alpha 1.54. Nine of 13 fields had no state, three followed a
+  side sheet (best efficiency 0.30) and one a piece of the curve. The main sheet reaches 0.547 and is the same with
+  64 to 512 electrons. Which of them came out hung on the seventh digit of the entered field.
+- **Cause:** the start batch missed the main sheet. **Now:** where the best efficiency found is below 0.85 of MUGS-2's
+  best, a second, wider batch is tried (`SC_WIDE_*`). All presets and the other 109 settings are above that, so
+  it costs them nothing; their best efficiencies agree with 0.9.3 within 0.004.
+- `mend` took a steep, real fall (0.46 to 0.34 in 4 mT) for another solution. A fall is now accepted
+  where the frequency goes on smoothly.
+- **TED coaxial tube:** the weak tail rose from 2 to 4 percent, another solution. A curve is now cut there.
+- **False alarms of the scan:** V-2005 at 56 A, and at alpha 1.54: the steep fall is real.
+- **Left:** three curves of 110 stop at 7 to 9 percent efficiency instead of 2 (`mit-170-te28-8` at 1.4 times the
+  current and at the high-current corner, `mit-110-te22-6` at that corner). The full scan was not repeated
+  with 0.9.4: each setting was run at one field, the wrong one at 12.

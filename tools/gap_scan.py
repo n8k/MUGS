@@ -11,7 +11,7 @@ Each finished setting appends its 13 lines to the CSV, so a stopped scan resumes
     python tools/gap_scan.py run --out gap_scan.csv --jobs 6      # 110 settings, 1540 runs
     python tools/gap_scan.py summary gap_scan.csv
 
-One run takes 5 to 40 s on one core: about 10 core hours in all.
+One run takes 5 to 40 s on one core; all of it took under 5 h at 6 jobs on the EliteDesk.
 """
 
 import argparse

@@ -386,6 +386,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       Presets unchanged to the last digit.
 - [x] **Holes and false upper ends in MUGS-3 branches** (2026-12-28, chain 0.9.3,
       research/NOTES_MUGS3.md): `selfconsistent.mend`. Four of ten presets were affected.
+- [x] **The same away from the presets' settings** (2026-12-28, chain 0.9.4): 110 settings
+      scanned (`tools/gap_scan.py`), one was wrong and is fixed (research/NOTES_MUGS3.md).
+- [ ] Repeat that scan with 0.9.4 on the EliteDesk (about 5 h). Three curves still stop at 7 to 9
+      percent efficiency.
 - [ ] **The same in MUGS-4:** `timedep` needs even steps, so it does not split
       them. No preset is affected (0.40 rad per step or less); a user wall with a long
       open taper would be. Check its energy balance, or refuse such a wall.
