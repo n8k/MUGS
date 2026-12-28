@@ -96,9 +96,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           `tools/mit_seed_batch.py` runs the seed batch (draw 0 is the notes' noise;
           draws 1-10 vary each mode's floor 3-100 W and its seed); draw 0 at
           4.410 T reproduces the notes (V-2003 TE-19,7 1.54 MW, V-2005 TE22,6
-          1.22 MW). On the EliteDesk (Nate): the seed batch (2-3 h at 6 jobs)
-          and the 42-point map again with the floor (`tools/mit_modemap.py`,
-          about 1-1.5 h).
+          1.22 MW). Both batches ran on the EliteDesk (2026-12-28;
+          research/NOTES_MUGS4.md): TE19,7 in 4 of 30 runs in V-2003 and 8 of 30
+          in V-2005 (p = 0.33), so the measured difference is not reproduced; the
+          map scores 12 of 42 (0.29, criterion 0.70: not met). In 23 of the 30
+          misses the measured mode has no high-power state at that field, and
+          alpha alone does not explain it. Next: how the measured map's modes
+          were read (time in the pulse, voltage) in anderson2004psfc and
+          Anderson's thesis; then the low-field edges, before more cavity runs.
+          Nate decides what the unmet criterion means for M8.
           The V-2003 map's measured points (anderson2004psfc Fig. 3, lower
           and upper cathode-field limits per mode) agree with Choi's lines
           within 2 mT; with them come the probe and EGUN α along the TE22,6
