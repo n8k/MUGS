@@ -1139,6 +1139,32 @@ cold beam, states above 0.2 MW, 15 mT steps):
   scaling is anchored at the best TE22,6 point only.
 - Until then a cavity comparison at the edges (also at 9.5 mm) says little.
 
+### The map with the field raised by 36 mT (2026-12-28)
+
+All 42 points run again with the full multimode calculation at the measured field plus 36 mT,
+α and beam radius unchanged (EliteDesk, `2026-12-28-map-shift36/map_shift36.csv`, SHA-256
+c3c06216…): **20 of 42 (48 percent) against 12 (29 percent)**. Eight gained, none lost.
+
+| Measured | Points | Unshifted | +36 mT |
+|---|---|---|---|
+| TE21,6 | 7 | 7 | 7 |
+| TE22,6 | 12 | 4 | 11 |
+| TE19,7 | 7 | 1 | 2 |
+| TE20,7 | 10 | 0 | 0 |
+| TE23,6 | 6 | 0 | 0 |
+
+- The shift explains the TE22,6 misses, as the single-mode check said. It was taken from the
+  same experiment, so this is no independent evidence for its cause.
+- It does not touch TE19,7 and TE20,7 (15 of the 22 remaining misses): TE22,6 wins most of
+  them. TE23,6 stays wrong at α near 1.0.
+- Four runs had not settled (energy balance 7 to 150 percent off), all misses.
+- **Other tubes:** the EPFL 260 GHz tube needs +50 mT (0.5 percent) on its stated field
+  [@braunmueller2016phd], the KfK 140 GHz tube +80 mT (1.5 percent) on its coil field and
+  −70 mT on its probe field [@gantenbein1993phd], the MIT 170 GHz tube no common shift
+  [@kimura1997phd]. In the first two MUGS agrees with the authors' own codes at the shifted
+  field. So +36 mT (0.8 percent) is the size of error a stated field can have. That makes the
+  stated field the likeliest cause here; it is not shown.
+
 ### MAGY's start currents
 
 In research/NOTES_ANDERSON_2005.md ("Read from the thesis", 2026-12-28). In short: with the

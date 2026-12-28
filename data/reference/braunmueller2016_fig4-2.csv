@@ -1,0 +1,43 @@
+# Braunmueller 2016 (EPFL thesis 6959), Fig. 4.2: start current of TE7,2 [@braunmueller2016phd].
+# From the PDF's vector paths, 2026-12-28, about 0.5 mA. The experimental fields already
+# include the thesis's +50 mT. TWANGLIN: alpha 1.7, 15.5 kV, 1.394 mm.
+source,b_cavity_t,current_ma
+experiment,9.5,87
+experiment,9.505,73
+experiment,9.51,55
+experiment,9.52,33
+experiment,9.53,21.5
+experiment,9.54,13.2
+experiment,9.55,8.4
+experiment,9.56,5.5
+experiment,9.565,3.8
+experiment,9.57,1.2
+experiment,9.575,3.5
+experiment,9.58,5.5
+experiment,9.59,3.5
+experiment,9.6,2.5
+experiment,9.61,4.5
+experiment,9.62,7
+experiment,9.63,8
+experiment,9.64,10
+experiment,9.65,14
+experiment,9.66,10
+experiment,9.67,11
+experiment,9.68,13
+experiment,9.69,19
+TWANGLIN,9.505,73.2
+TWANGLIN,9.51,59.5
+TWANGLIN,9.52,42
+TWANGLIN,9.53,23.9
+TWANGLIN,9.54,14.4
+TWANGLIN,9.55,9.3
+TWANGLIN,9.56,6.9
+TWANGLIN,9.57,6
+TWANGLIN,9.58,6.3
+TWANGLIN,9.59,8.2
+TWANGLIN,9.6,9.8
+TWANGLIN,9.61,8.6
+TWANGLIN,9.62,8.1
+TWANGLIN,9.63,9.9
+TWANGLIN,9.64,15.4
+TWANGLIN,9.65,15.2
