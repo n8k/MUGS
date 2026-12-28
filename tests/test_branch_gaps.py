@@ -32,3 +32,25 @@ def test_branch_is_whole(tube):
     assert eta[-1] < chain.SC_MIN_ETA                         # ends by its power, not by a stall
     above = eta[b > 4.42]
     assert (np.diff(above) < 0).all()                         # and falls smoothly
+
+
+def test_weak_end_does_not_rise_again():
+    # TED coaxial tube at 6 percent more voltage: the tail rose from 2 to 4 percent
+    p = catalogue.preset("ted-coax-170-2mw").params
+    a = chain.run_chain(replace(p, voltage_v=1.06 * p.voltage_v, b_cavity_t=6.864947),
+                        stages=STAGES).arrays
+    eta = a["sc_eta_el"]
+    tail = eta[int(np.argmax(eta)):]
+    assert eta[-1] < 0.05
+    assert (np.diff(tail)[tail[:-1] < 0.1] < 0.003).all()
+
+
+# 0.9.3 found 0.30 at the first of these fields and nothing at the others: its start values
+# reached a side sheet or no state, depending on the last digits of the field
+@pytest.mark.parametrize("b_t, eta", [(4.3742, 0.476), (4.383, 0.318), (4.4179, 0.178)])
+def test_main_sheet_away_from_the_presets_settings(b_t, eta):
+    p = catalogue.preset("mit-110-te22-6-v2005").params
+    r = chain.run_chain(replace(p, voltage_v=0.94 * p.voltage_v, current_a=1.4 * p.current_a,
+                                alpha=1.1 * p.alpha, b_cavity_t=b_t), stages=STAGES)
+    assert r.scalars["sc_eta_el"] == pytest.approx(eta, abs=0.012)
+    assert r.scalars["sc_best_eta_el"] == pytest.approx(0.547, abs=0.005)

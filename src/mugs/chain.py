@@ -40,7 +40,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, linear, magnet, modes,
                orbit, selfconsistent, window)
 
-__version__ = "0.9.3"
+__version__ = "0.9.4"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")
@@ -90,6 +90,12 @@ SC_START_ITER = 12  # converged start values need 5-9 Newton steps to 1e-6
 SC_SEED_REFINE = 4  # distinct start states refined with the full electron count
 SC_SEED_EPS = (1.5, 2.0)  # amplitude factors of the seed polish (see run_selfconsistent)
 SC_START_STEPS = (-2, -1, 0, 1, 2, 3, 4)  # interaction-grid steps from MUGS-2's best B with start values
+# A second, wider start batch where the branch found is much less efficient than MUGS-2's best
+SC_WIDE_BELOW = 0.85      # ... below this share of it
+SC_WIDE_STEPS = (-2, 4)   # interaction-grid steps from MUGS-2's best B, in half steps
+SC_WIDE_DF = (-0.4, 0.0, 0.4, 0.8)      # cold bandwidths from the cold mode
+SC_WIDE_F = (0.03, 0.06, 0.1, 0.15, 0.2)
+SC_WIDE_ITER = 25
 SC_SEED_TRIES = 4   # seeds tried in turn while the branch from one is a dead end
 SC_MIN_BRANCH = 3   # states a followed branch needs not to count as a dead end
 # Self-consistent start current (linear limit) along B: the root is followed by
@@ -679,36 +685,41 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         # The best few distinct candidates are refined with the full electron
         # count in one batch: the most efficient often sits at the branch's
         # lower end, where the refined state may not converge.
-        good = sorted((x for x in cands if valid(x) and x.eta_el >= SC_MIN_ETA),
-                      key=lambda x: -x.eta_el)
-        top, seen = [], set()
-        for x in good:
-            key = (x.b_t, round(x.frequency_hz / 1e6))
-            if key not in seen:
-                seen.add(key)
-                top.append(x)
-        top = top[:SC_SEED_REFINE]
-        cand = []
-        if top:
-            refined = selfconsistent.solve_many(st_b, [x.b_t for x in top],
-                                                [(x.frequency_hz, x.eps) for x in top],
-                                                max_iter=SC_START_ITER, tol=1e-6)
-            cand = [x for x in refined if valid(x) and x.eta_el >= SC_MIN_ETA]
-            # Near the branch's lower end (a fold) several roots lie at one B within
-            # a few tens of MHz, and which one a start value reaches is luck: the
-            # basins interleave. The 32-electron batch can miss the efficient root and
-            # seed an isolated side root the branch cannot leave (MIT 110 GHz at
-            # alpha 1.455422: 1.59 MW instead of 1.72 MW). One more batch with the
-            # full electron count, from the cold frequency and the state's own at
-            # SC_SEED_EPS times its amplitude, keeps the most efficient root at each
-            # refined state's B.
-            if cand:
-                gs = [(x.b_t, f, x.eps * m) for x in cand for f in (x.frequency_hz, f0)
-                      for m in SC_SEED_EPS]
-                cand += [x for x in selfconsistent.solve_many(
-                             st_b, [g[0] for g in gs], [(g[1], g[2]) for g in gs],
-                             max_iter=SC_START_ITER, tol=1e-6)
-                         if valid(x) and x.eta_el >= SC_MIN_ETA]
+        def refine(cands, max_iter=SC_START_ITER):
+            """The best few start states with the full electron count."""
+            good = sorted((x for x in cands if valid(x) and x.eta_el >= SC_MIN_ETA),
+                          key=lambda x: -x.eta_el)
+            top, seen = [], set()
+            for x in good:
+                key = (x.b_t, round(x.frequency_hz / 1e6))
+                if key not in seen:
+                    seen.add(key)
+                    top.append(x)
+            top = top[:SC_SEED_REFINE]
+            cand = []
+            if top:
+                refined = selfconsistent.solve_many(st_b, [x.b_t for x in top],
+                                                    [(x.frequency_hz, x.eps) for x in top],
+                                                    max_iter=max_iter, tol=1e-6)
+                cand = [x for x in refined if valid(x) and x.eta_el >= SC_MIN_ETA]
+                # Near the branch's lower end (a fold) several roots lie at one B within
+                # a few tens of MHz, and which one a start value reaches is luck: the
+                # basins interleave. The 32-electron batch can miss the efficient root and
+                # seed an isolated side root the branch cannot leave (MIT 110 GHz at
+                # alpha 1.455422: 1.59 MW instead of 1.72 MW). One more batch with the
+                # full electron count, from the cold frequency and the state's own at
+                # SC_SEED_EPS times its amplitude, keeps the most efficient root at each
+                # refined state's B.
+                if cand:
+                    gs = [(x.b_t, f, x.eps * m) for x in cand for f in (x.frequency_hz, f0)
+                          for m in SC_SEED_EPS]
+                    cand += [x for x in selfconsistent.solve_many(
+                                 st_b, [g[0] for g in gs], [(g[1], g[2]) for g in gs],
+                                 max_iter=SC_START_ITER, tol=1e-6)
+                             if valid(x) and x.eta_el >= SC_MIN_ETA]
+            return cand
+
+        cand = refine(cands)
 
         st_end, _ = selfconsistent.setup(bm, mode, **{**sc_kw, "n_electrons": SC_END_ELECTRONS})
 
@@ -806,32 +817,56 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         # has its efficient one between two folds, 4.37 and 4.403 T. (MIT V-2005 cavity at 96 kV, alpha 1.4: a root 100 MHz
         # below the cold mode at 4.431 T, 1.34 MW, hid the main branch found at
         # 4.459 T.) If every seed is a dead end, the first one is kept.
-        order, seen = [], set()
-        for x in sorted(cand, key=lambda x: -x.eta_el):
-            key = (round(x.b_t, 6), round(x.frequency_hz / 1e6))
-            if key not in seen:
-                seen.add(key)
-                order.append(x)
-        seed, branch, ends_below, here = None, [], False, None
-        for x in order[:SC_SEED_TRIES]:
-            br, eb = follow(x)
-            if len(br) < SC_MIN_BRANCH:
-                br, eb = rescue(x, br, eb)
-            long = len(br) >= SC_MIN_BRANCH and br[-1].b_t - br[0].b_t > step
-            if seed is None or long:
-                seed, branch, ends_below = x, br, eb
-            if long:
-                break
-        if branch and ends_below:
-            branch, ends_below = lower_end(branch)
-            other = upper_sheet(branch)
-            if other is not None:
-                br, eb = follow(other)
+        def main_branch(cand):
+            """(seed, branch, whether it ends below) from the start states: see above."""
+            order, seen = [], set()
+            for x in sorted(cand, key=lambda x: -x.eta_el):
+                key = (round(x.b_t, 6), round(x.frequency_hz / 1e6))
+                if key not in seen:
+                    seen.add(key)
+                    order.append(x)
+            seed, branch, ends_below = None, [], False
+            for x in order[:SC_SEED_TRIES]:
+                br, eb = follow(x)
                 if len(br) < SC_MIN_BRANCH:
-                    br, eb = rescue(other, br, eb)
-                br, eb = lower_end(br) if eb else (br, eb)
-                if max(y.eta_el for y in br) > max(y.eta_el for y in branch):
-                    seed, branch, ends_below = other, br, eb
+                    br, eb = rescue(x, br, eb)
+                long = len(br) >= SC_MIN_BRANCH and br[-1].b_t - br[0].b_t > step
+                if seed is None or long:
+                    seed, branch, ends_below = x, br, eb
+                if long:
+                    break
+            if branch and ends_below:
+                branch, ends_below = lower_end(branch)
+                other = upper_sheet(branch)
+                if other is not None:
+                    br, eb = follow(other)
+                    if len(br) < SC_MIN_BRANCH:
+                        br, eb = rescue(other, br, eb)
+                    br, eb = lower_end(br) if eb else (br, eb)
+                    if max(y.eta_el for y in br) > max(y.eta_el for y in branch):
+                        seed, branch, ends_below = other, br, eb
+            return seed, branch, ends_below
+
+        def best(br):
+            return max((y.eta_el for y in br), default=0.0)
+
+        seed, branch, ends_below = main_branch(cand)
+        here = None
+        # The start batch can miss the main branch altogether, or reach only a side
+        # sheet, and which of the two hangs on the last digits of the entered field
+        # (MIT V-2005 at 90 kV, 56 A, alpha 1.54: 0.30 or 0.55 at best). MUGS-2's best
+        # efficiency tells: far below it, search once more with a wide batch.
+        if best(branch) < SC_WIDE_BELOW * s["best_eta_el"]:
+            bw = f0 / mode.q_diffractive
+            lo, hi = (min(max(k_best + k, 0), grid.size - 1) for k in SC_WIDE_STEPS)
+            wide = [(b, f0 + df * bw, F * st.eps_per_F)
+                    for b in np.arange(grid[lo], grid[hi] + step / 4, step / 2)
+                    for df in SC_WIDE_DF for F in SC_WIDE_F]
+            got = selfconsistent.solve_many(st_start, [x[0] for x in wide], [x[1:] for x in wide],
+                                            max_iter=SC_WIDE_ITER, tol=1e-6)
+            other = main_branch(refine(got, SC_WIDE_ITER))
+            if best(other[1]) > best(branch):
+                seed, branch, ends_below = other
         if branch:
             branch = selfconsistent.mend(st_b, branch, step, grid[-1], f0 / mode.q_diffractive,
                                          SC_MIN_ETA, accept=valid)

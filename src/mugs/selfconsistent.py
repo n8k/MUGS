@@ -111,7 +111,11 @@ ARC_ITER = 8
 NEAR_DF = (-0.02, 0.0, 0.02)      # start values of ``solve_near``: cold bandwidths ...
 NEAR_EPS = (0.97, 1.0, 1.03)      # ... and amplitude factors around the branch's value
 NEAR_ETA = 0.05                   # largest distance from the branch's efficiency there
-NEAR_WEAK = 0.1                   # weak end of a branch: below this efficiency
+NEAR_DROP = 0.15                  # ... or this far below it, where the frequency is smooth
+NEAR_SMOOTH = 0.1                 # ... to this share of a cold bandwidth
+NEAR_STEPS = (1.0, 0.5, 0.25, 0.75, 0.125, 0.375)   # shares of a grid step tried upward
+NEAR_WEAK = 0.1                   # weak end of a branch: below this efficiency ...
+NEAR_RISE = 0.003                 # ... a rise by more than this is another solution
 ARC_FOLD = (0.3, 2e-5)   # the fold is reached: tangent's B part, relative field step (0.1 mT)
 
 
@@ -630,15 +634,30 @@ def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_i
     start value can stall next to the root. Here a batch of start values lies
     around the value interpolated (or extrapolated) from the branch (``NEAR_DF`` cold
     bandwidths, ``NEAR_EPS`` in amplitude). Of the accepted states the one
-    nearest to the branch's own efficiency is taken, if within ``NEAR_ETA``.
+    nearest to the branch's own efficiency is taken, if within ``NEAR_ETA``; or,
+    where the power falls steeply, down to ``NEAR_DROP`` below it if the frequency
+    goes on smoothly (within ``NEAR_SMOOTH`` cold bandwidths).
     """
     b = np.array([s.b_t for s in known])
     f, le, eta = (float(_linear(np.array([b_t]), b, np.array(v))[0]) for v in (
         [s.frequency_hz for s in known], np.log([s.eps for s in known]), [s.eta_el for s in known]))
     gs = [(f + df * bandwidth_hz, np.exp(le) * m) for df in NEAR_DF for m in NEAR_EPS]
     got = [s for s in solve_many(st, [b_t] * len(gs), gs, max_iter=max_iter, tol=tol)
-           if s.converged and accept(s) and abs(s.eta_el - eta) < NEAR_ETA]
+           if s.converged and accept(s) and (
+               abs(s.eta_el - eta) < NEAR_ETA
+               or 0 < eta - s.eta_el < NEAR_DROP
+               and abs(s.frequency_hz - f) < NEAR_SMOOTH * bandwidth_hz)]
     return min(got, key=lambda s: abs(s.eta_el - eta), default=None)
+
+
+def _falling(states):
+    """The states (rising in field) up to where the weak end of the branch, above its best
+    point and below ``NEAR_WEAK``, rises again: from there it is another solution."""
+    top = max(range(len(states)), key=lambda k: states[k].eta_el, default=0)
+    for k in range(top + 1, len(states)):
+        if states[k - 1].eta_el < NEAR_WEAK and states[k].eta_el > states[k - 1].eta_el + NEAR_RISE:
+            return states[:k]
+    return states
 
 
 def mend(st: Setup, states, step, b_hi, bandwidth_hz, eta_min, accept=lambda s: True, tol=1e-6):
@@ -646,11 +665,12 @@ def mend(st: Setup, states, step, b_hi, bandwidth_hz, eta_min, accept=lambda s: 
 
     ``branch`` gives up at a field where its one or two start values stall. Holes
     wider than a grid step are filled from both sides, and above the last state
-    the branch goes on in steps of ``step`` (or a half or a quarter of it where
-    that fails) until the efficiency falls below ``eta_min`` or no state is left.
-    States that were there stay as they are.
+    the branch goes on in steps of ``step`` (or the other shares of it in
+    ``NEAR_STEPS`` where that fails) until the efficiency falls below ``eta_min`` or no state is left.
+    States that were there stay as they are, except beyond a weak end that rises
+    again (``_falling``).
     """
-    out = sorted(states, key=lambda s: s.b_t)
+    out = _falling(sorted(states, key=lambda s: s.b_t))
     if len(out) < 2:
         return out
     kw = dict(bandwidth_hz=bandwidth_hz, accept=accept, tol=tol)
@@ -661,7 +681,7 @@ def mend(st: Setup, states, step, b_hi, bandwidth_hz, eta_min, accept=lambda s: 
             if s is not None:
                 out = sorted(out + [s], key=lambda s: s.b_t)
     while out[-1].eta_el >= eta_min:
-        for part in (1.0, 0.5, 0.25):
+        for part in NEAR_STEPS:
             b = out[-1].b_t + part * step
             s = solve_near(st, b, out, **kw) if b <= b_hi + 1e-9 else None
             # at the weak end the power must go on falling, or this is another solution
