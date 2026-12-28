@@ -1,0 +1,11 @@
+# Gantenbein 1993 (KfK 5229), Fig. 32: TE10,4, second cavity, 25 A, modulation voltage
+# 22.5 kV [@gantenbein1993phd]. Read by eye 2026-12-28, about 10 kW. "theory" is the
+# thesis's self-consistent code at 5.56 T, beta_perp 0.335, spread 10 percent (three equal
+# classes, so 8.2 percent rms), with space charge.
+voltage_kv,measured_kw,theory_kw
+74,210,200
+76,250,265
+78,320,325
+80,370,380
+82,460,430
+84,490,465

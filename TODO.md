@@ -380,6 +380,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       MIT 110 GHz tube (anderson2004psfc). Open: spread in MUGS-2 and in the
       start current shown by MUGS-2; energy spread; spread values for the W7-X
       preset (TH1507U gun: 2 percent rms, Avramidis) — preset unchanged so far.
+- [ ] **MUGS-3 accuracy in a long open output taper:** a run can say
+      "converged" with the energy balance 16 to 38 percent off
+      (research/NOTES_BRAUNMUELLER_2016.md). No preset is affected. Guard on
+      `energy_error`, or set the steps by k_z.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
@@ -393,7 +397,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (2026-12-25): relativistic electrons 4.395 T (P1), time dependence nothing
       (P2), B(z) 2 mT the other way (research/NOTES_BZ.md): about 25 of the
       33 mT left. Remaining suspects: MAGY's inputs (requested: Choi et al.
-      2004, Outreach) or the experiment's field calibration. Against the
+      2004, Outreach) or the experiment's field calibration. Stated fields
+      on two other tubes are off by 0.5 and 1.5 percent the same way, and MUGS
+      agrees with the authors' codes once they are corrected (2026-12-28,
+      research/NOTES_BRAUNMUELLER_2016.md, NOTES_GANTENBEIN_1993.md); the MIT
+      170 GHz tube has no common shift. Against the
       measured edges, TE22,6's fold is 16–32 mT high and TE23,6's 69–88 mT,
       depending on alpha's convention and the electron model
       (`tools/fine_fold.py`): no common shift explains both.
