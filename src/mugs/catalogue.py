@@ -382,6 +382,13 @@ def preset(tube_id) -> Preset:
         why = f"axial output: no internal converter ({cite('output_coupling')})"
         put("converter_loss", 0.0, DERIVED, why)
         put("converter_stray", 0.0, DERIVED, why)
+    elif "converter_efficiency" in spec:
+        eff = spec["converter_efficiency"]
+        loss = round(1 - eff, 9)
+        put("converter_loss", loss, DERIVED,
+            f"1 - converter efficiency {eff:g} ({cite('converter_efficiency')})")
+        put("converter_stray", loss, ASSUMED,
+            "split not published: all of the loss taken as stray radiation")
     else:
         put("converter_loss", converter.LOSS, ASSUMED, borrowed)
         put("converter_stray", converter.STRAY, ASSUMED, borrowed)
@@ -394,7 +401,9 @@ def preset(tube_id) -> Preset:
     diamond = "diamond" in material.lower()
     freq = next((spec[k] for k in ("frequency_hz", "frequency_cold_hz", "frequency_measured_hz")
                  if k in spec), None)
-    if diamond and "window_thickness_m" in spec:
+    # the tube's own window, where its thickness and material constants are all published
+    own = {"window_thickness_m", "window_permittivity", "window_loss_tangent"} <= spec.keys()
+    if own or diamond and "window_thickness_m" in spec:
         pub("window_thickness_m", "window_thickness_m")
     else:
         if freq is None:
@@ -408,9 +417,13 @@ def preset(tube_id) -> Preset:
         put("window_thickness_m", float(order * half), DERIVED,
             f"{order} half-wavelengths of diamond at {freq / 1e9:g} GHz, the multiple nearest "
             f"{WINDOW_REFERENCE_M * 1e3:g} mm{why}")
-    src = "CVD diamond (window.py)" + ("" if diamond else f", assumed for a {material} window")
-    put("window_eps_r", window.DIAMOND_EPS_R, ASSUMED, src)
-    put("window_tan_delta", window.DIAMOND_TAN_DELTA, ASSUMED, src)
+    if own:
+        pub("window_eps_r", "window_permittivity")
+        pub("window_tan_delta", "window_loss_tangent")
+    else:
+        src = "CVD diamond (window.py)" + ("" if diamond else f", assumed for a {material} window")
+        put("window_eps_r", window.DIAMOND_EPS_R, ASSUMED, src)
+        put("window_tan_delta", window.DIAMOND_TAN_DELTA, ASSUMED, src)
     if "body_voltage_v" in spec:
         pub("collector_depression_v", "body_voltage_v")
     else:

@@ -53,11 +53,13 @@ def test_unbalanced_state_is_not_reported(epfl_75mm, monkeypatch):
 @pytest.mark.parametrize("tube", [t if isinstance(t, str) else t.id
                                   for t in catalogue.complete_presets()])
 def test_catalogue_tubes_keep_the_even_grid(tube):
+    # the CAEP tube's output horn is the exception: 5.64 to 9.6 mm, so the wave's phase
+    # turns fast in it and its steps are split
     ctx = chain.run_chain(catalogue.preset(tube).params, stages=("cavity",)).context
     even, _ = sc.setup(ctx["beam"], ctx["mode"], n_electrons=8, steps_per_unit=3.0)
     split, _ = sc.setup(ctx["beam"], ctx["mode"], n_electrons=8, steps_per_unit=3.0,
                         max_phase=chain.SC_KW["max_phase"])
-    assert np.array_equal(even.z, split.z)
+    assert np.array_equal(even.z, split.z) == (tube != "caep-140-te7-3")
 
 
 def test_split_grid_nodes_and_midpoints():

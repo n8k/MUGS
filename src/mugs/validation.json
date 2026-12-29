@@ -539,6 +539,44 @@
    "change": null
   },
   {
+   "id": "frequency/caep-140-te7-3",
+   "cls": "frequency",
+   "status": "green",
+   "point": "CAEP 140 GHz 50 kW (TE7,3)",
+   "quantity": "frequency",
+   "unit": "GHz",
+   "kind": "depends on modelled geometry",
+   "note": "wall digitised from a figure; the published frequency has one decimal",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 140.068,
+   "published": 140.1,
+   "deviation": -0.0002281,
+   "inputs": "6b97ec2bc0e95d8f",
+   "anchor": -0.0002281,
+   "change": null
+  },
+  {
+   "id": "q/caep-140-te7-3",
+   "cls": "q",
+   "status": "green",
+   "point": "CAEP 140 GHz 50 kW (TE7,3)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "wall digitised from a figure; the published frequency has one decimal",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 1208.27,
+   "published": 1270.7,
+   "deviation": -0.04913,
+   "inputs": "6b97ec2bc0e95d8f",
+   "anchor": -0.04913,
+   "change": null
+  },
+  {
    "id": "frequency/fzk-coax-170",
    "cls": "frequency",
    "status": "green",
@@ -808,6 +846,29 @@
    "inputs": "d27129e249d5788f",
    "anchor": 0.008691,
    "change": null
+  },
+  {
+   "id": "code-inferred/caep-140-te7-3/power",
+   "cls": "code-inferred",
+   "status": null,
+   "point": "CAEP 140 GHz 50 kW (TE7,3)",
+   "quantity": "target, window",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "the design target; 56 kW was measured, below",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 0.0464797,
+   "published": 0.05,
+   "deviation": null,
+   "tube": "caep-140-te7-3",
+   "b_t": 5.3,
+   "best": 0.0466,
+   "best_b_t": 5.3013,
+   "inputs": "6b97ec2bc0e95d8f",
+   "anchor": null,
+   "change": null
   }
  ],
  "measured": [
@@ -926,9 +987,123 @@
    "inputs": "c6df9652e5d2f782",
    "anchor": 0.02339,
    "change": null
+  },
+  {
+   "id": "measured-max/caep-140-te7-3",
+   "cls": "measured-max",
+   "status": "amber",
+   "point": "CAEP 140 GHz 50 kW (TE7,3)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.3 is the gun's design value, not measured; the authors expect 1.3 to 1.4 and prefer 1.4. See the re-runs below",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 0.0465868,
+   "published": 0.056,
+   "deviation": -0.1681,
+   "inputs": "6b97ec2bc0e95d8f",
+   "anchor": -0.1681,
+   "change": null
   }
  ],
  "rerun": [
+  {
+   "id": "rerun/caep-140-te7-3/best",
+   "cls": "rerun",
+   "status": "green",
+   "point": "CAEP 140 GHz, highest power, α 1.4",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.4, and the cavity radius raised by 0.2 percent to match the measured frequency; power against field was not used. Measured at 5.292 T; MUGS's best field is 5.283 T",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 0.0534114,
+   "published": 0.056,
+   "deviation": -0.04622,
+   "inputs": "530f2f0c3944d92d",
+   "anchor": -0.04622,
+   "change": null
+  },
+  {
+   "id": "rerun/caep-140-te7-3/5.298T",
+   "cls": "rerun",
+   "status": "amber",
+   "point": "CAEP 140 GHz at 5.298 T, α 1.4",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.4, and the cavity radius raised by 0.2 percent to match the measured frequency; power against field was not used",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 0.0510134,
+   "published": 0.054,
+   "deviation": -0.05531,
+   "inputs": "4e5e63d5643d600f",
+   "anchor": -0.05531,
+   "change": null
+  },
+  {
+   "id": "rerun/caep-140-te7-3/5.322T",
+   "cls": "rerun",
+   "status": "amber",
+   "point": "CAEP 140 GHz at 5.322 T, α 1.4",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.4, and the cavity radius raised by 0.2 percent to match the measured frequency; power against field was not used",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 0.0431062,
+   "published": 0.0455,
+   "deviation": -0.05261,
+   "inputs": "6e4075fd0d523373",
+   "anchor": -0.05261,
+   "change": null
+  },
+  {
+   "id": "rerun/caep-140-te7-3/5.352T",
+   "cls": "rerun",
+   "status": "amber",
+   "point": "CAEP 140 GHz at 5.352 T, α 1.4",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.4, and the cavity radius raised by 0.2 percent to match the measured frequency; power against field was not used",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 0.0318301,
+   "published": 0.0338,
+   "deviation": -0.05828,
+   "inputs": "048386f52a9b8ebe",
+   "anchor": -0.05828,
+   "change": null
+  },
+  {
+   "id": "rerun/caep-140-te7-3/5.382T",
+   "cls": "rerun",
+   "status": "red",
+   "point": "CAEP 140 GHz at 5.382 T, α 1.4",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "α 1.4, and the cavity radius raised by 0.2 percent to match the measured frequency; power against field was not used",
+   "cite": [
+    "ma2021caep140"
+   ],
+   "mugs": 0.0208797,
+   "published": 0.018,
+   "deviation": 0.16,
+   "inputs": "9a8c0056ba7a1554",
+   "anchor": 0.16,
+   "change": null
+  },
   {
    "id": "rerun/fzk-coax-140",
    "cls": "rerun",

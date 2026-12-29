@@ -97,10 +97,10 @@
   {% for r in v.power %}
     <tr><td><a href="/?tube={{ r.tube }}">{{ r.point }}</a></td>
       <td>{{ num(r.published, "MW") }}<br><span class="muted">{{ r.quantity }}</span></td>
-      <td class="num">{% if r.mugs is none %}no steady state{% else %}{{ "%.2f"|format(r.mugs) }} MW{% endif %}<br><span class="muted">{{ r.b_t }} T</span></td>
+      <td class="num">{% if r.mugs is none %}no steady state{% else %}{{ ("%.2f" if r.mugs >= 0.1 else "%.4f")|format(r.mugs) }} MW{% endif %}<br><span class="muted">{{ r.b_t }} T</span></td>
       <td class="num">{{ difference(r.deviation) }}</td>
       <td>{% if r.status %}{{ light(r.status) }}{{ moved(r) }}{% else %}—{% endif %}</td>
-      <td class="num">{{ "%.2f"|format(r.best) }} MW<br><span class="muted">{{ "%.3f"|format(r.best_b_t) }} T</span></td>
+      <td class="num">{{ ("%.2f" if r.best >= 0.1 else "%.4f")|format(r.best) }} MW<br><span class="muted">{{ "%.3f"|format(r.best_b_t) }} T</span></td>
       <td>{{ kind(r.kind) }} <span class="muted">{{ r.note }}</span></td>
       <td>{{ refs(r) }}</td></tr>
   {% endfor %}
@@ -114,7 +114,7 @@
 {{ rows(v.measured) }}
 
 <h3>Re-run at the source's own conditions</h3>
-<p>Two of the tubes above, with inputs closer to what the source used. These inputs were changed <b>after</b> seeing
+<p>Some of the tubes above, with inputs closer to what the source used. These inputs were changed <b>after</b> seeing
   the difference above, so the agreement shows what the difference comes from. It is not an independent check.</p>
 {{ rows(v.rerun) }}
 

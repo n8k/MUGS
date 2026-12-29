@@ -23,8 +23,8 @@ authors name the machining (up to 150 MHz) and reflections. Below, the whole wal
 
 | Quantity | Measured | MUGS as drawn | MUGS scaled |
 |---|---|---|---|
-| Best power out, alpha 1.4 | 56 kW | 56.4 kW | 56.3 kW |
-| the same, alpha 1.3 | 56 kW | 49.0 kW | 48.8 kW |
+| Best power out, alpha 1.4 | 56 kW | 53.5 kW | 53.4 kW |
+| the same, alpha 1.3 | 56 kW | 46.6 kW | 46.4 kW |
 | Field for a start current of 3.76 A | 5.286 T | +16 to +18 mT | +3 to +5 mT |
 | 2.5 A | 5.304 T | +11 mT | -2 mT |
 | 1.9 A | 5.316 T | +7 to +12 mT | -1 to -6 mT |
@@ -33,8 +33,8 @@ authors name the machining (up to 150 MHz) and reflections. Below, the whole wal
 
 (Ranges: alpha 1.3 to 1.4.)
 
-- **Power against field, 5.292 to 5.382 T, alpha 1.4, scaled: MUGS is within 2 kW at 15 of the 16
-  points, 4 kW at the last.** No parameter was fitted but the frequency; alpha is the top of the
+- **Power against field, 5.292 to 5.382 T, alpha 1.4, scaled: MUGS is within 4 kW at all 16
+  points and within 2.1 kW at 12.** (Cavity wall loss, 4 percent, converter and window included.) No parameter was fitted but the frequency; alpha is the top of the
   authors' own range, which they also favour.
 - **No field offset beyond about 10 mT (0.2 percent)** on the steep low-field side, where the
   start current is a sharp test. Without the frequency correction it is 7 to 18 mT.
@@ -56,3 +56,14 @@ authors name the machining (up to 150 MHz) and reflections. Below, the whole wal
 | EPFL 260 GHz | +50 mT, 0.5 percent (EPFL's own codes too) |
 
 Both signs and one near zero: a common error in MUGS's resonance condition is unlikely. What sets each tube's is open.
+
+## In MUGS
+
+Catalogue id `caep-140-te7-3`, with the published inputs as they stand (alpha 1.3, radius 5.64 mm) and the
+paper's own converter loss and window. Validation: the preset against 56 kW, and re-runs with alpha 1.4 and
+the scaled radius at the best field and at four fields spread over the measured curve, the worst (its last
+point) included. `tests/test_ma2021.py` holds the start current, frequency and power curves.
+
+The preset's power balance closes to 1 percent only (other tubes 0.01 to 0.1). It is the step length in the long, steep
+output horn (5.64 to 9.6 mm), the first catalogue tube whose steps are split there. With steps three times finer the
+balance closes to 1e-4 and the output power moves by 0.05 percent, so the numbers stand.

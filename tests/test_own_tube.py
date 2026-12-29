@@ -22,7 +22,7 @@ NAMES = {"th1507": r"W7-?X|TH1507|Wendelstein|Maquette", "eu170-1995": r"TH1506"
          # FZK became KIT: one laboratory
          **dict.fromkeys(("fzk-coax-140", "fzk-coax-170", "kit-demo-236", "kit-demo-238"),
                          r"\bFZK\b|\bKIT\b"),
-         "ted-coax-170-2mw": r"\bTED\b"}
+         "ted-coax-170-2mw": r"\bTED\b", "caep-140-te7-3": r"\bCAEP\b"}
 
 
 @pytest.fixture(scope="module")

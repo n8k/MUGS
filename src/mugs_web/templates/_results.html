@@ -112,8 +112,8 @@
   <a href="/about">About</a>{% endif %};{% else %}No converter loss is applied (a tube with axial output has no internal
   converter);{% endif %} {% if base == "th1507" %}<b>assumed, not TH1507 data:</b> the Gaussian content (TH1507U
   design value); the{% else %}the Gaussian content is {{ "%.3g"|format(p.gaussian_content * 100) }} %; the{% endif %}
-  window is modelled as a {{ "%.2f"|format(p.window_thickness_m * 1e3) }} mm CVD-diamond slab with ε<sub>r</sub> = {{ p.window_eps_r }}
-  and tan δ = {{ "%.1e"|format(p.window_tan_delta) }} at room temperature (its N = {{ "%.0f"|format(s.out_window_order) }}
+  window is modelled as a {{ "%.2f"|format(p.window_thickness_m * 1e3) }} mm {% if p.window_eps_r == 5.67 %}CVD-diamond {% endif %}slab with ε<sub>r</sub> = {{ p.window_eps_r }}
+  and tan δ = {{ "%.3g"|format(p.window_tan_delta) }} at room temperature (its N = {{ "%.0f"|format(s.out_window_order) }}
   resonance is at {{ "%.2f"|format(s.out_window_resonance_hz / 1e9) }} GHz; reflectance here
   {{ "%.1e"|format(s.out_window_reflectance) }}). The collector counts all of an electron's kinetic energy
   against the depression and the beam has no velocity spread, so the highest safe depression is an upper bound.
