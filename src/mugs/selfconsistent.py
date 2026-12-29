@@ -110,9 +110,8 @@ ARC_STEP = (0.3, 0.6, 0.004)
 ARC_ITER = 8
 NEAR_DF = (-0.02, 0.0, 0.02)      # start values of ``solve_near``: cold bandwidths ...
 NEAR_EPS = (0.97, 1.0, 1.03)      # ... and amplitude factors around the branch's value
-NEAR_ETA = 0.05                   # largest distance from the branch's efficiency there
-NEAR_DROP = 0.15                  # ... or this far below it, where the frequency is smooth
-NEAR_SMOOTH = 0.1                 # ... to this share of a cold bandwidth
+SHEET_DF = 0.2                    # a state on a branch: within this share of a cold bandwidth ...
+SHEET_EPS = 1.5                   # ... and this factor in amplitude of its interpolation
 NEAR_STEPS = (1.0, 0.5, 0.25, 0.75, 0.125, 0.375)   # shares of a grid step tried upward
 NEAR_WEAK = 0.1                   # weak end of a branch: below this efficiency ...
 NEAR_RISE = 0.003                 # ... a rise by more than this is another solution
@@ -627,6 +626,21 @@ def branch(st: Setup, seed: SteadyState, step, b_lo, b_hi, every=2, stop=None, *
     return states, ends_below
 
 
+def off_sheet(s, known, bandwidth_hz):
+    """How far the state ``s`` is from the branch through ``known``: up to 1, it is on it.
+
+    Judged by frequency (limit ``SHEET_DF`` cold bandwidths) and field amplitude (a
+    factor ``SHEET_EPS``) against the branch interpolated in B, not by efficiency: that can
+    fall from 0.46 to 0.32 within 5 mT while the other two go on smoothly, and the side
+    sheet next to it has a fifth of the amplitude (MIT V-2005, NOTES_MUGS3).
+    """
+    b = np.array([x.b_t for x in known])
+    f, le = (float(_linear(np.array([s.b_t]), b, np.array(v))[0]) for v in (
+        [x.frequency_hz for x in known], np.log([x.eps for x in known])))
+    return max(abs(s.frequency_hz - f) / (SHEET_DF * bandwidth_hz),
+               abs(np.log(s.eps) - le) / np.log(SHEET_EPS))
+
+
 def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_iter=40, tol=1e-10,
                wide=False):
     """The state of a branch at ``b_t`` from its known states, or None.
@@ -634,22 +648,19 @@ def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_i
     With a finite number of electrons the equations are slightly rough, and one
     start value can stall next to the root. Here a batch of start values lies
     around the value interpolated (or extrapolated) from the branch (``NEAR_DF`` cold
-    bandwidths, ``NEAR_EPS`` in amplitude; ``wide``: 5 times as far as well). Of the accepted states the one
-    nearest to the branch's own efficiency is taken, if within ``NEAR_ETA``; or,
-    where the power falls steeply, down to ``NEAR_DROP`` below it if the frequency
-    goes on smoothly (within ``NEAR_SMOOTH`` cold bandwidths).
+    bandwidths, ``NEAR_EPS`` in amplitude; ``wide``: 5 times as far as well). The
+    accepted state closest to the branch is taken, if it is on it (``off_sheet``).
     """
     b = np.array([s.b_t for s in known])
-    f, le, eta = (float(_linear(np.array([b_t]), b, np.array(v))[0]) for v in (
-        [s.frequency_hz for s in known], np.log([s.eps for s in known]), [s.eta_el for s in known]))
+    f, le = (float(_linear(np.array([b_t]), b, np.array(v))[0]) for v in (
+        [s.frequency_hz for s in known], np.log([s.eps for s in known])))
     gs = [(f + k * df * bandwidth_hz, np.exp(le) * m ** k) for k in ((1, 5) if wide else (1,))
           for df in NEAR_DF for m in NEAR_EPS]
-    got = [s for s in solve_many(st, [b_t] * len(gs), gs, max_iter=max_iter, tol=tol)
-           if s.converged and accept(s) and (
-               abs(s.eta_el - eta) < NEAR_ETA
-               or 0 < eta - s.eta_el < NEAR_DROP
-               and abs(s.frequency_hz - f) < NEAR_SMOOTH * bandwidth_hz)]
-    return min(got, key=lambda s: abs(s.eta_el - eta), default=None)
+    got = [(off_sheet(s, known, bandwidth_hz), s)
+           for s in solve_many(st, [b_t] * len(gs), gs, max_iter=max_iter, tol=tol)
+           if s.converged and accept(s)]
+    d, s = min(got, key=lambda x: x[0], default=(np.inf, None))
+    return s if d <= 1 else None
 
 
 def _falling(states):

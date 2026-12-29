@@ -388,7 +388,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       research/NOTES_MUGS3.md): `selfconsistent.mend`. Four of ten presets were affected.
 - [x] **The same away from the presets' settings** (2026-12-28, chain 0.9.4): 110 settings
       scanned (`tools/gap_scan.py`), one was wrong and is fixed (research/NOTES_MUGS3.md).
-- [ ] Repeat that scan with 0.9.5 on the EliteDesk (about 5 h; not run with 0.9.4, which CI refused). Three curves still stop at 7 to 9
+- [ ] Repeat that scan with 0.9.6 on the EliteDesk (about 5 h; not run with 0.9.4 and 0.9.5, which CI refused). Three curves still stop at 7 to 9
       percent efficiency.
 - [ ] **The same in MUGS-4:** `timedep` needs even steps, so it does not split
       them. No preset is affected (0.40 rad per step or less); a user wall with a long

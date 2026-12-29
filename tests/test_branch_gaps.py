@@ -61,7 +61,8 @@ def test_main_sheet_away_from_the_presets_settings(b_t, eta):
 # V-2003 failed in a third way: a curve stitched from two solutions.
 @pytest.mark.parametrize("tube, b_t, eta, best, noise", [
     ("mit-110-te22-6-v2005", 4.3742, 0.476, 0.547, 2), ("mit-110-te22-6-v2005", 4.3742, 0.476, 0.547, 5),
-    ("mit-110-te22-6-v2005", 4.383, 0.318, 0.547, 1), ("mit-110-te22-6", 4.37376, 0.440, 0.542, 2)])
+    ("mit-110-te22-6-v2005", 4.383, 0.318, 0.547, 1), ("mit-110-te22-6-v2005", 4.383, 0.318, 0.547, 9),
+    ("mit-110-te22-6", 4.37376, 0.440, 0.542, 2)])
 def test_state_does_not_hang_on_rounding(tube, b_t, eta, best, noise, monkeypatch):
     solve, rng = selfconsistent.solve_many, np.random.default_rng(noise)
 
