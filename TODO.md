@@ -279,8 +279,28 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         https://mwelectronics.etu.ru/assets/files/2025/sbornik/141-144.pdf: 800 kW, 25
         percent, 80 kV, 40 A, g 1.2; the 2022 paper (197-201.pdf there) has the 250 GHz
         tube's power against voltage. Mode from the 2022 paper's design.
-  - [ ] Varian 60 and 140 GHz reports at OSTI (5654022, 5557047, 6721980, 7272173); MIT
-        140 GHz TE15,2 (PFC/JA-90-37); MIT 250 GHz (2007, start currents at many fields).
+  - [ ] MIT 140 GHz, TE0,3 (1982-84; another magnet than the 110 GHz tube's):
+        PFC/JA-82-10, https://core.ac.uk/download/78060041.pdf: radius 3.48 mm, five
+        wavelengths long, tapers 0.15 and 4 deg, diffractive Q 1515 (theory), beam 1.82 mm,
+        80 kV, 7.5 A, 100 kW at 140.4 GHz and 5.4 T. PFC/JA-84-24,
+        https://core.ac.uk/download/78060127.pdf: frequency against field and voltage.
+        Quick MUGS run: Qd 1529-1541, but 139.73 GHz; best field 5.45-5.47 T. "5.4 T" is
+        too rounded to test the offset; read the fields off the figures, and get the
+        efficiency paper (1984), http://hdl.handle.net/1721.1/94805.
+  - [ ] MIT 140 GHz megawatt tube (TE15,2): Phys. Fluids B 2, 640 (1990), open at AIP,
+        doi 10.1063/1.859298; and PFC/JA-90-37. Not opened yet.
+  - [ ] MIT 250 GHz (doi 10.1016/j.jmr.2007.09.013, PMC2695453): fields and start currents of
+        many modes, but second-harmonic starts far below theory; the authors suspect a
+        cavity defect. Fundamental modes only.
+  - [ ] IAP 670 GHz (doi 10.1063/1.4757290): radius 4.54 mm, 6 mm long, 210 kW at 58 kV, 22 A;
+        no field at the measured points. Weak test.
+  - [x] Read 2026-12-29, not usable as benchmarks: Hughes 60 GHz (OSTI 5654022): cavity
+        drawing has no dimensions, and its power-against-field curves are computed;
+        Varian 140 GHz (OSTI 6721980): measured power against voltage and current at
+        stated fields, but a complex TE0,2/TE0,3 cavity without dimensions.
+  - [ ] Still to open: Varian OSTI 5557047 (60 GHz) and 7272173 (140 GHz).
+  - [ ] OpenAlex (2405 open works for "gyrotron starting current experiment"; first 50
+        screened): page through the rest, then trace citations of the best ones.
 - [~] Published TH1507 (W7-X) design values — gun, tunnel, cavity profile,
       launcher, window, collector, magnet
       ([issue #1](https://github.com/n8k/MUGS/issues/1)). Cavity wall profile
