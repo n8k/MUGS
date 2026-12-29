@@ -278,7 +278,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] MIT 140 GHz, 1982-84 [@kreischer1984efficiency] (2026-12-29, `research/NOTES_KREISCHER_1984.md`): TE2,3 has no
         field offset (6 mT, 1 to 5 A), TE4,2 is 33-43 mT high, TE0,3 is held off its best field by mode competition.
         MUGS within 12 mT of MIT's own 1984 theory.
-  - [ ] Add that tube as a preset with TE2,3 as the mode (ask Nate); explain its slower measured frequency tuning.
+  - [x] That tube as a preset, `mit-140-te2-3`, TE2,3 at 4.1 A (2026-12-29).
+  - [ ] Why that tube's measured frequency tunes at half MUGS's rate, and its power is below MUGS's.
   - [ ] MIT 140 GHz megawatt tube (TE15,2): Phys. Fluids B 2, 640 (1990), open at AIP,
         doi 10.1063/1.859298; and PFC/JA-90-37. Not opened yet.
   - [x] MIT 250 GHz [@bajaj2007dnp], read 2026-12-29: no cavity dimensions, so not a benchmark; the authors' own

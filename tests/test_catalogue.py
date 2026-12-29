@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # PROJECT.md M7 (2): every complete catalogue entry today
 PRESETS = {"th1507", "eu170-1995", "kit-demo-236", "mit-110-te22-6", "mit-110-te22-6-v2005",
            "fzk-coax-140", "fzk-coax-170", "ted-coax-170-2mw", "kit-demo-238",
-           "mit-170-te28-8", "caep-140-te7-3"}
+           "mit-170-te28-8", "caep-140-te7-3", "mit-140-te2-3"}
 PARAMS = {f.name for f in fields(GyrotronParams)} - {"name"}
 TAPER = {"cavity_length_m", "downtaper_deg", "downtaper_length_m", "uptaper_deg",
          "uptaper_length_m", "rounding_in_m", "rounding_out_m"}
@@ -71,7 +71,7 @@ def test_axial_output_has_no_converter_loss():
         pr = catalogue.preset(tube)
         axial = catalogue.entries()[tube]["specs"].get("output_coupling") == "axial"
         assert axial == (tube in {"mit-110-te22-6", "mit-110-te22-6-v2005", "fzk-coax-140",
-                                  "mit-170-te28-8"})
+                                  "mit-170-te28-8", "mit-140-te2-3"})
         assert (pr.params.converter_loss == pr.params.converter_stray == 0.0) == axial, tube
 
 
@@ -160,6 +160,14 @@ def test_own_converter_and_window_where_published():
     # every other tube keeps diamond, whatever its window
     assert all(catalogue.preset(t).params.window_eps_r == window.DIAMOND_EPS_R
                for t in PRESETS - {"caep-140-te7-3"})
+
+
+def test_filled_in_dimensions_are_not_called_published():
+    pr = catalogue.preset("mit-140-te2-3")
+    spec = catalogue.entries()["mit-140-te2-3"]["specs"]
+    assert pr.inputs["cavity_radius_m"].kind == catalogue.DERIVED
+    assert pr.inputs["downtaper_length_m"].kind == pr.inputs["uptaper_length_m"].kind == catalogue.ASSUMED
+    assert spec["cavity_radius_m"] == 3.48e-3 and "cavity_downtaper_length_m" not in spec
 
 
 def test_digitised_profiles_scale_to_the_published_radius():

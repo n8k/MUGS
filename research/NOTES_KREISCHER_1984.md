@@ -55,9 +55,9 @@ Two independent codes agree within 12 mT up to 5 A. At 8 A MUGS (with depression
 
 ## What does not agree
 
-- **Power:** 88 kW electronic at 3 A against 63 measured, 153 against 103 at 5 A. Ohmic loss takes about 8 percent; velocity
-  spread, beam thickness, window and waveguide losses are not in the run. The authors' own theory is high too (40 percent total against
-  36). No measured power points below 2 A were digitised for TE2,3.
+- **Power:** with the cavity wall loss taken off, MUGS gives 81, 116 and 208 kW at 2.98, 4.08 and 7.64 A against 63, 97
+  and 152 measured (+29, +19 and +37 percent). Velocity spread, beam thickness, window and waveguide losses are not in the run. The
+  authors' own theory is high too (40 percent total efficiency against 36). These are the preset's red rows on the validation page.
 - **Frequency tuning:** MUGS's frequency rises about twice as fast with field as measured (3 A: 1.2 against 0.59 MHz/mT). The authors' theory
   is also too steep (0.90).
 - **Lowest start current of TE2,3:** 0.2 A measured, 0.31 A in MUGS at alpha 1.5, 0.14 at 2.0, so about 1.8 by interpolation. The
@@ -84,4 +84,5 @@ The voltage used in the theory is not stated there (1 kV is worth about 0.2 perc
 ## Data
 
 `data/reference/kreischer1984_fig1_best_field.csv`, `_fig1_power.csv`, `_fig2_theory.csv`, `_te23_frequency.csv`; test
-`tests/test_kreischer1984.py` (TE2,3 at 3 A). Not a catalogue preset yet.
+`tests/test_kreischer1984.py` (TE2,3 at 3 A). Preset `mit-140-te2-3`: TE2,3 at the best efficiency, 4.1 A and 5.26 T; the
+radius from the measured frequency and the two taper lengths are marked derived and assumed (`catalogue.FILLED_IN`).

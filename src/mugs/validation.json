@@ -577,6 +577,25 @@
    "change": null
   },
   {
+   "id": "q/mit-140-te2-3",
+   "cls": "q",
+   "status": "green",
+   "point": "MIT 140 GHz pulsed tube (TE2,3)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "the shape is the tube's first cavity's, which had a published Q of 1515; that the 1984 one is the same is assumed",
+   "cite": [
+    "kreischer1984efficiency"
+   ],
+   "mugs": 1486.93,
+   "published": 1500.0,
+   "deviation": -0.008711,
+   "inputs": "eb98f9f2ad14e069",
+   "anchor": -0.008711,
+   "change": null
+  },
+  {
    "id": "frequency/fzk-coax-170",
    "cls": "frequency",
    "status": "green",
@@ -797,6 +816,29 @@
    "best": 1.6525,
    "best_b_t": 4.4039,
    "inputs": "92c6af6e9c2a713a",
+   "anchor": null,
+   "change": null
+  },
+  {
+   "id": "code-inferred/mit-140-te2-3/power",
+   "cls": "code-inferred",
+   "status": null,
+   "point": "MIT 140 GHz pulsed tube (TE2,3)",
+   "quantity": "target, window",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "the design target at 5 A; the preset is at 4.1 A, where 97 kW was measured. See the re-runs below",
+   "cite": [
+    "kreischer1984efficiency"
+   ],
+   "mugs": 0.116157,
+   "published": 0.1,
+   "deviation": null,
+   "tube": "mit-140-te2-3",
+   "b_t": 5.26,
+   "best": 0.1163,
+   "best_b_t": 5.2614,
+   "inputs": "eb98f9f2ad14e069",
    "anchor": null,
    "change": null
   },
@@ -1102,6 +1144,63 @@
    "deviation": 0.16,
    "inputs": "9a8c0056ba7a1554",
    "anchor": 0.16,
+   "change": null
+  },
+  {
+   "id": "rerun/mit-140-te2-3/2.98A",
+   "cls": "rerun",
+   "status": "red",
+   "point": "MIT 140 GHz (TE2,3) at 2.98 A",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "each at its best field, measured and MUGS. α 1.5 is the design value, not measured; no velocity spread, beam thickness, window or waveguide loss in MUGS",
+   "cite": [
+    "kreischer1984efficiency"
+   ],
+   "mugs": 0.080842,
+   "published": 0.0627,
+   "deviation": 0.2893,
+   "inputs": "f0b5a95ae611f93f",
+   "anchor": 0.2893,
+   "change": null
+  },
+  {
+   "id": "rerun/mit-140-te2-3/4.08A",
+   "cls": "rerun",
+   "status": "red",
+   "point": "MIT 140 GHz (TE2,3) at 4.08 A",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "each at its best field, measured and MUGS. α 1.5 is the design value, not measured; no velocity spread, beam thickness, window or waveguide loss in MUGS",
+   "cite": [
+    "kreischer1984efficiency"
+   ],
+   "mugs": 0.115716,
+   "published": 0.0974,
+   "deviation": 0.1881,
+   "inputs": "165a20f1480af5a0",
+   "anchor": 0.1881,
+   "change": null
+  },
+  {
+   "id": "rerun/mit-140-te2-3/7.64A",
+   "cls": "rerun",
+   "status": "red",
+   "point": "MIT 140 GHz (TE2,3) at 7.64 A",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "each at its best field, measured and MUGS. α 1.5 is the design value, not measured; no velocity spread, beam thickness, window or waveguide loss in MUGS",
+   "cite": [
+    "kreischer1984efficiency"
+   ],
+   "mugs": 0.207922,
+   "published": 0.1515,
+   "deviation": 0.3724,
+   "inputs": "80284cdd35e4652a",
+   "anchor": 0.3724,
    "change": null
   },
   {

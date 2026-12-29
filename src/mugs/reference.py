@@ -351,3 +351,7 @@ MA_2021_MEASURED = dict(frequency_hz=139.763e9, frequency_b_t=5.34, frequency_cu
 # data/gyrotrons.toml by catalogue.preset (R20). The digitised cavity tables
 # above (ANDERSON_2004_FIG2, CHOI_2006_FIG2, KIMURA_1997_FIG3_3, MA_2021_FIG1) are named there by
 # cavity_profile_table.
+
+# Kreischer et al. 1984 [@kreischer1984efficiency], Fig. 1a: measured TE2,3 output (A, kW) at 64 kV, each
+# at its own best field. Three of the points in data/reference/kreischer1984_fig1_power.csv.
+KREISCHER_1984_TE23_KW = ((2.98, 62.7), (4.08, 97.4), (7.64, 151.5))

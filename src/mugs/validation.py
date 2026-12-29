@@ -123,6 +123,8 @@ COLD = {
                                            "because it gives this Q (the text's gives 1738)"),
     "caep-140-te7-3": (GEOMETRY, GEOMETRY, "wall digitised from a figure; the published frequency has "
                                            "one decimal"),
+    "mit-140-te2-3": (None, GEOMETRY, "the shape is the tube's first cavity's, which had a published Q "
+                                      "of 1515; that the 1984 one is the same is assumed"),
     "fzk-coax-170": (GEOMETRY, GEOMETRY, "the axial position of the insert's quoted radius was "
                                          "chosen to match this source's frequencies and Q"),
 }
@@ -156,6 +158,9 @@ POWER = {
                        "the design target; the preset is the highest measured point, 1.50 MW, below"),
     "caep-140-te7-3": ("output_power_w", "window", "target", NOT_COMPARED,
                        "the design target; 56 kW was measured, below"),
+    "mit-140-te2-3": ("output_power_w", "window", "target", NOT_COMPARED,
+                      "the design target at 5 A; the preset is at 4.1 A, where 97 kW was measured. "
+                      "See the re-runs below"),
 }
 
 MEASURED_NOTE = {
@@ -191,9 +196,11 @@ CAEP_RADIUS_SCALE = 1.00225
 
 def _rerun_cases():
     """Runs at a source's own conditions where they differ from the preset's."""
+    from .beam import space_charge_depression
     from .catalogue import preset
-    from .reference import MA_2021_MEASURED as MA
+    from .reference import KREISCHER_1984_TE23_KW, MA_2021_MEASURED as MA
 
+    mit = preset("mit-140-te2-3").params
     # CAEP: alpha 1.4, and the wall scaled so that MUGS has the measured frequency at 5.34 T
     # and 1.9 A (research/NOTES_MA_2021.md): radius +0.013 mm, fields -12 mT
     caep, k = preset("caep-140-te7-3").params, CAEP_RADIUS_SCALE
@@ -208,6 +215,13 @@ def _rerun_cases():
         *(dict(tube="caep-140-te7-3", name=f"{b:g}T", label=f"CAEP 140 GHz at {b:g} T, α 1.4",
                params=replace(caep, b_cavity_t=b), key="power_measured_max_w", published=w,
                place="window", at="field", note=how) for b, w in MA["power"]),
+        *(dict(tube="mit-140-te2-3", name=f"{i:g}A", label=f"MIT 140 GHz (TE2,3) at {i:g} A",
+               params=replace(mit, current_a=i, depression_v=float(space_charge_depression(
+                   mit.voltage_v, i, mit.alpha, mit.beam_radius_m, mit.cavity_radius_m))),
+               key="output_power_w", published=kw * 1e3, place="window", at="best",
+               note="each at its best field, measured and MUGS. α 1.5 is the design value, not "
+                    "measured; no velocity spread, beam thickness, window or waveguide loss in MUGS")
+          for i, kw in KREISCHER_1984_TE23_KW),
         dict(tube="fzk-coax-140", label="FZK 140 GHz coaxial, no space-charge depression",
              params=replace(preset("fzk-coax-140").params, depression_v=0.0),
              key="power_cavity_exit_w", place="cavity exit", at="field",
