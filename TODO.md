@@ -260,15 +260,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       *Radiophys. Quantum Electron.* carry many gyrotron experiments.
 - [ ] **Open-access experiments found 2026-12-29** (search, not yet read in full; get the
       PDF, then notes and bib entry before any use), best first:
-  - [ ] IAP 250 GHz, TE19,8: Fokin's dissertation 2018, Sec. 2.1 (in Russian),
-        https://www.ipfran.ru/files/293/2018-fokin-diss.pdf. Cavity radius 9.34 mm, 10 mm
-        long, total Q about 1600, beam 3.93 mm, 55 kV, alpha 1.1; more than 200 kW at
-        12.5 A and 9.605 T, lowest start current 2.5 A at 9.79 T. Taper angles only in Fig. 2.1.4;
-        how the field was measured is not said. Quick MUGS-3 run with guessed tapers
-        (uptaper 3 deg, Qd 1783), depression from a thin-beam estimate: start
-        3.3 / 2.05 A at 9.791 / 9.800 T (alpha 1.1 / 1.3), best power 192 kW at 9.587 T
-        (alpha 1.1). So no sign of the MIT 110 GHz tube's offset (0.8 percent). Not a
-        benchmark until the tapers are digitised and the field's origin is known.
+  - [~] IAP 250 GHz, TE19,8 [@fokin2018phd]: read, data digitised, compared
+        (`research/NOTES_FOKIN_2018.md`). Power within 6 percent; fields 35-75 mT too low in
+        MUGS, the opposite sign to the MIT 110 GHz tube. The drawn wall and field do not fit
+        each other, so no benchmark yet. Next: EPJ Web Conf. 187, 01006 (2018, open access) and
+        Rev. Sci. Instrum. 89, 084702 (2018).
   - [ ] CAEP 140 GHz / 50 kW, TE7,3 (Ma et al. 2021, J. Infrared Millim. Waves 40(2), in
         Chinese), https://www.researching.cn/ArticlePdf/m00032/2021/40/2/189.pdf: radius
         5.64 mm, 15 mm long, 140.1 GHz, Q 1270.7; start current, power and frequency
@@ -285,7 +281,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         80 kV, 7.5 A, 100 kW at 140.4 GHz and 5.4 T. PFC/JA-84-24,
         https://core.ac.uk/download/78060127.pdf: frequency against field and voltage.
         Quick MUGS run: Qd 1529-1541, but 139.73 GHz; best field 5.45-5.47 T. "5.4 T" is
-        too rounded to test the offset; read the fields off the figures, and get the
+        too rounded to test the offset (MUGS higher, the 110 GHz tube's sign); read the fields off the figures, and get the
         efficiency paper (1984), http://hdl.handle.net/1721.1/94805.
   - [ ] MIT 140 GHz megawatt tube (TE15,2): Phys. Fluids B 2, 640 (1990), open at AIP,
         doi 10.1063/1.859298; and PFC/JA-90-37. Not opened yet.
