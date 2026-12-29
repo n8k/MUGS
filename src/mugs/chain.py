@@ -1065,8 +1065,8 @@ MODELLED = "depends on modelled geometry"
 def w7x_comparison(res: ChainResult) -> list:
     """Rows (quantity, MUGS value, published value, kind, note) for the W7-X benchmark.
 
-    The published values describe the W7-X tube, so the rows only mean
-    something when the parameters are the W7-X preset; callers should say so.
+    The published values describe the W7-X tube: show the rows for runs of that
+    tube only. The other tubes have their own published values in the catalogue.
     """
     from .reference import W7X_140GHZ as W
 
@@ -1112,7 +1112,8 @@ def w7x_comparison(res: ChainResult) -> list:
             lambda v: f"{v:.0f} A", f"beam {rp.current_a:g} A", MODELLED,
             "the beam shapes the field even at threshold: "
             f"{s['sc_start_current_a'] / s['start_current_a']:.2f}× the fixed-field value"
-            if "start_current_a" in s else "")
+            if ist is not None and np.isfinite(ist) else
+            "in the fixed cold field the mode does not start here")
     if s.get("sc_converged") == 1:
         row("sc_q_diffractive", f"Diffractive Q, self-consistent at {rp.b_cavity_t:g} T",
             lambda v: f"{v:.0f}", f"{W['q_self_consistent']} (with beam)", MODELLED,

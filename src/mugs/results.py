@@ -3,7 +3,7 @@
 A record is a directory ``<root>/<id>/`` (ARCHITECTURE.md, Data):
 
   params.toml   the GyrotronParams (flat TOML, SI units)
-  outputs.json  scalars, timings, errors, the W7-X comparison rows, plot names,
+  outputs.json  scalars, timings, errors, the W7-X comparison rows (that tube only), plot names,
                 provenance (chain version, MUGS git commit, UTC time, host) and,
                 for a sweep point, the sweep's name and axes
   arrays.npz    the stage arrays (profiles, curves)
@@ -35,6 +35,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .catalogue import tube_of
 from .chain import ChainResult, GyrotronParams, w7x_comparison
 
 RECORD_ID = re.compile(r"^[0-9a-f]{16}$")
@@ -151,7 +152,7 @@ def write_record(res: ChainResult, root, svgs: dict | None = None, sweep: dict |
         scalars={k: _finite_or_none(float(v)) for k, v in res.scalars.items()},
         timings=res.timings,
         errors=res.errors,
-        comparison=w7x_comparison(res),
+        comparison=w7x_comparison(res) if tube_of(res.params)[0] == "th1507" else [],
         plots=list(svgs),
     )
     tmp = Path(tempfile.mkdtemp(prefix=f".{rid}.", dir=root))

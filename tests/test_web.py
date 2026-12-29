@@ -256,7 +256,7 @@ def test_published_rows_compare_like_with_like():
     r = rows("kit-demo-238", {**s, "out_power_w": 1.8e6})["Power leaving the cavity"]
     assert (r["kind"], r["variance"], r["mugs"]) == ("calculated", "0.00 %", "1.900 MW")
     assert "converter loss" not in r["note"]
-    assert "W7-X's converter loss" in rows("eu170-1995", s)["Output power"]["note"]
+    assert "stand-in converter loss" in rows("eu170-1995", s)["Output power"]["note"]
     # ... and no difference from a run at another field
     r = rows("kit-demo-238", s, b_cavity_t=9.5)["Power leaving the cavity"]
     assert r["variance"] == "—" and "published at 9.58 T" in r["note"]
