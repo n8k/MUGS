@@ -276,6 +276,23 @@ def test_published_rows_compare_like_with_like():
     assert got["Output power"]["kind"] == "target" and got["Output power"]["variance"] == "—"
     r = rows("ted-coax-170-2mw", {"out_best_eta_total": 0.65})["Total efficiency"]
     assert r["published"] == "above 0.45" and r["variance"] == "above"
+    # changed inputs: the measurement was not made with them, the cold cavity does not care
+    s = {"out_best_power_w": 2.558e6, "cavity_frequency_hz": 110.074e9}
+    got = rows("mit-110-te22-6-v2005", s, voltage_v=90.24e3, current_a=56.0, alpha=1.54)
+    r = got["Highest measured output power"]
+    assert (r["mugs"], r["variance"], r["other_variance"]) == ("2.558 MW", "—", "—")
+    assert "not compared: this run changes" in r["note"] and "current" in r["note"].lower()
+    assert got["Cold-cavity frequency"]["variance"] == "0.00 %"
+    got = rows("mit-110-te22-6-v2005", s, cavity_radius_m=19.9e-3)
+    assert got["Cold-cavity frequency"]["variance"] == "—"
+    # the other field, and what lies behind the cavity, leave the cavity's results comparable
+    s = {"sc_power_diffracted_w": 1.9e6}
+    r = rows("kit-demo-238", s, window_eps_r=5.5)["Power leaving the cavity"]
+    assert r["variance"] == "0.00 %"
+    # every preset and its other reading count as unchanged
+    from mugs_web.forms import changed_inputs, presets
+    for tube, pr in presets().items():
+        assert all(not changed_inputs(p, tube) for p in (pr.params, *pr.alternatives.values()))
     # no steady state: nothing to compare
     r = rows("kit-demo-238", {"sc_eta_el": 0.0})["Electronic efficiency"]
     assert r["mugs"] == r["variance"] == "—" and "no steady state" in r["note"]

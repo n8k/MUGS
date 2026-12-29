@@ -45,8 +45,9 @@ from mugs.chain import STAGES, __version__ as chain_version
 from mugs.reference import W7X_140GHZ
 
 from . import __version__
-from .forms import (GROUPS, PRESETS, W7X_TUBE, RunForm, input_rows, parse, params_for,
-                    preset_form, presets, tube_choices, tube_of)
+from .forms import (CAVITY_FIELDS, GROUPS, LABELS, OUTPUT_FIELDS, PRESETS, W7X_TUBE, RunForm,
+                    changed_inputs, input_rows, parse, params_for, preset_form, presets,
+                    tube_choices, tube_of)
 from .records import RecordIndex
 from .runner import Busy, Runner, RunTimeout, complete
 from .security import SecurityHeaders, csp_nonce
@@ -138,7 +139,9 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
 
     MUGS is compared where the catalogue says: a calculation at the field it was
     made for (no difference if this run is at another), a measurement at MUGS's
-    branch maximum, or at its own field where the catalogue has it. A target is shown without a difference. ``other``: the
+    branch maximum, or at its own field where the catalogue has it. A target is shown
+    without a difference, and so is every result that the run's changed inputs affect:
+    the published value was not made with them. ``other``: the
     scalars of the other pitch-factor reading, for a second difference."""
     from mugs import bibliography, catalogue
 
@@ -148,6 +151,7 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
     b_run = params.b_cavity_t
     borrowed_loss = (tube != W7X_TUBE and params.converter_loss > 0
                      and pr.inputs["converter_loss"].kind == catalogue.ASSUMED)
+    changed = changed_inputs(params, tube)
     rows, used = [], []
     for key, label, where, scale, unit, fmt in PUBLISHED:
         if key not in spec or key not in refs:
@@ -167,7 +171,14 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
             place = "MUGS at its best field" + (f", {best:.3f} T" if best else "")
         else:
             place = f"MUGS at {b_run:g} T"
-        if target:
+        differs = [f for f in changed if (f in CAVITY_FIELDS if at == "cold" else
+                   f not in OUTPUT_FIELDS or key in AFTER_CONVERTER and not ref.cavity)]
+        if differs and (ref.lower_bound or not target):
+            diff = alt_diff = "—"
+            names = [LABELS[f][0].split(",")[0].split(" (")[0].lstrip("… ") for f in differs]
+            extra.append("not compared: this run changes " + ", ".join(names[:4])
+                         + (f" and {len(names) - 4} more" if len(names) > 4 else ""))
+        elif target:
             diff = alt_diff = "—"
             if ref.lower_bound and m is not None:
                 diff = "above" if m >= spec[key] else "below"
