@@ -111,6 +111,7 @@ ARC_ITER = 8
 NEAR_DF = (-0.02, 0.0, 0.02)      # start values of ``solve_near``: cold bandwidths ...
 NEAR_EPS = (0.97, 1.0, 1.03)      # ... and amplitude factors around the branch's value
 SHEET_DF = 0.2                    # a state on a branch: within this share of a cold bandwidth ...
+SHEET_BETTER = 0.05               # a known state this much above the branch may show it to be wrong
 SHEET_EPS = 1.5                   # ... and this factor in amplitude of its interpolation
 NEAR_STEPS = (1.0, 0.5, 0.25, 0.75, 0.125, 0.375)   # shares of a grid step tried upward
 NEAR_WEAK = 0.1                   # weak end of a branch: below this efficiency ...
@@ -661,6 +662,31 @@ def solve_near(st: Setup, b_t, known, bandwidth_hz, accept=lambda s: True, max_i
            if s.converged and accept(s)]
     d, s = min(got, key=lambda x: x[0], default=(np.inf, None))
     return s if d <= 1 else None
+
+
+def back_to_sheet(states, known, bandwidth_hz):
+    """The branch ``states``, put right where a state in ``known`` shows that it hopped
+    to a side sheet (MIT V-2003 at 90 kV, 56 A, alpha 1.54).
+
+    Such a state is more efficient than the branch at its field by ``SHEET_BETTER``, is not on it
+    (``off_sheet``), and is nearer in amplitude to the branch below it than the branch
+    itself is there. Efficiency alone is no proof: a third sheet with a tenth of the amplitude can
+    lie above the main one (V-2005 at 4.386 T: 0.39 against 0.31). The branch then keeps
+    its states below the known one and goes through that; ``mend`` follows it on.
+    """
+    out = sorted(states, key=lambda s: s.b_t)
+    for x in sorted(known, key=lambda s: s.b_t):
+        low = [y for y in out if y.b_t < x.b_t and y.eta_el >= x.eta_el]
+        if not low or x.b_t > out[-1].b_t:
+            continue
+        b = [y.b_t for y in out]
+        here = np.interp(x.b_t, b, np.log([y.eps for y in out]))
+        below = np.log(low[-1].eps)
+        if (x.eta_el > np.interp(x.b_t, b, [y.eta_el for y in out]) + SHEET_BETTER
+                and off_sheet(x, out, bandwidth_hz) > 1
+                and abs(np.log(x.eps) - below) < abs(here - below)):
+            out = low + [x]
+    return out
 
 
 def _falling(states):

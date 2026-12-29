@@ -308,8 +308,7 @@ Check: all 110 settings at one field, with noise: every one on its curve, best e
 
 ### States are matched by frequency and amplitude, not by efficiency (chain 0.9.6, 2026-12-29)
 
-CI refused 0.9.5 too: V-2005 at 4.383 T gave 0.409 on the EliteDesk instead of 0.318. That 0.409 has not been
-reproduced here. The true value there is 0.32: with 64 to 1024 electrons the state is 0.317 to 0.324
+CI refused 0.9.5 too: V-2005 at 4.383 T gave 0.409 on the EliteDesk instead of 0.318. The true value there is 0.32: with 64 to 1024 electrons the state is 0.317 to 0.324
 (78 MHz above the cold mode, amplitude F 0.138), and the side sheet is 0.285 (46 MHz, F 0.027).
 
 The mistake was to judge by efficiency whether a state belongs to the branch. It falls from 0.457 at 4.378 T to
@@ -319,3 +318,8 @@ entered field, the leftovers of the start batch, and whether a better state show
 
 Checks with noise of 1e-5 in the start values: V-2005 and V-2003 at that corner, 13 fields each, two noise patterns: the
 same curve within 0.004. All 110 settings at one field: none off its curve, best efficiency within 0.005 of 0.9.4's.
+
+**A third sheet** (found by tracing the case on the EliteDesk before merging): at 4.386 T there is a state of efficiency
+0.39, 197 MHz below the cold mode, amplitude F 0.013. The rule against stitched curves took it for a better point of
+the branch and cut the correct upper half off; 0.409 was interpolated onto that. A better state now has to be nearer in
+amplitude too (`selfconsistent.back_to_sheet`).

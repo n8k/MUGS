@@ -91,7 +91,6 @@ SC_SEED_REFINE = 4  # distinct start states refined with the full electron count
 SC_SEED_EPS = (1.5, 2.0)  # amplitude factors of the seed polish (see run_selfconsistent)
 SC_START_STEPS = (-2, -1, 0, 1, 2, 3, 4)  # interaction-grid steps from MUGS-2's best B with start values
 # A second, wider start batch where the branch found is much less efficient than MUGS-2's best
-SC_BETTER = 0.05          # a start state this much above the branch, and off it: the branch is wrong
 SC_WIDE_BELOW = 0.85      # ... below this share of it
 SC_WIDE_STEPS = (-2, 4)   # interaction-grid steps from MUGS-2's best B, in half steps
 SC_WIDE_DF = (-0.4, 0.0, 0.4, 0.8)      # cold bandwidths from the cold mode
@@ -856,15 +855,8 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         bw = f0 / mode.q_diffractive
 
         def mended(br, known):
-            """The branch without holes, and through every refined start state that lies
-            clearly above it: following can hop to a side sheet and back (MIT V-2003 at
-            90 kV, 56 A, alpha 1.54). Above such a state it is followed anew."""
-            for x in sorted(known, key=lambda x: x.b_t):
-                if (len(br) >= 2 and br[0].b_t <= x.b_t <= br[-1].b_t
-                        and x.eta_el > SC_BETTER + np.interp(
-                            x.b_t, [y.b_t for y in br], [y.eta_el for y in br])
-                        and selfconsistent.off_sheet(x, br, bw) > 1):
-                    br = [y for y in br if y.b_t < x.b_t and y.eta_el >= x.eta_el] + [x]
+            """The branch through the start states that show it left its sheet, without holes."""
+            br = selfconsistent.back_to_sheet(br, known, bw)
             return selfconsistent.mend(st_b, br, step, grid[-1], bw, SC_MIN_ETA,
                                        accept=valid) if br else br
 

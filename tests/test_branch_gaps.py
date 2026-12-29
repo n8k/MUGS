@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
@@ -77,3 +79,24 @@ def test_state_does_not_hang_on_rounding(tube, b_t, eta, best, noise, monkeypatc
                                 alpha=1.1 * p.alpha, b_cavity_t=b_t), stages=STAGES).scalars
     assert s["sc_eta_el"] == pytest.approx(eta, abs=0.012)
     assert s["sc_best_eta_el"] == pytest.approx(best, abs=0.005)
+
+
+def _states(*rows):
+    """(field [T], efficiency, frequency above the cold mode [MHz], amplitude F)"""
+    return [SimpleNamespace(b_t=b, eta_el=e, frequency_hz=110e9 + f * 1e6, eps=a) for b, e, f, a in rows]
+
+
+def test_a_more_efficient_state_of_another_sheet_does_not_cut_the_branch():
+    # V-2005 as on the EliteDesk, whose rounding gave this start state: 0.9.5 lost the branch's upper half
+    branch = _states((4.3580, 0.531, 32, 0.124), (4.3702, 0.501, 67, 0.138), (4.3737, 0.487, 74, 0.142),
+                     (4.3882, 0.304, 85, 0.138), (4.4022, 0.237, 104, 0.137))
+    third = _states((4.3864, 0.391, -197, 0.013))
+    assert selfconsistent.back_to_sheet(branch, third, 132e6) == branch
+
+
+def test_a_branch_that_hopped_to_a_side_sheet_is_put_right():
+    # V-2003: 0.55 at the fold, then the side sheet; a start state on the main one was known
+    main = _states((4.3428, 0.548, -12, 0.105), (4.3453, 0.550, -5, 0.109))
+    side = _states((4.3738, 0.244, 20, 0.026), (4.3880, 0.112, 60, 0.015))
+    known = _states((4.3738, 0.462, 70, 0.138))
+    assert selfconsistent.back_to_sheet(main + side, known, 132e6) == main + known
