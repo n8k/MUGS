@@ -265,10 +265,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         MUGS, the opposite sign to the MIT 110 GHz tube. The drawn wall and field do not fit
         each other, so no benchmark yet. Next: EPJ Web Conf. 187, 01006 (2018, open access) and
         Rev. Sci. Instrum. 89, 084702 (2018).
-  - [ ] CAEP 140 GHz / 50 kW, TE7,3 (Ma et al. 2021, J. Infrared Millim. Waves 40(2), in
-        Chinese), https://www.researching.cn/ArticlePdf/m00032/2021/40/2/189.pdf: radius
-        5.64 mm, 15 mm long, 140.1 GHz, Q 1270.7; start current, power and frequency
-        measured and compared with theory; 3.4 A, 5.3 T, 56 kW.
+  - [~] CAEP 140 GHz / 50 kW, TE7,3 [@ma2021caep140]: read, data digitised, compared
+        (`research/NOTES_MA_2021.md`): power within 2 kW over nearly the whole curve, no field offset
+        beyond 10 mT. **Best measured benchmark so far.** Next: catalogue entry, dropdown and
+        validation rows, if Nate agrees.
   - [ ] CAEP 105/140 GHz (Hu et al. 2023, doi 10.11884/HPLPB202335.230114): 1.057 MW at
         140 GHz, 710 kW at 105 GHz; look for cavity and field.
   - [ ] IAP 230 GHz / 1 MW, TE33,13 (2025 conference paper, in Russian),

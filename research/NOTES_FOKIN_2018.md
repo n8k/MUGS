@@ -28,7 +28,7 @@ Data: `data/reference/fokin2018_cavity.csv`, `fokin2018_fig2-1-11_power.csv`,
   converter loss.
 - **MUGS's fields are 35-37 mT (0.4 percent) too low on the power curve and 75 mT too low at the
   start current.** The MIT 110 GHz tube is the other way: MUGS's are about 36 mT (0.8 percent)
-  too high there. EPFL's 260 GHz tube has this sign (+50 mT, 0.5 percent).
+  too high there, and so are they for EPFL's 260 GHz tube (50 mT, 0.5 percent).
 - Without depression the power curve fits within 10 mT, but not the start current, and it makes the
   MIT tubes worse: best field up by 32 mT on both 110 GHz tubes, 71 mT on the 170 GHz one.
 - Measured power falls by 39 percent from 9.605 to 9.651 T; MUGS's falls by 24 percent over 50 mT.
