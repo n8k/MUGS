@@ -250,6 +250,37 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Research
 
+- [ ] **Springer Nature offline since 2026-12-24** (cyber incident; still down on
+      2026-12-29, no return date): SpringerLink, Nature and BMC. DOIs there cannot be
+      checked or read. When it is back, try these, not yet read in full:
+      [@gantenbein2011w7xprogress], [@genoud2019parasitic], [@ikeda2017jimtw],
+      [@piosczyk2006cmig], [@mig140ghz_jfe2010], [@zapevalov2004aci],
+      [@dumbrajs1994eccentricity], [@barroso1992te427], [@ganguly1984limiting].
+      Also repeat the open-access search there: *J. Infrared Millim. THz Waves* and
+      *Radiophys. Quantum Electron.* carry many gyrotron experiments.
+- [ ] **Open-access experiments found 2026-12-29** (search, not yet read in full; get the
+      PDF, then notes and bib entry before any use), best first:
+  - [ ] IAP 250 GHz, TE19,8: Fokin's dissertation 2018, Sec. 2.1 (in Russian),
+        https://www.ipfran.ru/files/293/2018-fokin-diss.pdf. Cavity radius 9.34 mm, 10 mm
+        long, total Q about 1600, beam 3.93 mm, 55 kV, alpha 1.1; more than 200 kW at
+        12.5 A and 9.605 T, lowest start current 2.5 A at 9.79 T. Taper angles only in Fig. 2.1.4;
+        how the field was measured is not said. Quick MUGS-3 run with guessed tapers
+        (uptaper 3 deg, Qd 1783), depression from a thin-beam estimate: start
+        3.3 / 2.05 A at 9.791 / 9.800 T (alpha 1.1 / 1.3), best power 192 kW at 9.587 T
+        (alpha 1.1). So no sign of the MIT 110 GHz tube's offset (0.8 percent). Not a
+        benchmark until the tapers are digitised and the field's origin is known.
+  - [ ] CAEP 140 GHz / 50 kW, TE7,3 (Ma et al. 2021, J. Infrared Millim. Waves 40(2), in
+        Chinese), https://www.researching.cn/ArticlePdf/m00032/2021/40/2/189.pdf: radius
+        5.64 mm, 15 mm long, 140.1 GHz, Q 1270.7; start current, power and frequency
+        measured and compared with theory; 3.4 A, 5.3 T, 56 kW.
+  - [ ] CAEP 105/140 GHz (Hu et al. 2023, doi 10.11884/HPLPB202335.230114): 1.057 MW at
+        140 GHz, 710 kW at 105 GHz; look for cavity and field.
+  - [ ] IAP 230 GHz / 1 MW, TE33,13 (2025 conference paper, in Russian),
+        https://mwelectronics.etu.ru/assets/files/2025/sbornik/141-144.pdf: 800 kW, 25
+        percent, 80 kV, 40 A, g 1.2; the 2022 paper (197-201.pdf there) has the 250 GHz
+        tube's power against voltage. Mode from the 2022 paper's design.
+  - [ ] Varian 60 and 140 GHz reports at OSTI (5654022, 5557047, 6721980, 7272173); MIT
+        140 GHz TE15,2 (PFC/JA-90-37); MIT 250 GHz (2007, start currents at many fields).
 - [~] Published TH1507 (W7-X) design values — gun, tunnel, cavity profile,
       launcher, window, collector, magnet
       ([issue #1](https://github.com/n8k/MUGS/issues/1)). Cavity wall profile
