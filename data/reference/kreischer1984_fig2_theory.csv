@@ -1,0 +1,8 @@
+# Kreischer et al. 1984 (PFC/JA-84-17), Fig. 2: their nonlinear theory for TE2,3, best field and total efficiency
+# [@kreischer1984efficiency]; 64 kV, velocity ratio 1.5, Gaussian field, diffractive Q 1500.
+# Drawn curves read by eye 2026-12-29 (about 3 mT, 0.5 points).
+current_a,b_t,efficiency_percent
+1,5.358,26.3
+3,5.290,39.4
+5,5.262,39.2
+8,5.249,33
