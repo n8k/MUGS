@@ -340,8 +340,8 @@ def preset(tube_id) -> Preset:
         put("velocity_spread", 0.0, ASSUMED, "not published: a cold beam")
     if v["velocity_spread"] > 0:
         put("spread_distribution", "alpha", ASSUMED,
-            "shape of the spread not published: a Gaussian in the pitch factor, as EURIDICE "
-            "and TWANG draw it (kalaria2017phd App. A.5); a Gaussian in v_perp of the same "
+            "shape of the spread not published: a Gaussian in the pitch factor, as some "
+            "interaction codes draw it; a Gaussian in v_perp of the same "
             "rms costs about half as much efficiency (research/NOTES_SPREAD.md)")
     else:
         put("spread_distribution", "alpha", ASSUMED, "cold beam: not used")
@@ -350,7 +350,7 @@ def preset(tube_id) -> Preset:
         "(\"relativistic\": gyro-averaged electrons, M8 P1, research/NOTES_MUGS4.md)")
     put("neutralisation", 0.0, ASSUMED,
         "not published: none (a short pulse); long pulses are partly neutralised, about "
-        "70 percent in KIT/NKUA designs (research/NOTES_M6_RELATIVISTIC.md)")
+        "70 percent in some published designs (research/NOTES_M6_RELATIVISTIC.md)")
     if "wall_loss_factor" in spec:
         pub("wall_loss_factor", "wall_loss_factor")
     else:
@@ -371,21 +371,25 @@ def preset(tube_id) -> Preset:
         pub("cathode_cavity_distance_m", "cathode_cavity_distance_m")
     else:
         put("cathode_cavity_distance_m", CATHODE_CAVITY_DISTANCE_M, ASSUMED,
-            "not published: W7-X's 350 mm")
+            "not published for this tube: a stand-in value from another tube (see About)")
 
     # --- output --------------------------------------------------------------
+    # The figures are the TH1507 prototype's (converter.py, About page). On another
+    # tube's page they are named as an assumption, not as W7-X data.
+    borrowed = ("the TH1507 prototype's (converter.py)" if tube_id == "th1507" else
+                "not published for this tube: a stand-in value from another tube (see About)")
     if spec.get("output_coupling") == "axial":
         why = f"axial output: no internal converter ({cite('output_coupling')})"
         put("converter_loss", 0.0, DERIVED, why)
         put("converter_stray", 0.0, DERIVED, why)
     else:
-        put("converter_loss", converter.LOSS, ASSUMED, "the TH1507 prototype's (converter.py)")
-        put("converter_stray", converter.STRAY, ASSUMED, "the TH1507 prototype's (converter.py)")
+        put("converter_loss", converter.LOSS, ASSUMED, borrowed)
+        put("converter_stray", converter.STRAY, ASSUMED, borrowed)
     if "gaussian_content" in spec:
         pub("gaussian_content", "gaussian_content")
     else:
         put("gaussian_content", converter.GAUSSIAN_CONTENT, ASSUMED,
-            "the TH1507 prototype's (converter.py)")
+            borrowed)
     material = spec.get("window_material", "CVD diamond")
     diamond = "diamond" in material.lower()
     freq = next((spec[k] for k in ("frequency_hz", "frequency_cold_hz", "frequency_measured_hz")

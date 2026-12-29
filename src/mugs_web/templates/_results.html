@@ -1,6 +1,7 @@
 {# Results of one chain run: `out` (scalars, comparison, svgs, timings, errors),
-   `p` (the physical parameters), `is_w7x`, `tube` (a catalogue id or none:
-   the W7-X comparison is left out for the other tubes). Shared by live runs and records. #}
+   `p` (the physical parameters), `base` (the catalogue id of the tube the run is or was
+   made from, or none), `is_w7x` (the W7-X preset as it stands). Only the run's own tube may
+   be named here (test_own_tube.py). Shared by live runs and records. #}
 {% if out.errors %}
 <div class="errors" role="alert">
   <b>Some stages did not finish:</b>
@@ -106,10 +107,12 @@
   by construction; the physics check behind it is the cavity's own balance (beam power given = diffracted + wall
   power, {{ "%.0e"|format(s.sc_energy_error) if "sc_energy_error" in s else "n/a" }}).
   {% if p.converter_loss > 0 %}The converter loss ({{ "%.2g"|format(p.converter_loss * 100) }} %, of which
-  {{ "%.3g"|format(p.converter_stray * 100) }} % stray) comes from the TH1507 prototype's measured power budget, less
-  MUGS's own cavity wall loss;{% else %}No converter loss is applied (a tube with axial output has no internal
-  converter);{% endif %} <b>assumed, not TH1507 data:</b> the Gaussian content (TH1507U design value) and the
-  window is a {{ "%.2f"|format(p.window_thickness_m * 1e3) }} mm CVD-diamond slab with ε<sub>r</sub> = {{ p.window_eps_r }}
+  {{ "%.3g"|format(p.converter_stray * 100) }} % stray) {% if base == "th1507" %}comes from the TH1507 prototype's measured power budget, less
+  MUGS's own cavity wall loss{% else %}is this run's input; where the tube has no published value it is a stand-in from another tube, see
+  <a href="/about">About</a>{% endif %};{% else %}No converter loss is applied (a tube with axial output has no internal
+  converter);{% endif %} {% if base == "th1507" %}<b>assumed, not TH1507 data:</b> the Gaussian content (TH1507U
+  design value); the{% else %}the Gaussian content is {{ "%.3g"|format(p.gaussian_content * 100) }} %; the{% endif %}
+  window is modelled as a {{ "%.2f"|format(p.window_thickness_m * 1e3) }} mm CVD-diamond slab with ε<sub>r</sub> = {{ p.window_eps_r }}
   and tan δ = {{ "%.1e"|format(p.window_tan_delta) }} at room temperature (its N = {{ "%.0f"|format(s.out_window_order) }}
   resonance is at {{ "%.2f"|format(s.out_window_resonance_hz / 1e9) }} GHz; reflectance here
   {{ "%.1e"|format(s.out_window_reflectance) }}). The collector counts all of an electron's kinetic energy
@@ -148,11 +151,11 @@
 </p>
 {% endif %}
 
-{% if out.comparison and not (tube and tube != "th1507") %}
+{% if out.comparison and base == "th1507" %}
 <h2>Comparison with the published W7-X values</h2>
 {% if not is_w7x %}
-<p class="muted">These parameters are not the W7-X preset, so the published column describes a
-different tube; the rows are shown for orientation only.</p>
+<p class="muted">These inputs were changed from the W7-X preset; the published column describes the
+tube as it is.</p>
 {% endif %}
 <table>
   <thead><tr><th>Quantity</th><th>MUGS</th><th>Published</th><th>What the row checks</th></tr></thead>

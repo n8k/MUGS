@@ -4,7 +4,7 @@ Endpoints (ARCHITECTURE.md, mugs-web):
   GET /          form, filled with a catalogue preset: ?tube=<id> (default the
                  W7-X TH1507; ?preset=w7x still works), its inputs marked published,
                  derived or assumed (R21)
-  GET /run?...   validate, run the light stages, show plots and the W7-X comparison;
+  GET /run?...   validate, run the light stages, show plots and the tube's published values;
                  inputs with a complete result record (the presets) come from that
   GET /api/run?  the same run as JSON (scalars, comparison, timings; no SVGs;
                  a non-finite scalar, e.g. an infinite start current, is null)
@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import html
 import math
 import os
 import re
@@ -44,8 +45,9 @@ from mugs.chain import STAGES, __version__ as chain_version
 from mugs.reference import W7X_140GHZ
 
 from . import __version__
-from .forms import (GROUPS, PRESETS, W7X_TUBE, RunForm, input_rows, parse, params_for,
-                    preset_form, presets, tube_choices, tube_of)
+from .forms import (CAVITY_FIELDS, GROUPS, LABELS, OUTPUT_FIELDS, PRESETS, W7X_TUBE, RunForm,
+                    changed_inputs, input_rows, parse, params_for, preset_form, presets,
+                    tube_choices, tube_of)
 from .records import RecordIndex
 from .runner import Busy, Runner, RunTimeout, complete
 from .security import SecurityHeaders, csp_nonce
@@ -137,7 +139,9 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
 
     MUGS is compared where the catalogue says: a calculation at the field it was
     made for (no difference if this run is at another), a measurement at MUGS's
-    branch maximum, or at its own field where the catalogue has it. A target is shown without a difference. ``other``: the
+    branch maximum, or at its own field where the catalogue has it. A target is shown
+    without a difference, and so is every result that the run's changed inputs affect:
+    the published value was not made with them. ``other``: the
     scalars of the other pitch-factor reading, for a second difference."""
     from mugs import bibliography, catalogue
 
@@ -147,6 +151,7 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
     b_run = params.b_cavity_t
     borrowed_loss = (tube != W7X_TUBE and params.converter_loss > 0
                      and pr.inputs["converter_loss"].kind == catalogue.ASSUMED)
+    changed = changed_inputs(params, tube)
     rows, used = [], []
     for key, label, where, scale, unit, fmt in PUBLISHED:
         if key not in spec or key not in refs:
@@ -166,7 +171,14 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
             place = "MUGS at its best field" + (f", {best:.3f} T" if best else "")
         else:
             place = f"MUGS at {b_run:g} T"
-        if target:
+        differs = [f for f in changed if (f in CAVITY_FIELDS if at == "cold" else
+                   f not in OUTPUT_FIELDS or key in AFTER_CONVERTER and not ref.cavity)]
+        if differs and (ref.lower_bound or not target):
+            diff = alt_diff = "—"
+            names = [LABELS[f][0].split(",")[0].split(" (")[0].lstrip("… ") for f in differs]
+            extra.append("not compared: this run changes " + ", ".join(names[:4])
+                         + (f" and {len(names) - 4} more" if len(names) > 4 else ""))
+        elif target:
             diff = alt_diff = "—"
             if ref.lower_bound and m is not None:
                 diff = "above" if m >= spec[key] else "below"
@@ -178,7 +190,7 @@ def published_rows(tube, params, scalars, cites, other=None) -> tuple[list[dict]
             if at == "point" and m is None:
                 extra.append("no steady state in MUGS at this field")
         if borrowed_loss and key in AFTER_CONVERTER and not target and not ref.cavity:
-            extra.append("MUGS's output uses W7-X's converter loss, not this tube's")
+            extra.append("MUGS's output uses a stand-in converter loss from another tube; this tube's is not published")
         keys = bibliography.split_keys(cite.get(key, cite.get("*", "")))
         used += [k for k in keys if k not in used]
         rows.append(dict(quantity=label, kind=ref.kind, place=place,
@@ -288,7 +300,8 @@ async def run(request: Request):
         if values.get("tube") else ([], [])
     return templates.TemplateResponse(
         request, "run.html",
-        dict(values=values, out=out, p=out.params, is_w7x=out.params.name == W7X_140GHZ["name"],
+        dict(values=values, out=out, p=out.params, is_w7x=tube == W7X_TUBE and reading is None,
+             base=tube or values.get("tube"),
              api_url="/api/run?" + urlencode(_clean(values)), named_tube=tube, reading=reading,
              other=other, published=published, sources=sources,
              run_hint=_hint(request, values.get("tube")), **ctx),
@@ -327,12 +340,28 @@ async def api_run(request: Request):
     if form is None:
         return JSONResponse({"errors": [dict(field=f, message=m) for f, m in errors]},
                             status_code=422)
+    from mugs import bibliography
+
+    tube, reading = tube_of(out.params)
+    base = tube or form.tube
+    cites = bibliography.Citations()
+    published, sources = published_rows(base, out.params, out.scalars, cites) if base in presets() \
+        else ([], [])
     return dict(
         params=out.params.physics(), preset=out.params.name, digest=out.digest,
-        tube=dict(zip(("id", "reading"), tube_of(out.params), strict=True)),
-        scalars={k: (v if math.isfinite(v) else None) for k, v in out.scalars.items()}, comparison=out.comparison, timings=out.timings,
+        tube=dict(id=tube, reading=reading, based_on=base),
+        scalars={k: (v if math.isfinite(v) else None) for k, v in out.scalars.items()},
+        # this tube's own published values and their sources, and nothing of another tube
+        published=[{k: v for k, v in r.items() if k != "other_variance"} for r in published],
+        sources=[dict(n=x["n"], key=x["key"], text=_plain(x["html"])) for x in sources],
+        comparison=out.comparison if base == W7X_TUBE else [], timings=out.timings,
         errors=out.errors, seconds=out.seconds, cached=out.cached, record=out.record, version=chain_version,
     )
+
+
+def _plain(markup: str) -> str:
+    """A reference's text without its markup."""
+    return html.unescape(re.sub(r"<[^>]+>", "", markup))
 
 
 def _records(request: Request) -> RecordIndex:
@@ -373,7 +402,7 @@ async def result_record(request: Request, rid: str):
     return templates.TemplateResponse(
         request, "record.html",
         dict(rec=rec, o=o, out=out, p=rec.params, run_url=run_url, complete=complete(rec),
-             is_w7x=rec.params.name == W7X_140GHZ["name"]))
+             is_w7x=tube == W7X_TUBE, base=tube))
 
 
 def contact(value: str | None) -> dict | None:

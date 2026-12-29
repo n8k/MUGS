@@ -237,6 +237,28 @@ def params_for(form: RunForm) -> GyrotronParams:
     return form.to_params(name=f"custom, from {pr.label}")
 
 
+# Inputs that decide the cold cavity, that act only behind it, and that a comparison
+# judges by itself (the cavity field) or that do not reach the interaction.
+CAVITY_FIELDS = {"mode_m", "mode_p", "cavity_radius_mm", *TAPER_FIELDS, *INSERT_FIELDS}
+OUTPUT_FIELDS = {name for key, _, fields in GROUPS if key == "output" for name, *_ in fields}
+FIELD_ONLY = {"b_cavity_t", "b_gun_t", "cathode_cavity_distance_mm"}
+
+
+def changed_inputs(p: GyrotronParams, tube: str) -> list[str]:
+    """Form fields in which ``p`` differs from the tube's preset, or from its other
+    pitch-factor reading where that is nearer, magnetic field aside."""
+    pr = presets()[tube]
+    run = {f: _form_value(p, f) for f in FIELD_MAP if f not in FIELD_ONLY}
+    return min(([f for f, x in run.items() if x != _form_value(q, f)]
+                for q in (pr.params, *pr.alternatives.values())), key=len)
+
+
+def _form_value(p: GyrotronParams, f: str):
+    param, scale = FIELD_MAP[f]
+    x = getattr(p, param)
+    return x if x is None else round(x * scale, 6)
+
+
 def tube_of(p: GyrotronParams) -> tuple[str | None, str | None]:
     """(tube id, reading) of a preset's inputs (``catalogue.tube_of``)."""
     return catalogue.tube_of(p)
