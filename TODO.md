@@ -23,7 +23,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] G1 by adiabatic theory (`src/mugs/gun.py`), checked on four guns; W7-X acceptance test passes. Criteria 1 and 2 met.
   - [x] Voltage scaling (criterion 3): exponent 1.19-1.27 for diodes, 0.5 for the MIT 170 GHz triode, theory 1. G1 is not enough.
   - [~] What alpha and spread errors do (item 4): power and field done for three tubes; the winning mode not yet.
-  - [ ] Decide: G3, a trajectory code, with the MIT 170 GHz gun as its benchmark (Kimura Fig. 3.11). (Nate)
+  - [x] G3, a trajectory code (Nate, 2026-12-31): `src/mugs/gunoptics.py`; MIT 170 GHz gun: α 1.61 against 1.6, p⊥ within about 3 percent of EGUN
+        along its curves (research/NOTES_GUN_G3.md).
+  - [ ] More guns with published outlines; reflected electrons above α about 2.
   - [ ] G1 in the chain and on mugs-web (item 5).
 - [ ] After the noise-floor fix, not run again yet: the MIT map at +36 mT and the FZK overshoot runs (87 -> 91 -> 87 kV).
 - [x] **M8 MUGS-4 (closed 2026-12-31; approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
