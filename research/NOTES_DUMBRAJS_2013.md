@@ -96,17 +96,26 @@ angles ψ. An offset or tilt would:
 3. for MUGS-3 (single mode), average the beamlets' gain. MUGS-3 now has one ψ-independent
    coupling, so this is the larger change.
 
-**A tension to settle first.**
-- The catalogue's note on `egyc-170-te32-9` (from `gantenbein2017euiter`) records an
-  alignment check of about (0.56, 0.41) mm, which is 0.69 mm off the cavity axis.
-- By this paper's Figs. 8 and 5, 0.69 mm should cost much of the efficiency, near the
-  0.8 mm where the counter-rotating wave takes over.
-- Yet that tube gave over 1 MW at about 30 percent (`ioannidis2019egyc`).
-- Possible reasons, none checked:
-  - the check measured the offset somewhere other than in the cavity;
-  - the paper's case (beam unstated, cold field) is more sensitive than the real tube;
-  - the 30 percent already includes a loss to misalignment.
-- Read the alignment section of `gantenbein2017euiter` before using either number.
+**The EU tube's 0.69 mm is not an operating offset** (settled 2026-12-30 from
+`gantenbein2017euiter`, Sec. 3, read again).
+- **How KIT checked the alignment:** in short pulses, transverse superconducting dipole
+  coils inside the KIT magnet shift the beam radially in the cavity.
+  - They record where TE32,9 gives way to its neighbours as the coil currents change.
+  - Those switching points form a circle around the currents where the mode is properly
+    excited.
+  - The circle's centre, measured from zero current, shows how far the magnetic axis is
+    off the cavity axis.
+- **The result:** the centre lay at currents that shift the beam by about (0.56, 0.41) mm.
+  - So the magnet axis was off by about 0.69 mm, and the coils corrected that.
+  - With those currents set, the beam was centred: 930 kW at 26 percent, LVOP, no
+    depressed collector.
+- **What follows:** the tube never ran 0.69 mm off-centre, so its 1 MW at 30 percent
+  does not contradict this paper's Figs. 5 and 8.
+  - The catalogue note's wording ("offset of the beam against the cavity axis") was
+    misleading and is corrected.
+  - The radius of the circle, how far the beam can move before the mode switches, would
+    be the test of an R22 model. The paper does not give it; its ref. [5] (Rzesnicki et
+    al., IRMMW-THz 2012) describes the method.
 
 **No benchmark yet.** A comparison needs the beam behind the paper's figures. The
 `egyc-170-te32-9` cavity is not a preset either (`has_cavity_profile = false`).
