@@ -2,6 +2,8 @@
 
 **Citation key:** `muggli1991phd` (in French, scanned; from Nate, 2026-12-30)
 
+Also `muggli1991lrp447`, a report in English on the Q 160 cavity (read in full 2026-12-30; section "The report" below).
+
 Read: printed pages 15-19, 49-56, 63-68, 71-95, 103-108, 135-145 and Annexe 2. Not read: chapter 6 (reflections).
 Paraphrased, numbers only.
 
@@ -60,6 +62,30 @@ Power, cavity 225, 80 kV, alpha as given at each point: MUGS 67, 181, 193, 257 k
   backward wave moves in plateaus and jumps about 60 MHz apart; with the window matched the same curve is smooth.
   Fig. 5.3.1.1 blames a load VSWR of 1.3 for an S-shape in TE0,1's curve. MIT reports the same kind of jumps for TE4,2 in
   1984 (NOTES_KREISCHER_1984), a mode that is up to 45 mT off. MUGS has no reflection.
+
+## The report (LRP 447/91, Dec. 1991)
+
+Mostly the thesis's chapter 5. **It does not mention the 2.5 percent field shift and gives no field calibration**; the flat field is
+uniform to 1 percent over 18 cm. New for MUGS: single points of the authors' self-consistent code (75 kV, no spread, flat field):
+
+| I, alpha, B | Report | MUGS-3 at that field |
+|---|---|---|
+| 8 A, 1.75, 3.095 kG | 262 kW | 244 kW (-7 %) |
+| 8 A, 2.0, 3.095 kG | 267 kW | 259 kW (-3 %) |
+| 8 A, 1.5, 3.095 kG | 223 kW | 193 kW (-14 %) |
+| 4 A, 1.75, 3.158 kG | 92.1 kW | 87.6 kW (-5 %) |
+| 3 A, 1.5, 3.189 kG | 50 kW (measured 48) | 37 kW (-27 %) |
+
+- MUGS is low most where the current is nearest its start current. Its lowest start current is high too: 2.3-2.5 A at alpha 1.75
+  against 1.45 A measured; at MIT 140 GHz (1984) 0.31 A against 0.2 measured and 0.26 in their linear theory. **Open: does MUGS
+  put start currents too high in low-order modes?**
+- Parallel velocity spread of 12 percent at 8 A: the report loses 24 percent of the power, MUGS 2 percent (as 3.9 percent perpendicular).
+  The same side as MAGY and EURIDICE in NOTES_SPREAD, but a larger gap.
+- The beam's real spread is put at about 4 percent perpendicular, 12 percent parallel (5 A, alpha 1.75), from the gyro-BWO.
+- The opening angle of cavity 225 is 0.1 degrees here and 0.15 in the thesis. Its three modes fit 0.15 much better (0.4 MHz and 6 percent in Q,
+  straight-section radius 22.61 mm, against 9 MHz and 29 percent), so 0.15 is kept.
+- Window mismatch, with formulas: step = omega / (2 k_par L_line), band = omega / (2 pi Q_line), Q_line from the power reflection
+  (0.13-0.32 here). Predicted steps 67 MHz, bands 18-29 MHz; measured 60 and 18-25. Enough to test MIT's TE4,2 jumps.
 
 ## Data
 
