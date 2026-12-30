@@ -1217,3 +1217,50 @@ ESRAY's along the sweep). TE28,8 with TE27,8 co and counter, TE29,8, TE28,7 co a
   passes 1.5, uneven emission, the 130 GHz parasitic oscillation seen above about 82 kV.
 - Above about 96 kV the gun rule sends alpha to infinity (2.1 at 96 kV, 2.8 at 100), so higher voltages say nothing.
 - Not run: the full 21-mode list, the 88.3 kV pulse with spread.
+
+## The reruns with the fixed noise floor (EliteDesk, chain 0.9.7, 2026-12-30/31)
+
+Commit a6855ce, `/opt/data/mugs-results/2026-12-30-rerun-097` in Hermes' container. Numbers as reported by Hermes from the files.
+
+**W7-X start-up: the approved criterion is met again, both runs.** These records replace 0d41a7623d659fe6 and 49dc7b9669b20a36.
+
+| | cold, 598e260aff49757e | spread, b8afc3c810e7faa3 | before the fix |
+|---|---|---|---|
+| Diffracted | 791.9 kW | 787.0 kW | 791.2 / 787.2 kW |
+| Diffracted, last 500 ns | 785.0-796.5 kW | 786.8-788.3 kW | |
+| Frequency | 140.28767 GHz | 140.28722 GHz | 140.28776 / 140.28721 GHz |
+| TE28,8 share at the end | 99.83 % | 99.83 % | 99.65 / 99.82 % |
+| TE28,8 passes 10 / 100 / 600 kW | 1259 / 1598 / 1899 ns | 1257 / 1598 / 1906 ns | the same within 1 ns |
+
+**V-2003 against V-2005: the measured cavity difference is still not reproduced.** Runs ending in TE19,7 (10 draws each, 150 ns hold):
+
+| B | V-2003 | V-2005 |
+|---|---|---|
+| 4.405 T | 0 of 10 | 1 of 10 |
+| 4.410 T | 0 of 10 | 0 of 10 |
+| 4.415 T | 0 of 10 | 1 of 10 |
+| all | 0 of 30 | 2 of 30 (p = 0.49) |
+
+- **TE19,7 has nearly gone:** 2 of 60 runs, against 12 of 60 before. So "TE19,7 now takes the low-field edge of TE22,6" above is no longer
+  supported at this beam. Two things changed at once (the floor, and the hold from 30 to 150 ns), so not all of the drop is shown to be the bug.
+- V-2005 at 4.405 T mostly ends mixed: TE22,6 at 0.65 MW with TE21,6 and TE23,6.
+
+**MIT mode map: 13 of 42 (31 percent; before 12), criterion 70 percent: not met** (`research/figures/mit_modemap_097_2026-12-30.csv`).
+
+| Measured | Points | Before | Now |
+|---|---|---|---|
+| TE21,6 | 7 | 7 | 7 |
+| TE22,6 | 12 | 4 | 6 |
+| TE19,7 | 7 | 1 | 0 |
+| TE20,7 | 10 | 0 | 0 |
+| TE23,6 | 6 | 0 | 0 |
+
+- **The score hardly moves, but the winning mode changed at 12 of the 42 points.** Near a mode boundary the winner depends on the noise model, so
+  a single run there says little.
+- TE22,6 now runs at every point where the single-mode check gives it a state (6 of 12). TE19,7 wins at two points, both measured as TE20,7.
+- Two runs had not settled (energy balance 10 and 47 percent off), both misses.
+- The +36 mT map (20 of 42) was not run again: do not quote it without that.
+
+**FZK 140 GHz: nine of ten cases as before.** At 5.60 T, cold, no depression, TE27,16 now wins (0.92 MW at 87 kV; before, TE28,16 with 1.85 MW). With the
+6 percent spread TE28,16 holds as before (1.73 MW, lost at 87.5 kV). Kern's point (5.62 T, spread) stands: 1.68 MW against his 1.67, lost at
+90.4 kV. So 5.60 T sits on the boundary; the 87 -> 91 -> 87 kV overshoot runs were not repeated.
