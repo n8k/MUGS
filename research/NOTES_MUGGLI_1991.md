@@ -15,9 +15,8 @@ Paraphrased, numbers only.
 - **Cavity 160** (Q 160) is drawn. Read off the drawing, unadjusted: three axial modes within 1.6 MHz and 5-9 percent
   in Q. After moving the corners by at most 0.3 mm and rounding the last one: within 0.5 MHz and 3 percent.
 - **Cavity 225** is not drawn; its wall is fitted to its three modes only: within 3.4 MHz and 6 percent. Weaker.
-- MUGS cannot find these modes by itself: `cavity.estimate_frequency` takes the longest constant-radius stretch as the
-  cavity, here the output guide, because the "straight" section opens by 0.2 degrees. The runs were given the search
-  window by hand.
+- MUGS took the output guide for the cavity, because the "straight" section opens by 0.2 degrees. The runs below were given
+  the search window by hand; fixed the same day (`cavity.midsection`), with the same modes.
 - No calibration of the magnet, and no error on the field, found in the pages read.
 
 ## Against the author's own self-consistent code (cavity 160, 75 kV, alpha 1.75, no depression)
