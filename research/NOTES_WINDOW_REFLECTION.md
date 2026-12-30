@@ -2,7 +2,7 @@
 
 **Citation keys:** `kreischer1984frequency`, `kreischer1984efficiency`, `muggli1991phd`
 
-**Code:** `tools/window_reflection.py` (an experiment; the solver has no reflection)
+**Code:** `tools/window_reflection.py`, `tools/muggli_reflection.py` (experiments; the solver has no reflection)
 
 ## Questions
 
@@ -42,6 +42,31 @@ measured 5.26-5.39 T it is 1.2 MHz/mT (NOTES_KREISCHER_1984), the fair number to
 - **For any axial-output tube, a reflection of 5-20 percent is worth 0.3-0.6 percent in field.** **Not the cause for MIT 110 GHz's TE22,6**: its window
   (3.91 mm quartz, 22.23 mm guide) reflects only 0-4 percent there by the same disc formula. TE21,6 and TE23,6 reflect 25-45 percent, and
   have offsets of the same size and sign (53 and 42 mT against 37), so the offset does not follow the reflection.
+
+## Checked against a measured reflection (Muggli's chapter 6)
+
+EPFL 8 GHz tube, cavity 225, 80 kV, 4 A, alpha 1.75. Loads of known reflection rho (of the field) at the end of a line, phase turned through 360 degrees
+(Table 6.4.1.1, `data/reference/muggli1991_reflection225.csv`). MUGS-3 at 3.12 kG with a matched load: 148 kW, 8.010 GHz; measured 130 kW, 8.015 GHz.
+Half the range of the frequency over all phases, in MHz:
+
+| rho | Line of 101 guide wavelengths: measured | MUGS, solution nearest the matched frequency | Short line: thesis's own code | MUGS, same rule |
+|---|---|---|---|---|
+| 0.31 | 6 | 6 | 14 | 15 |
+| 0.45 | 7 | 9 | 16 | 24 |
+| 0.53 | 7 | 9 | 18 | 25 |
+| 0.63 | 7 | 9 | 21 | 26 |
+
+- **The main effect comes out right:** on the long line the frequency range stops growing with the reflection, and is far smaller than on a short one.
+  MUGS is up to 2-3 MHz too wide. At 3.14 kG it gives 6, 7, 9, 9 on the long line.
+- Lowest power at rho 0.53 and 0.63: 103 and 80 kW, measured 86 and 89.
+- **MUGS finds several solutions at most phases and cannot say which one the tube takes.** The rule used here (nearest the matched frequency) is mine.
+  The thesis says the tube takes the most favourable one; taken as the strongest solution, that gives -32 to +43 MHz at rho 0.63, which was not measured.
+  At rho 0.31 and 0.45 the nearest rule also catches weak solutions (25-75 kW) that are probably unstable. No stability was tested.
+- The thesis gives the field as 3.12 kG in the figure's caption and 3.20 in the table's. MUGS's power at 3.20 kG, matched, is only 66 kW.
+- Not compared: the Rieke diagrams of cavity 160, which need the field gradient used there (g = -0.188).
+
+So the boundary condition and the line are right enough for the MIT question, where the run follows one continuous branch. As a general MUGS input it would need
+a rule for choosing the solution: a time-dependent run (MUGS-4) with the reflected wave delayed by the line.
 
 ## Limits
 

@@ -1,0 +1,16 @@
+# Muggli 1991 thesis, cavity Qdiff = 225 [@muggli1991phd]. Not printed as a table: 0.15 deg section, corners and radius fitted
+# to the three frequencies and Q of Table 2.2.1 (NOTES_MUGGLI_1991).
+z_mm,r_mm
+0.00,19.1136
+57.10,22.6060
+257.30,23.1301
+258.40,23.1399
+259.50,23.1635
+260.60,23.2009
+261.70,23.2520
+262.80,23.3170
+263.90,23.3958
+265.00,23.4884
+266.10,23.5948
+321.70,29.3209
+400.00,29.3209
