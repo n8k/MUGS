@@ -1,0 +1,7 @@
+# Muggli 1991 thesis, Fig. 5.3.1.1: ends of the author's straight-line fit to the measured frequency, cavity 160 [@muggli1991phd].
+# 75 kV, alpha 1.75 (EGUN). Read by eye 2026-12-30, about 0.5 mT and 1 MHz.
+current_a,b_t,frequency_ghz
+3,0.3170,8.003
+3,0.3345,8.085
+5,0.3145,8.000
+5,0.3345,8.101

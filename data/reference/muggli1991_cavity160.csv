@@ -1,0 +1,16 @@
+# Muggli 1991 thesis, cavity Qdiff = 160 [@muggli1991phd]. Corners read off Fig. 2.2.1b; radius 22.487 mm (Annexe 2), 0.2 deg
+# section (Sec. 5.3); corners then moved by at most 0.3 mm (rounding 16 mm) to fit the frequencies and Q of Table 2.2.1.
+z_mm,r_mm
+0.00,19.0135
+56.70,22.4814
+254.20,23.1708
+256.22,23.1905
+258.25,23.2356
+260.27,23.3059
+262.30,23.4016
+264.32,23.5226
+266.35,23.6690
+268.38,23.8406
+270.40,24.0376
+322.30,29.4101
+400.00,29.4101
