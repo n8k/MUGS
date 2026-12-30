@@ -351,3 +351,21 @@ MA_2021_MEASURED = dict(frequency_hz=139.763e9, frequency_b_t=5.34, frequency_cu
 # data/gyrotrons.toml by catalogue.preset (R20). The digitised cavity tables
 # above (ANDERSON_2004_FIG2, CHOI_2006_FIG2, KIMURA_1997_FIG3_3, MA_2021_FIG1) are named there by
 # cavity_profile_table.
+
+# Kreischer et al. 1984 [@kreischer1984efficiency], Fig. 1a: measured TE2,3 output (A, kW) at 64 kV, each
+# at its own best field. Three of the points in data/reference/kreischer1984_fig1_power.csv.
+KREISCHER_1984_TE23_KW = ((2.98, 62.7), (4.08, 97.4), (7.64, 151.5))
+
+# Measured cavity field of best power or efficiency [T], where the source varied the field to find it.
+# V-2003: [@anderson2004psfc] Fig. 3 (the text: 4.36 T); V-2005: [@choi2006v2005], "about"; CAEP:
+# [@ma2021caep140] Fig. 19, 3.4 A; MIT 140 GHz: [@kreischer1984efficiency] Fig. 1a-b, (A, T), points of
+# data/reference/kreischer1984_fig1_best_field.csv.
+BEST_FIELD_T = {
+    "mit-110-te22-6": 4.3638, "mit-110-te22-6-v2005": 4.37, "caep-140-te7-3": 5.2917,
+    "mit-140-te2-3": ((1.2, 5.3308), (3.07, 5.2703), (5.14, 5.2512), (7.66, 5.2544)),
+    "mit-140-te2-3/te4-2": ((1.05, 4.9127), (2.68, 4.8749), (5.24, 4.8378), (7.98, 4.8397)),
+}
+# MIT 170 GHz tube [@kimura1997phd] Table 4.2, points tuned for efficiency in TE27,8 and TE29,8:
+# m, kV, A, alpha, beam radius [mm], cavity field [T]
+KIMURA_1997_BEST = ((27, 83.0, 36.5, 1.41, 8.37, 6.580), (27, 84.1, 54.7, 1.43, 8.35, 6.532),
+                    (29, 86.9, 35.2, 1.41, 8.42, 6.850))

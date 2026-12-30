@@ -63,7 +63,7 @@ GEOMETRY = "depends on modelled geometry"
 INFERRED = "inputs partly inferred"
 NOT_COMPARED = "not comparable"
 
-GROUPS = ("codes", "w7x", "cold", "power", "measured", "rerun")
+GROUPS = ("codes", "w7x", "cold", "power", "measured", "field", "rerun")
 STAGES = ("cavity", "interaction", "selfconsistent", "output")
 
 GREEN, AMBER, RED = "green", "amber", "red"
@@ -105,6 +105,9 @@ CLASSES = {
                           "power good to about 5 percent, and α rarely known better than 0.1"),
     "rerun": Class("Re-runs at the source's conditions", 0.05, 0.10,
                    "the power measurement's 5 percent"),
+    "field": Class("Field of best power", 0.002, 0.005,
+                   "about the reading error of the published fields; most sources give no error on the "
+                   "absolute field, and 0.1 in α is worth 0.1 to 0.25 percent", 0.0005),
 }
 
 # Cold cavity: tube -> (kind of the frequency row, kind of the Q row, note)
@@ -123,6 +126,8 @@ COLD = {
                                            "because it gives this Q (the text's gives 1738)"),
     "caep-140-te7-3": (GEOMETRY, GEOMETRY, "wall digitised from a figure; the published frequency has "
                                            "one decimal"),
+    "mit-140-te2-3": (None, GEOMETRY, "the shape is the tube's first cavity's, which had a published Q "
+                                      "of 1515; that the 1984 one is the same is assumed"),
     "fzk-coax-170": (GEOMETRY, GEOMETRY, "the axial position of the insert's quoted radius was "
                                          "chosen to match this source's frequencies and Q"),
 }
@@ -156,6 +161,9 @@ POWER = {
                        "the design target; the preset is the highest measured point, 1.50 MW, below"),
     "caep-140-te7-3": ("output_power_w", "window", "target", NOT_COMPARED,
                        "the design target; 56 kW was measured, below"),
+    "mit-140-te2-3": ("output_power_w", "window", "target", NOT_COMPARED,
+                      "the design target at 5 A; the preset is at 4.1 A, where 97 kW was measured. "
+                      "See the re-runs below"),
 }
 
 MEASURED_NOTE = {
@@ -191,9 +199,11 @@ CAEP_RADIUS_SCALE = 1.00225
 
 def _rerun_cases():
     """Runs at a source's own conditions where they differ from the preset's."""
+    from .beam import space_charge_depression
     from .catalogue import preset
-    from .reference import MA_2021_MEASURED as MA
+    from .reference import KREISCHER_1984_TE23_KW, MA_2021_MEASURED as MA
 
+    mit = preset("mit-140-te2-3").params
     # CAEP: alpha 1.4, and the wall scaled so that MUGS has the measured frequency at 5.34 T
     # and 1.9 A (research/NOTES_MA_2021.md): radius +0.013 mm, fields -12 mT
     caep, k = preset("caep-140-te7-3").params, CAEP_RADIUS_SCALE
@@ -208,6 +218,13 @@ def _rerun_cases():
         *(dict(tube="caep-140-te7-3", name=f"{b:g}T", label=f"CAEP 140 GHz at {b:g} T, α 1.4",
                params=replace(caep, b_cavity_t=b), key="power_measured_max_w", published=w,
                place="window", at="field", note=how) for b, w in MA["power"]),
+        *(dict(tube="mit-140-te2-3", name=f"{i:g}A", label=f"MIT 140 GHz (TE2,3) at {i:g} A",
+               params=replace(mit, current_a=i, depression_v=float(space_charge_depression(
+                   mit.voltage_v, i, mit.alpha, mit.beam_radius_m, mit.cavity_radius_m))),
+               key="output_power_w", published=kw * 1e3, place="window", at="best",
+               note="each at its best field, measured and MUGS. α 1.5 is the design value, not "
+                    "measured; no velocity spread, beam thickness, window or waveguide loss in MUGS")
+          for i, kw in KREISCHER_1984_TE23_KW),
         dict(tube="fzk-coax-140", label="FZK 140 GHz coaxial, no space-charge depression",
              params=replace(preset("fzk-coax-140").params, depression_v=0.0),
              key="power_cavity_exit_w", place="cavity exit", at="field",
@@ -229,6 +246,59 @@ def _rerun_cases():
                   "at 6.90 T. α 1.3 at every voltage (gun type not stated). At 92 kV, 75 A MUGS "
                   "gives 2.07 MW against the sweep's 2.00 MW"),
     ]
+
+
+def _field_cases(reruns):
+    """Measured fields of best power or efficiency, against MUGS's branch maximum.
+
+    Only where the source varied the field to find it. Left out: the 1984 MIT tube's TE0,3 and
+    the MIT 170 GHz tube's TE28,8 (their sources say another mode kept them from their best
+    field), and tubes measured at a set or unstated field (both FZK tubes, W7-X)."""
+    from .beam import space_charge_depression
+    from .catalogue import preset
+    from .reference import BEST_FIELD_T, KIMURA_1997_BEST
+
+    def at(tube, b_t, **change):
+        # MUGS starts just above the measured field: from below its branch it can miss it
+        p = replace(preset(tube).params, b_cavity_t=1.007 * b_t, **change)
+        return replace(p, depression_v=float(space_charge_depression(
+            p.voltage_v, p.current_a, p.alpha, p.beam_radius_m, p.cavity_radius_m)))
+
+    def rerun(tube, name=None):
+        return next(c["params"] for c in reruns if c["tube"] == tube and c.get("name") == name)
+
+    offset = ("MUGS is high by about 25 mT or more at any α from 1.2 to 1.8 (cavity V-2003); not explained "
+              "(research/NOTES_KREISCHER_1984.md)")
+    # as the preset row runs it, so the same result serves both
+    v2003 = replace(preset("mit-110-te22-6").params, b_cavity_t=4.3)
+    out = [dict(tube="mit-110-te22-6", label="MIT 110 GHz, V-2003 (TE22,6)", params=v2003,
+                b_t=BEST_FIELD_T["mit-110-te22-6"], cite=["anderson2004psfc"], note=offset),
+           dict(tube="mit-110-te22-6-v2005", label="MIT 110 GHz, V-2005 (TE22,6)",
+                params=rerun("mit-110-te22-6-v2005"), b_t=BEST_FIELD_T["mit-110-te22-6-v2005"],
+                cite=["choi2006v2005"], note="published as about 4.37 T. " + offset)]
+    for m, kv, amp, alpha, rb, b in KIMURA_1997_BEST:
+        out.append(dict(
+            tube="mit-170-te28-8", name=f"te{m}-8/{amp:g}A", label=f"MIT 170 GHz in TE{m},8, {amp:g} A",
+            params=at("mit-170-te28-8", mode_m=m, voltage_v=kv * 1e3, current_a=amp, alpha=alpha,
+                      beam_radius_m=rb * 1e-3, b_t=b, velocity_spread=0.0),
+            b_t=b, cite=["kimura1997phd"],
+            note="tuned for efficiency, α from the probe (within about 0.13); cold beam, a spread moves it by "
+                 "4 to 14 mT" + (". α 1.54, inside that error, closes most of the gap" if m == 29 else "")))
+    out.append(dict(tube="caep-140-te7-3", label="CAEP 140 GHz (TE7,3), α 1.4",
+                    params=rerun("caep-140-te7-3", "best"), b_t=BEST_FIELD_T["caep-140-te7-3"],
+                    cite=["ma2021caep140"],
+                    note="the lowest field at which the tube started; MUGS's branch goes on slightly below it"))
+    for m, p, points in (("TE2,3", (2, 3), BEST_FIELD_T["mit-140-te2-3"]),
+                         ("TE4,2", (4, 2), BEST_FIELD_T["mit-140-te2-3/te4-2"])):
+        for amp, b in points:
+            out.append(dict(
+                tube="mit-140-te2-3", name=f"te{p[0]}-{p[1]}/{amp:g}A", label=f"MIT 140 GHz in {m}, {amp:g} A",
+                params=at("mit-140-te2-3", mode_m=p[0], mode_p=p[1], current_a=amp, b_t=b),
+                b_t=b, cite=["kreischer1984efficiency"],
+                note="α 1.5 is the design value, not measured" + (
+                    "; the authors report frequency jumps in this mode and a window mismatch"
+                    if m == "TE4,2" else "")))
+    return out
 
 
 def _run(p):
@@ -288,6 +358,7 @@ def compute(jobs=1) -> dict:
     # the published field, also where the preset opens at another (catalogue.OPEN_FIELD_T)
     params = [replace(preset(t).params, b_cavity_t=entries()[t]["specs"]["b_cavity_t"])
               for t in tubes] + [c["params"] for c in reruns]
+    fields = _field_cases(reruns)
     own_field = {t: references(t)["power_measured_max_w"].b_t for t in tubes
                  if "power_measured_max_w" in references(t)}
     if {t for t, b in own_field.items() if b} != set(MEASURED_AT):
@@ -297,6 +368,7 @@ def compute(jobs=1) -> dict:
         p = replace(preset(t).params, b_cavity_t=own_field[t])
         at_own[t] = (replace(p, **change), p)
         params += at_own[t]
+    params += [c["params"] for c in fields if c["params"] not in params]
     if jobs > 1:
         with ProcessPoolExecutor(jobs, mp_context=mp.get_context("spawn")) as pool:
             out = list(pool.map(_run, params))
@@ -382,6 +454,13 @@ def compute(jobs=1) -> dict:
                           "MW", INFERRED,
                           cite(c["tube"], c["key"]), c["note"]))
 
+    field = []
+    for c in fields:
+        r = _row("field", "/".join(filter(None, (c["tube"], c.get("name")))), c["label"],
+                 "cavity field of best power", out[params.index(c["params"])].get("out_best_b_t") or None,
+                 c["b_t"], "T", INFERRED, c["cite"], c["note"])
+        field.append({**r, "inputs": _inputs(c["params"])})
+
     of = dict(zip(tubes, params))
     for r in [*cold, *power, *measured]:            # ids are <class>/<tube>[/...]
         t = r["id"].split("/")[1]
@@ -392,12 +471,12 @@ def compute(jobs=1) -> dict:
     return dict(chain_version=__version__,
                 computed=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 codes=codes, w7x=w7x, cold=cold, power=power, measured=measured,
-                rerun=rerun)
+                field=field, rerun=rerun)
 
 
 def rows(data) -> list[dict]:
     """Every row of every table."""
-    return [r for g in GROUPS for r in data[g]]
+    return [r for g in GROUPS for r in data.get(g, [])]     # a stored file may predate a table
 
 
 def counts(items) -> dict:

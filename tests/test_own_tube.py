@@ -19,6 +19,7 @@ from mugs_web.runner import RunOutput  # noqa: E402
 TUBES = list(presets())
 NAMES = {"th1507": r"W7-?X|TH1507|Wendelstein|Maquette", "eu170-1995": r"TH1506",
          "mit-110-te22-6": r"\bMIT\b", "mit-110-te22-6-v2005": r"\bMIT\b", "mit-170-te28-8": r"\bMIT\b",
+         "mit-140-te2-3": r"\bMIT\b",
          # FZK became KIT: one laboratory
          **dict.fromkeys(("fzk-coax-140", "fzk-coax-170", "kit-demo-236", "kit-demo-238"),
                          r"\bFZK\b|\bKIT\b"),

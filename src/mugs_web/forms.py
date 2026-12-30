@@ -128,7 +128,7 @@ class RunForm(BaseModel):
     mode_p: int = Field(ge=1, le=40)
     cavity_radius_mm: float = Field(ge=2, le=60)
     cavity_length_mm: float = Field(ge=2, le=60)
-    downtaper_deg: float = Field(ge=0.5, le=10)
+    downtaper_deg: float = Field(ge=0.1, le=10)
     downtaper_length_mm: float = Field(ge=2, le=60)
     uptaper_deg: float = Field(ge=0.5, le=10)
     uptaper_length_mm: float = Field(ge=2, le=60)

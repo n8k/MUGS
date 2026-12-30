@@ -51,6 +51,7 @@ authors name the machining (up to 150 MHz) and reflections. Below, the whole wal
 |---|---|
 | MIT 110 GHz | +36 mT, 0.8 percent |
 | CAEP 140 GHz | within 10 mT, 0.2 percent |
+| MIT 140 GHz (1984), TE2,3 / TE4,2 | within 6 mT / +33 to +43 mT (NOTES_KREISCHER_1984) |
 | MIT 170 GHz | none consistent |
 | IAP 250 GHz | -35 to -75 mT, 0.4-0.8 percent (wall in doubt) |
 | EPFL 260 GHz | +50 mT, 0.5 percent (EPFL's own codes too) |

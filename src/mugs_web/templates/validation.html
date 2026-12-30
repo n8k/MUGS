@@ -14,6 +14,7 @@
   {% for r in items %}
     <tr><td>{{ r.point }}</td><td>{{ r.quantity }}</td>
       {% if r.unit == "GHz" %}<td class="num">{{ "%.3f"|format(r.mugs) }} GHz</td><td class="num">{{ "%.3f"|format(r.published) }} GHz</td>
+      {% elif r.unit == "T" and r.mugs is not none %}<td class="num">{{ "%.3f"|format(r.mugs) }} T</td><td class="num">{{ "%.3f"|format(r.published) }} T</td>
       {% else %}<td class="num">{{ num(r.mugs, r.unit) }}</td><td class="num">{{ num(r.published, r.unit) }}</td>{% endif %}
       <td class="num">{{ difference(r.deviation) }}</td>
       <td>{% if r.status %}{{ light(r.status) }}{{ moved(r) }}{% else %}—{% endif %}</td>
@@ -38,7 +39,7 @@
 <h3>Status</h3>
 <p>Of {{ total.values()|sum }} compared values, {% for k in statuses %}<b>{{ total[k] }}</b> {{ light(k) }}{% if not loop.last %}, {% endif %}{% endfor %}.
   The limits are set by how good each kind of reference is, not by how MUGS scores: green is within them,
-  amber is up to twice as far, red is beyond.</p>
+  amber is up to twice as far (two and a half times for the field), red is beyond.</p>
 <div class="scroll"><table>
   <thead><tr><th>Kind of comparison</th><th class="num">Green up to</th><th class="num">Amber up to</th>
     <th class="num">Green</th><th class="num">Amber</th><th class="num">Red</th><th>Why these limits</th></tr></thead>
@@ -112,6 +113,12 @@
   it should come out high where another mode, an uneven beam or reflections held the real tube back.
   One tube is compared at the field and with the space charge its source gives; its row says so.</p>
 {{ rows(v.measured) }}
+
+<h3>Magnetic field of best power</h3>
+<p>The cavity field at which the source measured the highest power or efficiency, against the field of MUGS's highest
+  power. Only sources that varied the field to find it are here, and not modes that the source says another mode kept
+  from their best field. A small shift in field matters: a tube's whole operating range is often only 2–3 % wide.</p>
+{{ rows(v.field) }}
 
 <h3>Re-run at the source's own conditions</h3>
 <p>Some of the tubes above, with inputs closer to what the source used. These inputs were changed <b>after</b> seeing

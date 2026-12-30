@@ -24,6 +24,7 @@ other reading, so a run page can show both powers.
 
 Cavity field: a preset opens at the published field, unless MUGS has no steady
 state there (``OPEN_FIELD_T``): then it opens on MUGS's own branch, marked assumed.
+A cavity dimension no source gives comes from ``FILLED_IN``, marked derived or assumed.
 
 Converter: a tube with axial output has no internal converter, so no converter
 loss; the others take the TH1507 prototype's.
@@ -63,6 +64,23 @@ WINDOW_REFERENCE_M = 1.80e-3        # disc thickness the resonant one is chosen 
 # just above MUGS's branch maximum for both pitch-factor readings. MUGS's numbers,
 # not the tubes', so they are here and not in the TOML.
 OPEN_FIELD_T = {"mit-110-te22-6": 4.41, "mit-110-te22-6-v2005": 4.41, "fzk-coax-170": 6.70}
+
+# Cavity dimensions a preset needs that its sources do not give, by spec field: (value, kind,
+# why). Here and not in the TOML, which holds published numbers only.
+_KREISCHER = "research/NOTES_KREISCHER_1984.md"
+FILLED_IN = {
+    "mit-140-te2-3": {
+        "cavity_radius_m": (3.4856e-3, "derived",
+                            "set so that MUGS has the measured frequency, 136.715 GHz at the low-field "
+                            f"end; the first cavity's published radius is 3.48 mm ({_KREISCHER})"),
+        "cavity_downtaper_length_m": (20e-3, "assumed",
+                                      "not published; 10 to 30 mm give the same field and Q "
+                                      f"({_KREISCHER})"),
+        "cavity_uptaper_length_m": (10e-3, "assumed",
+                                    "not published; 6 to 25 mm change the best power by 0.3 percent "
+                                    f"({_KREISCHER})"),
+    },
+}
 
 # Published results against MUGS (``[<tube>.compare]``)
 MEASURED, CALCULATED, TARGET = "measured", "calculated", "target"
@@ -180,6 +198,8 @@ def preset(tube_id) -> Preset:
     except KeyError:
         raise KeyError(f"no catalogue entry {tube_id!r}") from None
     spec, cites = entry.get("specs", {}), entry.get("cite", {})
+    filled = FILLED_IN.get(tube_id, {})
+    spec = {**spec, **{k: value for k, (value, _, _) in filled.items()}}
     inputs, v = {}, {}
 
     def cite(*keys):
@@ -191,7 +211,10 @@ def preset(tube_id) -> Preset:
         inputs[name] = Input(name, value, kind, source, affects or AFFECTS.get(name, EVERYTHING))
 
     def pub(name, key):
-        put(name, spec[key], PUBLISHED, cite(key))
+        if key in filled:
+            put(name, *filled[key])
+        else:
+            put(name, spec[key], PUBLISHED, cite(key))
 
     # --- completeness at the cavity ---------------------------------------------
     missing = [k for k in ("current_a", "alpha", "beam_radius_m", "b_cavity_t", "mode_m",

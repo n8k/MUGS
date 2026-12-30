@@ -350,3 +350,19 @@ by point). Test: `test_branch_seed_survives_a_lower_end_start_and_skips_side_roo
   CAVITY, and the field it implies.
 - α per operating point: from a gun simulation (needs the MIG geometry, not
   published) or a source that states it.
+
+## Field of best power (2026-12-30, chain 0.9.6)
+
+`validation._field_cases`, class `field`: green within 0.2 percent, amber within 0.5. MUGS minus measured:
+
+| Tube, mode | mT | Status |
+|---|---|---|
+| MIT 110 GHz V-2003 / V-2005, TE22,6 | +40 / +44 | red |
+| MIT 170 GHz, TE27,8 (two points) / TE29,8 | -6, -7 / +30 | green / amber |
+| CAEP 140 GHz, TE7,3 | -10 | green |
+| MIT 140 GHz, TE2,3 at 1.2, 3.1, 5.1 / 7.7 A | +1, +6, 0 / -23 | green / amber |
+| MIT 140 GHz, TE4,2 at 1.1, 2.7, 5.2 / 8.0 A | +45, +33, +40 / +19 | red / amber |
+
+Left out by the sources' own accounts: MIT 140 GHz TE0,3 and MIT 170 GHz TE28,8 (another mode kept them
+from their best field), and tubes measured at a set or unstated field (FZK, W7-X).
+The 110 GHz rows are MUGS's best field; the 36 mT quoted elsewhere is the low-field end.

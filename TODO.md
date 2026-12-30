@@ -271,31 +271,28 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [~] IAP 250 GHz, TE19,8 [@fokin2018phd]: read, data digitised, compared
         (`research/NOTES_FOKIN_2018.md`). Power within 6 percent; fields 35-75 mT too low in
         MUGS, the opposite sign to the MIT 110 GHz tube. The drawn wall and field do not fit
-        each other, so no benchmark yet. Next: EPJ Web Conf. 187, 01006 (2018, open access) and
-        Rev. Sci. Instrum. 89, 084702 (2018).
+        each other, so no benchmark yet. EPJ Web Conf. 187, 01006 (2018) read 2026-12-29: no
+        cavity drawing, does not settle the wall. Next: Rev. Sci. Instrum. 89, 084702 (2018).
   - [x] CAEP 140 GHz / 50 kW, TE7,3 [@ma2021caep140] (2026-12-29): read, digitised, compared
         (`research/NOTES_MA_2021.md`) and added as `caep-140-te7-3`: power within 4 kW of 56 over the
         whole curve, no field offset beyond 10 mT.
-  - [ ] CAEP 105/140 GHz (Hu et al. 2023, doi 10.11884/HPLPB202335.230114): 1.057 MW at
-        140 GHz, 710 kW at 105 GHz; look for cavity and field.
-  - [ ] IAP 230 GHz / 1 MW, TE33,13 (2025 conference paper, in Russian),
-        https://mwelectronics.etu.ru/assets/files/2025/sbornik/141-144.pdf: 800 kW, 25
-        percent, 80 kV, 40 A, g 1.2; the 2022 paper (197-201.pdf there) has the 250 GHz
-        tube's power against voltage. Mode from the 2022 paper's design.
-  - [ ] MIT 140 GHz, TE0,3 (1982-84; another magnet than the 110 GHz tube's):
-        PFC/JA-82-10, https://core.ac.uk/download/78060041.pdf: radius 3.48 mm, five
-        wavelengths long, tapers 0.15 and 4 deg, diffractive Q 1515 (theory), beam 1.82 mm,
-        80 kV, 7.5 A, 100 kW at 140.4 GHz and 5.4 T. PFC/JA-84-24,
-        https://core.ac.uk/download/78060127.pdf: frequency against field and voltage.
-        Quick MUGS run: Qd 1529-1541, but 139.73 GHz; best field 5.45-5.47 T. "5.4 T" is
-        too rounded to test the offset (MUGS higher, the 110 GHz tube's sign); read the fields off the figures, and get the
-        efficiency paper (1984), http://hdl.handle.net/1721.1/94805.
+  - [x] CAEP 105/140 GHz (Hu et al. 2023, doi 10.11884/HPLPB202335.230114): read 2026-12-29, not usable: no
+        cavity dimensions, only nominal fields (4.1 and 5.5 T). Its ref. 5 (Plasma Sci. Technol. 24, 035601,
+        2022) may have the cavity.
+  - [ ] IAP 230 GHz / 1 MW, TE33,13 (2025 conference paper, in Russian), read 2026-12-29: radius 17.38 mm, 9 mm
+        long, 80 kV, 40 A, g 1.2: 800 kW, 25 percent, 230.1 GHz. beam 7.2 mm. No operating field, no tapers.
+        Power only, a weak test. The 2022 paper (197-201.pdf at mwelectronics.etu.ru) has the 250 GHz tube's
+        power against voltage.
+  - [x] MIT 140 GHz, 1982-84 [@kreischer1984efficiency] (2026-12-29, `research/NOTES_KREISCHER_1984.md`): TE2,3 has no
+        field offset (6 mT, 1 to 5 A), TE4,2 is 33-43 mT high, TE0,3 is held off its best field by mode competition.
+        MUGS within 12 mT of MIT's own 1984 theory.
+  - [x] That tube as a preset, `mit-140-te2-3`, TE2,3 at 4.1 A (2026-12-29).
+  - [ ] Why that tube's measured frequency tunes at half MUGS's rate, and its power is below MUGS's.
   - [ ] MIT 140 GHz megawatt tube (TE15,2): Phys. Fluids B 2, 640 (1990), open at AIP,
         doi 10.1063/1.859298; and PFC/JA-90-37. Not opened yet.
-  - [ ] MIT 250 GHz (doi 10.1016/j.jmr.2007.09.013, PMC2695453): fields and start currents of
-        many modes, but second-harmonic starts far below theory; the authors suspect a
-        cavity defect. Fundamental modes only.
-  - [ ] IAP 670 GHz (doi 10.1063/1.4757290): radius 4.54 mm, 6 mm long, 210 kW at 58 kV, 22 A;
+  - [x] MIT 250 GHz [@bajaj2007dnp], read 2026-12-29: no cavity dimensions, so not a benchmark; the authors' own
+        linear theory puts the fundamental modes 0-60 mT above the measured fields.
+  - [x] IAP 670 GHz (doi 10.1063/1.4757290): radius 4.54 mm, 6 mm long, 210 kW at 58 kV, 22 A;
         no field at the measured points. Weak test.
   - [x] Read 2026-12-29, not usable as benchmarks: Hughes 60 GHz (OSTI 5654022): cavity
         drawing has no dimensions, and its power-against-field curves are computed;
