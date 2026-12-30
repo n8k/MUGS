@@ -96,6 +96,10 @@ non-Gaussian output 4 %, window 0.5 %, ohmic (cavity and launcher) 5.5 %, so
 | Cavity field / gradient | 6.67 T / 0 |
 | Compression | 32.5 |
 
+**The cathode field's unit is probably a misprint** (2026-12-30): 79 kV over 19.4 mm is already 4.1 kV/mm, so 5.1 and 5.4 must be kV/mm, not kV/cm.
+The catalogue keeps the printed value. With kV/mm, adiabatic theory (p_perp = e E cos(phi)/B_gun, compressed 32.5 times) gives alpha 1.29 against 1.5;
+alpha 1.5 needs 5.4 kV/mm, 5 percent more.
+
 The magnetic field profile (Fig. 1) reuses an existing FZK 140 GHz cryostat:
 cathode at z = 30 mm, cavity at z = 395 mm. α in the cavity varies little
 across the emitter (Fig. 2: mean 1.50, 2 % spread at 36 A; 1.59, 5 % at

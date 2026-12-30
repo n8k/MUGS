@@ -10,13 +10,17 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 - [ ] Update the GitHub about page: Abstract, About the Physics, About the
       Code. (Nate)
-- [ ] **Make the GitHub repository public** (or change the site's links): mugs.n8k.org
+- [x] (public as of 2026-12-30) **Make the GitHub repository public** (or change the site's links): mugs.n8k.org
       links to the source, MODEL.md, CITATION.cff and GitHub issues, which are 404 for
       visitors while it is private. Optional: set `MUGS_CONTACT` for /about. (Nate)
 
 ## Milestones (next up)
 
 
+- [ ] **To close M8** (decision 2026-12-30, PROJECT.md): run again with chain 0.9.7, after the noise-floor fix
+      (research/NOTES_MUGS4.md): the MIT seed batch (`tools/mit_seed_batch.py`, both cavities), both W7-X start-ups
+      (`timedep/manual/mugs4_p3_w7x_schlaich_startup*.toml`), then the MIT mode map and the FZK 140 GHz table. Then publish
+      the two new start-up records (Nate: `tools/publish_results.sh`), and record the verdicts.
 - [ ] **M8 MUGS-4 (approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
   - [x] P1 (R24, 2026-12-25, chain 0.8.0): `src/mugs/relativistic.py`,
         gyro-averaged electrons with exact γ, RF magnetic force and full
@@ -613,11 +617,10 @@ bibliography), then update the item here.
       the sweep (2.07 against 2.00 MW at 92 kV) but starts about 2 kV late (none at
       86 kV against 1.25 MW measured) and cannot show the mode loss
       (research/NOTES_RUESS_2018.md).
-- [ ] **SN6 mode switch as a P3 test** (schlaich2015timedependent Figs.
-      3.1, 5.7): at 5.604 T the tube leaves TE28,8 for TE27,8 (about
-      137.5 GHz) between V_b = 81.8 and 82.3 kV, where KIT's codes keep
-      TE28,8. Run `timedep.run_modes` along the digitised sweep
-      (`data/reference/schlaich2015_sn6_sweep.csv`) with TE27,8 in the list.
+- [x] **SN6 mode switch as a P3 test** (2026-12-30, `tools/sn6_mode_switch.py`, research/NOTES_MUGS4.md): not reproduced at
+      5.604 T (TE28,8 holds to 96 kV), as with KIT's codes. MUGS switches to TE27,8 at the right frequency at 5.56 T, but that field
+      spoils power and frequency along the sweep.
+- [ ] SN6: which loss ends TE28,8? Wider spread, reflected electrons (alpha above 1.5), uneven emission, the 130 GHz parasite.
 - [ ] Read Schlaich 2015 Ch. 6 (W7-X parasitic oscillations, beam tunnel
       and after-cavity) beside `gantenbein2010parasitic`.
 

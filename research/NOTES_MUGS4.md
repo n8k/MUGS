@@ -1173,3 +1173,47 @@ c3c06216…): **20 of 42 (48 percent) against 12 (29 percent)**. Eight gained, n
 In research/NOTES_ANDERSON_2005.md ("Read from the thesis", 2026-12-28). In short: with the
 figure read properly, MUGS's fixed-field start currents without depression lie within 5 mT of
 MAGY's for all three modes, and MUGS-3 loses TE22,6 at the same voltage as MAGY at 4.4 T.
+
+## The noise floor had a bug (fixed in chain 0.9.7, 2026-12-30)
+
+Found in the SN6 runs below: with a noise floor, an idle mode could jump to full power in one time step.
+
+- **What it did.** `run_modes(floor_w=)` lifted a mode to the floor by its outgoing power. Under a strong mode that power can pass
+  through zero while the mode has a field. In an exact replay of an SN6 pulse, TE27,8 fell to 0.002 W at 1859.950 ns. The floor multiplied
+  its field by 67, above TE28,8's, and 0.5 ns later it gave 0.7 MW.
+- **Fix.** The floor now goes by the mode's stored energy, times the cold mode's own loss rate (`_cold_loss`, within 2 percent of the cold
+  profile's). The same pulse then has no burst. Tests: a field with a node at the output stays as it is (it grew 5.4 times before).
+- **How often.** In that run, one correction out of 88 478 after the first nanosecond was by more than 10, and four more by 5 to 8. So most runs were not hit, but
+  it can decide which mode wins, and a finished run does not show it.
+- **Results that used the floor and must be run again:** both W7-X start-up records (0d41a7623d659fe6, 49dc7b9669b20a36), the MIT seed
+  batch (V-2003 against V-2005), both MIT mode maps (12 and 20 of 42), the FZK 140 GHz table.
+- **What stands without them:** the MIT map criterion is missed either way. Solved for the measured mode alone, 23 of the 42 points have
+  no such state, so no competition result can pass 19 of 42 at the measured field. Runs with one mode, or without a floor
+  (`mugs4_p3_w7x_competition.toml`, all P1 and P2 records), are not affected.
+
+## W7-X SN6: where does the tube leave TE28,8? (2026-12-30)
+
+**Measured** (schlaich2015timedependent Figs. 3.1, 3.3): at 5.604 T, TE28,8 up to 87.7 kV cathode voltage; at 88.3 kV a mode near 137.5 GHz,
+probably TE27,8, at less than half the power. None of KIT's codes reproduces it.
+
+**MUGS-4** (`tools/sn6_mode_switch.py`, chain 0.9.7): current and alpha follow the voltage as in the start-up runs (alpha within 1 percent of
+ESRAY's along the sweep). TE28,8 with TE27,8 co and counter, TE29,8, TE28,7 co and TE25,9 counter; 10 W floor.
+
+| Run | Result |
+|---|---|
+| 5.604 T, voltage raised 20 V/ns, cold beam | TE28,8 to 96 kV, unsteady above 92.5 kV; no switch |
+| The same with 8 percent alpha spread | TE28,8 to 93 kV (end of the run); no switch |
+| 5.604 T, start-up pulse to 88.3 kV (2 us rise) | TE28,8, 1315 kW |
+| **5.56 T, 10 V/ns** | **TE27,8 from 89.5 kV, at 137.50 GHz** |
+
+- **The switch is there, to the right mode and frequency** (thesis: 137.51 GHz in another pulse, about 137.5 GHz in this sweep), but not at
+  the published field below 96 kV. At 5.56 T it comes 1.5 kV above the measured one.
+- **A lower field is not the explanation.** MUGS-3 at 5.55-5.56 T gives 1.6 to 2.2 times the power leaving the cavity (middle of the corridor) along the sweep and 34 to 81 MHz too low a
+  frequency. At 5.604 T the frequency is within 10 MHz up to 85.7 kV, and the power is inside the corridor at most points up to 83 kV.
+- **It is the opposite of MIT 110 GHz.** There MUGS's TE22,6 ends at a higher field than measured; here TE28,8 lasts to a lower
+  one (about 5.55 T at 88 kV) than measured. So one common error in MUGS's field scale does not explain both.
+- The misfit starts before the switch: from 84.3 kV on MUGS gives too much power (1261 against 888-1005 kW at 87.7 kV). Whatever costs the
+  real tube that power may also end TE28,8. Candidates, none tested: a wider alpha spread or reflected electrons as alpha
+  passes 1.5, uneven emission, the 130 GHz parasitic oscillation seen above about 82 kV.
+- Above about 96 kV the gun rule sends alpha to infinity (2.1 at 96 kV, 2.8 at 100), so higher voltages say nothing.
+- Not run: the full 21-mode list, the 88.3 kV pulse with spread.
