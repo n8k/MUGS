@@ -146,9 +146,10 @@ Keep the `-e`. Without it the list of tubes is not installed and MUGS cannot sta
 - Lets several modes compete, and shows which one the tube ends up in.
 - Can take hours a run, so it runs from the command line and not on the website.
 - Code: `timedep`, `modemap`. Try it: `python -m mugs timedep timedep/<file>.toml --out results`
-- **Good so far:** with one mode it settles on the same answer as MUGS-3.
-- **Not good so far:** it matches 12 of the 42 points in a measured map of the MIT 110 GHz tube, where the target was 70 %.
-  Runs with several modes are being repeated after a bug fix in version 0.9.7 (see [`TODO.md`](TODO.md)).
+- **Good so far:** with one mode it settles on the same answer as MUGS-3. Its start-up of a W7-X tube with 21 modes ends within 6 % of the power
+  that two codes of the Karlsruhe Institute of Technology (KIT) give.
+- **Not good so far:** it matches 13 of the 42 points in a measured map of the MIT 110 GHz tube, where the target was 70 %, and it
+  does not show the measured difference between two of that tube's cavities.
 
 ### Around the simulator
 

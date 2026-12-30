@@ -17,11 +17,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 ## Milestones (next up)
 
 
-- [ ] **To close M8** (decision 2026-12-30, PROJECT.md): run again with chain 0.9.7, after the noise-floor fix
-      (research/NOTES_MUGS4.md): the MIT seed batch (`tools/mit_seed_batch.py`, both cavities), both W7-X start-ups
-      (`timedep/manual/mugs4_p3_w7x_schlaich_startup*.toml`), then the MIT mode map and the FZK 140 GHz table. Then publish
-      the two new start-up records (Nate: `tools/publish_results.sh`), and record the verdicts.
-- [ ] **M8 MUGS-4 (approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
+- [x] **M8 closed** (2026-12-31, PROJECT.md decision log): reruns with chain 0.9.7 in research/NOTES_MUGS4.md. Two MIT criteria not met.
+- [ ] Publish the two W7-X start-up records 598e260aff49757e and b8afc3c810e7faa3 (Nate: `tools/publish_results.sh`).
+- [ ] After the noise-floor fix, not run again yet: the MIT map at +36 mT and the FZK overshoot runs (87 -> 91 -> 87 kV).
+- [x] **M8 MUGS-4 (closed 2026-12-31; approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
   - [x] P1 (R24, 2026-12-25, chain 0.8.0): `src/mugs/relativistic.py`,
         gyro-averaged electrons with exact γ, RF magnetic force and full
         Bessel functions; in MUGS-3 as `GyrotronParams.electron_model =
@@ -129,7 +128,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           log). Records on the EliteDesk (chain 0.9.1, 2026-12-27), both meeting
           them: cold 0d41a7623d659fe6, 791 kW diffracted, 140.2878 GHz; with the
           8 percent α spread 49dc7b9669b20a36, 787 kW, 140.2872 GHz, TE28,8
-          99.8 percent, rise 1257/1599/1906 ns. Left: publish both records (R27).
+          99.8 percent, rise 1257/1599/1906 ns. Replaced by the 0.9.7 records above.
     - [ ] Extra test, outcome open (not a criterion): Tax 2013's measured
           start-up of the MIT V-2005 tube (research/NOTES_TAX_2013.md,
           data/reference/tax2013_startup.csv): backward-wave TE21,6,4,
