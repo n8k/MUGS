@@ -124,8 +124,8 @@ row for this tube now names the record's beam.
 
 ## Open
 
-- **The cavity field of the 2.2 MW point.** rzesnicki2010record should give it.
-  rzesnicki2010record (TPS 38(6) 1141–1149) is the primary source for both the record
-  and Fig. 2. It is in Zotero but has not been read.
+- ~~**The cavity field of the 2.2 MW point.**~~ Settled 2026-12-30: 6.87 T
+  (`nusinovich2014gyrotron50`, p. 361, citing rzesnicki2010record), the field assumed above.
+  The same review reproduces the record's 80 A sweep (research/NOTES_NUSINOVICH_2014.md).
 - **How α follows the voltage** in the short-pulse gun: diode or triode?
 - **A multimode voltage sweep at 6.87 T** (M8 P3 tools) against Fig. 2's mode loss at 93 kV.

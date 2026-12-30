@@ -241,10 +241,11 @@ def _rerun_cases():
              params=replace(preset("fzk-coax-170").params, voltage_v=93e3, current_a=80.0,
                             b_cavity_t=6.87),
              key="power_measured_max_w", place="window", at="field",
-             note="the record's magnet was set to 6.90 T and its cavity field is not stated; "
-                  "6.87 T is the cavity field of the paper's 75 A sweep. MUGS has no steady state "
-                  "at 6.90 T. α 1.3 at every voltage (gun type not stated). At 92 kV, 75 A MUGS "
-                  "gives 2.07 MW against the sweep's 2.00 MW"),
+             note="cavity field 6.87 T as nusinovich2014gyrotron50 gives for the record (from "
+                  "rzesnicki2010record); the magnet was set to 6.90 T, where MUGS has no steady "
+                  "state. α 1.3 at every voltage (gun type not stated). Along the record's 80 A "
+                  "sweep MUGS starts about 4 kV late and ends 14 percent high at its top point, "
+                  "93.8 kV; at 92 kV, 75 A it gives 2.07 MW against 2.00 MW"),
     ]
 
 
