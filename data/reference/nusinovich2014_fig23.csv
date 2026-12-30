@@ -1,0 +1,30 @@
+# G.S. Nusinovich, M.K.A. Thumm, M.I. Petelin, 'The Gyrotron at 50: Historical Overview', J. Infrared Millim. Terahertz Waves 35 (2014) 325-381, doi 10.1007/s10762-014-0050-7, nusinovich2014gyrotron50. Springer, all rights reserved: numbers only.
+# Fig. 23 (from rzesnicki2010record, the review's ref. [236]): the KIT 170 GHz 2 MW coaxial-cavity
+# short-pulse pre-prototype (TE34,19, fzk-coax-170), measured RF output power and efficiency against
+# the cathode voltage at Ib = 80 A and a cavity field of 6.87 T, no depressed collector, 1 ms pulses.
+# The top point is the 2.2 MW, 30 percent record (text, p. 363: Ub = 93 kV, Ib = 80 A, B = 6.87 T).
+# Read from the 300 ppi raster: the measured markers' colour-blob centres, calibrated on the 5 kV and
+# 0.5 MW gridlines; about +-0.1 kV and +-0.01 MW. The second point's red marker is partly hidden.
+# The plotted efficiency is 0.2-1.2 points above P / (V x 80 A) between 77 and 93 kV and equal at the
+# top point, so the current was somewhat below 80 A in mid-sweep (about 76 A at 86-91 kV).
+voltage_kv,power_mw,efficiency_percent
+75.26,0.130,2.4
+76.68,0.176,2.9
+77.28,0.220,3.8
+77.98,0.345,6.1
+79.30,0.445,7.6
+80.69,0.492,8.3
+81.29,0.633,10.5
+82.70,0.828,13.6
+83.99,0.897,14.2
+84.70,1.003,15.9
+86.01,1.119,17.2
+86.71,1.329,20.2
+88.00,1.372,20.0
+89.30,1.458,21.2
+89.99,1.536,22.4
+90.70,1.626,23.6
+91.29,1.806,25.4
+92.69,2.030,28.3
+93.31,2.135,29.0
+93.80,2.217,29.6

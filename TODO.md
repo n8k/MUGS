@@ -637,9 +637,10 @@ bibliography), then update the item here.
         measured benchmark for `fzk-coax-170`. Partly answered by
         `ruess2018kitcoaxial` (CC BY, read 2026-12-27): the record's 93 kV, 80 A
         and magnet 6.90 T, and its Fig. 2 sweep at 6.87 T, 75 A (digitised;
-        research/NOTES_RUESS_2018.md). Still wanted from Rzesnicki 2010: the
-        record's cavity field, how α follows the voltage, and the multimode
-        simulation.
+        research/NOTES_RUESS_2018.md). The record's cavity field, 6.87 T, and its
+        80 A sweep come from `nusinovich2014gyrotron50` (Fig. 23, digitised;
+        research/NOTES_NUSINOVICH_2014.md). Still wanted from Rzesnicki 2010:
+        how α follows the voltage, and the multimode simulation.
       - `ikeda2018fed` and `oda2019firstiter` (QST, one email): hard-excitation
         start-up against a competing mode (P3); a QST ITER preset.
 
