@@ -40,6 +40,16 @@ def test_stored_rows_are_consistent():
     assert va.check(STORED, copy.deepcopy(STORED)) == []
 
 
+def test_field_rows():
+    rows = {r["id"].removeprefix("field/"): r for r in STORED["field"]}
+    assert len(rows) == 14 and all(r["unit"] == "T" and r["mugs"] for r in rows.values())
+    # modes the source says never reached their best field are left out
+    assert not [k for k in rows if "te0-3" in k or "te28-8/te28-8" in k]
+    # an open question and a clean case (research/NOTES_KREISCHER_1984.md)
+    assert rows["mit-110-te22-6"]["deviation"] == pytest.approx(0.0092, abs=0.001)
+    assert abs(rows["mit-140-te2-3/te2-3/3.07A"]["deviation"]) < 0.002
+
+
 def test_summary_counts_every_class():
     lines = va.summary(STORED).splitlines()
     sums = [sum(int(x.split()[i]) for x in lines[1:1 + len(va.CLASSES)]) for i in (-3, -2, -1)]
