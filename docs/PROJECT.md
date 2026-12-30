@@ -97,7 +97,7 @@ building.
 | R10 | Nix flake devShells (`default`, `ci`); `pyproject.toml` kept so others can `pip install` | must | Clarify Q5 |
 | R11 | CI on Woodpecker via the GitHub → Gitea mirror | must | Clarify Q4 |
 | R12 | LEARNING.md kept current: physics topics → modules, sources | should | Intent statement |
-| R13 | README benchmark table states plainly which rows are independent checks and which are self-consistency checks | must | MUGS-0 README; "honest scope" |
+| R13 | The benchmark tables (docs/EARLY_CHECKS.md, /validation) state plainly which rows are independent checks and which are self-consistency checks | must | MUGS-0 README; "honest scope" |
 | R14 | Every published number used as a benchmark cites its source in code (`reference.py`) | must | MUGS-0 practice |
 | R15 | `docs/MODEL.md` describes the physics of every implemented stage (role, physics, interface, time scales, fidelity level, sources) and is updated with each module | must | MODEL.md walk-through 2026-12-14 |
 | R16 | Every cited source is an entry in `docs/references.bib` with a `mugs_status`; documents and code cite by key; a test fails on unknown keys | must | Decision 2026-12-14 |
@@ -122,9 +122,9 @@ mugs-web | python | yes | imports the mugs library directly
 
 | # | Milestone | Done when |
 |---|---|---|
-| M0 | MUGS-0: magnet, adiabatic beam, Boris orbit, TE modes | Done 2026-11-24: 13 tests pass; W7-X checks in README |
+| M0 | MUGS-0: magnet, adiabatic beam, Boris orbit, TE modes | Done 2026-11-24: 13 tests pass; W7-X checks in docs/EARLY_CHECKS.md |
 | M1 | Foundations | Done 2026-12-15: flake devShells (`default`, `ci`) work; Woodpecker CI runs `pytest` green from the Gitea mirror (PR #2); docs/ and research/ in repo |
-| M2 | MUGS-1 cold cavity | Done 2026-12-15: tapered-profile eigenmode solver (PR #4), 12 tests incl. uniform-waveguide and closed-cavity limits; published TH1507 profile gives 140.201 GHz, Q = 854 vs published 140.3 GHz, 855; sensitivity to uptaper shape, corner rounding and radius in README |
+| M2 | MUGS-1 cold cavity | Done 2026-12-15: tapered-profile eigenmode solver (PR #4), 12 tests incl. uniform-waveguide and closed-cavity limits; published TH1507 profile gives 140.201 GHz, Q = 854 vs published 140.3 GHz, 855; sensitivity to uptaper shape, corner rounding and radius in docs/EARLY_CHECKS.md |
 | M3 | mugs-web v0 | Done 2026-12-19: deployed to testing and production on the Pi; runs MUGS-0 + MUGS-1 live from a form; health endpoint probed by Prometheus; inputs validated with bounds |
 | M4 | MUGS-2 fixed-field interaction | Done 2026-12-21 (PRs #31–#33, #45): n = 2 peak η⊥ 0.714 vs 0.72, n = 3–5 within 0.01; numeric I_ST matches Eq. 17 to 1e-3; interaction and competitors stages in the chain and on mugs-web. Criteria: Efficiency vs detuning/field amplitude for a Gaussian field profile reproduces the Danly & Temkin 2nd-harmonic peak: η⊥ = 0.72 at F = 0.22, μ = 16.0 after optimising over Δ, within ±0.01 (tolerance an assumption) [@danly1986generalized]; their 3rd–5th-harmonic peaks pass as extra checks; W7-X field profile from M2 gives a plausible efficiency; start-current curves (R18) for the W7-X mode and neighbours reproduce Danly & Temkin's Eq. 20 curve for a Gaussian profile; added to mugs-web |
 | M5 | Result records + EliteDesk batch | Done 2026-12-22 (MUGS #50, NixOS #194): `python -m mugs sweep` writes result records; a 65-point field × current sweep ran on the EliteDesk in 25 s (6 jobs); rsync-published and listed on mugs-web `/results` in testing and production |
