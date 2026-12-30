@@ -348,26 +348,63 @@ def ohmic_q(m, p, radius, frequency, conductivity=COPPER_CONDUCTIVITY):
     return radius / skin * (1 - m**2 / chi**2)
 
 
-def estimate_frequency(profile, m, p, q=1, length=None):
-    """First guess: f = sqrt(f_c^2 + (q c / 2L)^2), f_c and L from the midsection.
+NEARLY_STRAIGHT_DEG = 0.5       # wall angle up to which a section can be the midsection
 
-    The midsection is taken as the longest run of consecutive constant-radius
-    pieces (or the whole profile if there is none). Good to a few hundred MHz
-    for a gyrotron cavity.
+
+def _runs(ok, same=None):
+    """(first, last) piece of each run of consecutive true ``ok``; ``same[k]`` false: a new
+    run starts at piece k."""
+    out = []
+    for k in np.flatnonzero(ok):
+        if out and out[-1][1] == k - 1 and (same is None or same[k]):
+            out[-1][1] = k
+        else:
+            out.append([k, k])
+    return out
+
+
+def midsection(profile):
+    """(narrowest radius, widest radius, length) of the cavity's midsection [m].
+
+    The longest run of consecutive constant-radius pieces, or the whole profile at its
+    widest radius if there is none. A constant radius up to the profile's output end is the
+    output guide, not the cavity, if a narrower and nearly straight section
+    (``NEARLY_STRAIGHT_DEG``) comes before it that the wall widens into: then the longest
+    such section is taken (muggli1991phd: a midsection opening by 0.2 degrees).
     """
-    dz = np.diff(profile.z)
-    flat = np.isclose(profile.r[:-1], profile.r[1:], rtol=0, atol=1e-9)
-    best_len, best_r, run_len = 0.0, None, 0.0
-    for k in range(dz.size):
-        same = k > 0 and flat[k - 1] and np.isclose(profile.r[k], profile.r[k - 1], rtol=0, atol=1e-9)
-        run_len = (run_len if same else 0.0) + dz[k] if flat[k] else 0.0
-        if flat[k] and run_len > best_len:
-            best_len, best_r = run_len, profile.r[k]
-    if best_r is not None:
-        r_mid, l_mid = best_r, best_len
-    else:
-        r_mid, l_mid = profile.r.max(), profile.length
-    l_eff = length or l_mid
+    z, r = profile.z, profile.r
+    dz = np.diff(z)
+    flat = np.isclose(r[:-1], r[1:], rtol=0, atol=1e-9)
+    best = None                                 # the first of the longest, as summed piece by piece
+    for i, j in _runs(flat):
+        length = 0.0
+        for k in range(i, j + 1):
+            length += dz[k]
+        if best is None or length > best[1]:
+            best = r[j], length, j
+    if best is not None and best[2] == dz.size - 1:
+        nearly = np.abs(np.diff(r)) <= np.tan(np.radians(NEARLY_STRAIGHT_DEG)) * dz
+        found = [(z[j + 1] - z[i], i, j) for i, j in _runs(nearly)
+                 if i > 0 and r[:i].min() < r[i] and r[i:j + 2].max() < 0.98 * best[0]]
+        if found:
+            length, i, j = max(found)
+            part = r[i:j + 2]
+            return float(part.min()), float(part.max()), float(length)
+    if best is None:
+        return profile.r.max(), profile.r.max(), profile.length
+    return best[0], best[0], best[1]
+
+
+def estimate_frequency(profile, m, p, q=1, length=None):
+    """First guess: f = sqrt(f_c^2 + (q c / 2L)^2), f_c and L from the ``midsection``
+    (its mean radius). Good to a few hundred MHz for a gyrotron cavity.
+    """
+    narrow, wide, l_mid = midsection(profile)
+    r_mid = narrow if narrow == wide else (narrow + wide) / 2
+    return _axial_frequency(r_mid, length or l_mid, m, p, q)
+
+
+def _axial_frequency(r_mid, l_eff, m, p, q):
     f_c = chi_prime(m, p) * C / (2 * np.pi * r_mid)
     return float(np.sqrt(f_c**2 + (q * C / (2 * l_eff)) ** 2))
 
@@ -484,13 +521,14 @@ def find_modes(
 def solve_mode(profile, m, p, bc_in="outgoing", bc_out="outgoing", **scan):
     """The operating (fundamental, q = 1) eigenmode of TE_{m,p}.
 
-    Searches from just below the midsection cutoff up to past the estimated
-    q = 2 mode and returns the highest-Q mode found. Higher axial modes and
+    Searches from just below the midsection cutoff (at its widest) up to past the
+    estimated q = 2 mode (at its narrowest) and returns the highest-Q mode found. Higher axial modes and
     resonances of a truncated output taper leak much faster (lower Q).
     Use ``find_modes`` to see the whole spectrum.
     """
-    f_c = estimate_frequency(profile, m, p, q=0)
-    f_hi = estimate_frequency(profile, m, p, q=2)
+    narrow, wide, length = midsection(profile)
+    f_c = _axial_frequency(wide, length, m, p, 0)
+    f_hi = _axial_frequency(narrow, length, m, p, 2)
     modes = find_modes(profile, m, p, 0.998 * f_c, 1.002 * f_hi, bc_in=bc_in, bc_out=bc_out, **scan)
     if not modes:
         raise RuntimeError("no eigenmode found near cutoff")
