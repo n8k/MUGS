@@ -39,8 +39,9 @@ measured 5.26-5.39 T it is 1.2 MHz/mT (NOTES_KREISCHER_1984), the fair number to
 - **TE4,2's offset: partly.** At its best phase 20 percent takes away 25 of the 36 mT, 5 percent 13. The size
   and phase needed are not known, so this shows that it can, not that it does.
 - TE2,3's agreement in field (6 mT) is then partly luck: a reflection of 20 percent moves its best field by up to 29 mT either way.
-- **For any axial-output tube, a reflection of 5-20 percent is worth 0.3-0.6 percent in field.** MIT 110 GHz's offset is 0.9 percent: worth testing with
-  its own window and line, if they are published.
+- **For any axial-output tube, a reflection of 5-20 percent is worth 0.3-0.6 percent in field.** **Not the cause for MIT 110 GHz's TE22,6**: its window
+  (3.91 mm quartz, 22.23 mm guide) reflects only 0-4 percent there by the same disc formula. TE21,6 and TE23,6 reflect 25-45 percent, and
+  have offsets of the same size and sign (53 and 42 mT against 37), so the offset does not follow the reflection.
 
 ## Limits
 
