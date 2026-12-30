@@ -1,6 +1,6 @@
 # Anderson 2005 — PhD thesis, MIT 1.5 MW 110 GHz gyrotron
 
-**Citation key:** `anderson2005phd` (also `choi2004magy`, cited, not opened)
+**Citation key:** `anderson2005phd` (also `choi2004magy`, read 2026-12-31: research/NOTES_CHOI_2004.md)
 
 Source: J. P. Anderson, *Experimental Study of a 1.5-MW, 110-GHz Gyrotron
 Oscillator*, PhD thesis, MIT EECS, 2005, https://hdl.handle.net/1721.1/30158.

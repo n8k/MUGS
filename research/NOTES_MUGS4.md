@@ -286,6 +286,12 @@ per spread class (800 electrons), and the same with slow electrons as a check:
   electrons 4.395 T (P1), against MAGY's 4.37 T: about 9 of the 33 mT
   explained, about 25 mT left. Time dependence (P2) explains none of it, and
   B(z) moves the end the other way by 2 mT (research/NOTES_BZ.md).
+- **Update 2026-12-31 (`choi2004magy`, research/NOTES_CHOI_2004.md):** MAGY's 4.37 T is
+  its full run (triplet, 5.5 percent spread, nonuniform emission). MAGY with one mode and
+  no spread peaks at 4.400 T, 1.67 MW, where slow MUGS-3 ends (4.4014 T, 1.69 MW): like
+  for like, there is no MUGS–MAGY offset. Spread alone moves MUGS's end up 3.4 mT, so in
+  MAGY the 20 mT downward move comes with the triplet. That contradicts "competition can
+  only end oscillation earlier" (above), or comes from MAGY's set-up; a P3 test (TODO).
 
 Cost on the EliteDesk: 6062 steps, 6 minutes (slow) and 41 minutes
 (relativistic), one core each.

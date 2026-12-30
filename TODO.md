@@ -573,6 +573,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       competitor TE17,10's Q 957 / 495 / 297. A first harmonic-2 coaxial preset, and a P3
       test (fundamental competitors against a second-harmonic operating mode).
 
+- [ ] **MIT triplet with spread: does competition move TE22,6's end down?**
+      `choi2004magy`: MAGY ends TE22,6 at 4.400 T with one mode and no spread (MUGS-3:
+      4.4014 T) but at 4.38 T with the triplet TE21,6/22,6/23,6 and 5.5 percent spread,
+      4.37 T with nonuniform emission (measured 4.364 T). MUGS-3 with spread alone moves
+      up 3.4 mT. Run MUGS-4's triplet with spread through a downward field sweep
+      (4.41 to 4.36 T) and as start-ups from noise at fixed B (MAGY's way), to see
+      whether competition can end TE22,6 later, against research/NOTES_MUGS4.md's
+      statement that it cannot (research/NOTES_CHOI_2004.md).
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
@@ -633,8 +642,10 @@ bibliography), then update the item here.
         about 57 percent. No longer needed.
       - `avramidis2021multifaceted`: received and read 2026-12-25
         (research/NOTES_AVRAMIDIS_2021.md); no cavity profile in it.
-      - `choi2004magy` (Choi et al., IVEC 2004): MAGY inputs for the MIT tube
-        (the 25 mT offset; the "5 percent" spread).
+      - `choi2004magy` (Choi et al., IVEC 2004): read 2026-12-31
+        (research/NOTES_CHOI_2004.md). Spread 5.5 percent (v⊥ or α not stated);
+        MAGY single mode, no spread, peaks at 4.400 T with MUGS; the 25 mT comes
+        with MAGY's triplet and spread. Depression and B(z) not stated.
       - `dammertz2002tps` and `w7x_longpulse_osti` (G. Gantenbein): W7-X
         measured points and cavity; 25 vs 26.3 kV; uptaper (issue #1).
         Partly answered: Schlaich's thesis has a measured SN6 voltage sweep
