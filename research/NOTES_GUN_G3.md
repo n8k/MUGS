@@ -39,10 +39,10 @@ percent). It gives 0.189 T at the emitter, as the thesis states; that was not us
 
 - **MUGS gives the rise, peak and fall of α with cathode voltage,** which adiabatic theory cannot. G1's p⊥ from the gap is 31 percent low for this gun.
 - **Weak spots.** The peak comes about 3 kV early against EGUN. α rises too slowly with the modulation-anode voltage (1.43 to 1.91 against
-  1.30 to 2.19). At the ratio 0.258 the peak is 2.99 against 2.07 measured; EGUN is high there too (about 2.2). Reflected electrons, seen in the
-  experiment above α 2.3, are not modelled.
+  1.30 to 2.19). At the ratio 0.258 the peak is 2.99 against 2.07 measured; EGUN is high there too (about 2.2). Reflected electrons are not modelled. The thesis
+  puts the highest α before reflection at 1.8 at 38 A and 2.3 at 21 A (p. 106), so the points above that are outside MUGS's model.
 - **Fig. 4.13 (gun field, measured): how the field is changed decides the trend.** Moving the gun gives α rising from 1.59 to 1.94 between 0.184 and 0.194 T,
-  while the measured α falls from 2.27 to 1.65. The experiment used a gun coil (thesis Sec. 4.1). With a coil centred on the emitter MUGS gives 1.89,
+  while the measured α falls from 2.27 to 1.65. The experiment used a gun coil (thesis p. 106). With a coil centred on the emitter MUGS gives 1.89,
   1.75, 1.67, 1.63: the right direction. The real coil's place and size are not known, so this is no quantitative test.
 - 38 A is assumed for Fig. 4.11, which gives no current.
 
