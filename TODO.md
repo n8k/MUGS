@@ -290,8 +290,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Why that tube's measured frequency tunes at half MUGS's rate, and its power is below MUGS's.
   - [x] EPFL 8 GHz, TE0,1 [@muggli1991phd] (2026-12-30, `research/NOTES_MUGGLI_1991.md`): MUGS agrees with the author's
         code, and both put the field about 2 percent BELOW the measured one, the opposite sign to MIT 110 GHz.
-  - [ ] Is MUGS's lowest start current too high in low-order modes? EPFL TE0,1: 2.3-2.5 A against 1.45 measured; MIT TE2,3:
-        0.31 against 0.2 (NOTES_MUGGLI_1991, NOTES_KREISCHER_1984).
+  - [x] Is MUGS's lowest start current too high in low-order modes? No: full orbits in five tubes agree or are higher
+        (2026-12-30, `research/NOTES_START_CURRENT_ORBITS.md`). A pitch factor above the design value explains the measurements.
   - [ ] Its chapter 6 (power reflections, with measured Rieke diagrams), as the test for a window reflection in MUGS;
         then MIT 140 GHz TE4,2, whose frequency jumps the authors put down to a window mismatch.
   - [ ] `cavity.estimate_frequency` takes a long constant output guide for the cavity when the straight section is

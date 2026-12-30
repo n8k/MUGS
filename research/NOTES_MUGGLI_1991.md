@@ -77,8 +77,8 @@ uniform to 1 percent over 18 cm. New for MUGS: single points of the authors' sel
 | 3 A, 1.5, 3.189 kG | 50 kW (measured 48) | 37 kW (-27 %) |
 
 - MUGS is low most where the current is nearest its start current. Its lowest start current is high too: 2.3-2.5 A at alpha 1.75
-  against 1.45 A measured; at MIT 140 GHz (1984) 0.31 A against 0.2 measured and 0.26 in their linear theory. **Open: does MUGS
-  put start currents too high in low-order modes?**
+  against 1.45 A measured; at MIT 140 GHz (1984) 0.31 A against 0.2 measured and 0.26 in their linear theory. Checked the same day with full orbits: MUGS is not too
+  high; a pitch factor of 2.0 gives 1.45-1.50 A (NOTES_START_CURRENT_ORBITS).
 - Parallel velocity spread of 12 percent at 8 A: the report loses 24 percent of the power, MUGS 2 percent (as 3.9 percent perpendicular).
   The same side as MAGY and EURIDICE in NOTES_SPREAD, but a larger gap.
 - The beam's real spread is put at about 4 percent perpendicular, 12 percent parallel (5 A, alpha 1.75), from the gyro-BWO.
