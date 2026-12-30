@@ -95,6 +95,26 @@ def test_modes_with_the_same_ell_couple_at_any_angle_count():
     assert abs(one.field_profiles[1]).max() != pytest.approx(1e-2, rel=1e-3)   # coupled: it moved
 
 
+def test_noise_floor_leaves_a_mode_that_radiates_nothing_for_a_moment():
+    """A field with a node at the output has energy but no outgoing power. Before chain
+    0.9.7 the floor lifted it by up to 67 in one step (W7-X SN6 at 83.9 kV)."""
+    pairs = td.setups_for(w7x_params(), [(27, 8, "co")], n_electrons=32)
+    sts = [st for st, _ in pairs]
+    A0s = [td.seed_profile(*pairs[0], 1e-3), td.seed_profile(*pairs[1], 1e-3)]
+    A0s[1] = A0s[1] * np.clip((A0s[1].size - 1 - np.arange(A0s[1].size)) / 120.0, 0, 1) ** 3
+    ms = td.run_modes(sts, B, 0.5e-9, A0s, ramp=RAMP, record_every=1, floor_w=10.0)
+    assert ms.field_peak[:, 1].max() < 1.01e-3      # 5.4e-3 before
+
+
+def test_cold_loss_is_the_cold_modes():
+    for st, cp in td.setups_for(w7x_params(), [(29, 8, "co"), (25, 9, "counter")], n_electrons=32):
+        g, A = td._Grid(st, st.omega_cold), td.seed_profile(st, cp, 1.0)
+        lost = float(np.trapezoid(abs(A) ** 2, dx=g.h)) * td._cold_loss(st) / g.s**2
+        ohmic = float(np.trapezoid(g.kap2.imag * abs(A) ** 2, dx=g.h))
+        ends = g.k_out.real * abs(A[-1]) ** 2 + g.k_in.real * abs(A[0]) ** 2
+        assert lost == pytest.approx(ends + ohmic, rel=0.02)
+
+
 def test_a_noise_floor_keeps_a_decaying_mode_at_the_floor():
     """TE29,8, which cannot start at 5.60 T, seeded far below 10 W: pinned at the
     10 W floor while TE28,8 grows; without the floor it decays."""
@@ -103,12 +123,12 @@ def test_a_noise_floor_keeps_a_decaying_mode_at_the_floor():
     A0s = [td.seed_profile(*pairs[0], 1e-3), td.seed_profile(*pairs[1], 1e-8)]
     ms = td.run_modes(sts, B, 20e-9, A0s, ramp=RAMP, record_every=20, floor_w=10.0)
     dif = ms.power_diffracted_w[ms.t > 5e-9, 1]
-    assert dif.min() >= 10.0 * 0.999 and dif.max() < 10.0 * 1.01
+    assert dif.min() > 10.0 * 0.5 and dif.max() < 10.0 * 2     # held by its stored energy
     bare = td.run_modes(sts, B, 20e-9, A0s, ramp=RAMP, record_every=20)
     assert bare.power_diffracted_w[-1, 1] < 1e-3
     each = td.run_modes(sts, B, 20e-9, A0s, ramp=RAMP, record_every=20, floor_w=[0.0, 50.0])
     dif = each.power_diffracted_w[each.t > 5e-9, 1]
-    assert dif.min() >= 50.0 * 0.999 and dif.max() < 50.0 * 1.01     # a floor per mode
+    assert dif.min() > 50.0 * 0.5 and dif.max() < 50.0 * 2     # a floor per mode
     with pytest.raises(ValueError):
         td.run_modes(sts, B, 1e-9, A0s, floor_w=[10.0, -1.0])
 

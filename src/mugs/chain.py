@@ -40,7 +40,7 @@ from scipy.signal import argrelmax
 from . import (beam, cavity, coax, collector, converter, interaction, linear, magnet, modes,
                orbit, selfconsistent, window)
 
-__version__ = "0.9.6"
+__version__ = "0.9.7"
 
 STAGES = ("magnet", "beam", "orbit", "modes", "cavity", "interaction", "competitors",
           "selfconsistent", "output")

@@ -375,6 +375,26 @@ def run(st: Setup, b_t, t_end_s, A0, dt_s=None, ramp: Ramp | None = None, track=
         steps=n_steps, dt_s=float(dt_s), voltage_v=np.array(rec_v))
 
 
+def _cold_loss(st):
+    """Power the cold mode loses (ends and wall) per ∫|A|²dζ, in the units of ``flux``,
+    times s² (then the same for every beam of a voltage ramp): Im λ of the slowest mode
+    of the empty cavity, L A = λ A (inverse iteration)."""
+    from scipy.sparse.linalg import splu
+    from scipy.sparse import diags
+
+    g = _Grid(st, st.omega_cold)
+    diag, up, lo = _operator(g)
+    lu = splu(diags([lo, diag, up], [-1, 0, 1], format="csc"))
+    v, lam = np.sin(np.pi * (np.arange(diag.size) + 1) / (diag.size + 1)).astype(complex), 0.0
+    for _ in range(50):
+        w = lu.solve(v)
+        last, lam = lam, np.vdot(w, v) / np.vdot(w, w)
+        v = w / np.linalg.norm(w)
+        if abs(lam - last) < 1e-10 * abs(lam):
+            break
+    return float(lam.imag) * g.s**2
+
+
 def _energy_density(st, g):
     """Physical stored energy per |A|² per unit z (up to a constant), to keep the
     field's energy continuous when a voltage ramp rebuilds the beam."""
@@ -622,7 +642,11 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
     change of V or I that rebuilds the beam (default ``REBUILD_TOL``; a long
     ramp with many modes may take 1e-3, where a rebuild moves Δ by about 1e-3).
 
-    ``floor_w``: a noise floor [W]. A mode whose diffracted power falls below it
+    ``floor_w``: a noise floor [W], in the power a mode's stored energy would lose
+    as the cold mode (``_cold_loss``). Not its outgoing power: under a strong mode that
+    can pass through zero while the mode has a field, and lifting it to the floor
+    then multiplied the field by up to 67 in one step (before chain 0.9.7;
+    research/NOTES_MUGS4.md). A mode below the floor
     is rescaled to it (its field and the previous step's together, so the time
     stepping sees no jump). Without it a mode that decays for a microsecond
     early in a ramp (e^{−ωt/2Q}, about e^{−500} at 140 GHz) leaves round-off
@@ -664,6 +688,7 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
     rec = {k: [] for k in keys}
     t = 0.0
     W_prev = None
+    cold_loss = [_cold_loss(s) for s in sts] if floors.any() else None
     since_track, turn = TRACK_STEPS // 2, np.zeros(m)
     built = (gun[0].p.voltage_v if gun else None, beam.current_a)
     rec_v = []
@@ -764,10 +789,9 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
             for k, g in enumerate(gs):
                 K = g.k_per_amp * cur1
                 c_p = beam.voltage_v * cur1 * el_per_perp / (K / 2) if K else 0.0
-                p_dif = c_p * (g.k_out.real * abs(A_new[k][-1]) ** 2
-                               + g.k_in.real * abs(A_new[k][0]) ** 2)
-                if 0 < p_dif < floors[k]:
-                    f = np.sqrt(floors[k] / p_dif)
+                p_mode = c_p * cold_loss[k] / g.s**2 * float(np.trapezoid(abs(A_new[k]) ** 2, dx=g.h))
+                if 0 < p_mode < floors[k]:
+                    f = np.sqrt(floors[k] / p_mode)
                     A_new[k] = A_new[k] * f
                     As[k] = As[k] * f
                     W_prev[0][k] *= f * f      # the stored energy at t, as rescaled
