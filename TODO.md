@@ -288,6 +288,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         MUGS within 12 mT of MIT's own 1984 theory.
   - [x] That tube as a preset, `mit-140-te2-3`, TE2,3 at 4.1 A (2026-12-29).
   - [ ] Why that tube's measured frequency tunes at half MUGS's rate, and its power is below MUGS's.
+  - [x] EPFL 8 GHz, TE0,1 [@muggli1991phd] (2026-12-30, `research/NOTES_MUGGLI_1991.md`): MUGS agrees with the author's
+        code, and both put the field about 2 percent BELOW the measured one, the opposite sign to MIT 110 GHz.
+  - [ ] Its chapter 6 (power reflections, with measured Rieke diagrams), as the test for a window reflection in MUGS;
+        then MIT 140 GHz TE4,2, whose frequency jumps the authors put down to a window mismatch.
+  - [ ] `cavity.estimate_frequency` takes a long constant output guide for the cavity when the straight section is
+        slightly conical, and then finds the wrong mode or none (EPFL 8 GHz).
+  - [ ] French and Italian searches (2026-12-30): next are EPFL report LRP 447 (same tube) and the 118 GHz TE22,6 tube
+        for Tore Supra (OSTI 391210, only the abstract seen), the same mode as MIT 110 GHz. Nothing usable in Italian.
   - [ ] MIT 140 GHz megawatt tube (TE15,2): Phys. Fluids B 2, 640 (1990), open at AIP,
         doi 10.1063/1.859298; and PFC/JA-90-37. Not opened yet.
   - [x] MIT 250 GHz [@bajaj2007dnp], read 2026-12-29: no cavity dimensions, so not a benchmark; the authors' own

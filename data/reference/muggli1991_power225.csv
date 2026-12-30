@@ -1,0 +1,7 @@
+# Muggli 1991 thesis, Figs. 5.2.3 and 5.4.1, cavity 225, 80 kV: best measured power, the power the thesis calculates (cold cavity
+# field), and the EGUN alpha at each point [@muggli1991phd]. Read by eye 2026-12-30, about 5 kW and 0.03.
+current_a,alpha,measured_kw,calculated_kw
+2,1.89,49,52
+5,1.73,175,205
+7,1.43,240,250
+11,1.37,310,350
