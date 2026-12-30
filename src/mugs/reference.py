@@ -328,7 +328,26 @@ KIMURA_1997_FIG3_3 = (
 )
 
 
+# CAEP 140 GHz tube, TE7,3 [@ma2021caep140] Fig. 1: wall (z, R) in cm, drawn there as r/rmax with
+# rmax = 0.96 cm. Digitised 2026-12-29 (about 0.002 cm; data/reference/ma2021_cavity.csv); the
+# straight part is the stated 0.564 cm, 1.5 cm long.
+MA_2021_FIG1 = (
+    (0.0, 0.4712), (0.1, 0.4712), (0.4, 0.5640), (0.5, 0.5640), (0.6, 0.5640), (0.7, 0.5640),
+    (0.8, 0.5640), (0.9, 0.5640), (1.0, 0.5640), (1.1, 0.5640), (1.2, 0.5640), (1.3, 0.5640),
+    (1.4, 0.5640), (1.5, 0.5640), (1.6, 0.5640), (1.7, 0.5640), (1.8, 0.5640), (1.9, 0.5640),
+    (2.0, 0.5668), (2.1, 0.5735), (2.2, 0.5831), (2.3, 0.5975), (2.4, 0.6160), (2.5, 0.6382),
+    (2.6, 0.6636), (2.7, 0.6881), (2.8, 0.7141), (2.9, 0.7427), (3.0, 0.7665), (3.1, 0.7898),
+    (3.2, 0.8114), (3.3, 0.8324), (3.4, 0.8510), (3.5, 0.8670), (3.6, 0.8826), (3.7, 0.8958),
+    (3.8, 0.9082), (3.9, 0.9174), (4.0, 0.9272), (4.1, 0.9342), (4.2, 0.9405), (4.3, 0.9448),
+    (4.4, 0.9494), (4.5, 0.9522), (4.6, 0.9578), (4.7, 0.9578), (4.8, 0.9600), (4.9, 0.9600),
+    (5.5, 0.9600),
+)
+# The same tube, Figs. 18a and 19: measured frequency at one point, and output power against field
+# (T, W) at 48.2 kV, 3.4 A: the second, sixth, eleventh and last points of the curve.
+MA_2021_MEASURED = dict(frequency_hz=139.763e9, frequency_b_t=5.34, frequency_current_a=1.9,
+                        power=((5.298, 54.0e3), (5.322, 45.5e3), (5.352, 33.8e3), (5.382, 18.0e3)))
+
 # Coaxial tubes (M7 R19) and the other chain presets: read from
 # data/gyrotrons.toml by catalogue.preset (R20). The digitised cavity tables
-# above (ANDERSON_2004_FIG2, CHOI_2006_FIG2, KIMURA_1997_FIG3_3) are named there by
+# above (ANDERSON_2004_FIG2, CHOI_2006_FIG2, KIMURA_1997_FIG3_3, MA_2021_FIG1) are named there by
 # cavity_profile_table.

@@ -121,6 +121,8 @@ COLD = {
     "mit-170-te28-8": (GEOMETRY, GEOMETRY, "every dimension published, but the drawing and the text "
                                            "disagree on the iris depth; the drawing's was kept "
                                            "because it gives this Q (the text's gives 1738)"),
+    "caep-140-te7-3": (GEOMETRY, GEOMETRY, "wall digitised from a figure; the published frequency has "
+                                           "one decimal"),
     "fzk-coax-170": (GEOMETRY, GEOMETRY, "the axial position of the insert's quoted radius was "
                                          "chosen to match this source's frequencies and Q"),
 }
@@ -152,6 +154,8 @@ POWER = {
                              "cavity"),
     "mit-170-te28-8": ("output_power_w", "window", "target", NOT_COMPARED,
                        "the design target; the preset is the highest measured point, 1.50 MW, below"),
+    "caep-140-te7-3": ("output_power_w", "window", "target", NOT_COMPARED,
+                       "the design target; 56 kW was measured, below"),
 }
 
 MEASURED_NOTE = {
@@ -163,6 +167,8 @@ MEASURED_NOTE = {
     "mit-170-te28-8": "the source puts 8 percent of the power in a copper guide and a silica window "
                       "that MUGS does not model, so agreement at the window flatters MUGS by that "
                       "much; the velocity spread is the source's upper limit",
+    "caep-140-te7-3": "α 1.3 is the gun's design value, not measured; the authors expect 1.3 to 1.4 "
+                      "and prefer 1.4. See the re-runs below",
     "fzk-coax-140": "at the measurement's field and, as the source compares it, without space-charge "
                     "depression: with the preset's 1.6 kV MUGS gives {preset:.2f} MW "
                     "({preset_dev:+.0%}). At MUGS's best field, {best_b:.3f} T, the preset gives "
@@ -180,11 +186,28 @@ MEASURED_NOTE = {
 MEASURED_AT = {"fzk-coax-140": dict(depression_v=0.0)}
 
 
+CAEP_RADIUS_SCALE = 1.00225
+
+
 def _rerun_cases():
     """Runs at a source's own conditions where they differ from the preset's."""
     from .catalogue import preset
+    from .reference import MA_2021_MEASURED as MA
 
+    # CAEP: alpha 1.4, and the wall scaled so that MUGS has the measured frequency at 5.34 T
+    # and 1.9 A (research/NOTES_MA_2021.md): radius +0.013 mm, fields -12 mT
+    caep, k = preset("caep-140-te7-3").params, CAEP_RADIUS_SCALE
+    caep = replace(caep, alpha=1.4, cavity_radius_m=caep.cavity_radius_m * k,
+                   cavity_profile_m=tuple((z, r * k) for z, r in caep.cavity_profile_m))
+    how = ("α 1.4, and the cavity radius raised by 0.2 percent to match the measured frequency; "
+           "power against field was not used")
     return [
+        dict(tube="caep-140-te7-3", name="best", label="CAEP 140 GHz, highest power, α 1.4",
+             params=caep, key="power_measured_max_w", place="window", at="best",
+             note=how + ". Measured at 5.292 T; MUGS's best field is 5.283 T"),
+        *(dict(tube="caep-140-te7-3", name=f"{b:g}T", label=f"CAEP 140 GHz at {b:g} T, α 1.4",
+               params=replace(caep, b_cavity_t=b), key="power_measured_max_w", published=w,
+               place="window", at="field", note=how) for b, w in MA["power"]),
         dict(tube="fzk-coax-140", label="FZK 140 GHz coaxial, no space-charge depression",
              params=replace(preset("fzk-coax-140").params, depression_v=0.0),
              key="power_cavity_exit_w", place="cavity exit", at="field",
@@ -353,9 +376,10 @@ def compute(jobs=1) -> dict:
 
     rerun = []
     for c, s in zip(reruns, out[len(tubes):]):
-        rerun.append(_row("rerun", c["tube"], c["label"], f"power, {c['place']}",
+        rerun.append(_row("rerun", "/".join(filter(None, (c["tube"], c.get("name")))), c["label"], f"power, {c['place']}",
                           _power(s, c["place"], c["at"]) / 1e6,
-                          entries()[c["tube"]]["specs"][c["key"]] / 1e6, "MW", INFERRED,
+                          c.get("published", entries()[c["tube"]]["specs"][c["key"]]) / 1e6,
+                          "MW", INFERRED,
                           cite(c["tube"], c["key"]), c["note"]))
 
     of = dict(zip(tubes, params))

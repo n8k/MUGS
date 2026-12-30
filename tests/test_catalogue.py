@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # PROJECT.md M7 (2): every complete catalogue entry today
 PRESETS = {"th1507", "eu170-1995", "kit-demo-236", "mit-110-te22-6", "mit-110-te22-6-v2005",
            "fzk-coax-140", "fzk-coax-170", "ted-coax-170-2mw", "kit-demo-238",
-           "mit-170-te28-8"}
+           "mit-170-te28-8", "caep-140-te7-3"}
 PARAMS = {f.name for f in fields(GyrotronParams)} - {"name"}
 TAPER = {"cavity_length_m", "downtaper_deg", "downtaper_length_m", "uptaper_deg",
          "uptaper_length_m", "rounding_in_m", "rounding_out_m"}
@@ -145,6 +145,21 @@ def test_derived_inputs():
     # an unpublished collector depression is not invented
     assert fzk.params.collector_depression_v == 0.0
     assert catalogue.preset("th1507").params.collector_depression_v == 26.3e3
+
+
+def test_own_converter_and_window_where_published():
+    from mugs.window import slab
+
+    pr = catalogue.preset("caep-140-te7-3")
+    p = pr.params
+    assert p.converter_loss == pytest.approx(0.086) and pr.inputs["converter_loss"].kind == catalogue.DERIVED
+    assert (p.window_eps_r, p.window_tan_delta) == (4.7, 1.15e-3)
+    # the paper's window: resonant at 140 GHz (5 half waves), 97.7 percent through
+    assert slab(140e9, p.window_thickness_m, p.window_eps_r, p.window_tan_delta).transmitted == \
+        pytest.approx(0.977, abs=0.003)
+    # every other tube keeps diamond, whatever its window
+    assert all(catalogue.preset(t).params.window_eps_r == window.DIAMOND_EPS_R
+               for t in PRESETS - {"caep-140-te7-3"})
 
 
 def test_digitised_profiles_scale_to_the_published_radius():

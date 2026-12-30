@@ -118,11 +118,14 @@ pulse_length_measured_max_s = "longest measured pulse [s] (power and efficiency 
 # --- output coupling, window, collector ---
 gaussian_content = "fraction of output power in the Gaussian mode"
 stray_fraction = "stray radiation inside the tube, fraction of power"
+converter_efficiency = "power reaching the window / power leaving the cavity (launcher and mirrors)"
 output_coupling = "'radial' (launcher and internal mirrors to a side window) or 'axial' (the cavity mode through the collector to an end window)"
 internal_mirrors = "number of mirrors inside the tube after the launcher (radial output)"
 window_material = "output window material"
 window_diameter_m = "window disc diameter [m]"
 window_thickness_m = "window disc thickness [m]"
+window_permittivity = "relative permittivity of the window material"
+window_loss_tangent = "loss tangent of the window material"
 collector_stages = "number of depressed-collector stages (0 = none)"
 collector_recovery = "collector recovery efficiency"
 # --- what benchmark data the sources have (true/false) ---
@@ -2177,3 +2180,82 @@ efficiency_output_measured = "27-29 percent at 25 A at all three frequencies; at
 pulse_length_measured_max_s = "203 GHz: 0.87 MW for 100 s at 25 percent oscillation and 41 percent electrical efficiency (75.4 kV acceleration, 42.6 kV extraction, 45.5 A, 202.9 GHz). One shift to the competing mode TE36,13 (200 GHz) at 72.3 s, recovered in 0.2 s by the pause function. Earlier test: 1 MW for 2 s at 203 GHz. 0.75 MW for 100 s at 27 percent"
 power_measured_max_w = "236 GHz, 1 ms. Calculated peak cavity loading at 1 MW CW: 1.5, 1.9 and 2.3 kW/cm2 at 170, 203 and 236 GHz, so 236 GHz CW would need a larger cavity"
 general = "LP01 content after a 170 GHz matching-optics unit (mirrors set for 203 GHz): 92.4 / 91.9 / 90.5 percent. Heat loads at 203 GHz, 100 s, as percent of output: cavity 4.0, mode converter 2.1, mirrors 0.7, window 0.05, DC break 1.7, compact loads 0.8, matching optics 3.6 (Table 1, compared with ITER gyrotrons #1-8)"
+# ---------------------------------------------------------------------------
+[caep-140-te7-3]
+label = "CAEP 140 GHz 50 kW (TE7,3)"
+names = ["CAEP 140 GHz / 50 kW gyrotron", "IAE 140 GHz 50 kW gyrotron", "TE7,3 test gyrotron"]
+facility = "Institute of Applied Electronics, China Academy of Engineering Physics, Mianyang"
+status = "built; 50 ms pulses at 56 kW, one minute at 20 kW (2020)"
+basis = "mixed"
+
+[caep-140-te7-3.specs]
+frequency_hz = 140e9
+frequency_cold_hz = 140.1e9
+frequency_measured_hz = 139.764e9
+mode_m = 7
+mode_p = 3
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 50e3
+accelerating_voltage_v = 48.2e3
+cathode_voltage_v = 37.2e3
+body_voltage_v = 11e3
+current_a = 3.4
+alpha = 1.3
+alpha_convention = "unknown"
+beta_perp_spread_rms = 0.024
+beam_radius_m = 2.56e-3
+gun_type = "triode"
+emitter_radius_m = 14.5e-3
+emitter_width_m = 1e-3
+cathode_angle_deg = 25
+emitter_current_density_a_per_cm2 = 3.8
+cathode_field_v_per_m = 3.54e6
+b_cavity_t = 5.3
+b_gun_t = 0.1656
+compression = 32
+cavity_radius_m = 5.64e-3
+cavity_length_m = 15e-3
+cavity_uptaper_nonlinear = true
+cavity_profile_table = "MA_2021_FIG1"
+q_diffractive = 1270.7
+power_measured_max_w = 56e3
+efficiency_output_measured = 0.34
+efficiency_total_measured = 0.443
+pulse_length_measured_max_s = 60
+output_coupling = "radial"
+converter_efficiency = 0.914
+window_material = "boron nitride"
+window_thickness_m = 2.47e-3
+window_permittivity = 4.7
+window_loss_tangent = 1.15e-3
+collector_stages = 1
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = true
+has_startup = true
+
+[caep-140-te7-3.cite]
+"*" = "ma2021caep140"
+
+[caep-140-te7-3.compare]
+frequency_cold_hz = { kind = "calculated", at = "cold" }
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "target" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "best" }
+
+[caep-140-te7-3.notes]
+frequency_measured_hz = "0.3 GHz below the design; the authors name the cavity's machining tolerance (up to 150 MHz) and reflections. 139.75 to 139.83 GHz from 5.33 to 5.40 T at 1.9 A (data/reference/ma2021_fig18a_frequency.csv)"
+alpha = "from the gun design, not measured. The authors expect 1.3 to 1.4 in the tests and find the power closer to their 1.4 curve. Convention not stated; the depression is only about 0.65 kV"
+beta_perp_spread_rms = "transverse spread from the gun simulation (axial 4.1 percent); whether rms or full is not stated"
+b_cavity_t = "design; the highest power was measured at 5.29 T. How the field was measured is not said"
+cavity_profile_table = "Fig. 1 digitised; MUGS's cold field agrees with the drawn one within 0.02 (research/NOTES_MA_2021.md)"
+q_diffractive = "the paper says only cavity Q"
+power_measured_max_w = "at 5.29 T, 3.4 A, 5 percent duty, 50 ms pulses, water load"
+converter_efficiency = "calculated; the loss is mostly power spilled past the first phase-correcting mirror"
+window_loss_tangent = "the paper's window transmits 97.7 percent; MUGS's slab gives the same"
+pulse_length_measured_max_s = "at 20.3 kW, 5.34 T, 1.93 A, limited by window heating"
+has_start_currents = "measured on the low-field side, 5.286 to 5.424 T (data/reference/ma2021_fig16_start_current.csv)"
+general = "Three curves against field are measured: start current, frequency and power (data/reference/ma2021_*.csv). With the cavity scaled to the measured frequency MUGS has no field offset beyond about 10 mT, unlike the MIT 110 GHz tube (research/NOTES_MA_2021.md)"
