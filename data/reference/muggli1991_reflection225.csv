@@ -1,0 +1,8 @@
+# Muggli 1991 thesis, Table 6.4.1.1 [@muggli1991phd]: cavity 225, 80 kV, 4 A, alpha 1.75, as the reflection's phase turns by 2 pi.
+# rho is the field reflection (Fig. 6.4.1.1). Matched load: 130 kW, 8.015 GHz. Measured on a line of 101 guide wavelengths,
+# calculated by the thesis on 2-3. Field 3.12 kG in the figure's caption, 3.20 kG in the table's.
+rho,power_range_calc_kw,power_range_measured_kw,shift_calc_mhz,shift_measured_mhz,min_power_measured_kw
+0.31,10,29,14,6,106
+0.45,30,24,16,7,104
+0.53,50,63,18,7,86
+0.63,70,47,21,7,89

@@ -295,7 +295,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] Window reflection on MIT 140 GHz (2026-12-30, `research/NOTES_WINDOW_REFLECTION.md`): explains TE2,3's slow
         frequency tuning; can explain up to 25 of TE4,2's 36 mT.
   - [x] Not the cause of MIT 110 GHz's 0.9 percent: its window reflects only 0-4 percent at TE22,6.
-  - [ ] Muggli's chapter 6 (measured Rieke diagrams) to validate a reflection, if it becomes a MUGS input.
+  - [x] Reflection checked against Muggli's chapter 6 (2026-12-30, `tools/muggli_reflection.py`): the long-line limit on the
+        frequency range comes out right. Several solutions exist at strong reflection, and MUGS-3 cannot choose.
+  - [ ] Reflection as an input: in MUGS-4, with the wave delayed by the line, so that the start-up picks the solution.
   - [x] Cavities with a slightly conical midsection and a long output guide (EPFL 8 GHz): `cavity.midsection` no longer
         takes the guide for the cavity (2026-12-30). All presets unchanged to the last bit.
   - [ ] French and Italian searches (2026-12-30): next is the 118 GHz TE22,6 tube for Tore Supra (OSTI 391210, only the
