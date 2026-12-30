@@ -619,7 +619,7 @@ def w7x_cavity(uptaper_end_deg=None, rounding_in=None, rounding_out=None, n_roun
         the angle changes linearly along the uptaper to that end angle;
       - the rounding: read as a parabola centred on each corner over the stated
         length (see ``_round_corner``). Q depends on this reading: about
-        -100 per extra mm of rounding (tests/test_mugs1.py, README).
+        -100 per extra mm of rounding (tests/test_mugs1.py, docs/EARLY_CHECKS.md).
     """
     from .reference import W7X_140GHZ as W
 

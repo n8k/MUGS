@@ -111,24 +111,8 @@ Keep the `-e`. Without it the list of tubes is not installed and MUGS cannot sta
 - Works out how the beam is squeezed and how fast it spirals. The ratio of circling to forward speed is called the pitch factor.
 - Finds which wave patterns fit in the cavity. They are called Transverse Electric (TE) modes and named by two numbers, such as TE28,8.
 - Code: `magnet`, `beam`, `orbit`, `modes`. Try it: `python examples/mugs0_chain.py`
-
-Checked on the 140 GHz tube of the Wendelstein 7-X (W7-X) fusion experiment, which runs in TE28,8:
-
-| Quantity | MUGS-0 | Published |
-|---|---|---|
-| TE28,8 cutoff for R = 20.48 mm | 140.02 GHz | 140 GHz |
-| Pitch factor at cavity (tracked orbit from gun end) | 1.293 | 1.3 (input) |
-| Beam guiding-centre radius at cavity (tracked) | 10.10 mm | 10.1 mm |
-| First co-rotating coupling maximum | 10.04 mm | beam radius 10.1 mm |
-
-**Read these honestly.** The orbit rows check *self-consistency* (orbit tracking
-agrees with adiabatic theory when given the published α and radius), not a
-prediction. The magnet geometry is **invented**, just tuned to the published
-cavity (5.56 T) and gun (0.237 T) fields, and it has no flat-top over the cavity.
-The coupling-maximum row is a genuine independent check: the published beam
-radius sits on the first maximum of the computed coupling factor.
-
-![MUGS-0 chain](mugs0_chain.png)
+- Checked on the 140 GHz tube of the Wendelstein 7-X (W7-X) fusion experiment, which runs in TE28,8: the beam radius MUGS finds best for this
+  mode is 10.04 mm, against 10.1 mm published ([details](docs/EARLY_CHECKS.md#mugs-0-the-beam-in-the-magnet)).
 
 ### MUGS-1: the empty cavity
 
@@ -136,31 +120,8 @@ radius sits on the first maximum of the computed coupling factor.
 - Finds the quality factor (Q): how long the cavity holds on to a wave before it escapes.
 - Handles real cavities with sloping and rounded walls, and coaxial cavities (with a metal rod down the middle).
 - Code: `cavity`, `coax`. Try it: `python examples/mugs1_cavity.py`
-
-The solver is validated in `tests/test_mugs1.py`: an exact closed resonator
-(to 1e-10), an open step cavity solved independently, an energy-balance Q, and
-independence from the output-guide length.
-
-Cavity geometry, all published [@dammertz_w7x_kit; @gantenbein_w7x_iaea]:
-2.5° linear downtaper over 16.5 mm, 14.5 mm cylindrical part at R = 20.48 mm,
-15.0 mm non-linear uptaper starting at 3°, transitions rounded over 4 mm
-(input) and 6 mm (output).
-
-| Quantity | MUGS-1 | Published (cold cavity) |
-|---|---|---|
-| Frequency | 140.201 GHz | 140.3 GHz (short pulse) |
-| Diffractive Q | 854 | 855 (cold-cavity calculation) |
-
-**Read these honestly.** Two things are not published and are modelled:
-the uptaper's shape after its initial 3° (ending it at 2° or 5° moves Q by
-about 1 %), and how "rounded over a length of 4/6 mm" is drawn (here a parabola
-centred on each corner). Q depends strongly on the rounding: 950 at 3/5 mm,
-758 at 5/7 mm, 1203 with sharp corners. So the Q match supports this reading
-of the papers but is not an independent check of it. The frequency is 0.07 %
-low; a 15 µm smaller radius would close it (−6.8 MHz per µm), within what the
-published 20.48 mm can resolve.
-
-![MUGS-1 cavity](mugs1_cavity.png)
+- Checked on W7-X: 140.20 GHz against 140.3 GHz measured, and Q 854 against 855 calculated by others. The Q depends on how the published
+  rounding of the corners is read ([details](docs/EARLY_CHECKS.md#mugs-1-the-cold-cavity)).
 
 ### MUGS-2: the beam in a fixed wave
 
@@ -202,7 +163,7 @@ python -m mugs list results
 python -m mugs validate --jobs 6        # MUGS against published values
 ```
 
-How the batch runs reach the website is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`PIPELINE.md`](PIPELINE.md).
+All the commands, and how results reach the website: [`docs/BATCH_RUNS.md`](docs/BATCH_RUNS.md).
 
 </details>
 
@@ -232,7 +193,9 @@ timedep/        MUGS-4 runs
 tests/          automatic checks
 tools/          scripts for single studies and upkeep
 research/       notes on each paper and each investigation
-docs/           plan (PROJECT), software design (ARCHITECTURE), physics (MODEL), sources (BIBLIOGRAPHY)
+docs/           plan (PROJECT), software design (ARCHITECTURE), physics (MODEL),
+                sources (BIBLIOGRAPHY), early benchmarks (EARLY_CHECKS),
+                batch runs and publishing (BATCH_RUNS)
 deploy/         how the website is run
 LEARNING.md     the physics to learn, in order
 TODO.md         open work
