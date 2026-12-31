@@ -102,3 +102,22 @@ def test_alpha_peaks_and_falls_with_the_cathode_voltage():
 
     lo, top, hi = (gun_trajectories.alpha(v, v * 19 / 83, 0.0, n_rays=6)[0] for v in (65.0, 81.0, 95.0))
     assert top > 1.3 * lo and top > 1.2 * hi
+
+
+def test_mit_110_gun_file_matches_the_published_table():
+    """Marchewka p. 60: 11.1 cm2 at 36 degrees; compression about 25 on the axis, not used in the coil fit."""
+    g = go.Gun.load(Path(__file__).resolve().parents[1] / "geometries" / "mig" / "mit-110-te22-6.toml")
+    (za, ra), (zb, rb) = g.emitter
+    assert np.pi * (ra + rb) * np.hypot(zb - za, rb - ra) == pytest.approx(11.1e-4, rel=0.01)
+    assert np.degrees(np.arctan2(ra - rb, zb - za)) == pytest.approx(36, abs=0.5)
+    b = g.magnet.on_axis(np.array([(za + zb) / 2, g.z_cavity]))
+    assert b[1] / b[0] == pytest.approx(25, abs=0.5)
+
+
+def test_mit_110_gun_at_the_stated_compression():
+    """Anderson Table 3.1 (alpha 1.4 at compression 22.13): MUGS a little high (research/NOTES_MARCHEWKA_2006.md)."""
+    import gun_mit110
+
+    r = gun_mit110.point(b_cathode_t=4.3 / 22.13, n_rays=12, grid_m=0.35e-3)
+    assert r["b_cathode_t"] == pytest.approx(4.3 / 22.13, abs=1e-5)
+    assert r["alpha"] == pytest.approx(1.48, abs=0.03)

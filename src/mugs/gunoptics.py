@@ -327,6 +327,7 @@ class Gun:
     z_stop: float
     z_cavity: float
     operating: dict
+    r_grid: float | None = None          # radius of the space-charge grid: behind the electrodes around the beam
 
     @classmethod
     def load(cls, path):
@@ -342,7 +343,7 @@ class Gun:
         coils = [Coil(f"coil {i}", *(1e-3 * c[k] for k in ("r_inner", "r_outer", "z_center", "length")), c["ampere_turns"], 3, 16)
                  for i, c in enumerate(d["coils"])]
         return cls(d["name"], {k: mm(v) for k, v in d["electrodes"].items()}, mm(d["emitter"]), Magnet(coils),
-                   1e-3 * d["z_stop"], 1e-3 * d["z_cavity"], d["operating"])
+                   1e-3 * d["z_stop"], 1e-3 * d["z_cavity"], d["operating"], 1e-3 * d["r_grid"] if "r_grid" in d else None)
 
     def field(self, potentials, panel_m=1.5e-3, emitter_panel_m=0.15e-3):
         (za, ra), (zb, rb) = self.emitter
@@ -357,7 +358,7 @@ class Gun:
         beam = trace([ef], magnet, self.emitter, self.z_stop, n_rays, **kw)
         if current_a <= 0:
             return beam, [ef]
-        rmax = max(r for z, r in self.emitter) + 10e-3
+        rmax = self.r_grid or max(r for z, r in self.emitter) + 10e-3
         sc = SpaceCharge(0.0, self.z_stop + 20e-3, grid_m * round(rmax / grid_m), grid_m)
         cloud = None
         last, quiet = np.nanmean(beam.invariant(self.z_stop - 40e-3)), 0

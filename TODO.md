@@ -25,7 +25,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [~] What alpha and spread errors do (item 4): power and field done for three tubes; the winning mode not yet.
   - [x] G3, a trajectory code (Nate, 2026-12-31): `src/mugs/gunoptics.py`; MIT 170 GHz gun: α 1.61 against 1.6, p⊥ within about 3 percent of EGUN
         along its curves (research/NOTES_GUN_G3.md).
-  - [ ] More guns with published outlines; reflected electrons above α about 2.
+  - [x] Second gun, MIT 110 GHz diode (research/NOTES_MARCHEWKA_2006.md): α against voltage within 0.043 of the probe once pinned at one point;
+        absolute α too high, because the published cathode fields do not fit the published α.
+  - [ ] More guns with published outlines (research/MIG_REFERENCES.md); reflected electrons above α about 2.
   - [ ] G1 in the chain and on mugs-web (item 5).
 - [ ] After the noise-floor fix, not run again yet: the MIT map at +36 mT and the FZK overshoot runs (87 -> 91 -> 87 kV).
 - [x] **M8 MUGS-4 (closed 2026-12-31; approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
