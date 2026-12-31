@@ -463,6 +463,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       open taper would be. Check its energy balance, or refuse such a wall.
 - [ ] **Interaction after the cavity** (research/NOTES_CHOI_2007_PHD.md): MAGY loses
       1.58 → 1.44 MW in the MIT launcher. Needs B(z) in MUGS-3 and the launcher wall.
+      Electron phase with B(z): use the varying averaging frequency ω0(z) ∝ B0(z)
+      (avramidis2015interaction Eq. 16), which keeps the steps coarse for tapers to 30 percent.
+- [ ] **EGYC 170 GHz code benchmark** (avramidis2015interaction): 79.5 kV kinetic, 40 A,
+      6.78 T uniform, alpha 1.3, ideal beam: EURIDICE (floating carrier) and PIC give about
+      1087 kW at 170.232 GHz (cold 170.204 GHz). Needs the cavity of `egyc-170-te32-9`
+      ([@pagonakis2015egyc], to find).
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
