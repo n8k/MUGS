@@ -1,0 +1,20 @@
+# Kimura 1997 thesis, capacitive-probe pitch factor of the MIT 170 GHz triode gun [@kimura1997phd]. Read by eye from Figs. 4.12
+# and 4.13, about 0.02 (4.12) and 0.05 (4.13) in alpha; error bars about 0.13. alpha_egun: the figure's EGUN line.
+# 4.12: 83.5 kV, 41.5-46.5 A, 6.635 T, gun field not given. 4.13: 83.5 kV, 20 A, 6.64 T; beam reflected above alpha 2.3.
+figure,mod_anode_kv,b_gun_t,alpha_measured,alpha_egun
+4.12,19.12,,1.32,1.395
+4.12,20.0,,1.38,1.495
+4.12,20.8,,1.50,1.60
+4.12,21.55,,1.57,1.71
+4.12,22.08,,1.72,1.775
+4.12,22.6,,1.81,1.815
+4.12,23.0,,1.87,1.835
+4.13,22.0,0.1808,3.60,
+4.13,22.0,0.1815,3.23,
+4.13,22.0,0.1822,2.93,
+4.13,22.0,0.1828,2.66,
+4.13,22.0,0.1835,2.42,
+4.13,22.0,0.1841,2.27,
+4.13,22.0,0.1875,1.93,
+4.13,22.0,0.1908,1.90,
+4.13,22.0,0.1941,1.65,
