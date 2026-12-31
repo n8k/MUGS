@@ -134,3 +134,17 @@ def test_inverted_gun_follows_the_published_curves():
     for kv, amps, want in ((95.0, 76.0, 1.532), (85.0, 76.0, 0.972), (95.0, 40.0, 1.828)):
         r = gun_mit140_coax.point(kv, amps, 0.14268, n_rays=10, grid_m=0.4e-3)
         assert r["alpha_mugs"] == pytest.approx(want, abs=0.04)
+
+
+def test_mit_170_table_does_not_beat_a_constant_alpha():
+    """Why the triode has no rule in ``gun.VOLTAGE_RULES`` (research/NOTES_GUN_G3.md). If this fails, the model got better: look again."""
+    import gun_table
+
+    table = gun_table.read(gun_table.OUT)
+    assert len(table) == 255
+    got = gun_table.compare(table)
+    for key, want in (("4.11 measured, ratio 0.236", (0.13, 0.22)), ("4.11 measured, ratio 0.258", (0.26, 1.01)), ("3.15 EGUN", (0.30, 0.13))):
+        assert tuple(got[key][1].values()) == pytest.approx(want, abs=0.02)
+    # a table point again, by the trajectory code
+    k = (82.5, 0.225, 35.0)
+    assert gun_table.p_perp(*k)[0] == pytest.approx(table[k][0], rel=1e-3)

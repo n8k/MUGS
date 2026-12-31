@@ -46,6 +46,29 @@ percent). It gives 0.189 T at the emitter, as the thesis states; that was not us
   1.75, 1.67, 1.63: the right direction. The real coil's place and size are not known, so this is no quantitative test.
 - 38 A is assumed for Fig. 4.11, which gives no current.
 
+## A table for the website: made, tested, not used (2026-12-31)
+
+**Code:** `tools/gun_table.py`; 255 points in `research/figures/gun_g3_mit170_table_2026-12-31.csv` (60-100 kV, modulation-anode ratio 0.21-0.27, 20-50 A)
+
+The idea was that of `gun.carry`: from one known point, scale the table's p⊥ and read α elsewhere. The test is whether that beats leaving α as it is.
+Rms error in α from 72 to 97.5 kV, over every choice of the known point (α capped at 4):
+
+| Scan | Points | α held constant | Table |
+|---|---|---|---|
+| Cathode voltage, probe, ratio 0.236 (Fig. 4.11) | 8 | **0.13** | 0.22 |
+| Cathode voltage, probe, ratio 0.258 (Fig. 4.11) | 6 | **0.26** | 1.01 |
+| Modulation-anode voltage, probe (Fig. 4.12) | 5 | 0.22 | **0.14** |
+| Cathode voltage, EGUN (Fig. 3.15) | 6 | 0.30 | **0.13** |
+| Modulation-anode voltage, EGUN (Fig. 3.14) | 5 | 0.45 | **0.23** |
+
+- **Against EGUN the table is better, against the measured cathode-voltage scans it is worse than doing nothing.** So it is not offered on the website or in sweeps.
+- **p⊥ is not far off:** measured over table is 0.96 to 1.06 between 70 and 97 kV. But dα/α = (1+α²) dp⊥/p⊥, so 4 percent in p⊥ is 13 percent in α at 1.5
+  and 26 percent at 2.3. This gun works there; the 110 GHz scan stayed below α 1.25.
+- The current of Fig. 4.11 is not stated (38 A assumed). Between 20 and 48 A the table's error is 0.17 to 0.26 and 0.70 to 1.16: it does not decide the result.
+- p⊥ ∝ V^0.5 does as well as a constant α (0.09 and 0.26), but that power was read from the same figure, so it is no evidence.
+- What would change this: a sharper drawing of the gun, reflected electrons in the model, or the modulation-anode voltage at the preset's
+  own point (86.5 kV, 48.8 A), which the thesis does not give.
+
 ## Mistakes caught on the way
 
 The beam's-charge iteration first stopped as soon as one pass changed p⊥²/B by less than 0.1 percent. The first pass happens to land on the zero-current
