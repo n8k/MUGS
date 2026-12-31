@@ -603,6 +603,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       0.6 mm) and beam (90 keV, 70 A, alpha 1.3, 3.5 T): 1.3 MW at 21 percent, the
       competitor TE17,10's Q 957 / 495 / 297. A first harmonic-2 coaxial preset, and a P3
       test (fundamental competitors against a second-harmonic operating mode).
+  - [ ] Second source with fuller designs: chelis2024secondharmonic (research/NOTES_CHELIS_2024.md), TE32,20 at 170 GHz
+        (29.71 mm, 20 mm, insert 8.10 mm at -5 deg, 2.0 MW) and TE35,20 at 280 GHz; outer-wall taper angles not given.
+        MUGS's coax eigenvalues already reproduce its Fig. 3; check `coax.coupling_factor(s=2)` against Fig. 2.
 - [ ] **MUGS-4 beyond steady states: self-modulation and chaos.** `timedep.py`'s output
       condition is local (A' = +i k_out A at a carrier that follows the field), exact
       for a steady state and approximate once the spectrum widens. Two tests, neither
