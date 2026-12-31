@@ -463,6 +463,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       open taper would be. Check its energy balance, or refuse such a wall.
 - [ ] **Interaction after the cavity** (research/NOTES_CHOI_2007_PHD.md): MAGY loses
       1.58 → 1.44 MW in the MIT launcher. Needs B(z) in MUGS-3 and the launcher wall.
+      A measured case: a transient signal near 159.3 GHz in the EGYC 170 GHz CW prototype,
+      gone after about 500 ms (ioannidis2017cwexperiments, research/NOTES_IOANNIDIS_2017.md);
+      KIT's dynamic-ACI study is Avramidis et al., Phys. Plasmas 22, 053106 (2015), not yet
+      in the bibliography.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
