@@ -1,0 +1,20 @@
+# I. Gr. Pagonakis, K. A. Avramidis, G. Gantenbein, T. Rzesnicki, A. Samartsev, J. Jelonnek, 'Magnetic field profile analysis for gyrotron experimental investigation', Phys. Plasmas 24, 033102 (2017), doi 10.1063/1.4977460, pagonakis2017magnetic. AIP, all rights reserved: numbers only.
+# Fig. 7: EU 170 GHz TE32,9 short-pulse prototype, low-voltage operating point (6.69 T, beam radius 9.5 mm, field angle -2 deg at the emitter), two equivalent magnet profiles A and B.
+# Read by eye from the figure on 2026-12-31, about +-0.1 kV, +-0.1 A, +-10 kW, +-2 MHz; error bars in the figure are about +-0.5 kV, +-0.5 A, +-50 kW.
+# Output power at the window, short pulses, no depressed collector.
+profile,va_kv,current_a,power_kw,frequency_ghz
+A,65.1,42.9,305,170.186
+A,66.5,,325,
+A,68.5,44.2,420,170.174
+A,70.5,44.2,535,170.172
+A,72.5,44.9,675,170.154
+A,73.8,44.9,820,170.134
+A,76.5,45.5,970,170.089
+A,77.8,46.9,1050,170.069
+B,66.5,43.5,350,170.182
+B,69.1,44.2,445,170.174
+B,71.8,44.9,580,170.166
+B,73.1,45.5,760,170.142
+B,74.5,45.5,860,170.118
+B,77.1,46.2,960,170.085
+B,77.8,46.2,1010,170.069
