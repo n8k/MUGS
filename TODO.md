@@ -486,6 +486,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         Add zapevalov2004aci Eq. 8 for the size of the loss (research/NOTES_ZAPEVALOV_2004.md):
         Δη/η from I, the coupling at the resonance, Rc/R, γ, βz and |d(ωH/c + h βz)/dz|.
         Its TE25,10 example: 8.5 percent at alpha 1.4, 4.2 at 1.2; negligible for Rout/Rc > 1.25.
+  - [ ] Electron phase with B(z): use the varying averaging frequency ω0(z) ∝ B0(z)
+        (avramidis2015interaction Eq. 16), which keeps the steps coarse for tapers to 30 percent.
+- [x] **EGYC 170 GHz code benchmark** (avramidis2015interaction): 79.5 kV kinetic, 40 A,
+      6.78 T uniform, alpha 1.3, ideal beam: EURIDICE (floating carrier) and PIC give about
+      1087 kW at 170.232 GHz (cold 170.204 GHz). Done with the cavity of [@jelonnek2013ppps]
+      (tests/test_jelonnek2013.py, research/NOTES_JELONNEK_2013.md): MUGS-3 1085 kW at 170.245 GHz.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
