@@ -19,6 +19,18 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 - [x] **M8 closed** (2026-12-31, PROJECT.md decision log): reruns with chain 0.9.7 in research/NOTES_MUGS4.md. Two MIT criteria not met.
 - [ ] Publish the two W7-X start-up records 598e260aff49757e and b8afc3c810e7faa3 (Nate: `tools/publish_results.sh`).
+- [ ] **M9 electron gun** (approved 2026-12-31; research/NOTES_GUN_G1.md):
+  - [x] G1 by adiabatic theory (`src/mugs/gun.py`), checked on four guns; W7-X acceptance test passes. Criteria 1 and 2 met.
+  - [x] Voltage scaling (criterion 3): exponent 1.19-1.27 for diodes, 0.5 for the MIT 170 GHz triode, theory 1. G1 is not enough.
+  - [~] What alpha and spread errors do (item 4): power and field done for three tubes; the winning mode not yet.
+  - [x] G3, a trajectory code (Nate, 2026-12-31): `src/mugs/gunoptics.py`; MIT 170 GHz gun: α 1.61 against 1.6, p⊥ within about 3 percent of EGUN
+        along its curves (research/NOTES_GUN_G3.md).
+  - [x] Second gun, MIT 110 GHz diode (research/NOTES_MARCHEWKA_2006.md): α against voltage within 0.043 of the probe once pinned at one point;
+        absolute α too high, because the published cathode fields do not fit the published α.
+  - [x] Third gun, MIT 140 GHz inverted (research/NOTES_ADVANI_1999.md): pinned at one point, α follows EGUN along voltage, current and
+        anode position within 0.04 (0.15 at α 2.4), where adiabatic theory fails.
+  - [ ] More guns with published outlines (research/MIG_REFERENCES.md); reflected electrons above α about 2.
+  - [ ] G1 in the chain and on mugs-web (item 5).
 - [ ] After the noise-floor fix, not run again yet: the MIT map at +36 mT and the FZK overshoot runs (87 -> 91 -> 87 kV).
 - [x] **M8 MUGS-4 (closed 2026-12-31; approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
   - [x] P1 (R24, 2026-12-25, chain 0.8.0): `src/mugs/relativistic.py`,
@@ -305,8 +317,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         takes the guide for the cavity (2026-12-30). All presets unchanged to the last bit.
   - [ ] French and Italian searches (2026-12-30): next is the 118 GHz TE22,6 tube for Tore Supra (OSTI 391210, only the
         abstract seen), the same mode as MIT 110 GHz. EPFL LRP 447 [@muggli1991lrp447] read 2026-12-30. Nothing usable in Italian.
-  - [ ] MIT 140 GHz megawatt tube (TE15,2): Phys. Fluids B 2, 640 (1990), open at AIP,
-        doi 10.1063/1.859298; and PFC/JA-90-37. Not opened yet.
+  - [x] MIT 140 GHz megawatt tube [@kreischer1990megawatt], read 2026-12-31: catalogue entry `mit-148-te16-2`
+        (TE16,2 at 148 GHz), not a preset (no straight length or input taper). Efficiency saturates at 20-25 percent
+        above 20 A against 35-40 in theory; probed alpha falls with current. PFC/JA-90-37 [@kreischer1990pfcja9037], read 2026-12-31: a
+        third, two-section cavity (1.2 MW, 32 percent), but no cavity dimensions in it either.
   - [x] MIT 250 GHz [@bajaj2007dnp], read 2026-12-29: no cavity dimensions, so not a benchmark; the authors' own
         linear theory puts the fundamental modes 0-60 mT above the measured fields.
   - [x] IAP 670 GHz (doi 10.1063/1.4757290): radius 4.54 mm, 6 mm long, 210 kW at 58 kV, 22 A;
@@ -461,15 +475,23 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] **The same in MUGS-4:** `timedep` needs even steps, so it does not split
       them. No preset is affected (0.40 rad per step or less); a user wall with a long
       open taper would be. Check its energy balance, or refuse such a wall.
-- [ ] **Interaction after the cavity** (research/NOTES_CHOI_2007_PHD.md): MAGY loses
-      1.58 → 1.44 MW in the MIT launcher. Needs B(z) in MUGS-3 and the launcher wall.
-      Electron phase with B(z): use the varying averaging frequency ω0(z) ∝ B0(z)
-      (avramidis2015interaction Eq. 16), which keeps the steps coarse for tapers to 30 percent.
-- [ ] **EGYC 170 GHz code benchmark** (avramidis2015interaction): 79.5 kV kinetic, 40 A,
+- [ ] **Interaction after the cavity** (research/NOTES_CHOI_2007_PHD.md,
+      research/NOTES_CHOI_2007_ACI.md): MAGY loses 1.58 → 1.44 MW in the MIT launcher, and
+      the lowest spent-beam energy falls 37.5 → 28.5 keV, which matches the measured body-current
+      onset; KIT's pre-prototype loses up to 13 percent (avramidis2021multifaceted). Needs
+      B(z) in MUGS-3 and the launcher wall.
+  - [ ] First step: the synchronism check of `choi2007aci` (ω − Ω_c ≈ k_z v_z along the
+        uptaper, from B(z), the wall and the spent beam's velocities) as a flag per preset.
+        At MIT it should land at z about 11 cm (1.2 cm past the cavity end).
+        Add zapevalov2004aci Eq. 8 for the size of the loss (research/NOTES_ZAPEVALOV_2004.md):
+        Δη/η from I, the coupling at the resonance, Rc/R, γ, βz and |d(ωH/c + h βz)/dz|.
+        Its TE25,10 example: 8.5 percent at alpha 1.4, 4.2 at 1.2; negligible for Rout/Rc > 1.25.
+  - [ ] Electron phase with B(z): use the varying averaging frequency ω0(z) ∝ B0(z)
+        (avramidis2015interaction Eq. 16), which keeps the steps coarse for tapers to 30 percent.
+- [x] **EGYC 170 GHz code benchmark** (avramidis2015interaction): 79.5 kV kinetic, 40 A,
       6.78 T uniform, alpha 1.3, ideal beam: EURIDICE (floating carrier) and PIC give about
-      1087 kW at 170.232 GHz (cold 170.204 GHz). Needs the cavity of `egyc-170-te32-9`:
-      not in [@pagonakis2015egyc] (read 2026-12-31); try Jelonnek et al., IEEE TPS 42,
-      1135 (2014), or Avramides et al., EPS 2008 P-4.105.
+      1087 kW at 170.232 GHz (cold 170.204 GHz). Done with the cavity of [@jelonnek2013ppps]
+      (tests/test_jelonnek2013.py, research/NOTES_JELONNEK_2013.md): MUGS-3 1085 kW at 170.245 GHz.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
@@ -578,6 +600,26 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       0.6 mm) and beam (90 keV, 70 A, alpha 1.3, 3.5 T): 1.3 MW at 21 percent, the
       competitor TE17,10's Q 957 / 495 / 297. A first harmonic-2 coaxial preset, and a P3
       test (fundamental competitors against a second-harmonic operating mode).
+- [ ] **MUGS-4 beyond steady states: self-modulation and chaos.** `timedep.py`'s output
+      condition is local (A' = +i k_out A at a carrier that follows the field), exact
+      for a steady state and approximate once the spectrum widens. Two tests, neither
+      run yet:
+      - normalised theory [@airila2001nonstationary] (research/NOTES_AIRILA_2001.md):
+        uniform cavity of length 15, f(0) = 0, exact reflectionless exit; six points in
+        the text, e.g. I 0.01, Delta 0.60 steady with eta_perp 0.75; I 0.15, Delta -0.30
+        chaotic (average 0.04); I 0.15, Delta -0.05 self-modulated (0.06). Needs a
+        physical cavity mapped onto the normalised one.
+      - measured threshold [@chang2001stationary] (research/NOTES_CHANG_2001.md):
+        Ka-band TE11 gyromonotron, 100 kV, alpha 1, 13.47 kG, 10 cm at 2.66 mm radius;
+        start 50 mA, sidebands (about 102 MHz) at 1.29 A, chaos at 2.0 A.
+      - the original theory [@ginzburg1986nonstationary] (research/NOTES_GINZBURG_1986.md),
+        same normalised problem: Delta 0.6 steady at every current (I 0.008 best, eta_perp
+        about 0.78); Delta 0 steady at I 0.1, self-modulated at 0.15, chaotic at 0.2;
+        Delta 0.3 at 0.15/0.2/0.25; Delta -0.6 chaotic at 0.15; settling in tau about 100.
+      If MUGS-4 misses, the fix is the exact (convolution) radiation condition, a model
+      change: Eq. 15 of ginzburg1986nonstationary, f + (pi i)^(-1/2) times the integral
+      of (tau - tau')^(-1/2) f_zeta(tau') dtau' = 0 at the exit, one convolution per step. The FZK 165 GHz coaxial start-up crosses the self-modulation region at
+      60-65 kV (airila2001nonstationary Sec. VI), so MUGS-4's ramps may meet it.
 
 - [ ] **MIT triplet with spread: does competition move TE22,6's end down?**
       `choi2004magy`: MAGY ends TE22,6 at 4.400 T with one mode and no spread (MUGS-3:
@@ -587,6 +629,49 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (4.41 to 4.36 T) and as start-ups from noise at fixed B (MAGY's way), to see
       whether competition can end TE22,6 later, against research/NOTES_MUGS4.md's
       statement that it cannot (research/NOTES_CHOI_2004.md).
+      Theory says it can: nusinovich1986kfk4111 (research/NOTES_NUSINOVICH_1986.md) has
+      nonlinear excitation of a mode in its hard-excitation zone by an active neighbour,
+      and phase locking of an equidistant triplet (2m2 = m1 + m3, as TE21/22/23,6); the
+      "earlier only" statement holds for amplitude-only competition. Check first that
+      `run_modes` can show a locked triplet (its Fig. 17 case).
+      Measured example (sakamoto2007hardexcitation, research/NOTES_SAKAMOTO_2007.md): JAEA TE31,8 came back at
+      6.66 T instead of the single-mode 6.68 T because TE30,8 excited it nonlinearly; a MUGS-4 two-mode case once a
+      cavity profile for `qst-170-te31-8` is found.
+
+- [ ] **Magnetic field taper in the interaction stages.** MUGS-2, MUGS-3 and the linear
+      stage take one field value; real tubes have B(z) (`magnet.py` already gives it from
+      coils). Add Delta(z) to the electron equations, then check against
+      `dumbrajs1988tapered` (research/NOTES_DUMBRAJS_1988.md): normalised maps for mu 15
+      with Gaussian profiles, uniform and alpha -0.01 (31 and 68.4 percent at alpha 0; the
+      oscillation region moves to larger transit angles with the taper), and the MIT long
+      cavity's 10 percent loss with a 1.5 percent taper (`kreischer1990megawatt`).
+      First test, linear stage: nusinovich1988taperlinear Eqs. 23-24 (Gaussian profile, linear taper): minimum start
+      current about 1 + v times the untapered one, optimum transit angle shifted by about v (research/NOTES_NUSINOVICH_1988.md).
+
+- [ ] **KfK 150 GHz TE0,3 test resonator** (borie1987startup, research/NOTES_BORIE_1987.md): `cavity.solve_mode`
+      fails on its profile (10 mm at 1 deg, 19 mm midsection at 0.05 deg from 3.24 mm, 15 mm at 3 deg), because
+      `cavity.midsection` takes the end of the output taper as the midsection; fix, then consider a catalogue entry.
+      MUGS start-current edges sit 0.04-0.05 T above Fig. 1 for TE2,3, TE0,3 and TE5,2. P3 benchmark for MUGS-4:
+      suppression at 5.81 T, 8 A, both modes near 11 A, start-up paths of Fig. 10; dumbrajs1988tapered uses the
+      same tube for the field taper.
+
+- [ ] **W7-X SN3a short-pulse sweep** (gantenbein2011w7xprogress, research/NOTES_GANTENBEIN_2011.md,
+      data/reference/gantenbein2011_fig4.csv): MUGS-3 at 37 A matches power against voltage within about 8 percent at
+      5.56 and 5.59 T below the beam-tunnel limit (2026-12-31). Make it validation rows for `th1507` once the field
+      and beam radius of each of the four curves are known.
+
+- [ ] **Limits of the trajectory approach** (avramidis2015aci, research/NOTES_AVRAMIDIS_2015_ACI.md):
+      MUGS-4, like EURIDICE, SELFT and MAGY (botton1998magy), freezes the field over an electron's
+      transit. When the envelope beats within the transit time (dynamic after-cavity interaction,
+      self-modulation, chaos) trajectory codes and PIC codes disagree. Before trusting MUGS-4 in those
+      regimes, compare with a PIC-type electron push (electrons spread along z, each moved by one time
+      step), at least for one case such as the scaled TE0,3 resonator of avramidis2015aci.
+
+- [ ] **Energy spread and spread in the start current** (zavolsky2006spread, research/NOTES_ZAVOLSKY_2006.md):
+      add an independent Gaussian energy spread to MUGS-3 (test: eta = eta_max (1 - 425 dgamma^2 - 0.4 dv^2)
+      for an optimised TE19,5 cavity, dv as the 1/e full width, 2.83 times rms), an option to truncate the
+      v-perp Gaussian at the 1/e points as IAP does, and the spread in the linear start current (IAP: 1.5 to
+      1.8 times lower at dv 0.4). Low priority for energy: real beams are under 1 percent.
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 
@@ -632,6 +717,11 @@ bibliography), then update the item here.
       the sweep (2.07 against 2.00 MW at 92 kV) but starts about 2 kV late (none at
       86 kV against 1.25 MW measured) and cannot show the mode loss
       (research/NOTES_RUESS_2018.md).
+      rzesnicki2010record Fig. 6 (80 A) adds KIT's multimode run (SELFT, 5 percent spread,
+      10 percent internal loss), which follows the measured onset from 76 kV; MUGS-3 with the
+      same 5 percent spread still gives 0.28 against 0.9 MW at 84 kV, so the gap is single
+      mode against multimode or the inputs (alpha and depression per voltage), not the spread
+      (research/NOTES_RZESNICKI_2010.md).
 - [x] **SN6 mode switch as a P3 test** (2026-12-30, `tools/sn6_mode_switch.py`, research/NOTES_MUGS4.md): not reproduced at
       5.604 T (TE28,8 holds to 96 kV), as with KIT's codes. MUGS switches to TE27,8 at the right frequency at 5.56 T, but that field
       spoils power and frequency along the sweep.

@@ -1,0 +1,44 @@
+# G. Gantenbein et al., '140 GHz, 1 MW CW gyrotron development for fusion applications - progress and recent results', J Infrared Milli Terahz Waves 32, 320-328 (2011), doi 10.1007/s10762-010-9749-2, gantenbein2011w7xprogress. Springer, all rights reserved: numbers only.
+# Fig. 4: W7-X series tube SN3a (TH1507 type, old beam tunnel), short pulses (a few ms), output power at the window (short-pulse calorimeter).
+# figure=voltage: power against accelerating voltage at 36-38 A for four magnet settings (field and beam radius differ); only two settings are labelled
+#   (5.56 T, pointing at the open-triangle/down-triangle pair, and 5.59 T, squares). curve = marker shape. The flat tops mark parasitic beam-tunnel oscillations.
+# figure=current: maximum power against current, 5.56-5.60 T (voltage not given); above about 40 A not accessible because of beam-tunnel oscillations.
+# Read by eye on 2026-12-31: about +-0.1 kV, +-0.05 A, +-10 kW.
+figure,curve,b_cavity_t,va_kv,current_a,power_kw
+voltage,down_triangle,,74.2,36-38,490
+voltage,down_triangle,,75.5,36-38,545
+voltage,down_triangle,,77.5,36-38,620
+voltage,down_triangle,,79.5,36-38,665
+voltage,down_triangle,,80.2,36-38,685
+voltage,down_triangle,,80.9,36-38,622
+voltage,circle,,76.2,36-38,550
+voltage,circle,,76.9,36-38,592
+voltage,circle,,78.2,36-38,625
+voltage,circle,,78.9,36-38,598
+voltage,circle,,79.5,36-38,573
+voltage,up_triangle,,74.2,36-38,435
+voltage,up_triangle,,75.5,36-38,490
+voltage,up_triangle,,76.2,36-38,530
+voltage,up_triangle,,76.9,36-38,557
+voltage,up_triangle,,77.5,36-38,600
+voltage,up_triangle,,79.5,36-38,672
+voltage,up_triangle,,80.9,36-38,670
+voltage,up_triangle,,81.5,36-38,658
+voltage,square,5.59,76.2,36-38,415
+voltage,square,5.59,77.5,36-38,473
+voltage,square,5.59,79.5,36-38,568
+voltage,square,5.59,80.2,36-38,582
+voltage,square,5.59,80.9,36-38,597
+voltage,square,5.59,81.5,36-38,590
+current,diamond,5.56-5.60,,37.0,360
+current,diamond,5.56-5.60,,37.3,430
+current,diamond,5.56-5.60,,38.0,565
+current,diamond,5.56-5.60,,38.0,685
+current,diamond,5.56-5.60,,38.3,757
+current,diamond,5.56-5.60,,38.7,787
+current,diamond,5.56-5.60,,39.0,787
+current,diamond,5.56-5.60,,39.5,692
+current,diamond,5.56-5.60,,40.0,718
+current,diamond,5.56-5.60,,40.5,897
+current,diamond,5.56-5.60,,41.3,538
+current,diamond,5.56-5.60,,42.0,683

@@ -423,9 +423,9 @@ Notes:
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
 | G0 | Prescribed beam at the gun exit | V, I_b, α, r_b set directly | **current** (MUGS-0) |
-| G1 | Adiabatic gun theory | `MagnetronInjectionGeometry` (emitter radius, slant angle, cathode surface field E_c; V_mod for triodes) + B_c → `MagnetronInjectionReport` (α, r_b, estimated spread) | post-v1 |
+| G1 | Adiabatic gun theory | `MagnetronInjectionGeometry` (emitter radius, slant angle, cathode surface field E_c; V_mod for triodes) + B_c → `MagnetronInjectionReport` (α, r_b, guiding-centre width) | built 2026-12-31 (M9, `gun.py`); not yet in the chain. Radius within 3 percent; p⊥ about 10 percent low for diodes, so α needs one known point (`gun.calibrated`); wrong for non-adiabatic triodes (research/NOTES_GUN_G1.md) |
 | G2 | G1 + lumped thermal network + oil + Richardson–Dushman | + I_filament, ΔV_filament, oil IN → T_i(t), I_b(t), report and BeamState over time | post-v1; first true MUGS dynamic states. Blueprint: Badodi et al. — emitter ring in six uniform-temperature sub-zones, conduction between zones, radiation to nose cone / wall / prolongator, emission cooling on one sub-zone; inputs heater power and anode–cathode voltage; plausibility values ~1200 K surface temperature, ~4.9 kV/mm surface field, ~0.1 eV Schottky lowering; reproduces a >20 % current drop over seconds (EU 170 GHz tube, not TH1507) [@badodi2021lumped] |
-| G3 | 2-D axisymmetric electrostatic trajectory solver with space charge | full `MagnetronInjectionGeometry` (electrode outlines) → beam distribution and spreads | post-v1, large; possibly via an existing open-source beam-optics code (e.g. IBSimu — suitability unverified) |
+| G3 | 2-D axisymmetric electrostatic trajectory solver with space charge | full `MagnetronInjectionGeometry` (electrode outlines) → beam distribution and spreads | built 2026-12-31 (M9, `gunoptics.py`: boundary elements, own code); p⊥ within about 3 percent of EGUN for the MIT 170 GHz triode (research/NOTES_GUN_G3.md); not yet in the chain |
 
 G1–G2 enable the "gun → cavity sensitivity" study (how emitter temperature and
 velocity spread propagate to efficiency and mode stability).
@@ -472,7 +472,8 @@ same way:
 - **Validation** — the TH1507 geometry is not public (§1.6), so synthetic
   geometries are scored against W7-X's published integral figures. A MIG whose
   geometry *is* published is the cleaner benchmark: the solver should
-  reproduce that paper's α and spreads from its own outlines (candidate:
+  reproduce that paper's α and spreads from its own outlines (MIT 170 GHz triode:
+  outlines, EGUN and measured α in [@kimura1997phd], Fig. 3.11 and Sec. 4.2; also
   [@mig140ghz_jfe2010], if its outlines are given).
 
 ### 1.6 Sources and open questions

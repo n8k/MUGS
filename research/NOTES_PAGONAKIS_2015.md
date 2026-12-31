@@ -64,8 +64,8 @@ al., "From series production of gyrotrons for W7-X toward EU-1MW gyrotrons for I
 
 ## For MUGS
 
-- **No cavity, so the EGYC benchmark (TODO) still waits.** Next sources: Jelonnek et al.
-  2014 (IEEE TPS 42, 1135) and Avramides et al. 2008 (EPS, P-4.105).
+- **No cavity here.** The EGYC benchmark was done instead with the cavity of
+  `jelonnek2013ppps` Fig. 2 (research/NOTES_JELONNEK_2013.md).
 - **Alignment:** a 0.33 mm optimum offset, power flat within ±0.3 mm. It sits beside the
   (0.56, 0.41) mm magnet misalignment found later on the CW prototype
   (`gantenbein2017euiter`, NOTES_DUMBRAJS_2013.md).

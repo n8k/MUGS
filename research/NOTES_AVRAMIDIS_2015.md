@@ -84,3 +84,6 @@ field frozen during their transit, as in MUGS-4).
     is in arbitrary units.
   - The cavity is in ref. 19 (Pagonakis et al., *Fusion Eng. Des.* 96–97, 149 (2015)),
     which is not in the bibliography.
+  - **Update 2026-12-31:** ref. 19 (`pagonakis2015egyc`) has no cavity either. The cavity
+    came from `jelonnek2013ppps` Fig. 2, and MUGS-3 gives 1085 kW at 170.245 GHz there
+    (research/NOTES_JELONNEK_2013.md, tests/test_jelonnek2013.py).
