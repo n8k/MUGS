@@ -35,7 +35,7 @@
 
       libDeps = ps: with ps; [ numpy scipy matplotlib ];
       webDeps = ps: with ps; [ fastapi uvicorn jinja2 pydantic ];
-      testDeps = ps: with ps; [ pytest httpx ];
+      testDeps = ps: with ps; [ pytest pytest-xdist httpx ];
 
       # One Python environment for people and CI: library + web deps + test tools.
       pythonEnv = pkgs: pkgs.python3.withPackages (ps: libDeps ps ++ webDeps ps ++ testDeps ps);

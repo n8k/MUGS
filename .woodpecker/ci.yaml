@@ -45,8 +45,10 @@ steps:
 
   - name: test
     <<: *host_nix
+    # Four at a time, one thread each: one at a time took 53 to 56 minutes of the pipeline's 60 and
+    # left too little for validate (pipelines 248-250).
     commands:
-      - nix develop .#ci -c pytest -q
+      - nix develop .#ci -c env OMP_NUM_THREADS=1 pytest -q -n 4
 
   # Green, amber and red do not matter here, only changes: see src/mugs/validation.py.
   # No path filter: a push cancels the pipeline before it, so a filter would let a solver

@@ -48,7 +48,7 @@ Testing is LAN only; production is also public at https://mugs.n8k.org
 All Nix steps run on the `host_nix` template: `alpine:3.22` with the host's
 `/nix` mounted read-only, `NIX_REMOTE=daemon`, and `nix develop .#ci -c <cmd>`.
 The `ci` shell has Python with numpy, scipy, matplotlib, fastapi, uvicorn,
-jinja2, pydantic, pytest and httpx, plus ruff, skopeo, trivy and curl.
+jinja2, pydantic, pytest, pytest-xdist and httpx, plus ruff, skopeo, trivy and curl.
 nixpkgs follows the host: `nixos-26.11`, locked to the same revision as the
 NixOS flake (`8ffbc60b`), so every step is a cache hit; only mugs itself and
 the image layers are built. When the host's nixpkgs moves, update
@@ -65,7 +65,7 @@ the EliteDesk's agent, where `.#image` is the x86_64 image both tiers run.
 |---|---|---|
 | clone | `woodpeckerci/plugin-git` with `extra_hosts: gitea.local:192.168.1.5` | always |
 | lint | `nix develop .#ci -c ruff check .` (rules pinned in `pyproject.toml`) | always |
-| test | `nix develop .#ci -c pytest -q` | always |
+| test | `nix develop .#ci -c env OMP_NUM_THREADS=1 pytest -q -n 4`. One at a time it reached 53 to 56 minutes and the 60-minute timeout killed `validate` (2026-12-31) | always |
 | build | `nix flake check --no-build` (every output evaluates), then `nix build .#mugs .#mugs-web`. The sandboxed suite (`checks.tests`) is left to local `nix flake check`: in CI it repeated the test step and the two passed the 60-minute timeout (2026-12-27) | always |
 | smoke | `examples/mugs0_chain.py` and `mugs1_cavity.py` from a temp dir | always |
 
