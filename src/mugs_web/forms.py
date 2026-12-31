@@ -7,17 +7,23 @@ Presets are the complete catalogue entries (``mugs.catalogue``, R20–R21). A
 form carries its tube's id in ``tube``: the tube supplies what the form does
 not show (a digitised cavity wall, for instance), and a coaxial tube adds the
 insert fields. Changed numbers make a custom run "from" that tube.
+
+With ``alpha_from=gun`` (M9; tubes in ``gun.VOLTAGE_RULES``) the form's pitch factor and
+depression are those of a known point (``known_voltage_kv``, ``known_current_a``), and the
+run's own come from the gun (``resolve``).
 """
 
 from __future__ import annotations
 
 from dataclasses import replace
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from mugs import catalogue
 from mugs.chain import GyrotronParams, w7x_params
+from mugs.gun import VOLTAGE_RULES, carry
 
 W7X_TUBE = "th1507"
 
@@ -114,6 +120,9 @@ class RunForm(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     tube: str | None = None
+    alpha_from: Literal["typed", "gun"] | None = None
+    known_voltage_kv: float | None = Field(None, ge=1, le=200)
+    known_current_a: float | None = Field(None, ge=0.1, le=200)
     voltage_kv: float = Field(ge=1, le=200)
     current_a: float = Field(ge=0.1, le=200)
     depression_kv: float = Field(ge=0, le=50)
@@ -178,7 +187,24 @@ class RunForm(BaseModel):
             raise ValueError("the stray radiation is part of the converter loss: it cannot exceed it")
         if self.collector_depression_kv >= self.voltage_kv:
             raise ValueError("the collector depression must be below the accelerating voltage")
+        if self.alpha_from != "gun":        # the known point plays no part: one form, one run
+            self.alpha_from = self.known_voltage_kv = self.known_current_a = None
+            return self
+        if self.tube not in VOLTAGE_RULES:
+            raise ValueError("α from the gun: there is no gun model for this tube")
+        p = presets()[self.tube].params
+        if self.known_voltage_kv is None:
+            self.known_voltage_kv = _form_value(p, "voltage_kv")
+        if self.known_current_a is None:
+            self.known_current_a = _form_value(p, "current_a")
+        self._at_known_point()              # raises where the gun model does not reach
+        resolve(self)
         return self
+
+    def _at_known_point(self) -> "RunForm":
+        """The known point as a form of its own, with the pitch factor typed."""
+        return RunForm.model_validate({**self.model_dump(), "alpha_from": None,
+                                       "voltage_kv": self.known_voltage_kv, "current_a": self.known_current_a})
 
     def to_params(self, name="custom") -> GyrotronParams:
         """The chain inputs: the tube's (or the hollow default) with the form's numbers."""
@@ -224,9 +250,34 @@ def parse(query: dict) -> tuple[RunForm | None, list]:
         return None, errors
 
 
+def resolve(form: RunForm) -> GyrotronParams | None:
+    """The chain inputs with alpha and depression from the gun; None where they are typed."""
+    if form.alpha_from != "gun":
+        return None
+    known = params_for(form._at_known_point())
+    volts = float(f"{form.voltage_kv * 1e3:.12g}")
+    p = carry(known, volts, form.current_a, VOLTAGE_RULES[form.tube])
+    return p if p is known else replace(p, name=f"custom, from {presets()[form.tube].label}")
+
+
+def gun_rows(form: RunForm, p: GyrotronParams) -> dict | None:
+    """What the pages say about an alpha from the gun: the known point, the run's values, the basis."""
+    if form.alpha_from != "gun":
+        return None
+    rule = VOLTAGE_RULES[form.tube]
+    return dict(known=dict(voltage_kv=form.known_voltage_kv, current_a=form.known_current_a, alpha=form.alpha,
+                           depression_kv=form.depression_kv),
+                run=dict(voltage_kv=form.voltage_kv, current_a=form.current_a, alpha=p.alpha,
+                         depression_kv=round(p.depression_v / 1e3, 4)),
+                perp_exponent=rule.perp_exponent, basis=rule.basis, current_note=rule.current_note,
+                current_changed=form.current_a != form.known_current_a)
+
+
 def params_for(form: RunForm) -> GyrotronParams:
     """The preset's own inputs when the numbers are the preset's (or its other
     pitch-factor reading), so the page can name the tube; otherwise a custom run."""
+    if (carried := resolve(form)) is not None:
+        return carried
     if form.tube is None:
         w7x = w7x_params()
         return w7x if form == RunForm.from_params(w7x) else form.to_params()

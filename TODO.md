@@ -30,7 +30,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [x] Third gun, MIT 140 GHz inverted (research/NOTES_ADVANI_1999.md): pinned at one point, α follows EGUN along voltage, current and
         anode position within 0.04 (0.15 at α 2.4), where adiabatic theory fails.
   - [ ] More guns with published outlines (research/MIG_REFERENCES.md); reflected electrons above α about 2.
-  - [ ] G1 in the chain and on mugs-web (item 5).
+  - [x] α from the gun on mugs-web and in sweeps (item 5; `gun.carry`, `alpha_from`): W7-X and MIT 110 GHz, from one known point.
+  - [ ] The same for the MIT 170 GHz triode: a table from `gunoptics`, since its α peaks and falls with voltage (Nate: second step).
 - [ ] After the noise-floor fix, not run again yet: the MIT map at +36 mT and the FZK overshoot runs (87 -> 91 -> 87 kV).
 - [x] **M8 MUGS-4 (closed 2026-12-31; approved 2026-12-24, tolerances 2026-12-25):** P1 → P2 → P3.
   - [x] P1 (R24, 2026-12-25, chain 0.8.0): `src/mugs/relativistic.py`,

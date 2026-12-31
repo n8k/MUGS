@@ -21,6 +21,33 @@
     {% endfor %}
     </div>
   </fieldset>
+  {% if key == "beam" and gun_rule %}
+  {% set from_gun = values.get("alpha_from") == "gun" %}
+  <fieldset>
+    <legend>Pitch factor from the gun</legend>
+    <div class="grid">
+      <label for="alpha_from">Pitch factor and depression
+        <span><select id="alpha_from" name="alpha_from">
+          <option value="typed"{% if not from_gun %} selected{% endif %}>as typed above</option>
+          <option value="gun"{% if from_gun %} selected{% endif %}>from the gun</option>
+        </select></span>
+      </label>
+      <label for="known_voltage_kv">Known point: voltage
+        <span><input type="number" id="known_voltage_kv" name="known_voltage_kv" step="any"
+               value="{{ values.get('known_voltage_kv') or '%g'|format(preset.params.voltage_v / 1e3) }}"><span class="unit">kV</span></span>
+      </label>
+      <label for="known_current_a">Known point: current
+        <span><input type="number" id="known_current_a" name="known_current_a" step="any"
+               value="{{ values.get('known_current_a') or '%g'|format(preset.params.current_a) }}"><span class="unit">A</span></span>
+      </label>
+    </div>
+    <p class="muted">With “from the gun”, α and the depression typed above are those of the known point, and MUGS works out
+      their values at the voltage and current of this run, for {{ "%g"|format(gun_rule.v_min_v / 1e3) }} to
+      {{ "%g"|format(gun_rule.v_max_v / 1e3) }} kV. The gun coils are taken as unchanged; the velocity spread, the beam radius and the
+      magnetic field stay as typed. Basis: the electrons' momentum across the field grows as voltage to the power
+      {{ gun_rule.perp_exponent }}, from {{ gun_basis | safe }}. {{ gun_rule.current_note }}</p>
+  </fieldset>
+  {% endif %}
   {% endif %}
   {% endfor %}
   <p>

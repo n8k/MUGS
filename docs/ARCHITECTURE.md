@@ -66,7 +66,7 @@ flowchart LR
   | `interaction` | MUGS-2/3 | `BeamState` (space-charge corrected) + cavity field → efficiency, `WaveState`, spent `BeamState` with energy distribution, cavity `Losses` (MODEL.md §3, C2–C3) |
   | `qo` | M6 | `WaveState` (cavity mode) + spent `BeamState` → Gaussian `WaveState`, spent `BeamState` passed on, Q.O. `Losses` (ohmic + stray) from stated parameters (MODEL.md §4, Q0) |
   | `window` | M6 | Gaussian `WaveState` + disc thickness, ε_r, tan δ → transmitted and reflected `WaveState`, absorbed power `Losses` (MODEL.md §5, W1) |
-  | `gun` | M9 | adiabatic gun theory, level G1: `MagnetronInjectionGeometry` + fields and voltages → `MagnetronInjectionReport`; not in the chain yet |
+  | `gun` | M9 | adiabatic gun theory, level G1: `MagnetronInjectionGeometry` + fields and voltages → `MagnetronInjectionReport`. `carry`: chain inputs from a known point to another voltage and current (`VOLTAGE_RULES`), in front of the chain; used by `sweep` (`alpha_from`), mugs-web and `timedep.DiodeGun` |
   | `gunoptics` | M9 | electron trajectories in a gun, level G3: `Gun` from `geometries/mig/<name>.toml` → `Beam` (α, spread in the cavity); not in the chain yet |
   | `mig` | post-v1 | `MagnetronInjectionGeometry` (+ B from `magnet`) → level G1/G2/G3 solver → `MagnetronInjectionReport` incl. gun-exit `BeamState` (MODEL.md §1.5) |
   | `collector` | M6 | spent `BeamState` + depression voltage → recovered power, heat, reflected fraction, total efficiency (MODEL.md §6, K0) |

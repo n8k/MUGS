@@ -21,6 +21,20 @@ A sweep file (TOML) names a preset, fixed overrides and the axes to combine; see
 interrupted sweep resumes; `--prune` removes the sweep's records that are no
 longer among its points (an older chain version).
 
+With `alpha_from = "gun"` in a sweep file, the pitch factor and the space-charge depression
+follow voltage and current from a known point, the preset (with `[params]`). It works for W7-X
+(71.7 to 87.7 kV) and the two MIT 110 GHz presets (66 to 100 kV), and `voltage_v` or
+`current_a` must be an axis:
+
+```toml
+name = "W7-X against voltage"
+preset = "w7x"
+alpha_from = "gun"
+
+[axes]
+voltage_v = { start = 75e3, stop = 87e3, num = 7 }
+```
+
 The sweeps in `sweeps/` run automatically: after each deploy to testing
 (`.woodpecker/cd.yaml`) and each promotion to production (`release.yaml`), CI runs
 them into that tier's results with the deployed commit (`tools/ci_sweep.sh`).

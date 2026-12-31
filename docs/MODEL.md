@@ -423,12 +423,19 @@ Notes:
 | Level | Model | Inputs → outputs | Status |
 |---|---|---|---|
 | G0 | Prescribed beam at the gun exit | V, I_b, α, r_b set directly | **current** (MUGS-0) |
-| G1 | Adiabatic gun theory | `MagnetronInjectionGeometry` (emitter radius, slant angle, cathode surface field E_c; V_mod for triodes) + B_c → `MagnetronInjectionReport` (α, r_b, guiding-centre width) | built 2026-12-31 (M9, `gun.py`); not yet in the chain. Radius within 3 percent; p⊥ about 10 percent low for diodes, so α needs one known point (`gun.calibrated`); wrong for non-adiabatic triodes (research/NOTES_GUN_G1.md) |
+| G1 | Adiabatic gun theory | `MagnetronInjectionGeometry` (emitter radius, slant angle, cathode surface field E_c; V_mod for triodes) + B_c → `MagnetronInjectionReport` (α, r_b, guiding-centre width) | built 2026-12-31 (M9, `gun.py`); in front of the chain through `gun.carry` (below). Radius within 3 percent; p⊥ about 10 percent low for diodes, so α needs one known point (`gun.calibrated`); wrong for non-adiabatic triodes (research/NOTES_GUN_G1.md) |
 | G2 | G1 + lumped thermal network + oil + Richardson–Dushman | + I_filament, ΔV_filament, oil IN → T_i(t), I_b(t), report and BeamState over time | post-v1; first true MUGS dynamic states. Blueprint: Badodi et al. — emitter ring in six uniform-temperature sub-zones, conduction between zones, radiation to nose cone / wall / prolongator, emission cooling on one sub-zone; inputs heater power and anode–cathode voltage; plausibility values ~1200 K surface temperature, ~4.9 kV/mm surface field, ~0.1 eV Schottky lowering; reproduces a >20 % current drop over seconds (EU 170 GHz tube, not TH1507) [@badodi2021lumped] |
 | G3 | 2-D axisymmetric electrostatic trajectory solver with space charge | full `MagnetronInjectionGeometry` (electrode outlines) → beam distribution and spreads | built 2026-12-31 (M9, `gunoptics.py`: boundary elements, own code); p⊥ within about 3 percent of EGUN for the MIT 170 GHz triode (research/NOTES_GUN_G3.md); not yet in the chain |
 
 G1–G2 enable the "gun → cavity sensitivity" study (how emitter temperature and
 velocity spread propagate to efficiency and mode stability).
+
+**α from one known point [decision 2026-12-31, replaces the one below for the tubes named].**
+`gun.carry` gives α and the space-charge depression at another voltage and current: p⊥ ∝ V^k with
+k = 1.267 for W7-X (ESRAY along SN6's sweep, 71.7-87.7 kV) and 1.03 for MIT 110 GHz (G3 and the alpha
+probe, 66-100 kV); the current acts through the depression. It sits in front of the chain and only
+fills in inputs, so chain results and record ids do not change. There is no default for other
+tubes: published guns range from k = 0.4 to 2.2. Magnetic field, beam radius and spread stay typed.
 
 **α comes from the gun stage, not from a chain rule [decision 2026-12-23].**
 Until `mig` exists, α stays a prescribed input (G0), the same at every
@@ -448,6 +455,9 @@ as an option. It would be wrong for triode guns, and `mig` replaces it.
   These are `validate.diode_alpha`'s values. With them, MUGS puts both
   measured points within the ±5 % measurement band (−2.9 %, +4.6 %;
   `research/NOTES_VALIDATION.md`).
+  With k = 1.267 the two α are 1.401 and 1.276, and MUGS's powers come out +1.7 and +2.5 percent
+  from the measured ones, against −3.3 and +4.2 percent with p⊥ ∝ V run the same day (chain 0.9.7).
+  `/validation` keeps p⊥ ∝ V for now.
 - **The pin stays until a gun geometry is known.** Without the TH1507's
   emitter radius, slant angle and gap (below), G1 for W7-X still needs one
   reference α. That is the same assumption as now, moved to one point.

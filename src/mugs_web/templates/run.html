@@ -12,6 +12,14 @@
   {%- else %}Run <code>{{ out.digest }}</code> in {{ "%.1f"|format(out.seconds) }} s{% if out.cached %} (cached){% endif %}.{% endif %}
   <a href="{{ api_url }}" rel="nofollow">JSON</a>
 </p>
+{% if gun %}
+<p class="note">
+  <b>α from the gun:</b> {{ "%.3g"|format(gun.known.alpha) }} at the known point ({{ gun.known.voltage_kv }} kV, {{ gun.known.current_a }} A) →
+  <b>{{ "%.3f"|format(gun.run.alpha) }}</b> at {{ gun.run.voltage_kv }} kV, {{ gun.run.current_a }} A; depression
+  {{ "%.2f"|format(gun.known.depression_kv) }} → {{ "%.2f"|format(gun.run.depression_kv) }} kV.
+  Basis: {{ gun_basis | safe }}.{% if gun.current_changed %} {{ gun.current_note }}{% endif %}
+</p>
+{% endif %}
 {% if other %}
 <p class="note">
   {% if other.back %}
