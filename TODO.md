@@ -585,6 +585,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       and phase locking of an equidistant triplet (2m2 = m1 + m3, as TE21/22/23,6); the
       "earlier only" statement holds for amplitude-only competition. Check first that
       `run_modes` can show a locked triplet (its Fig. 17 case).
+      Measured example (sakamoto2007hardexcitation, research/NOTES_SAKAMOTO_2007.md): JAEA TE31,8 came back at
+      6.66 T instead of the single-mode 6.68 T because TE30,8 excited it nonlinearly; a MUGS-4 two-mode case once a
+      cavity profile for `qst-170-te31-8` is found.
 
 - [ ] **Magnetic field taper in the interaction stages.** MUGS-2, MUGS-3 and the linear
       stage take one field value; real tubes have B(z) (`magnet.py` already gives it from
