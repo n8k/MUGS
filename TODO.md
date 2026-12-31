@@ -622,6 +622,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       whether competition can end TE22,6 later, against research/NOTES_MUGS4.md's
       statement that it cannot (research/NOTES_CHOI_2004.md).
 
+- [ ] **W7-X SN3a short-pulse sweep** (gantenbein2011w7xprogress, research/NOTES_GANTENBEIN_2011.md,
+      data/reference/gantenbein2011_fig4.csv): MUGS-3 at 37 A matches power against voltage within about 8 percent at
+      5.56 and 5.59 T below the beam-tunnel limit (2026-12-31). Make it validation rows for `th1507` once the field
+      and beam radius of each of the four curves are known.
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
