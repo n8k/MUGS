@@ -1,0 +1,44 @@
+# MIT 110 GHz diode gun, 96 kV, 40 A. Outline from [@marchewka2006ms] Fig. 2-7 (p. 45, 300 dpi, 0.17 mm a pixel); the radial scale from the anode's
+# 7.0 cm in [@anderson2005phd] Fig. 3-2 (p. 38). The two drawings agree within about 0.2 mm near the emitter, 0.8 mm at the cathode's face.
+# Beyond z = 200 mm carried on by hand. Lengths in mm, (z, r); the cavity is at z = 510 mm.
+schema = 1
+name = "MIT 110 GHz diode gun (96 kV, 40 A)"
+cite = "marchewka2006ms"
+gun_type = "diode"
+emitter = [[23.08, 51.23], [25.92, 49.17]]     # 3.5 mm at 36 degrees: 11.1 cm2 and the slant angle are stated (p. 60); the place is where the beam starts
+z_cavity = 510.0
+z_stop = 200.0
+r_grid = 75.0
+
+[operating]                                    # Table 3-1; Anderson's Table 3.1 has a spread of 2.5 percent and a compression of 22.13
+cathode_kv = 96.0
+current_a = 40.0
+alpha = 1.4
+velocity_spread = 0.018
+wall_radius = 19.8                             # cavity, for the depression
+beam_radius = 10.1
+
+[electrodes]
+cathode = [[-60, 56.07], [12.0, 56.07], [13.0, 55.90], [14.0, 55.77], [15.0, 55.55], [16.0, 55.30], [17.0, 54.95], [18.0, 54.51], [19.0, 54.05], [20.0, 53.51], [21.0, 52.88], [22.0, 52.17], [23.08, 51.23], [25.92, 49.17], [27.44, 48.0], [28.64, 47.0], [29.89, 46.0], [30.91, 45.0], [31.80, 44.0], [32.42, 43.0], [32.95, 42.0], [33.50, 41.0], [33.92, 40.0], [34.34, 39.0], [34.67, 38.0], [34.90, 37.0], [35.14, 36.0], [35.30, 35.0], [35.50, 33.0], [35.50, 0.0]]
+anode = [[-60, 70.0], [15.0, 70.0], [16.0, 69.85], [17.0, 69.75], [18.0, 69.65], [19.0, 69.45], [20.0, 69.10], [21.0, 68.70], [22.0, 68.20], [23.0, 67.65], [24.0, 67.0], [25.0, 66.30], [26.0, 65.63], [27.0, 65.03], [28.0, 64.45], [29.0, 63.95], [30.0, 63.65], [31.0, 63.39], [32.0, 63.13], [104.2, 44.36], [200.0, 35.3], [260.0, 29.6], [260.0, 0.0]]
+
+# Coils fitted to B on the axis (Anderson Fig. 3-2) within 2 percent from z = 7 to 513 mm; not the real windings. The compression at the emitter,
+# 25.0 on the axis, was not used in the fit; Marchewka states 25. With this field the beam is reflected; see research/NOTES_MARCHEWKA_2006.md.
+[[coils]]
+r_inner = 124.84
+r_outer = 154.84
+z_center = 475.45
+length = 210.41
+ampere_turns = 994785
+[[coils]]
+r_inner = 124.84
+r_outer = 154.84
+z_center = 819.97
+length = 210.41
+ampere_turns = 2.37752e+06
+[[coils]]
+r_inner = 120.00
+r_outer = 150.00
+z_center = 58.52
+length = 50.00
+ampere_turns = -2851.57
