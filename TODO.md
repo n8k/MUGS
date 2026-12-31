@@ -671,6 +671,11 @@ bibliography), then update the item here.
       the sweep (2.07 against 2.00 MW at 92 kV) but starts about 2 kV late (none at
       86 kV against 1.25 MW measured) and cannot show the mode loss
       (research/NOTES_RUESS_2018.md).
+      rzesnicki2010record Fig. 6 (80 A) adds KIT's multimode run (SELFT, 5 percent spread,
+      10 percent internal loss), which follows the measured onset from 76 kV; MUGS-3 with the
+      same 5 percent spread still gives 0.28 against 0.9 MW at 84 kV, so the gap is single
+      mode against multimode or the inputs (alpha and depression per voltage), not the spread
+      (research/NOTES_RZESNICKI_2010.md).
 - [x] **SN6 mode switch as a P3 test** (2026-12-30, `tools/sn6_mode_switch.py`, research/NOTES_MUGS4.md): not reproduced at
       5.604 T (TE28,8 holds to 96 kV), as with KIT's codes. MUGS switches to TE27,8 at the right frequency at 5.56 T, but that field
       spoils power and frequency along the sweep.
