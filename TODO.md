@@ -587,6 +587,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       whether competition can end TE22,6 later, against research/NOTES_MUGS4.md's
       statement that it cannot (research/NOTES_CHOI_2004.md).
 
+- [ ] **Limits of the trajectory approach** (avramidis2015aci, research/NOTES_AVRAMIDIS_2015_ACI.md):
+      MUGS-4, like EURIDICE, SELFT and MAGY (botton1998magy), freezes the field over an electron's
+      transit. When the envelope beats within the transit time (dynamic after-cavity interaction,
+      self-modulation, chaos) trajectory codes and PIC codes disagree. Before trusting MUGS-4 in those
+      regimes, compare with a PIC-type electron push (electrons spread along z, each moved by one time
+      step), at least for one case such as the scaled TE0,3 resonator of avramidis2015aci.
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
