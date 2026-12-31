@@ -586,6 +586,14 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       "earlier only" statement holds for amplitude-only competition. Check first that
       `run_modes` can show a locked triplet (its Fig. 17 case).
 
+- [ ] **Magnetic field taper in the interaction stages.** MUGS-2, MUGS-3 and the linear
+      stage take one field value; real tubes have B(z) (`magnet.py` already gives it from
+      coils). Add Delta(z) to the electron equations, then check against
+      `dumbrajs1988tapered` (research/NOTES_DUMBRAJS_1988.md): normalised maps for mu 15
+      with Gaussian profiles, uniform and alpha -0.01 (31 and 68.4 percent at alpha 0; the
+      oscillation region moves to larger transit angles with the taper), and the MIT long
+      cavity's 10 percent loss with a 1.5 percent taper (`kreischer1990megawatt`).
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
