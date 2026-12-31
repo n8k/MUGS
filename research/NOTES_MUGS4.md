@@ -292,6 +292,9 @@ per spread class (800 electrons), and the same with slow electrons as a check:
   for like, there is no MUGS–MAGY offset. Spread alone moves MUGS's end up 3.4 mT, so in
   MAGY the 20 mT downward move comes with the triplet. That contradicts "competition can
   only end oscillation earlier" (above), or comes from MAGY's set-up; a P3 test (TODO).
+  nusinovich1986kfk4111 (research/NOTES_NUSINOVICH_1986.md): "earlier only" is true for
+  amplitude-only competition; nonlinear excitation and phase locking of an equidistant
+  triplet (TE21/22/23,6 is one) can keep a mode going beyond its single-mode end.
 
 Cost on the EliteDesk: 6062 steps, 6 minutes (slow) and 41 minutes
 (relativistic), one core each.

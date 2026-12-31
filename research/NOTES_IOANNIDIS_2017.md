@@ -49,8 +49,8 @@ The 2016 KIT campaign of the TE32,9 CW industrial prototype (`egyc-170-te32-9`).
 
 ## For MUGS
 
-- **Nothing new for the preset's values.** The preset still has no cavity geometry, so
-  MUGS cannot run this tube.
+- **Nothing new for the preset's values.** The catalogue entry still has no cavity
+  geometry; the design cavity is now known from `jelonnek2013ppps` (NOTES_JELONNEK_2013.md).
 - **The cavity source, ref. 3, now has a title:** I. Gr. Pagonakis et al., "Status of the
   development of the EU 170 GHz/1 MW/CW gyrotron", *Fusion Eng. Des.* 96–97, 149–154
   (October 2015). That is the inbox entry `pagonakis2015egyc`.
@@ -58,6 +58,6 @@ The 2016 KIT campaign of the TE32,9 CW industrial prototype (`egyc-170-te32-9`).
   - A measured after-cavity signal, here 11 GHz below the operating frequency and
     transient.
   - Avramidis et al. 2015 (Phys. Plasmas 22, 053106) is the KIT study of dynamic
-    after-cavity interaction. It is not in the bibliography.
+    after-cavity interaction: `avramidis2015aci`, NOTES_AVRAMIDIS_2015_ACI.md.
 - **For the magnet set-up:** Pagonakis et al. 2017 (Phys. Plasmas 24, 033102) describes
   how KIT's operational maps over (φB, Rb) are taken.

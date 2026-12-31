@@ -226,9 +226,9 @@ status = "polei2026lowfield: TH1507 SN001 (W7-X C1) detuned to 100.9 GHz for X2 
 frequency_hz = "140.3 GHz short pulse (cold cavity); 139.8 GHz long pulse after thermal expansion (erckmann2007ecrh: typically 200 MHz down-chirp in the first seconds) schlaich2015timedependent (SN2i, 500 kW): about 150 MHz down in the first 2 s, in 1-10 MHz jumps, then about 1-1.5 MHz/min; fitted as neutralisation (time constant about 30 ms, 57 percent in steady state) plus thermal expansion (about 140 ms, about 20 micrometres of radius)"
 accelerating_voltage_v = "papers quote 80 or 81 kV; one consistent set kept in src/mugs/reference.py"
 alpha = "papers quote 1.2-1.3; whether this is the depressed cavity value is not stated (TODO) schlaich2015timedependent: in the SN6 short-pulse voltage sweep alpha and the beam voltage are cavity values from ESRAY (alpha 1.02-1.59 over 65-82 kV at 5.604 T)"
-q_diffractive = "cold-cavity calculation"
+q_diffractive = "cold-cavity calculation. thumm2019review Table 2 lists a diffractive Q of 1100 and a 14.5 mm straight section; gantenbein2011w7xprogress Table 1 calls the 1100 the self-consistent Q, so it is not a cold value"
 beam_radius_m = "erckmann2007ecrh: S/N 1 excites TE28,8 only for cavity beam radii 10.25-10.43 mm (arcing below, wrong mode above), with the optimum shrinking slightly as field and current fall. MUGS puts the first co-rotating coupling maximum at 10.04 mm, so the tube runs at 78-93 percent of peak coupling: a mode-competition check for MUGS-4 P3"
-b_cavity_t = "erckmann2007ecrh: S/N 1 output rose slightly from 5.52 to 5.56 T; voltage then set to keep B/gamma constant, higher voltage excites neighbouring modes"
+b_cavity_t = "erckmann2007ecrh: S/N 1 output rose slightly from 5.52 to 5.56 T; voltage then set to keep B/gamma constant, higher voltage excites neighbouring modes. thummEUMegawattClass140GHz2007 Fig. 7 (S/N 1, 40 A, 1 s pulses, beam radius optimised): highest voltage before the mode is lost about 75.9 kV at 5.538 T to 83.6 kV at 5.61 T (read off the figure). MUGS-3 (alpha 1.3, 10.36 mm) puts the best field 32-38 mT below that line with the full 5.7 kV depression and 12-17 mT above it with none (research/NOTES_THUMM_2007.md)"
 efficiency_total = "45-50 percent with the depressed collector. erckmann2007ecrh: S/N 1 gave 1.0 MW at 40 A and 1.15 MW at 50 A in ms pulses (31 and 30 percent without depression); 920 kW at 45 percent for 3 min with 25-30 kV collector depression; 0.92 MW in the directed beam (0.87 MW in the load) for 30 min at IPP"
 has_cavity_profile = "angles, lengths and roundings published, not the non-linear uptaper shape"
 pulse_length_measured_max_s = "Thumm 2025 Tables 4 and 6: 1.0 MW at 50 percent (SDC) for 12 s; 0.92 MW at 44 percent for 1800 s. Table 8 also lists a three-frequency tube from the same group: 103.8/101.25 GHz TE21,6/TE20,6 (0.41/0.31 MW, 27 percent SDC, 10/0.06 s), 140.0 GHz TE28,8 (0.92 MW, 44 percent, 1800 s) and 171/174 GHz TE33,10/TE34,10 (0.4 MW, 30 percent, 0.01 s)"
@@ -1047,6 +1047,8 @@ gaussian_content_measured = 0.97
 pulse_length_measured_max_s = 1580
 has_cavity_profile = false
 has_gun_geometry = false
+cavity_radius_m = 19.24e-3
+emitter_radius_m = 53.5e-3
 
 [egyc-170-te32-9.cite]
 "*" = "gantenbein2017euiter"
@@ -1057,6 +1059,8 @@ efficiency_total_measured = "thumm2025stateoftheart"
 pulse_length_measured_max_s = "thumm2025stateoftheart"
 q_diffractive = "avramidis2018thermal"
 alpha_spread = "avramidis2018thermal"
+cavity_radius_m = "thumm2019review"
+emitter_radius_m = "thumm2019review"
 
 [egyc-170-te32-9.notes]
 q_diffractive = "cold cavity, EURIDICE without the beam (avramidis2018thermal Table I), 170.24 GHz. Hot, after the long-pulse thermal deformation at the HVOP: 677 at 169.85 GHz"
@@ -1073,6 +1077,7 @@ gaussian_content_measured = "at least 97 percent (phase retrieval from thermal i
 cavity_type = "conventional hollow cavity (gantenbein2017euiter). Design based on the short-pulse modular prototype and the W7-X TH1507"
 collector_stages = "power balance of a typical 0.8 MW pulse (Table 2): collector 1365 kW, water load 792 kW, cavity 28 kW, launcher 11 kW, total 2225 kW at 47.4 kV cathode and 47.5 A"
 general = "the Thales tube is probably the TH1509 of th1509ua's paper (TH1509 -> TH1509U -> TH1509UA), not checked. This is the European ITER gyrotron, not Japan's (qst-170-te31-8). Long pulses (avramidis2018thermal): ARIADNE estimates 70-75 percent space-charge neutralisation; the cavity's thermal expansion is bell-shaped (opens towards the output), so in EURIDICE the single-mode HVOP drops from 1053 to about 880 kW at the window (32.5 to 27 percent), 170.24 to 169.85 GHz, Q 1009 to 677. Measured long-pulse points at KIT (Table IV, voltage after neutralisation and alpha from ARIADNE): 70.2 kV, 45.4 A, alpha 1.32, 786 kW and 70.7 kV, 47.5 A, alpha 1.28, 811 kW at 6.69 T; 79.0 kV, 41.0 A, alpha 1.41, 798 kW and 78.4 kV, 41.0 A, alpha 1.48, 809 kW at 6.78 T (power plus or minus 5 percent, 24-25 percent without depression). Proposed hot-cavity points OP1-OP3 raise alpha to 1.3-1.4"
+cavity_radius_m = "porous-structure cooled Glidcop cavity, inner radius 19.24 mm (thumm2019review Table 1, EU column; eigenvalue 68.56314). The same column gives the industrial CW prototype's beam radius 9.5 mm, 72 keV, 45 A, depression 25 kV, 0.8 MW for 180 s at 38 percent"
 
 # ---------------------------------------------------------------------------
 [qst-170-te31-8]
@@ -1295,12 +1300,28 @@ power_measured_max_w = 1.2e6
 efficiency_total_measured = 0.58
 pulse_length_measured_max_s = 1000
 collector_stages = 1
+accelerating_voltage_v = 70e3
+current_a = 42.0
+body_voltage_v = 27.5e3
+beam_radius_m = 7.4e-3
+gun_type = "diode"
+emitter_radius_m = 41.5e-3
+cavity_radius_m = 17.77e-3
 
 [gycom-170-te25-10.cite]
 "*" = "thumm2025stateoftheart"
+accelerating_voltage_v = "thumm2019review"
+current_a = "thumm2019review"
+body_voltage_v = "thumm2019review"
+beam_radius_m = "thumm2019review"
+gun_type = "thumm2019review"
+emitter_radius_m = "thumm2019review"
+cavity_radius_m = "thumm2019review"
 
 [gycom-170-te25-10.notes]
 pulse_length_measured_max_s = "1.2 MW at 53 percent for 100 s; 0.96 MW at 57 percent for 1000 s (Tables 4 and 6); Table 8 lists 0.96 MW at 58 percent for 1000 s as one frequency of a two-frequency tube"
+accelerating_voltage_v = "thumm2019review Table 1 lists 70 keV as 'electron beam energy'; in the same review W7-X's 81 kV accelerating voltage is listed the same way, so taken as the accelerating voltage. Same table: depression voltage 27.5 kV, 42 A, diode MIG, mean emitter radius 41.5 mm, 160 mm magnet bore, 97 percent Gaussian content, 1 MW for 1000 s at 54 percent (1.2 MW for 100 s at 53 percent)"
+cavity_radius_m = "thumm2019review: mini-channel cooled copper cavity, inner radius 17.77 mm; TE25,10 eigenvalue 63.31966 in Table 1 gives a 170.02 GHz cutoff at this radius (MUGS check)"
 
 # ---------------------------------------------------------------------------
 [gycom-170-te28-12]
@@ -1380,6 +1401,9 @@ power_measured_max_w = 0.92e6
 efficiency_total_measured = 0.36
 pulse_length_measured_max_s = 1800
 collector_stages = 1
+beam_radius_m = 10.1e-3
+cavity_length_m = 16.46e-3
+q_diffractive = 1200
 
 [cpi-140-te28-7.cite]
 "*" = "thumm2025stateoftheart"
@@ -1395,6 +1419,9 @@ efficiency_total = "erckmann2007ecrh"
 window_material = "erckmann2007ecrh"
 window_thickness_m = "erckmann2007ecrh"
 window_diameter_m = "erckmann2007ecrh"
+beam_radius_m = "thumm2019review"
+cavity_length_m = "thumm2019review"
+q_diffractive = "thumm2019review"
 
 [cpi-140-te28-7.notes]
 status = "polei2026lowfield: the W7-X CPI tube (E5, VGT-8141A S/N 003) is the 140 / 104 GHz dual-frequency type, TE28,7 at 140 GHz; detuned to 101.25 GHz in TE21,5 it gives about 300 kW near the window in 50 ms pulses (70 ms limit from collector outgassing), duty 1:300"
@@ -1403,6 +1430,7 @@ current_a = "design table gives less than 45 A; upper bound"
 efficiency_total = "design table gives more than 40 percent (depressed collector, depression below 30 kV); lower bound"
 general = "erckmann2007ecrh: same diode-type, single-stage depressed collector concept as the TED tube; in the 2005 IPP acceptance test it ran 30 min at about 0.9 MW in the directed beam (0.83 MW reaching the load, about 70 kW lost in an imperfectly matched beam optics unit), then developed a collector vacuum leak and went back to CPI for repair"
 pulse_length_measured_max_s = "0.92 MW at 36 percent (SDC) for 3 ms; 0.9 MW at 33 percent for 1800 s. Table 8 lists a CPI 104/140 GHz two-frequency tube with 0.81 MW at 37 percent for 600 s at 140 GHz TE28,7"
+cavity_length_m = "straight section (thumm2019review Table 2, which also lists TE28,7, 80 keV, 40 A, 20 kV collector depression and 0.9 MW, 1800 s, 36 percent; measured internal diffraction loss 4 percent of the generated power)"
 
 # ---------------------------------------------------------------------------
 [cpi-170-te31-8]
@@ -1678,6 +1706,65 @@ q_diffractive = "MAGY cold cavity; normalised length 16.1; MAGY triplet (TE21,6,
 frequency_cold_hz = "Table III cold-cavity code; measured within 45 MHz for five modes. MUGS-1 on reference.CHOI_2006_FIG2 reproduces all five within 2 MHz after one radius scale (19.794 to 19.80 mm)"
 alpha = "Table I design value; convention not stated, so a preset takes it as after depression (R20, 2026-12-24). Capacitive probe about 1.3 (10-15 percent error; choi2005iter120, choi2007sdc). MAGY reproduced the converter tube's 1.5 MW at 42 A with alpha 1.3 and 7 percent velocity spread (choi2007sdc)"
 has_cavity_profile = "Fig. 2 digitised in reference.CHOI_2006_FIG2; the non-linear uptaper (CASCADE) is not given numerically"
+# ---------------------------------------------------------------------------
+[mit-148-te16-2]
+label = "MIT 140/148 GHz megawatt tube (TE16,2)"
+names = ["MIT megawatt gyrotron (TE15,2 / TE16,2)", "MIT 148 GHz 1 MW pulsed gyrotron (1989)"]
+facility = "MIT Plasma Fusion Center"
+status = "built; 3 microsecond pulses at 4 Hz (1989-1990)"
+basis = "mixed"
+
+[mit-148-te16-2.specs]
+frequency_measured_hz = 148.0e9
+mode_m = 16
+mode_p = 2
+rotation = "co"
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1.0e6
+pulse_length_s = 3e-6
+accelerating_voltage_v = 80e3
+current_a = 35.0
+alpha = 1.93
+alpha_convention = "unknown"
+beta_perp_spread_rms = 0.04
+beam_radius_m = 5.3e-3
+voltage_depression_v = 3.3e3
+limiting_current_a = 85
+compression = 30
+b_cavity_t = 5.65
+cavity_radius_m = 7.5e-3
+cavity_uptaper_deg = 4.0
+q_diffractive = 420
+efficiency_output = 0.38
+power_measured_max_w = 0.765e6
+efficiency_output_measured = 0.30
+output_coupling = "axial"
+window_material = "fused quartz"
+collector_stages = 0
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = false
+has_startup = false
+
+[mit-148-te16-2.cite]
+"*" = "kreischer1990megawatt"
+
+[mit-148-te16-2.compare]
+q_diffractive = { kind = "calculated", at = "cold" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "best" }
+
+[mit-148-te16-2.notes]
+general = "Designed for TE15,2,1 at 140 GHz (Table I); the best results came in TE16,2,1 at 148.0 GHz, and the tube ran TE12,2 to TE18,2 (119.5-162.1 GHz) from 4.6 to 6.3 T. Values are the long cavity (L = 6.0 wavelengths from a Gaussian fit, Q 420); a short cavity (4.2 wavelengths, Q 300, 6 deg output taper) gave 0.815 MW at 90 kV, 44 A and 0.925 MW at 120 kV, 40 A (19 percent). The straight-section length and the input taper are not given, so this is not a preset (research/NOTES_KREISCHER_1990.md). A third, two-section cavity (6.3 wavelengths, Q 508, no dimensions) gave 1.2 MW at 78 kV, 48 A (32 percent) and 39 percent at 26 A in TE16,2,1; the 1990 report gives Q 468 and start current 1.8 A for the long cavity and 4.8 wavelengths, Q 311 for the short one (kreischer1990pfcja9037, research/NOTES_KREISCHER_1990_PFC.md)"
+cavity_radius_m = "Table I: 0.75 cm. Every TE(m,2) cutoff the paper quotes (119.5, 133.6, 140.8, 148.0, 162.1 GHz) gives 7.48-7.51 mm (MUGS check)"
+rotation = "Table II: TE15,2 and TE16,2 run in the 'negative' rotation, TE12-14,2 in the positive one. The paper's S± values match J squared of order m+1 for 'positive' (counter-rotating in MUGS terms) and m-1 for 'negative' (co-rotating), with beam radii of 5.6-6.0 mm"
+beam_radius_m = "Table I design 5.3 mm. The coupling factors of Table II are reproduced only with 6.04, 6.00, 5.62 and 5.56 mm for TE12, 13, 15 and 16,2 (TE14,2 does not fit any radius well), not with 5.3 mm (research/NOTES_KREISCHER_1990.md)"
+alpha = "design (Varian gun, theory). Capacitive probe: alpha falls from 2.0 at 5 A to 1.55 at 35 A (Fig. 4). With the two-section cavity the probed alpha is about 3.0, 2.3, 1.8 and 1.6 at 10, 21, 35 and 48 A; against cathode field it saturates at about 1.9-2.0 (20 A), 1.55 (30 A) and 1.3-1.4 (40 A) at 80 kV (kreischer1990pfcja9037 Figs. 3 and 5)"
+b_cavity_t = "Table II field for TE16,2 (56.5 kG); best efficiency moves from about 5.75 T at 5 A to about 5.65 T at 30 A (Fig. 2, approximate)"
+power_measured_max_w = "long cavity: 645 kW at 80 kV, 35 A (23 percent) and 765 kW at 96 kV, 36 A (22 percent); 480 kW at 80 kV, 20 A is the 30 percent peak. Theory predicts 35-40 percent above 20 A; the measured efficiency saturates at 20-25 percent"
+efficiency_output_measured = "peak, 80 kV, 20 A (long cavity); 26 percent at 15 A with the short cavity"
+
 # ---------------------------------------------------------------------------
 [mit-140-te2-3]
 label = "MIT 140 GHz pulsed tube (TE2,3)"

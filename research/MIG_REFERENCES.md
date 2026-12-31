@@ -141,3 +141,24 @@ from FALCON at EPFL: not the TH1507, and no gun dimensions.
 - **Approach:** a `gun` module would likely start from a synthetic geometry and check it against
   the published integral figures: α, velocity and guiding-centre spread, and beam radius set by
   flux compression.
+
+## Guns with a drawing: candidates for the trajectory code (searched 2026-12-31)
+
+`gunoptics.py` needs an outline with a scale, the voltages, the magnetic field along the axis,
+and a published α and spread to compare with. "In hand" means the figure itself was looked at.
+The other entries were read as extracted text only, so whether their figures can be digitised
+is not known.
+
+| Gun | Drawing | To compare with | State |
+|---|---|---|---|
+| MIT 110 GHz, 1.5 MW diode, 96 kV, 40 A | Anderson 2005 thesis p. 38, Fig. 3-2: outline, beam and axial field on scaled axes (0–52 cm, 0–7 cm, 0–4.5 T) | EGUN α and spread along the axis (Fig. 3-3: 1.4 and about 2.4 percent at the end); probe α 1.33 against EGUN 1.45 at the best point [@anderson2002gun] | In hand. The gun of `mit-110-te22-6`. The print is coarse: about 0.8 mm per pixel along the axis, 0.16 mm across it |
+| Same gun | Marchewka, MIT thesis 2006 [@marchewka2006ms], Fig. 2-7 (p. 45, 10 cm mark) and Fig. 4-1 (p. 76, 0–52 cm, 0–7.25 cm) | EGUN and MICHELLE agree: α 1.4, spread 1.8 percent (Anderson's plot: about 2.4); probe α 1.37 at 96.5 kV, 40 A, ±15 percent | Done: NOTES_MARCHEWKA_2006.md |
+| MIT 140 GHz coaxial, inverted gun, 95 kV | Advani 1999 thesis p. 101, Fig. 4.19 (sharper than Fig. 4.15, p. 98): outline and axial field on scaled axes; dimensions in the table on p. 97 | EGUN α 1.44, spread 3.4 percent; curves against current and voltage (Figs. 4.16–4.17) | Done: NOTES_ADVANI_1999.md |
+| KIT 170 GHz, 2 MW coaxial triode | CAD drawing and field plot, no dimensions in the text, <https://publikationen.bibliothek.kit.edu/1000105690/75648264> | α 1.16–1.56 for five pairs of cathode and body voltage (Table IV) | Text only |
+| Strathclyde gyroklystron triode, 140 kV, 37 A | Drawn with 11 parameters, few of them given, <https://strathprints.strath.ac.uk/73952/1/Zhang_etal_IEEE_TED_2020_Magnetron_injection_gun_for_high_power.pdf> | α against anode voltage and field | Text only; not a fusion tube |
+| Chinese 170 GHz triode, 80 kV, 45 A | Outline figures, <https://www.mdpi.com/2079-9292/14/2/346> | α 1.27, spread 2.7 percent cold; 1.59 and 5.9 percent with the electrodes warm | Text only. Shows how much 0.1–0.2 mm of thermal movement matters |
+| Varian 110 GHz, 8 A, 1979 | Trajectory plots, <https://www.osti.gov/servlets/purl/5435836> | Transverse energy and its spread | Text only, badly scanned |
+
+Of no use here: the TE28,12 design paper gives the gun as a potential plot without dimensions, and
+the 75 GHz, 10 kV gun of Electronics 9, 1587 (2020) is far from fusion tubes. Not opened: two
+Strathclyde theses.
