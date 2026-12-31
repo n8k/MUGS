@@ -584,8 +584,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       - measured threshold [@chang2001stationary] (research/NOTES_CHANG_2001.md):
         Ka-band TE11 gyromonotron, 100 kV, alpha 1, 13.47 kG, 10 cm at 2.66 mm radius;
         start 50 mA, sidebands (about 102 MHz) at 1.29 A, chaos at 2.0 A.
+      - the original theory [@ginzburg1986nonstationary] (research/NOTES_GINZBURG_1986.md),
+        same normalised problem: Delta 0.6 steady at every current (I 0.008 best, eta_perp
+        about 0.78); Delta 0 steady at I 0.1, self-modulated at 0.15, chaotic at 0.2;
+        Delta 0.3 at 0.15/0.2/0.25; Delta -0.6 chaotic at 0.15; settling in tau about 100.
       If MUGS-4 misses, the fix is the exact (convolution) radiation condition, a model
-      change. The FZK 165 GHz coaxial start-up crosses the self-modulation region at
+      change: Eq. 15 of ginzburg1986nonstationary, f + (pi i)^(-1/2) times the integral
+      of (tau - tau')^(-1/2) f_zeta(tau') dtau' = 0 at the exit, one convolution per step. The FZK 165 GHz coaxial start-up crosses the self-modulation region at
       60-65 kV (airila2001nonstationary Sec. VI), so MUGS-4's ramps may meet it.
 
 ## Future capabilities (post-v1, PROJECT.md G7)
