@@ -1,0 +1,45 @@
+# MIT 140 GHz coaxial gyrotron, inverted diode gun: the cathode is outside, the inner anode carries the coaxial rod [@advani1999phd]. Outline read from
+# Fig. 4.19 (p. 101, 400 dpi): 0.07 mm a pixel in radius, 0.29 mm along the axis. Emitter: 4.68 mm at 25 degrees (Table 4.2), placed where the drawn beam
+# starts. Closed by hand beyond z = 306 mm. Lengths in mm, (z, r).
+schema = 1
+name = "MIT 140 GHz inverted gun (coaxial tube)"
+cite = "advani1999phd"
+gun_type = "diode"
+emitter = [[70.10, 51.32], [65.84, 49.38]]     # from the outer to the inner edge: the beam leaves inwards
+z_cavity = 560.0
+z_stop = 200.0
+r_grid = 75.0
+
+[operating]                                    # Figs. 4.20 and 4.21 meet at 95 kV, 76 A
+cathode_kv = 95.0
+current_a = 76.0
+alpha = 1.53
+velocity_spread = 0.046
+wall_radius = 23.4                             # cavity, for the depression; from Fig. 4.19
+inner_radius = 6.07
+beam_radius = 8.42
+
+[electrodes]
+cathode = [[-60.0, 47.25], [45.5, 47.25], [46.9, 45.7], [55.0, 45.7], [56.3, 46.0], [58.85, 46.5], [60.3, 47.0], [61.6, 47.5], [62.75, 48.0], [63.9, 48.5], [65.84, 49.38], [70.1, 51.32], [71.65, 52.0], [73.88, 53.0], [75.96, 54.0], [78.0, 55.0], [79.54, 56.0], [80.45, 57.0], [81.07, 58.0], [81.42, 60.0], [81.46, 61.5], [81.2, 63.0], [80.51, 64.0], [79.95, 65.0], [79.23, 65.5], [78.21, 66.0], [77.0, 66.3], [58.85, 66.4], [58.8, 130.0]]
+inner_anode = [[-60.0, 25.45], [54.0, 25.48], [56.0, 25.58], [57.0, 25.84], [58.44, 26.5], [59.48, 27.0], [64.09, 29.0], [70.64, 32.0], [77.19, 35.0], [83.74, 38.0], [88.2, 40.0], [90.4, 41.0], [91.4, 41.5], [92.5, 41.8], [94.0, 41.95], [96.0, 42.02], [107.0, 42.0], [108.97, 41.95], [110.44, 41.75], [115.85, 41.0], [160.0, 33.95], [200.0, 27.68], [250.0, 19.81], [300.0, 14.66], [306.0, 14.2]]
+outer_anode = [[162.55, 130.0], [162.6, 62.52], [130.0, 62.49], [127.78, 62.4], [126.45, 62.0], [125.1, 61.0], [124.33, 60.0], [123.83, 58.0], [123.95, 57.0], [124.22, 56.0], [124.63, 55.0], [125.48, 54.0], [127.07, 53.0], [250.0, 32.4], [250.0, 40.22], [217.4, 45.9], [217.4, 50.3], [298.0, 50.3], [298.0, 34.2], [306.0, 34.2], [306.0, 14.8]]
+
+# Coils fitted to B on the axis (Fig. 4.19), 1 percent rms, 2.3 at worst, z = 6 to 597 mm; not the real windings.
+[[coils]]
+r_inner = 111.78
+r_outer = 141.78
+z_center = 499.08
+length = 124.61
+ampere_turns = 966621
+[[coils]]
+r_inner = 111.78
+r_outer = 141.78
+z_center = 704.62
+length = 124.61
+ampere_turns = 1.32125e+06
+[[coils]]
+r_inner = 130.00
+r_outer = 160.00
+z_center = 200.00
+length = 50.00
+ampere_turns = -2647.65

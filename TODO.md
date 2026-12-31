@@ -27,6 +27,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         along its curves (research/NOTES_GUN_G3.md).
   - [x] Second gun, MIT 110 GHz diode (research/NOTES_MARCHEWKA_2006.md): α against voltage within 0.043 of the probe once pinned at one point;
         absolute α too high, because the published cathode fields do not fit the published α.
+  - [x] Third gun, MIT 140 GHz inverted (research/NOTES_ADVANI_1999.md): pinned at one point, α follows EGUN along voltage, current and
+        anode position within 0.04 (0.15 at α 2.4), where adiabatic theory fails.
   - [ ] More guns with published outlines (research/MIG_REFERENCES.md); reflected electrons above α about 2.
   - [ ] G1 in the chain and on mugs-web (item 5).
 - [ ] After the noise-floor fix, not run again yet: the MIT map at +36 mT and the FZK overshoot runs (87 -> 91 -> 87 kV).

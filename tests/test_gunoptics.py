@@ -121,3 +121,16 @@ def test_mit_110_gun_at_the_stated_compression():
     r = gun_mit110.point(b_cathode_t=4.3 / 22.13, n_rays=12, grid_m=0.35e-3)
     assert r["b_cathode_t"] == pytest.approx(4.3 / 22.13, abs=1e-5)
     assert r["alpha"] == pytest.approx(1.48, abs=0.03)
+
+
+def test_inverted_gun_follows_the_published_curves():
+    """Advani Figs. 4.20 and 4.21, cathode field set once at 95 kV, 76 A (research/NOTES_ADVANI_1999.md)."""
+    import gun_mit140_coax
+
+    g = go.Gun.load(gun_mit140_coax.GUN)
+    (za, ra), (zb, rb) = g.emitter
+    assert np.hypot(zb - za, rb - ra) == pytest.approx(4.68e-3, rel=0.01)
+    assert np.degrees(np.arctan2(ra - rb, za - zb)) == pytest.approx(25, abs=1)
+    for kv, amps, want in ((95.0, 76.0, 1.532), (85.0, 76.0, 0.972), (95.0, 40.0, 1.828)):
+        r = gun_mit140_coax.point(kv, amps, 0.14268, n_rays=10, grid_m=0.4e-3)
+        assert r["alpha_mugs"] == pytest.approx(want, abs=0.04)

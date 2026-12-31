@@ -54,6 +54,8 @@ answer, so some runs stopped there with α 1.89. It now has to settle twice in a
 ## What this allows, and what not
 
 - A gun's α and spread can be calculated where its outline is published. The W7-X gun's outline is not public. A second gun, the MIT 110 GHz diode, is in
-  NOTES_MARCHEWKA_2006.md: there the published magnetic field, not the outline, is the limit.
+  NOTES_MARCHEWKA_2006.md: there the published magnetic field, not the outline, is the limit. A third, MIT's inverted gun, is in NOTES_ADVANI_1999.md.
+- **Over the three guns:** the trends come out well; the absolute α needs one known point. The cathode field had to be set 4 to 7 percent above the
+  published one for the MIT 110 GHz gun and about 6 percent below for the inverted gun, so this is no constant error that could be corrected.
 - With outlines read to 0.1 mm, α is good to about 0.1 to 0.15. That is worth 5 to 10 percent in this tube's power (NOTES_GUN_G1.md).
 - Not included: thermal and roughness spread at the emitter, uneven emission, reflected electrons, the beam tunnel's space charge beyond 200 mm.
