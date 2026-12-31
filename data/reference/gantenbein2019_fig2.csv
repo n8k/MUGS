@@ -1,0 +1,23 @@
+# G. Gantenbein et al., 'New trends of gyrotron development at KIT: an overview on recent investigations', Fusion Eng. Des. (2019), doi 10.1016/j.fusengdes.2018.12.063, gantenbein2019kittrends. Elsevier, all rights reserved: numbers only.
+# Fig. 2: KIT 170 GHz 2 MW coaxial-cavity pre-prototype refurbished for longer pulses (old diode gun), measured RF output power and
+# output efficiency against accelerating voltage, no depressed collector. Field and current not stated in this paper; thumm2019review
+# Fig. 36 (apparently the same data) gives 75 A and 6.77 T in its caption and 81 A in its text; efficiency/power here imply 78-81 A from 80 kV up.
+# Read by eye from the figure on 2026-12-31: about +-0.2 kV, +-30 kW, +-1 point.
+mode,va_kv,power_kw,efficiency_percent
+TE35_19,65.2,215,4.5
+TE34_19,67.0,75,1.5
+TE34_19,68.2,100,2.0
+TE34_19,70.0,225,4.5
+TE34_19,71.9,405,7.5
+TE34_19,73.8,625,11.2
+TE34_19,75.8,850,14.5
+TE34_19,77.8,1150,19.0
+TE34_19,79.6,1405,22.5
+TE34_19,81.5,1695,26.0
+TE34_19,83.6,1905,28.5
+TE34_19,84.1,2000,29.5
+TE34_19,84.8,2070,30.0
+TE34_19,85.0,2070,30.0
+TE34_19,85.2,2020,29.5
+TE33_19,85.4,1080,15.5
+TE33_19,85.6,1160,16.5
