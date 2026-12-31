@@ -621,6 +621,31 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (4.41 to 4.36 T) and as start-ups from noise at fixed B (MAGY's way), to see
       whether competition can end TE22,6 later, against research/NOTES_MUGS4.md's
       statement that it cannot (research/NOTES_CHOI_2004.md).
+      Theory says it can: nusinovich1986kfk4111 (research/NOTES_NUSINOVICH_1986.md) has
+      nonlinear excitation of a mode in its hard-excitation zone by an active neighbour,
+      and phase locking of an equidistant triplet (2m2 = m1 + m3, as TE21/22/23,6); the
+      "earlier only" statement holds for amplitude-only competition. Check first that
+      `run_modes` can show a locked triplet (its Fig. 17 case).
+      Measured example (sakamoto2007hardexcitation, research/NOTES_SAKAMOTO_2007.md): JAEA TE31,8 came back at
+      6.66 T instead of the single-mode 6.68 T because TE30,8 excited it nonlinearly; a MUGS-4 two-mode case once a
+      cavity profile for `qst-170-te31-8` is found.
+
+- [ ] **Magnetic field taper in the interaction stages.** MUGS-2, MUGS-3 and the linear
+      stage take one field value; real tubes have B(z) (`magnet.py` already gives it from
+      coils). Add Delta(z) to the electron equations, then check against
+      `dumbrajs1988tapered` (research/NOTES_DUMBRAJS_1988.md): normalised maps for mu 15
+      with Gaussian profiles, uniform and alpha -0.01 (31 and 68.4 percent at alpha 0; the
+      oscillation region moves to larger transit angles with the taper), and the MIT long
+      cavity's 10 percent loss with a 1.5 percent taper (`kreischer1990megawatt`).
+      First test, linear stage: nusinovich1988taperlinear Eqs. 23-24 (Gaussian profile, linear taper): minimum start
+      current about 1 + v times the untapered one, optimum transit angle shifted by about v (research/NOTES_NUSINOVICH_1988.md).
+
+- [ ] **KfK 150 GHz TE0,3 test resonator** (borie1987startup, research/NOTES_BORIE_1987.md): `cavity.solve_mode`
+      fails on its profile (10 mm at 1 deg, 19 mm midsection at 0.05 deg from 3.24 mm, 15 mm at 3 deg), because
+      `cavity.midsection` takes the end of the output taper as the midsection; fix, then consider a catalogue entry.
+      MUGS start-current edges sit 0.04-0.05 T above Fig. 1 for TE2,3, TE0,3 and TE5,2. P3 benchmark for MUGS-4:
+      suppression at 5.81 T, 8 A, both modes near 11 A, start-up paths of Fig. 10; dumbrajs1988tapered uses the
+      same tube for the field taper.
 
 - [ ] **W7-X SN3a short-pulse sweep** (gantenbein2011w7xprogress, research/NOTES_GANTENBEIN_2011.md,
       data/reference/gantenbein2011_fig4.csv): MUGS-3 at 37 A matches power against voltage within about 8 percent at
