@@ -317,8 +317,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         takes the guide for the cavity (2026-12-30). All presets unchanged to the last bit.
   - [ ] French and Italian searches (2026-12-30): next is the 118 GHz TE22,6 tube for Tore Supra (OSTI 391210, only the
         abstract seen), the same mode as MIT 110 GHz. EPFL LRP 447 [@muggli1991lrp447] read 2026-12-30. Nothing usable in Italian.
-  - [ ] MIT 140 GHz megawatt tube (TE15,2): Phys. Fluids B 2, 640 (1990), open at AIP,
-        doi 10.1063/1.859298; and PFC/JA-90-37. Not opened yet.
+  - [x] MIT 140 GHz megawatt tube [@kreischer1990megawatt], read 2026-12-31: catalogue entry `mit-148-te16-2`
+        (TE16,2 at 148 GHz), not a preset (no straight length or input taper). Efficiency saturates at 20-25 percent
+        above 20 A against 35-40 in theory; probed alpha falls with current. PFC/JA-90-37 [@kreischer1990pfcja9037], read 2026-12-31: a
+        third, two-section cavity (1.2 MW, 32 percent), but no cavity dimensions in it either.
   - [x] MIT 250 GHz [@bajaj2007dnp], read 2026-12-29: no cavity dimensions, so not a benchmark; the authors' own
         linear theory puts the fundamental modes 0-60 mT above the measured fields.
   - [x] IAP 670 GHz (doi 10.1063/1.4757290): radius 4.54 mm, 6 mm long, 210 kW at 58 kV, 22 A;
