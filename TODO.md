@@ -473,8 +473,17 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] **The same in MUGS-4:** `timedep` needs even steps, so it does not split
       them. No preset is affected (0.40 rad per step or less); a user wall with a long
       open taper would be. Check its energy balance, or refuse such a wall.
-- [ ] **Interaction after the cavity** (research/NOTES_CHOI_2007_PHD.md): MAGY loses
-      1.58 → 1.44 MW in the MIT launcher. Needs B(z) in MUGS-3 and the launcher wall.
+- [ ] **Interaction after the cavity** (research/NOTES_CHOI_2007_PHD.md,
+      research/NOTES_CHOI_2007_ACI.md): MAGY loses 1.58 → 1.44 MW in the MIT launcher, and
+      the lowest spent-beam energy falls 37.5 → 28.5 keV, which matches the measured body-current
+      onset; KIT's pre-prototype loses up to 13 percent (avramidis2021multifaceted). Needs
+      B(z) in MUGS-3 and the launcher wall.
+  - [ ] First step: the synchronism check of `choi2007aci` (ω − Ω_c ≈ k_z v_z along the
+        uptaper, from B(z), the wall and the spent beam's velocities) as a flag per preset.
+        At MIT it should land at z about 11 cm (1.2 cm past the cavity end).
+        Add zapevalov2004aci Eq. 8 for the size of the loss (research/NOTES_ZAPEVALOV_2004.md):
+        Δη/η from I, the coupling at the resonance, Rc/R, γ, βz and |d(ωH/c + h βz)/dz|.
+        Its TE25,10 example: 8.5 percent at alpha 1.4, 4.2 at 1.2; negligible for Rout/Rc > 1.25.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
