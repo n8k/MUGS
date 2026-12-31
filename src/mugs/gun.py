@@ -142,6 +142,7 @@ _MIT_110 = VoltageRule(
     1.03, 66e3, 100e3, "MUGS's electron trajectories through the published gun, checked against the alpha probe "
     "marchewka2006ms; anderson2004psfc", "The current acts through the space-charge depression only.")
 # By catalogue id. No default: published guns range from 0.4 to 2.2 (research/NOTES_GUN_G1.md, NOTES_ADVANI_1999.md).
+# The MIT 170 GHz triode is left out on purpose: tested, and worse than a constant alpha (NOTES_GUN_G3.md).
 VOLTAGE_RULES = {
     "th1507": VoltageRule(
         1.267, 71.7e3, 87.7e3, "a gun simulation (the ESRAY code) along the voltage sweep of W7-X tube SN6 schlaich2015timedependent",
