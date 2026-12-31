@@ -580,6 +580,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (4.41 to 4.36 T) and as start-ups from noise at fixed B (MAGY's way), to see
       whether competition can end TE22,6 later, against research/NOTES_MUGS4.md's
       statement that it cannot (research/NOTES_CHOI_2004.md).
+      Theory says it can: nusinovich1986kfk4111 (research/NOTES_NUSINOVICH_1986.md) has
+      nonlinear excitation of a mode in its hard-excitation zone by an active neighbour,
+      and phase locking of an equidistant triplet (2m2 = m1 + m3, as TE21/22/23,6); the
+      "earlier only" statement holds for amplitude-only competition. Check first that
+      `run_modes` can show a locked triplet (its Fig. 17 case).
 
 ## Future capabilities (post-v1, PROJECT.md G7)
 
