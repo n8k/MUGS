@@ -144,7 +144,7 @@ _MIT_110 = VoltageRule(
 # By catalogue id. No default: published guns range from 0.4 to 2.2 (research/NOTES_GUN_G1.md, NOTES_ADVANI_1999.md).
 VOLTAGE_RULES = {
     "th1507": VoltageRule(
-        1.267, 71.7e3, 87.7e3, "KIT's gun simulation (the ESRAY code) along the voltage sweep of W7-X tube SN6 schlaich2015timedependent",
+        1.267, 71.7e3, 87.7e3, "a gun simulation (the ESRAY code) along the voltage sweep of W7-X tube SN6 schlaich2015timedependent",
         "The current acts through the space-charge depression only, which is not checked against data for this gun."),
     "mit-110-te22-6": _MIT_110,
     "mit-110-te22-6-v2005": _MIT_110,
