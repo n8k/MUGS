@@ -12,6 +12,11 @@
 <p class="muted">Sweep values:
   {% for a in o.sweep.axes %}<code>{{ a }}</code> = {{ p|attr(a) }}{% if not loop.last %}, {% endif %}{% endfor %}.
 </p>
+{% if o.sweep.alpha_from_gun %}
+{% set k = o.sweep.alpha_from_gun %}
+<p class="muted">α and the depression come from the gun: known point α {{ "%g"|format(k.known_alpha) }} at
+  {{ "%g"|format(k.known_voltage_v / 1e3) }} kV, {{ "%g"|format(k.known_current_a) }} A.</p>
+{% endif %}
 {% endif %}
 {% include "_results.html" %}
 

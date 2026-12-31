@@ -42,11 +42,12 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Res
 from fastapi.templating import Jinja2Templates
 
 from mugs.chain import STAGES, __version__ as chain_version
+from mugs.gun import VOLTAGE_RULES
 from mugs.reference import W7X_140GHZ
 
 from . import __version__
 from .forms import (CAVITY_FIELDS, GROUPS, LABELS, OUTPUT_FIELDS, PRESETS, W7X_TUBE, RunForm,
-                    changed_inputs, input_rows, parse, params_for, preset_form, presets,
+                    changed_inputs, gun_rows, input_rows, parse, params_for, preset_form, presets,
                     tube_choices, tube_of)
 from .records import RecordIndex
 from .runner import Busy, Runner, RunTimeout, complete
@@ -212,7 +213,14 @@ def _tube_context(values: dict, cites=None) -> dict:
     pr = presets().get(tube) if tube else None
     cites = cites or Citations()
     rows, input_sources = input_rows(pr, cites) if pr else ([], [])
-    return dict(tube=tube, preset=pr, rows=rows, input_sources=input_sources,
+    rule = VOLTAGE_RULES.get(tube)
+    gun_basis = None
+    if rule:        # its sources join the panel's list
+        gun_basis = cites.link(rule.basis, anchor="input-ref")
+        shown = {s["key"] for s in input_sources} | {k for k in cites.numbers if k in rule.basis}
+        input_sources = cites.sources(shown)
+    return dict(tube=tube, preset=pr, rows=rows, input_sources=input_sources, gun_rule=rule,
+                gun_basis=gun_basis,
                 choices=tube_choices(),
                 coaxial=values.get("insert_radius_mm") is not None,
                 profile=pr is not None and pr.params.cavity_profile_m is not None)
@@ -304,7 +312,7 @@ async def run(request: Request):
              base=tube or values.get("tube"),
              api_url="/api/run?" + urlencode(_clean(values)), named_tube=tube, reading=reading,
              other=other, published=published, sources=sources,
-             run_hint=_hint(request, values.get("tube")), **ctx),
+             run_hint=_hint(request, values.get("tube")), gun=gun_rows(form, out.params), **ctx),
     )
 
 
@@ -349,6 +357,7 @@ async def api_run(request: Request):
         else ([], [])
     return dict(
         params=out.params.physics(), preset=out.params.name, digest=out.digest,
+        alpha_from_gun=gun_rows(form, out.params),
         tube=dict(id=tube, reading=reading, based_on=base),
         scalars={k: (v if math.isfinite(v) else None) for k, v in out.scalars.items()},
         # this tube's own published values and their sources, and nothing of another tube

@@ -13,6 +13,10 @@ A sweep file is TOML::
     b_cavity_t = { start = 5.50, stop = 5.80, num = 7 }
     current_a = [30.0, 40.0, 50.0]
 
+``alpha_from = "gun"`` (M9) takes the pitch factor and the depression from the preset's gun
+(``gun.VOLTAGE_RULES``): the preset with ``[params]`` is the known point, and voltage_v
+or current_a must be an axis. Each record then names the known point.
+
 A file with ``catalogue = "presets"`` and no axes runs instead every complete
 catalogue preset (``catalogue.preset``, R20); ``catalogue = "alternatives"``
 runs their other pitch-factor readings, which mugs-web shows next to a
@@ -58,17 +62,29 @@ class Sweep:
     axes: dict          # param name -> list of values, in file order
     stages: tuple = STAGES
     fixed: tuple = ()   # the points themselves, when the sweep has no axes
+    gun: object = None  # gun.VoltageRule: alpha and depression carried from ``base``
 
     def points(self) -> list[GyrotronParams]:
         if self.fixed:
             return list(self.fixed)
         names = list(self.axes)
-        return [params_from_dict(dict(zip(names, combo, strict=True)), self.base)
-                for combo in itertools.product(*(self.axes[n] for n in names))]
+        points = [params_from_dict(dict(zip(names, combo, strict=True)), self.base)
+                  for combo in itertools.product(*(self.axes[n] for n in names))]
+        if self.gun is None:
+            return points
+        from .gun import carry
+
+        return [carry(replace(p, voltage_v=self.base.voltage_v, current_a=self.base.current_a),
+                      p.voltage_v, p.current_a, self.gun) for p in points]
 
     @property
     def meta(self) -> dict:
-        return {"name": self.name, "axes": list(self.axes)}
+        out = {"name": self.name, "axes": list(self.axes)}
+        if self.gun is not None:
+            from .gun import provenance
+
+            out["alpha_from_gun"] = provenance(self.base, self.gun)
+        return out
 
 
 def _axis(name, spec):
@@ -87,7 +103,7 @@ def _axis(name, spec):
 
 def load_sweep(path) -> Sweep:
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
-    extra = set(data) - {"name", "preset", "stages", "params", "axes", "catalogue"}
+    extra = set(data) - {"name", "preset", "stages", "params", "axes", "catalogue", "alpha_from"}
     if extra:
         raise ValueError(f"unknown sweep key(s): {', '.join(sorted(extra))}")
     stages = tuple(data.get("stages", STAGES))
@@ -95,7 +111,7 @@ def load_sweep(path) -> Sweep:
         raise ValueError(f"unknown stage(s): {', '.join(sorted(unknown))}")
     stages = tuple(s for s in STAGES if s in stages)
     if "catalogue" in data:
-        if "name" not in data or set(data) & {"axes", "preset", "params"}:
+        if "name" not in data or set(data) & {"axes", "preset", "params", "alpha_from"}:
             raise ValueError("a catalogue sweep has a name (and stages) only")
         if data["catalogue"] not in ("presets", "alternatives"):
             raise ValueError('catalogue = "presets" or "alternatives"')
@@ -123,10 +139,25 @@ def load_sweep(path) -> Sweep:
     base = replace(base, name=str(data["name"]))
     axes = {k: _axis(k, v) for k, v in data["axes"].items()}
     params_from_dict({k: v[0] for k, v in axes.items()}, base)   # names and types valid
-    sweep = Sweep(str(data["name"]), base, axes, stages)
+    rule = None
+    if "alpha_from" in data:
+        from .gun import VOLTAGE_RULES
+
+        if data["alpha_from"] != "gun":
+            raise ValueError('alpha_from = "gun", or leave it out')
+        rule = VOLTAGE_RULES.get({"w7x": "th1507"}.get(preset_id, preset_id))
+        if rule is None:
+            raise ValueError(f"no gun model for {preset_id!r} (known: {', '.join(VOLTAGE_RULES)})")
+        fixed_by_gun = {"alpha", "depression_v", "beam_radius_m", "cavity_radius_m", "insert_radius_m"}
+        if not set(axes) & {"voltage_v", "current_a"} or set(axes) & fixed_by_gun:
+            raise ValueError("alpha_from = \"gun\" needs voltage_v or current_a as an axis, and none of "
+                             + ", ".join(sorted(fixed_by_gun)))
+    sweep = Sweep(str(data["name"]), base, axes, stages, gun=rule)
     n = int(np.prod([len(v) for v in axes.values()]))
     if n > MAX_POINTS:
         raise ValueError(f"{n} points; the limit is {MAX_POINTS}")
+    if rule is not None:
+        sweep.points()      # a point outside the gun model's range fails here, not halfway
     return sweep
 
 

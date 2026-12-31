@@ -89,29 +89,19 @@ class DiodeGun:
     """
 
     def __init__(self, p, perp_exponent=1.0):
-        from .beam import split_momentum, space_charge_depression
+        from .gun import KnownPoint
 
         self.p = p
-        self.perp_exponent = float(perp_exponent)
-        self._vsc = lambda v, i, a: space_charge_depression(
-            v, i, a, p.beam_radius_m, p.cavity_radius_m, inner_radius_m=p.insert_radius_m)
-        ref = self._vsc(p.voltage_v, p.current_a, p.alpha)
-        self.scale = p.depression_v / ref if ref > 0 else 0.0
-        self.p_perp = split_momentum(p.voltage_v - p.depression_v, p.alpha)[0]
+        self.known = KnownPoint(p, perp_exponent)
+        self.perp_exponent = self.known.perp_exponent
 
     def beam(self, voltage_v, current_a):
-        from .beam import momentum_from_kinetic, neutralise
+        from .beam import neutralise
         from .interaction import Beam
 
-        p = self.p
-        pp = self.p_perp * (voltage_v / p.voltage_v) ** self.perp_exponent
-        a = p.alpha
-        for _ in range(30):
-            dep = self.scale * self._vsc(voltage_v, current_a, a)
-            a = float(pp / np.sqrt(momentum_from_kinetic(voltage_v - dep) ** 2 - pp**2))
-        dep = self.scale * self._vsc(voltage_v, current_a, a)
-        dep_c, a_c = neutralise(voltage_v, dep, a, p.neutralisation)
-        return Beam(voltage_v - dep_c, a_c, p.beam_radius_m, current_a)
+        dep, a = self.known.at(voltage_v, current_a)
+        dep_c, a_c = neutralise(voltage_v, dep, a, self.p.neutralisation)
+        return Beam(voltage_v - dep_c, a_c, self.p.beam_radius_m, current_a)
 
 
 @dataclass
