@@ -680,6 +680,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       v-perp Gaussian at the 1/e points as IAP does, and the spread in the linear start current (IAP: 1.5 to
       1.8 times lower at dv 0.4). Low priority for energy: real beams are under 1 percent.
 
+- [ ] **Backward waves in the cavity** (avramidis2023backward, research/NOTES_AVRAMIDIS_2023.md): TE23,7 at 126 GHz in
+      `th1507` at alpha 1.4-1.5 costs 9-22 percent through energy spread put on the beam in the downtaper and spacer.
+      MUGS-1 already has TE23,7 right (117.64 GHz cold). For MUGS-4: the spacer in the domain, competitors down to
+      75 percent of nominal, then the two-mode case of Table III (1308/1280/1151 kW at alpha 1.3/1.4/1.5).
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
@@ -735,6 +740,8 @@ bibliography), then update the item here.
 - [ ] SN6: which loss ends TE28,8? Wider spread, reflected electrons (alpha above 1.5), uneven emission, the 130 GHz parasite.
 - [ ] Read Schlaich 2015 Ch. 6 (W7-X parasitic oscillations, beam tunnel
       and after-cavity) beside `gantenbein2010parasitic`.
+      PIC of the same beam tunnel: samartsev2011beamtunnel (research/NOTES_SAMARTSEV_2011.md), 2.5-5 percent alpha
+      spread suppresses the gyro-BWO; with alpha 1.5 the excited mode (TE0,13, 127 GHz) matches the measured 128 GHz.
 
 ## Outreach
 
