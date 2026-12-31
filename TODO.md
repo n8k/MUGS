@@ -583,6 +583,26 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       0.6 mm) and beam (90 keV, 70 A, alpha 1.3, 3.5 T): 1.3 MW at 21 percent, the
       competitor TE17,10's Q 957 / 495 / 297. A first harmonic-2 coaxial preset, and a P3
       test (fundamental competitors against a second-harmonic operating mode).
+- [ ] **MUGS-4 beyond steady states: self-modulation and chaos.** `timedep.py`'s output
+      condition is local (A' = +i k_out A at a carrier that follows the field), exact
+      for a steady state and approximate once the spectrum widens. Two tests, neither
+      run yet:
+      - normalised theory [@airila2001nonstationary] (research/NOTES_AIRILA_2001.md):
+        uniform cavity of length 15, f(0) = 0, exact reflectionless exit; six points in
+        the text, e.g. I 0.01, Delta 0.60 steady with eta_perp 0.75; I 0.15, Delta -0.30
+        chaotic (average 0.04); I 0.15, Delta -0.05 self-modulated (0.06). Needs a
+        physical cavity mapped onto the normalised one.
+      - measured threshold [@chang2001stationary] (research/NOTES_CHANG_2001.md):
+        Ka-band TE11 gyromonotron, 100 kV, alpha 1, 13.47 kG, 10 cm at 2.66 mm radius;
+        start 50 mA, sidebands (about 102 MHz) at 1.29 A, chaos at 2.0 A.
+      - the original theory [@ginzburg1986nonstationary] (research/NOTES_GINZBURG_1986.md),
+        same normalised problem: Delta 0.6 steady at every current (I 0.008 best, eta_perp
+        about 0.78); Delta 0 steady at I 0.1, self-modulated at 0.15, chaotic at 0.2;
+        Delta 0.3 at 0.15/0.2/0.25; Delta -0.6 chaotic at 0.15; settling in tau about 100.
+      If MUGS-4 misses, the fix is the exact (convolution) radiation condition, a model
+      change: Eq. 15 of ginzburg1986nonstationary, f + (pi i)^(-1/2) times the integral
+      of (tau - tau')^(-1/2) f_zeta(tau') dtau' = 0 at the exit, one convolution per step. The FZK 165 GHz coaxial start-up crosses the self-modulation region at
+      60-65 kV (airila2001nonstationary Sec. VI), so MUGS-4's ramps may meet it.
 
 - [ ] **MIT triplet with spread: does competition move TE22,6's end down?**
       `choi2004magy`: MAGY ends TE22,6 at 4.400 T with one mode and no spread (MUGS-3:
