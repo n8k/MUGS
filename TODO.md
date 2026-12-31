@@ -593,6 +593,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       with Gaussian profiles, uniform and alpha -0.01 (31 and 68.4 percent at alpha 0; the
       oscillation region moves to larger transit angles with the taper), and the MIT long
       cavity's 10 percent loss with a 1.5 percent taper (`kreischer1990megawatt`).
+      First test, linear stage: nusinovich1988taperlinear Eqs. 23-24 (Gaussian profile, linear taper): minimum start
+      current about 1 + v times the untapered one, optimum transit angle shifted by about v (research/NOTES_NUSINOVICH_1988.md).
 
 - [ ] **KfK 150 GHz TE0,3 test resonator** (borie1987startup, research/NOTES_BORIE_1987.md): `cavity.solve_mode`
       fails on its profile (10 mm at 1 deg, 19 mm midsection at 0.05 deg from 3.24 mm, 15 mm at 3 deg), because
