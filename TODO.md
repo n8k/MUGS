@@ -594,6 +594,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       oscillation region moves to larger transit angles with the taper), and the MIT long
       cavity's 10 percent loss with a 1.5 percent taper (`kreischer1990megawatt`).
 
+- [ ] **KfK 150 GHz TE0,3 test resonator** (borie1987startup, research/NOTES_BORIE_1987.md): `cavity.solve_mode`
+      fails on its profile (10 mm at 1 deg, 19 mm midsection at 0.05 deg from 3.24 mm, 15 mm at 3 deg), because
+      `cavity.midsection` takes the end of the output taper as the midsection; fix, then consider a catalogue entry.
+      MUGS start-current edges sit 0.04-0.05 T above Fig. 1 for TE2,3, TE0,3 and TE5,2. P3 benchmark for MUGS-4:
+      suppression at 5.81 T, 8 A, both modes near 11 A, start-up paths of Fig. 10; dumbrajs1988tapered uses the
+      same tube for the field taper.
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
