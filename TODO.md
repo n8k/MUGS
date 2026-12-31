@@ -594,6 +594,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       regimes, compare with a PIC-type electron push (electrons spread along z, each moved by one time
       step), at least for one case such as the scaled TE0,3 resonator of avramidis2015aci.
 
+- [ ] **Energy spread and spread in the start current** (zavolsky2006spread, research/NOTES_ZAVOLSKY_2006.md):
+      add an independent Gaussian energy spread to MUGS-3 (test: eta = eta_max (1 - 425 dgamma^2 - 0.4 dv^2)
+      for an optimised TE19,5 cavity, dv as the 1/e full width, 2.83 times rms), an option to truncate the
+      v-perp Gaussian at the 1/e points as IAP does, and the spread in the linear start current (IAP: 1.5 to
+      1.8 times lower at dv 0.4). Low priority for energy: real beams are under 1 percent.
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
