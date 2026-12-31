@@ -731,6 +731,8 @@ bibliography), then update the item here.
 - [ ] SN6: which loss ends TE28,8? Wider spread, reflected electrons (alpha above 1.5), uneven emission, the 130 GHz parasite.
 - [ ] Read Schlaich 2015 Ch. 6 (W7-X parasitic oscillations, beam tunnel
       and after-cavity) beside `gantenbein2010parasitic`.
+      PIC of the same beam tunnel: samartsev2011beamtunnel (research/NOTES_SAMARTSEV_2011.md), 2.5-5 percent alpha
+      spread suppresses the gyro-BWO; with alpha 1.5 the excited mode (TE0,13, 127 GHz) matches the measured 128 GHz.
 
 ## Outreach
 
