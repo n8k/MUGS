@@ -469,6 +469,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] First step: the synchronism check of `choi2007aci` (ω − Ω_c ≈ k_z v_z along the
         uptaper, from B(z), the wall and the spent beam's velocities) as a flag per preset.
         At MIT it should land at z about 11 cm (1.2 cm past the cavity end).
+        Add zapevalov2004aci Eq. 8 for the size of the loss (research/NOTES_ZAPEVALOV_2004.md):
+        Δη/η from I, the coupling at the resonance, Rc/R, γ, βz and |d(ωH/c + h βz)/dz|.
+        Its TE25,10 example: 8.5 percent at alpha 1.4, 4.2 at 1.2; negligible for Rout/Rc > 1.25.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
