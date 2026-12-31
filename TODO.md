@@ -467,8 +467,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       (avramidis2015interaction Eq. 16), which keeps the steps coarse for tapers to 30 percent.
 - [ ] **EGYC 170 GHz code benchmark** (avramidis2015interaction): 79.5 kV kinetic, 40 A,
       6.78 T uniform, alpha 1.3, ideal beam: EURIDICE (floating carrier) and PIC give about
-      1087 kW at 170.232 GHz (cold 170.204 GHz). Needs the cavity of `egyc-170-te32-9`
-      ([@pagonakis2015egyc], to find).
+      1087 kW at 170.232 GHz (cold 170.204 GHz). Needs the cavity of `egyc-170-te32-9`:
+      not in [@pagonakis2015egyc] (read 2026-12-31); try Jelonnek et al., IEEE TPS 42,
+      1135 (2014), or Avramides et al., EPS 2008 P-4.105.
 - [ ] **0.9 percent field offset** between MUGS-3 and MAGY / the MIT experiment
       at the same operating point (research/NOTES_ANDERSON_2004.md). Narrowed
       2026-12-23 to the lower end of the high-efficiency branch (MAGY reaches
