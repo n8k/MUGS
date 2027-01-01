@@ -1085,9 +1085,9 @@ def w7x_comparison(res: ChainResult) -> list:
         lambda v: f"{v * 1e3:.2f} mm", f"beam radius {W['beam_radius_m'] * 1e3:.1f} mm",
         INDEPENDENT, "the published beam radius sits on the coupling maximum")
     row("orbit_alpha", "Pitch factor at the cavity (tracked orbit)", lambda v: f"{v:.3f}",
-        f"{W['alpha']} (input)", SELF_CONSISTENCY, "orbit agrees with adiabatic theory")
+        f"{res.params.alpha:g} (input)", SELF_CONSISTENCY, "orbit agrees with adiabatic theory")
     row("orbit_gc_radius_m", "Guiding-centre radius at the cavity (tracked)",
-        lambda v: f"{v * 1e3:.2f} mm", f"{W['beam_radius_m'] * 1e3:.1f} mm (input)",
+        lambda v: f"{v * 1e3:.2f} mm", f"{res.params.beam_radius_m * 1e3:g} mm (input)",
         SELF_CONSISTENCY, "magnet geometry is invented, tuned to the two fields")
     row("cavity_frequency_hz", "Cold-cavity frequency", lambda v: f"{v / 1e9:.3f} GHz",
         f"{W['frequency_short_pulse_hz'] / 1e9:.1f} GHz (short pulse)", MODELLED,

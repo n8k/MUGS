@@ -19,6 +19,13 @@
   {{ "%.2f"|format(gun.known.depression_kv) }} → {{ "%.2f"|format(gun.run.depression_kv) }} kV.
   Basis: {{ gun_basis | safe }}.{% if gun.current_changed %} {{ gun.current_note }}{% endif %}
 </p>
+{% if gun.preset_point %}
+<p class="note">
+  <b>Check the known point:</b> this tube's α of {{ gun.preset_point.alpha }} is for {{ gun.preset_point.voltage_kv }} kV and
+  {{ gun.preset_point.current_a }} A, but this run takes it as known at {{ gun.known.voltage_kv }} kV and {{ gun.known.current_a }} A.
+  To run at another voltage or current, change the run's own values instead.
+</p>
+{% endif %}
 {% endif %}
 {% if other %}
 <p class="note">
