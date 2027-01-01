@@ -1,6 +1,6 @@
 # Notes on Thumm et al. 2007: the W7-X series tubes
 
-**Citation key:** `thummEUMegawattClass140GHz2007`
+**Citation key:** `thumm2007eumw140`
 
 M. Thumm, S. Alberti, A. Arnold, et al. (23 authors; FZK, CRPP, IPF Stuttgart, IPP,
 Thales), "EU Megawatt-Class 140-GHz CW Gyrotron", *IEEE Trans. Plasma Sci.* 35(2),
