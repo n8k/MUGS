@@ -7,7 +7,7 @@ G. Dammertz, S. Alberti, A. Arnold, et al. (31 authors; FZK, CRPP, IPF Stuttgart
 *IEEE Trans. Plasma Sci.* 34(2), 173–186 (2006), doi:10.1109/TPS.2006.872176. Invited paper.
 - **Licence:** IEEE, all rights reserved. Paraphrased, numbers only.
 - **Read 2027-01-01:** text in full; pp. 2–5 and 7–8 as images (Tables I–II and IV, Figs. 3–7, 13–14).
-  Table III (power dissipation per component) was not read as an image.
+  Table III (power dissipation per component) read from the PDF Nate uploaded, 2027-01-02.
 
 ## W7-X 140 GHz TE28,8 gyrotron (catalogue `th1507`)
 
@@ -30,6 +30,25 @@ G. Dammertz, S. Alberti, A. Arnold, et al. (31 authors; FZK, CRPP, IPF Stuttgart
   B/γ = const (Fig. 6). Internal ohmic losses about 4 percent with a 1.8 factor; stray 3 percent
   (2 percent predicted). **920 kW for 180 s** at 40.6 A, 81 kV: 27.9 percent, **43.4 percent with
   28.5 kV depression**; **569 kW for 1893 s** (1.1 GJ) below 30 A.
+- **Power budget of SN1 (Table III, kW and percent of generated):**
+
+  | | 180 s (43.4 percent with depression) | 1893 s (36.5 percent) |
+  |---|---|---|
+  | Generated | 970 ± 50 (100) | 607 ± 30 (100) |
+  | Ohmic losses | 40 ± 8 (4.2) | 26 ± 5 (4.2) |
+  | Internal stray radiation | 9.6 ± 2 (1.0) | 7.5 ± 1.5 (1.2) |
+  | Window losses | 1.5 (0.2) | 1.0 (0.2) |
+  | Output | 920 ± 45 (95) | 569 ± 30 (93.8) |
+  | External stray radiation | 14 ± 3 (1.4) | 12 ± 3 (1.9) |
+  | Directed power | 906 ± 45 (93.5) | 557 ± 28 (91.8) |
+
+  The rows close: 970 − 40 − 9.6 − 1.5 = 918.9 and 607 − 26 − 7.5 − 1.0 = 572.5 against 920 and 569 (within
+  the quoted errors). Output / generated is 0.948 and 0.937, the same as the prototype's 0.948 in
+  NOTES_VALIDATION.md (a different tube and table). The ohmic share (4.2 percent at both lengths) is where the
+  text's "about 4 percent with a 1.8 factor" comes from; which components it covers is not stated. For
+  comparison, MUGS's ideal-copper cavity loss for `th1507` is about 1.3 percent and 2.1–2.3 percent with a
+  factor 1.6–1.8 (NOTES_DELIPRIMIS_2025.md), so about half of the 4.2 percent would be outside the cavity
+  (uptaper, launcher, mirrors), if the 1.8-factor cavity figure is right. Not checked further.
 
 ## 170 GHz coaxial pre-prototype (catalogue `fzk-coax-170`)
 
