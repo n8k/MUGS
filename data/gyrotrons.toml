@@ -639,7 +639,7 @@ rotation = "written TE+26,7 and TE+17,5; hogge2019tcvmw calls TE+25,7 co-rotatin
 pulse_length_s = "design 2 s; measured 1.1 s (84 GHz) and 1.2 s (126 GHz) at nominal power, limited by stray-radiation outgassing in the matching optics (84 GHz) and anode-voltage ripple (126 GHz)"
 cathode_voltage_v = "anode voltage 55.5 kV (triode gun, used to set the pitch factor, about 1.3, at each frequency). Mode jump at 82 kV cathode (79 kV at 84 GHz), as TWANG predicts. Lowering the cathode voltage by 8-9 kV cuts power by 60-65 percent while staying in the mode"
 beam_energy_ev = "Table 1 'beam energy'; electronic efficiency = cavity RF power / (beam energy x current): 1.2 MW / (79.5 kV x 42 A) = 36 percent. The hogge2019tcvmw abstract gives 32 and 34 percent, its Table 1 35 and 36"
-beam_radius_m = "from the labels of the TWANG simulation plots (hogge2019tcvmw Fig. 2), same at both frequencies; the TE26,7 caustic is 9.87 mm, TE17,5 9.72 mm"
+beam_radius_m = "from the labels of the TWANG simulation plots (hogge2019tcvmw Fig. 2), same at both frequencies; the TE26,7 caustic is 9.87 mm, TE17,5 9.72 mm. genoud2019parasitic Table 1 (126 GHz start-current scan of the extended duct, spacer and cavity): 10.48 mm, field maximum 4.98 T, cathode 78 kV, alpha 1.3, wall 1.45e7 S/m; MUGS puts the TE26,7 co-rotating coupling maximum at 10.40 mm for 20.54 mm"
 cavity_radius_m = "wall radius from the TWANG plot labels; tapers and length not published"
 b_cavity_t = "126 GHz; 3.27 T at 84 GHz (TWANG plot labels)"
 power_cavity_exit_w = "inferred from load power plus estimated losses, plus or minus 5 percent"
