@@ -66,5 +66,5 @@ arctan √5.67 = 67.2°, agrees. The SN1 power-against-current data are now a po
 
 ## For MUGS
 
-- `th1507` gains a `power_measured_max_w` note with the SN1 numbers; `fzk-coax-170`'s general note
+- `th1507` gains a `power_measured_max_w` note with the SN1 numbers; `fzk-coax-170`'s `cavity_length_m` note
   records the 18 mm / 72 × 0.45 mm drawing against the entry's 16 mm / 75 × 0.44 mm.
