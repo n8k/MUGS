@@ -22,7 +22,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 - [ ] **M9 electron gun** (approved 2026-12-31; research/NOTES_GUN_G1.md):
   - [x] G1 by adiabatic theory (`src/mugs/gun.py`), checked on four guns; W7-X acceptance test passes. Criteria 1 and 2 met.
   - [x] Voltage scaling (criterion 3): exponent 1.19-1.27 for diodes, 0.5 for the MIT 170 GHz triode, theory 1. G1 is not enough.
-  - [~] What alpha and spread errors do (item 4): power and field done for three tubes; the winning mode not yet.
+  - [x] What alpha and spread errors do (item 4, 2027-01-01): power, field and the winning mode, for three tubes (the mode with FZK 140 GHz
+        in place of MIT 170 GHz). +-10 percent in alpha shifts mode boundaries but explains neither the MIT map nor SN6's switch (research/NOTES_MUGS4.md).
+  - [ ] The MIT map's TE20,7 and TE23,6 points: won in none of six maps (alpha, spread, noise). Next suspects: the field offset (+36 mT map, not
+        rerun since the noise-floor fix) and a misaligned beam.
   - [x] G3, a trajectory code (Nate, 2026-12-31): `src/mugs/gunoptics.py`; MIT 170 GHz gun: α 1.61 against 1.6, p⊥ within about 3 percent of EGUN
         along its curves (research/NOTES_GUN_G3.md).
   - [x] Second gun, MIT 110 GHz diode (research/NOTES_MARCHEWKA_2006.md): α against voltage within 0.043 of the probe once pinned at one point;
