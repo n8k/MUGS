@@ -1,0 +1,15 @@
+# E. Borie, O. Dumbrajs, 'Calculation of eigenmodes of tapered gyrotron resonators', Int. J. Electronics 60(2), 143-154 (1986), borie1986eigenmodes. Taylor & Francis: research use; numbers only.
+# Table (p. 150) and examples: TE0,3 cold cavity, R0 3.24 mm (start of the midsection), L1 10 mm at theta1 1 deg, L3 15 mm at theta3, midsection L2 opening at theta2; no roundings.
+# The paper's table values with theta3 = 10 deg are from its coupled-mode code GYRO2 (Fig. 2: 3465); its single-mode Vlasov value for that case is 3195 (Fig. 3).
+# mugs: cavity.tapered_cavity / a piecewise-linear CavityProfile with cavity.solve_mode (theta2 = 0) or cavity.refine_mode (theta2 = 0.1, solve_mode finds no mode), 2027-01-01, chain 0.9.7.
+mode,theta2_deg,theta3_deg,L2_mm,f_paper_ghz,q_paper,f_mugs_ghz,q_mugs
+"TE0,3",0.0,3,10,150.2,809,150.187,808
+"TE0,3",0.0,10,10,150.2,1176,150.214,1090
+"TE0,3",0.0,3,16,150.0,2302,150.003,2303
+"TE0,3",0.0,6,16,150.0,2626,150.009,2777
+"TE0,3",0.0,10,16,150.0,3465,150.012,3193
+"TE0,3",0.0,3,20,150.0,3954,149.948,3960
+"TE0,3",0.1,3,10,149.8,410,149.834,411
+"TE0,3",0.1,3,15,149.4,514,149.395,514
+"TE0,3",0.1,3,20,149.0,520,148.995,528
+"TE0,3",0.1,10,10,149.8,635,149.876,584
