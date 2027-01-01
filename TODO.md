@@ -711,6 +711,12 @@ Tube types MUGS cannot yet simulate. When a source covering one of these turns
 up, review it and add the physics to `docs/MODEL.md` (and the source to the
 bibliography), then update the item here.
 
+- [ ] **Ohmic losses inside the insert grooves** (dumbrajs2004ohmic, research/NOTES_DUMBRAJS_2004.md;
+      iatrou1996modeselective): `coax.ohmic_q` treats the corrugated insert as smooth. Add the slot losses of the
+      surface-impedance model (Iatrou 1996 Eqs. 9-15, with the correction in avramides2004secondharmonic) and the
+      peak insert loading; test against Dumbrajs and Zaginaylov's Table I SIM column (FZK 165 GHz, Q 1866, 2.2 MW,
+      0.065 kW/cm2 mid-cavity average). Their SIE gives about 0.6 of that here; decide whether to carry it as a
+      stated factor. Needs the real 165 GHz cavity (Piosczyk et al., IEEE TPS 32, June 2004).
 - [ ] **Triode guns** (modulation anode): the `MagnetronInjectionGeometry`
       interface already has V_mod (MODEL.md §1); needs the electrode and
       supply model. G1 takes the cathode–anode gap voltage from the gun type
