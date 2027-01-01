@@ -356,6 +356,14 @@ MA_2021_MEASURED = dict(frequency_hz=139.763e9, frequency_b_t=5.34, frequency_cu
 # at its own best field. Three of the points in data/reference/kreischer1984_fig1_power.csv.
 KREISCHER_1984_TE23_KW = ((2.98, 62.7), (4.08, 97.4), (7.64, 151.5))
 
+# Dammertz et al. 2002 [@dammertz2002tps], Fig. 12: the W7-X prototype (Maquette) at 40 A and 5.56 T,
+# short pulses, output power (kV, MW) without collector depression, read from the page image (about
+# +-0.02 MW; error bars 0.05-0.2 MW). Points of data/reference/dammertz2002_fig12.csv. The mode is lost
+# at 83 kV (0.365 MW); with 25 kV depression the tube reached 1.175 MW at 84 kV.
+DAMMERTZ_2002_FIG12_MW = ((74, 0.48), (76, 0.625), (78, 0.715), (80, 0.865), (82, 1.005))
+DAMMERTZ_2002_FIG12_LOST = (83, 0.365)          # kV, MW: another mode at low power
+DAMMERTZ_2002_FIG12_DEPRESSED = (84, 25, 1.175)  # kV, collector depression kV, MW
+
 # Measured cavity field of best power or efficiency [T], where the source varied the field to find it.
 # V-2003: [@anderson2004psfc] Fig. 3 (the text: 4.36 T); V-2005: [@choi2006v2005], "about"; CAEP:
 # [@ma2021caep140] Fig. 19, 3.4 A; MIT 140 GHz: [@kreischer1984efficiency] Fig. 1a-b, (A, T), points of

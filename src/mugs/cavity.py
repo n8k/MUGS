@@ -366,11 +366,13 @@ def _runs(ok, same=None):
 def midsection(profile):
     """(narrowest radius, widest radius, length) of the cavity's midsection [m].
 
-    The longest run of consecutive constant-radius pieces, or the whole profile at its
-    widest radius if there is none. A constant radius up to the profile's output end is the
-    output guide, not the cavity, if a narrower and nearly straight section
-    (``NEARLY_STRAIGHT_DEG``) comes before it that the wall widens into: then the longest
-    such section is taken (muggli1991phd: a midsection opening by 0.2 degrees).
+    The longest run of consecutive constant-radius pieces. A constant radius up to the
+    profile's output end is the output guide, not the cavity, if a narrower and nearly
+    straight section (``NEARLY_STRAIGHT_DEG``) comes before it that the wall widens into:
+    then the longest such section is taken (muggli1991phd: a midsection opening by 0.2
+    degrees). With no constant-radius run at all, the same search, against the radius at
+    the output end (borie1986eigenmodes: a midsection opening by 0.1 degrees, then a
+    linear uptaper); failing that, the whole profile at its widest radius.
     """
     z, r = profile.z, profile.r
     dz = np.diff(z)
@@ -382,17 +384,27 @@ def midsection(profile):
             length += dz[k]
         if best is None or length > best[1]:
             best = r[j], length, j
-    if best is not None and best[2] == dz.size - 1:
-        nearly = np.abs(np.diff(r)) <= np.tan(np.radians(NEARLY_STRAIGHT_DEG)) * dz
-        found = [(z[j + 1] - z[i], i, j) for i, j in _runs(nearly)
-                 if i > 0 and r[:i].min() < r[i] and r[i:j + 2].max() < 0.98 * best[0]]
-        if found:
-            length, i, j = max(found)
-            part = r[i:j + 2]
-            return float(part.min()), float(part.max()), float(length)
+    if best is None or best[2] == dz.size - 1:
+        nearly = _nearly_straight(z, r, r[-1] if best is None else best[0])
+        if nearly is not None:
+            return nearly
     if best is None:
         return profile.r.max(), profile.r.max(), profile.length
     return best[0], best[0], best[1]
+
+
+def _nearly_straight(z, r, r_out):
+    """(narrowest, widest, length) of the longest nearly straight run that the wall widens
+    into from a narrower part before it and that stays under 0.98 ``r_out``; None if none."""
+    dz = np.diff(z)
+    nearly = np.abs(np.diff(r)) <= np.tan(np.radians(NEARLY_STRAIGHT_DEG)) * dz
+    found = [(z[j + 1] - z[i], i, j) for i, j in _runs(nearly)
+             if i > 0 and r[:i].min() < r[i] and r[i:j + 2].max() < 0.98 * r_out]
+    if not found:
+        return None
+    length, i, j = max(found)
+    part = r[i:j + 2]
+    return float(part.min()), float(part.max()), float(length)
 
 
 def estimate_frequency(profile, m, p, q=1, length=None):

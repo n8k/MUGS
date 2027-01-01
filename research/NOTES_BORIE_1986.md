@@ -42,7 +42,12 @@ MUGS's cold-cavity solver against every case (data: `data/reference/borie1986_ta
   against the table's coupled-mode 1176, 3465; at 6° MUGS is above (2777 against 2626); at 30° 1468 and 1343
   against 1636 and 1771. MUGS has no mode coupling in the taper.
 - `cavity.solve_mode` found no mode for the profiles with a 0.1° midsection ("no eigenmode found near cutoff")
-  and needed `refine_mode` with a frequency guess. TODO item.
+  and needed `refine_mode` with a frequency guess. **Fixed 2027-01-01:** with no constant-radius run,
+  `cavity.midsection` takes the longest nearly straight run narrower than the output end, and `solve_mode`
+  finds the same modes unaided. `tests/test_borie1986.py` holds the Vlasov examples (1 percent in Q, 1.5 for
+  Fliflet–Read, whose 230 is a round number in the text) and the 3-degree rows (1 percent; 2 for θ₂ 0.1°,
+  L₂ 20 mm, where MUGS gives 527.9, converged in the grid, against 520). The KfK model resonator is left out:
+  its profile is not recorded here.
 
 ## For MUGS
 
