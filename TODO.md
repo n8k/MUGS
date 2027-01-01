@@ -279,9 +279,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       `th1507` at 5.60 T, 80 keV, 40 A, alpha 1.3 gives df/dB 1.28 MHz/mT and df/dW -11.2 MHz/keV against EURIDICE's
       1.05 and -9.9 (df/dalpha agrees, 169 against 166 MHz). Find why (field profile, depression, wall losses), then
       keep the three slopes as a regression test.
+- [ ] **Tapered field in MUGS-3**: `selfconsistent` uses one uniform field. Muggli 1991 Fig. 5.3.3.7
+      (`data/reference/muggli1991_gradient160.csv`, research/NOTES_MUGGLI_1991.md) measures TE0,1,1 power against a linear gradient
+      (48 to 79 kW for g 0 to -0.188 per metre, with EGUN alphas), with the author's own calculation beside it; Malygin 2016's 124 mm cavity
+      also needs a real profile. Add B(z) to the detuning, then compare.
 - [ ] **KIT smoothing length** (research/NOTES_RUESS_2023.md): Ruess 2023 gives 2 mm (existing 170 GHz coaxial
       cavity) and 2.2 mm (redesign); MUGS matches their Q only with twice those values as roundings, while Dammertz
       2006 draws the same cavity with 4 mm. Check against a drawing before using a KIT thesis's "smoothing length".
+      Piosczyk et al. 2004 [@piosczyk2004coax170] Fig. 1 also labels it "parabolic smoothing 4 mm", so for this cavity the
+      thesis's value is half the drawn one; the redesign's 2.2 mm probably means 4.4 mm (MUGS Q 1202 and 1667 against 1094 and 1647).
 - [ ] **Springer Nature offline since 2026-12-24** (cyber incident; still down on
       2026-12-29, no return date): SpringerLink, Nature and BMC. DOIs there cannot be
       checked or read. When it is back, try these, not yet read in full:

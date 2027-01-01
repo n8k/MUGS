@@ -1,0 +1,10 @@
+# Muggli 1991 thesis, Fig. 5.3.3.7 [@muggli1991phd]: cavity 160, TE0,1,1 power against the linear field gradient g = dB0/(L_B B0),
+# pivoting about the middle of the straight section (L_B about 18 cm). 75 kV, 3.189 kG, 3 A. Power optimised in alpha at each g;
+# alpha at the cavity entrance from EGUN (caption). Read by eye 2027-01-01 from the scan (about +-1 kW; error bars in the figure
+# about +-2-4 kW). The thesis's self-consistent line with these alphas runs from about 85 kW at g -0.23 to 44 kW at g +0.01 (not tabulated).
+g_per_m,alpha_egun,power_measured_kw
+0.000,1.50,48
+-0.047,1.52,60
+-0.094,1.68,66
+-0.141,1.86,72.5
+-0.188,2.035,79

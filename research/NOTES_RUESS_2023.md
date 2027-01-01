@@ -65,8 +65,8 @@ doi:10.5445/KSP/1000160391. 258 pp.
   4 mm for `fzk-coax-170` (from the drawing's "parabolic smoothing 4 mm") is consistent with this.
   Elsewhere (Avramides 2004, Kartikeyan 2004, and FZK's own Iatrou 1997) MUGS's rounding equals the
   published value, and Dammertz 2006 draws this same cavity with "parabolic smoothing 4 mm". So the
-  thesis's 2 mm for the existing cavity most likely counts one side of the corner only. Not confirmed
-  from a drawing.
+  thesis's 2 mm for the existing cavity most likely counts one side of the corner only. Piosczyk et al.
+  2004 (`piosczyk2004coax170`, Fig. 1) labels the same cavity "parabolic smoothing 4 mm" too.
 - The remaining 10 percent at 170 GHz may come from the insert reference position or groove width,
   which the thesis does not give.
 

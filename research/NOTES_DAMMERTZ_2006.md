@@ -42,7 +42,8 @@ G. Dammertz, S. Alberti, A. Arnold, et al. (31 authors; FZK, CRPP, IPF Stuttgart
   1° with **72 grooves 0.35 mm wide, 0.45 mm deep**; outer-wall loading below 2 kW/cm² (ideal copper),
   insert 5 percent of it; 13-mode start-up simulations. The catalogue has 16 mm and 75 grooves
   0.44 mm deep from Rześnicki 2007 (the later design); the 18 mm here may count the roundings
-  differently, or be the earlier design. Noted in the catalogue, not changed (uncertain which).
+  differently, or be the earlier design. Noted in the catalogue, not changed. Piosczyk et al. 2004
+  (`piosczyk2004coax170`, Fig. 1) draws 16 mm and 75 × 0.35 × 0.44 mm, agreeing with the catalogue.
 - Quartz window, 100 mm aperture, 15 half-wavelengths at 170 GHz (the industrial tube: diamond, 5).
 - Low-frequency parasitics at 68, 259, 328 MHz (cathode–insert–anode resonance, CST), cured by
   absorbers at the insert's base.
