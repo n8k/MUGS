@@ -599,12 +599,15 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       by continuation, and check what that does to Franck's Table 3.1 and Rześnicki's
       App. A.1, which match the present labels.
 - [ ] **Second-harmonic coaxial preset from Feuerstein et al. 2026** (J. Infrared Millim.
-      Terahertz Waves 47:21, CC BY 4.0, doi 10.1007/s10762-026-01128-1; get the PDF): the
+      Terahertz Waves 47:21, CC BY 4.0, doi 10.1007/s10762-026-01128-1 [@feuerstein2026tapered], read 2027-01-01): the
       170 GHz TE34,19 cavity of feuerstein2023secondharmonic with its geometry (20 mm
       midsection, 3.0/2.5 degree tapers, insert 8.5 mm at 2.5 degrees, 0.3 mm grooves on
       0.6 mm) and beam (90 keV, 70 A, alpha 1.3, 3.5 T): 1.3 MW at 21 percent, the
       competitor TE17,10's Q 957 / 495 / 297. A first harmonic-2 coaxial preset, and a P3
       test (fundamental competitors against a second-harmonic operating mode).
+  - [ ] Still needed (research/NOTES_FEUERSTEIN_2026.md): second-harmonic coupling in the chain (it couples at n = 1),
+        a corrugation depth that varies with z (Case II, 0.5 to 0.71 mm), and the rounding convention: MUGS gives the
+        competitor TE17,10 (MUGS TE17,9) Q 410 or 639 in Case I and 1131 or 797 hollow against the paper's 495 and 957.
   - [ ] Second source with fuller designs: chelis2024secondharmonic (research/NOTES_CHELIS_2024.md), TE32,20 at 170 GHz
         (29.71 mm, 20 mm, insert 8.10 mm at -5 deg, 2.0 MW) and TE35,20 at 280 GHz; outer-wall taper angles not given.
         MUGS's coax eigenvalues already reproduce its Fig. 3; check `coax.coupling_factor(s=2)` against Fig. 2.
