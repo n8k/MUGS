@@ -1,0 +1,22 @@
+# O. Braz, 'Messtechnische Untersuchungen zur Hochfrequenzauskopplung an Millimeterwellengyrotrons hoher Leistung', PhD thesis, Univ. Karlsruhe, FZKA 6164 (1998), braz1998fzka6164. All rights reserved: numbers only.
+# Table 4.2: step-tunable operation of the FZK 140 GHz TE22,6 gyrotron at a beam current of 47 A. Main (cavity) field, accelerating voltage,
+# measured output frequency (harmonic mixer with a frequency-time-interval analyser) and the relative caustic radius m/chi of the mode.
+# The TE18,5 frequency is in brackets in the table. Output power about 1 MW at most modes with the Brewster window (Fig. 4.9, calorimetric).
+m,p,b_cavity_t,voltage_kv,frequency_ghz,caustic_ratio
+18,5,4.43,75.0,114.20,0.484
+19,5,4.59,80.6,117.80,0.495
+20,5,4.78,83.4,121.60,0.505
+21,5,4.91,83.4,125.30,0.515
+19,6,5.07,82.6,128.94,0.453
+20,6,5.25,84.0,132.62,0.463
+21,6,5.37,81.2,136.34,0.473
+22,6,5.49,81.2,140.10,0.482
+23,6,5.67,84.0,143.83,0.491
+24,6,5.83,84.8,147.50,0.499
+22,7,6.09,84.0,151.12,0.447
+25,6,5.97,83.4,151.23,0.508
+23,7,6.14,89.0,154.73,0.456
+26,6,6.15,85.4,154.94,0.456
+24,7,6.25,84.8,158.54,0.456
+25,7,6.37,80.6,162.30,0.473
+26,7,6.48,78.0,166.03,0.481

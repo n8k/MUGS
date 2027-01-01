@@ -2293,7 +2293,7 @@ has_cavity_profile = false
 has_gun_geometry = false
 
 [jia-250-te45-18.cite]
-"*" = "jiaDesignNonlinearTheoretical2024"
+"*" = "jia2024demo250"
 
 [jia-250-te45-18.notes]
 general = "From the abstract only (full text not read): time-dependent multimode simulations keep TE45,18 stable against competitors at 9.96 T, 80 kV, 35 A; 1070 kW at 38.21 percent with an ideal beam, 1041 kW at 37.17 percent with the simulated magnetron-injection-gun beam (a 'curved gradient' gun shape instead of the usual linear one). Cavity, beam radius and pitch factor are in the paper, not here. A second DEMO-class hollow-cavity design next to kit-demo-236 (KIT, 236 GHz, TE43,15)"
@@ -2417,3 +2417,58 @@ window_loss_tangent = "the paper's window transmits 97.7 percent; MUGS's slab gi
 pulse_length_measured_max_s = "at 20.3 kW, 5.34 T, 1.93 A, limited by window heating"
 has_start_currents = "measured on the low-field side, 5.286 to 5.424 T (data/reference/ma2021_fig16_start_current.csv)"
 general = "Three curves against field are measured: start current, frequency and power (data/reference/ma2021_*.csv). With the cavity scaled to the measured frequency MUGS has no field offset beyond about 10 mT, unlike the MIT 110 GHz tube (research/NOTES_MA_2021.md)"
+
+# Not from Thumm 2025's tables: braz1998fzka6164 (added 2027-01-01)
+# ---------------------------------------------------------------------------
+[fzk-140-te22-6]
+label = "FZK 140 GHz TE22,6 step-tunable gyrotron"
+names = ["FZK 140 GHz TE22,6 gyrotron", "FZK step-tunable 1 MW gyrotron (TE22,6 design)", "TE22,6 gyrotron (Braz 1998)"]
+facility = "Forschungszentrum Karlsruhe (now KIT), Institut fur Technische Physik"
+status = "built; short-pulse experiments (under 10 ms at 1 MW), step-tuned over 114-166 GHz, reported 1998"
+basis = "mixed"
+
+[fzk-140-te22-6.specs]
+frequency_hz = 140e9
+mode_m = 22
+mode_p = 6
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 1e6
+accelerating_voltage_v = 80e3
+current_a = 40.0
+alpha = 1.4
+beam_radius_m = 7.93e-3
+emitter_current_density_a_per_cm2 = 3.6
+emitter_radius_m = 45.2e-3
+cathode_angle_deg = 21.48
+b_cavity_t = 5.5
+b_gun_t = 0.187
+compression = 36
+cavity_radius_m = 15.57e-3
+cavity_length_m = 15e-3
+cavity_downtaper_deg = 2.5
+cavity_uptaper_deg = 3.0
+q_diffractive = 1000
+wall_loading_peak_w_per_cm2 = 3.5e3
+efficiency_output = 0.30
+frequency_measured_hz = 140.10e9
+power_measured_max_w = 1.0e6
+output_coupling = "radial"
+has_cavity_profile = false
+has_gun_geometry = false
+has_start_currents = false
+has_startup = false
+
+[fzk-140-te22-6.cite]
+"*" = "braz1998fzka6164"
+
+[fzk-140-te22-6.notes]
+general = "Design values from Braz 1998 Table 4.1, which cites Gantenbein et al. 1995 for the design (not in hand). Quasi-optical converter designed for right-hand rotating modes ('rechtsdrehend'); how that maps to co- or counter-rotation is not stated. Step-tuned by the cavity field at 47 A over TE18,5 to TE26,7, 114-166 GHz (Table 4.2, data/reference/braz1998_table4-2.csv); all those frequencies imply the same cutoff radius within 0.15 percent (15.52-15.54 mm), research/NOTES_BRAZ_1998.md. First gyrotron with a Brewster output window (fused silica 7.04 mm at 62.87 deg; later Si3N4 3.16 mm at 70.35 deg): about 1 MW at nearly every mode, against 1 MW only near the resonances of the 6.58 mm fused-silica disc"
+cavity_radius_m = "Table 4.1 says 'Resonatordurchmesser 15,57 mm' (diameter), but TE22,6 at 140 GHz needs a radius of 15.54 mm, and every step-tuning frequency implies a cutoff radius of 15.52-15.54 mm, so 15.57 mm is read as the radius"
+cavity_length_m = "midsection length (Table 4.1); taper lengths and roundings not given, so no preset"
+q_diffractive = "design diffractive Q (Table 4.1)"
+wall_loading_peak_w_per_cm2 = "'real' ohmic wall loss (hot, rough copper), Table 4.1"
+power_measured_max_w = "about 1 MW (calorimetric, Fig. 4.9) at 140.1 GHz and most step-tuned modes with the Brewster window, at 47 A; with the 6.58 mm multi-bandpass disc only near its reflection minima"
+frequency_measured_hz = "TE22,6 at 5.49 T, 81.2 kV, 47 A (Table 4.2)"
+efficiency_output = "design (Table 4.1)"
+alpha = "design (Table 4.1). Convention not stated"
