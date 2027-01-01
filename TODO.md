@@ -357,12 +357,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         Varian 140 GHz (OSTI 6721980): measured power against voltage and current at
         stated fields, but a complex TE0,2/TE0,3 cavity without dimensions.
   - [ ] **New tubes to add** (list of 2027-01-01, from Guy and @thumm2025stateoftheart; check it when new papers arrive):
-    - [ ] `fzk-140-te22-6` to a preset: the design paper does not give the built cavity, but its 4 mm roundings with the thesis
-          dimensions give 140.00 GHz and Q 1042 (thesis 1000) [@gantenbein1995order]. Mark the roundings as assumed. 17 modes with
-          fields in one cavity [@braz1998fzka6164]: does the field error follow the mode or the tube? (The caustic ratio 0.456 for
-          TE26,6 and TE24,7 is printed so in the thesis, p. 102; theory gives 0.515 and 0.465. Our copy is right.)
-    - [ ] `bveri-140-te22-6`, new: full cavity [@an2019resonator, Table 1] and modes against field [@bentianliu2018te22, p. 300], with
-          MIT's mode pair TE22,6 and TE-19,7. First MUGS-4 scan in research/NOTES_BVERI_140.md.
+    - [x] `fzk-140-te22-6` is a preset (2027-01-02), with assumed 4 mm roundings [@gantenbein1995order].
+    - [ ] Its measured power is 42 percent below MUGS's. Look for Dammertz et al. 1999 (IEEE Trans. Plasma Sci. 27, 330), the
+          experiment's own paper, for α, the spread and the power.
+    - [ ] 17 modes with fields in that one cavity [@braz1998fzka6164]: does the field error follow the mode or the tube? (The caustic
+          ratio 0.456 for TE26,6 and TE24,7 is printed so in the thesis, p. 102; theory gives 0.515 and 0.465. Our copy is right.)
+    - [x] `bveri-140-te22-6` is a preset (2027-01-02) [@an2019resonator; @bentianliu2018te22].
+    - [ ] BVERI modes against field: MUGS-4 never gives the measured TE-19,7 at 5.40-5.45 T (research/NOTES_BVERI_140.md).
     - [ ] `kit-dband-140-te22-8` to a preset: Fig. 3 plots the original cavity (14.5 mm) and can be digitised; the measured cavity
           (17.5 mm) keeps its end radii, roundings and total length, so its angles follow [@samartsev2015dband].
     - [ ] `kit-28-te1-2-h2` to a preset: the drawing (Fig. 6.9, p. 73) gives lengths 29, 104, 47.8 and 19.35 mm, diameters

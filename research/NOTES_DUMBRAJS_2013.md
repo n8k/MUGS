@@ -110,19 +110,3 @@ angles ψ. An offset or tilt would:
 
 **No benchmark yet.** A comparison needs the beam behind the paper's figures. The
 `egyc-170-te32-9` cavity is not a preset either (`has_cavity_profile = false`).
-EOF
-python3 - <<'EOF'
-p='/home/claude/mugs/TODO.md'; s=open(p).read()
-old="""        preset). Draw them when a preset gains one [@dumbrajs1997insert]."""
-new="""        preset). Draw them when a preset gains one [@dumbrajs1997insert].
-        Modelling recipe for a shifted or tilted beam [@dumbrajs2013misalignment]:
-        Graf's addition theorem gives each guiding-centre angle ψ its own
-        coupling (a short sum over q of J_q(k⊥d) J_{m−s−q}(k⊥R_b) e^{iqψ}, d
-        varying along z for a tilt). MUGS-4's beamlets at several ψ can take it
-        directly, and it couples TE±m,p through the beam. Before using the EU
-        tube's 0.69 mm offset: by that paper it should cost much of the
-        efficiency, yet the tube gave over 1 MW at 30 percent; check where
-        `gantenbein2017euiter` measured it (research/NOTES_DUMBRAJS_2013.md)."""
-assert s.count(old)==1; open(p,'w').write(s.replace(old,new))
-EOF
-cd /home/claude/mugs && PYTHONPATH=src timeout 120 python3 -m pytest -q tests/test_bibliography.py tests/test_bib_todo.py 2>&1 | tail -1

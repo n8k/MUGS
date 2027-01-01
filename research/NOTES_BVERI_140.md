@@ -37,6 +37,11 @@ at 0.297 T, five modes (TE22,6, TE-19,7, TE21,6, TE23,6, TE-20,7). Power generat
 | Mode | TE21,6 | TE22,6 | TE22,6 | TE22,6 | TE22,6 | TE22,6 | TE23,6 |
 | kW | 240 | 697 | 577 | 496 | 397 | 234 | 686 |
 
-- **At 5.50 T the power fits** (397 against 430 kW).
+- **At 5.50 T the power is close** (397 kW in the cavity against 430 kW out).
 - **TE-19,7 never wins**, and TE22,6 holds at 5.43 T, where the tube has already changed mode.
 - Open: α against field (only the design value is published), spread, other noise, the cathode field.
+
+## Preset `bveri-140-te22-6` (2027-01-02, chain 0.9.7)
+
+The measured point, with the design's 4 percent v⊥ spread: 140.169 GHz, Q 1321, 364 kW out against 430 kW measured (−15 percent).
+MUGS's best field is 5.418 T with 0.70 MW, inside the range where the tube ran in TE19,7.

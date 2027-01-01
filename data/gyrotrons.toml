@@ -1032,15 +1032,15 @@ output_power_w = "design (Table II, self-consistent): 1.36 MW at 36.7 percent, i
 power_cavity_exit_w = "Table II 'RF power w/o losses', 1.46 MW, the power given to the wave; its cavity wall loss is 29 kW (2 percent), so the diffracted power is about 1.43 MW"
 accelerating_voltage_v = "the highest measured point (Sect. IV, Table III, gun coil ES2), as the preset: 86 kV cathode voltage, body at ground. Design point (Table II): 74 kV cathode, 72.1 kV beam voltage, 50 A, alpha 1.07, 6.48 T, giving 1.46 MW RF and 40.6 percent electronic efficiency (validation re-run)"
 voltage_depression_v = "1.7 kV, the source's value for the measured point (used for its 29.2 percent electronic efficiency)"
-alpha = "0.86 at the measured point, from the adiabatic dependence on an EGUN reference (0.84 at 77 kV, 40 A with ES2). Convention not stated"
-beta_perp_spread_rms = "3.5 percent rms v-perp spread (EGUN, gun coil ES2, 77 kV, 40 A); with ES1 it was 7 percent. The design start-up used 6 percent"
+alpha = "0.86 at the measured point, from the adiabatic dependence on an EGUN reference (0.84 at 84 kV, 50 A with ES2, text p. 477; the caption of Fig. 15 says 77 kV, 40 A). Convention not stated"
+beta_perp_spread_rms = "3.5 percent rms v-perp spread (EGUN, gun coil ES2, 84 kV, 50 A); with ES1 it was 7 percent. The design start-up used 6 percent"
 beam_radius_m = "9.63 mm at the measured point (ES2 setting); the design calculations used 9.50 mm, the radius of maximum coupling is 9.41 mm"
 cavity_rounding_in_m = "4 mm parabolic smoothing; Fig. 1 labels it at the input corner only, and the text does not say whether the output corner is rounded. With the input corner only MUGS gives Q 3046 (paper 3010); with both, Q 2811"
 cavity_uptaper_nonlinear = "a 30 mm linear section at 1.5 degrees, then a non-linear taper to 100 mm diameter 330 mm from the cavity centre (output mode purity 99.8 percent); the preset models the linear section"
 cavity_inner_radius_m = "7.32 mm at the middle of the midsection (z = 33 mm), down-tapered 1 degree over the whole cavity (Fig. 1); 72 rectangular slots 0.35 mm wide and 0.38 mm deep (about 0.21 wavelength), normalised impedance 2.1 at the middle"
 q_diffractive = "cold, with insert; neighbours TE30,17 and TE32,17 at -2.268 and +2.283 GHz with Q 2685 and 3254. Table II's self-consistent Q is 2956"
 wall_loading_peak_w_per_cm2 = "outer wall at the design point, ideal copper; insert 0.14 kW/cm2 (0.17 kW/cm2 for Q 3010 at 1.5 MW)"
-power_measured_max_w = "1.17 MW, 26.7 percent at 164.98 GHz with gun coil ES2: 6.63 T, beam radius 9.63 mm, 86 kV, 51 A, alpha 0.86, 3.5 percent rms spread (EGUN at 77 kV, 40 A), 1.7 kV depression; 2.5 kV inside the hard-excitation region. With ES1 (higher alpha, 6.55 T, 9.62 mm) 0.90 MW at 76.5 kV, 41.7 A, 28.1 percent; beam instabilities above alpha about 1 (reflected electrons). Fig. 11 and 15 in data/reference/iatrou1997_165ghz.csv. Tuning (Table III): TE32,17 1.02 MW at 167.14 GHz, TE33,17 0.63 MW at 169.46 GHz, TE34,17 0.35 MW at 171.80 GHz"
+power_measured_max_w = "1.17 MW, 26.7 percent at 164.98 GHz with gun coil ES2: 6.63 T, beam radius 9.63 mm, 86 kV, 51 A, alpha 0.86, 3.5 percent rms spread (EGUN at 84 kV, 50 A), 1.7 kV depression; 2.5 kV inside the hard-excitation region. With ES1 (higher alpha, 6.55 T, 9.62 mm) 0.90 MW at 76.5 kV, 41.7 A, 28.1 percent; beam instabilities above alpha about 1 (reflected electrons). Fig. 11 and 15 in data/reference/iatrou1997_165ghz.csv. Tuning (Table III): TE32,17 1.02 MW at 167.14 GHz, TE33,17 0.63 MW at 169.46 GHz, TE34,17 0.35 MW at 171.80 GHz"
 efficiency_output_measured = "28.2 percent at 0.9 MW (gun coil ES1)"
 window_material = "edge-cooled single-disc BN window transparent at the operating frequency; thickness not given"
 has_start_currents = "Fig. 7, at 6.48 T against beam voltage"
@@ -2715,13 +2715,91 @@ has_startup = false
 [fzk-140-te22-6.cite]
 "*" = "braz1998fzka6164"
 
+[fzk-140-te22-6.compare]
+frequency_hz = { kind = "target" }
+q_diffractive = { kind = "calculated", at = "cold" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "point", b_t = 5.49 }
+
 [fzk-140-te22-6.notes]
-general = "Design values from Braz 1998 Table 4.1, which cites Gantenbein et al. 1995 for the design (not in hand). Quasi-optical converter designed for right-hand rotating modes ('rechtsdrehend'); how that maps to co- or counter-rotation is not stated. Step-tuned by the cavity field at 47 A over TE18,5 to TE26,7, 114-166 GHz (Table 4.2, data/reference/braz1998_table4-2.csv); all those frequencies imply the same cutoff radius within 0.15 percent (15.52-15.54 mm), research/NOTES_BRAZ_1998.md. First gyrotron with a Brewster output window (fused silica 7.04 mm at 62.87 deg; later Si3N4 3.16 mm at 70.35 deg): about 1 MW at nearly every mode, against 1 MW only near the resonances of the 6.58 mm fused-silica disc"
+general = "Design values from Braz 1998 Table 4.1, which cites gantenbein1995order for the design; that paper compares several cavities and does not give the built one (research/NOTES_GANTENBEIN_1995.md). Quasi-optical converter designed for right-hand rotating modes ('rechtsdrehend'); how that maps to co- or counter-rotation is not stated. Step-tuned by the cavity field at 47 A over TE18,5 to TE26,7, 114-166 GHz (Table 4.2, data/reference/braz1998_table4-2.csv); all those frequencies imply the same cutoff radius within 0.15 percent (15.52-15.54 mm), research/NOTES_BRAZ_1998.md. First gyrotron with a Brewster output window (fused silica 7.04 mm at 62.87 deg; later Si3N4 3.16 mm at 70.35 deg): about 1 MW at nearly every mode, against 1 MW only near the resonances of the 6.58 mm fused-silica disc"
 cavity_radius_m = "Table 4.1 says 'Resonatordurchmesser 15,57 mm' (diameter), but TE22,6 at 140 GHz needs a radius of 15.54 mm, and every step-tuning frequency implies a cutoff radius of 15.52-15.54 mm, so 15.57 mm is read as the radius"
-cavity_length_m = "midsection length (Table 4.1); taper lengths and roundings not given, so no preset"
+cavity_length_m = "midsection length (Table 4.1). Taper lengths and roundings are not given for the built cavity: the preset assumes the design paper's 22 and 12 mm and 4 mm roundings (gantenbein1995order, Fig. 3 and p. 774)"
 q_diffractive = "design diffractive Q (Table 4.1)"
 wall_loading_peak_w_per_cm2 = "'real' ohmic wall loss (hot, rough copper), Table 4.1"
 power_measured_max_w = "about 1 MW (calorimetric, Fig. 4.9) at 140.1 GHz and most step-tuned modes with the Brewster window, at 47 A; with the 6.58 mm multi-bandpass disc only near its reflection minima"
 frequency_measured_hz = "TE22,6 at 5.49 T, 81.2 kV, 47 A (Table 4.2)"
 efficiency_output = "design (Table 4.1)"
 alpha = "design (Table 4.1). Convention not stated"
+
+# Not from Thumm 2025's tables: an2019resonator, bentianliu2018te22 (added 2027-01-02)
+# ---------------------------------------------------------------------------
+[bveri-140-te22-6]
+label = "BVERI 140 GHz gyrotron for EAST (TE22,6)"
+names = ["BVERI 140 GHz gyrotron", "140 GHz TE22,6-mode gyrotron for EAST", "Beijing Vacuum Electronics Research Institute 140 GHz gyrotron"]
+facility = "Beijing Vacuum Electronics Research Institute (BVERI)"
+status = "built, second version with a double-anode gun; 430 kW in 0.3 ms pulses at 5 Hz, reported 2018-2019"
+basis = "mixed"
+
+[bveri-140-te22-6.specs]
+frequency_hz = 140.2e9
+mode_m = 22
+mode_p = 6
+harmonic = 1
+cavity_type = "hollow"
+output_power_w = 500e3
+accelerating_voltage_v = 68e3
+current_a = 28.0
+alpha = 1.25
+alpha_convention = "unknown"
+beta_perp_spread_rms = 0.04
+beam_radius_m = 8.008e-3
+gun_type = "triode"
+emitter_current_density_a_per_cm2 = 3.1
+b_cavity_t = 5.5
+cavity_radius_m = 15.55e-3
+cavity_length_m = 16e-3
+cavity_downtaper_deg = 5.0
+cavity_downtaper_length_m = 14e-3
+cavity_uptaper_deg = 3.0
+cavity_uptaper_length_m = 15.7e-3
+q_diffractive = 1286
+frequency_measured_hz = 140.2e9
+power_measured_max_w = 430e3
+efficiency_output_measured = 0.226
+pulse_length_measured_max_s = 0.3e-3
+output_coupling = "axial"
+window_material = "sapphire"
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = false
+has_startup = false
+
+[bveri-140-te22-6.cite]
+"*" = "bentianliu2018te22"
+cavity_downtaper_deg = "an2019resonator"
+cavity_downtaper_length_m = "an2019resonator"
+cavity_uptaper_deg = "an2019resonator"
+cavity_uptaper_length_m = "an2019resonator"
+q_diffractive = "an2019resonator"
+output_power_w = "liu2015singleanode"
+
+[bveri-140-te22-6.compare]
+frequency_hz = { kind = "measured", at = "point" }
+q_diffractive = { kind = "calculated", at = "cold" }
+output_power_w = { kind = "target" }
+power_measured_max_w = { kind = "measured", at = "point", b_t = 5.5 }
+
+[bveri-140-te22-6.notes]
+general = "The preset is the measured point: 68 kV, 28 A, 5.5 T (research/NOTES_BVERI_140.md). Modes against field at that beam: TE19,7 counter-rotating at 5.40-5.45 T (139.3 GHz, about 380 kW), TE22,6 at 5.45-5.55 T. li2015oscillator is an earlier design study with a slightly different cavity"
+accelerating_voltage_v = "the measured point. Design: 70-80 kV, 30-40 A"
+alpha = "design value of the second, double-anode gun; not measured. Convention not stated"
+beta_perp_spread_rms = "design: 4 percent perpendicular and 5.6 percent axial; rms or full not stated"
+beam_radius_m = "0.515 of the cavity radius"
+output_power_w = "what the tube was expected to exceed; the 2018 design calculation gives 0.75-1.2 MW at 70-80 kV, 30-40 A"
+cavity_length_m = "sharp corners in the drawing (an2019resonator, Fig. 1); a 10 mm straight guide follows the output taper, which changes MUGS's Q by less than 0.1 percent"
+q_diffractive = "CST; the authors' own code gives 1264. Their calculated cold frequencies, 139.84 and 139.87 GHz, are below the cutoff of a 15.55 mm guide (139.99 GHz), so they are not entered"
+frequency_hz = "measured at 5.5 T, 68 kV, 28 A; nominal 140 GHz"
+frequency_measured_hz = "an2019resonator gives 140.02 GHz for what looks like the same test"
+emitter_current_density_a_per_cm2 = "at 40 A. The first gun (liu2015singleanode: single anode, 38.4 mm mean radius, compression 18.5) was replaced before this test"
+power_measured_max_w = "at 5.5 T. 470 kW at 5.68 T (69.1 kV, 27.6 A, 141.237 GHz) is named TE22,6,2 by an2019resonator; MUGS has that cold mode at 140.70 GHz, so it is not used"

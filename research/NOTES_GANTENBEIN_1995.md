@@ -18,3 +18,5 @@ only. The design paper behind `fzk-140-te22-6` [@braz1998fzka6164, Table 4.1].
 - **Off-centre beam (Sec. 6, Fig. 13):** starting currents for TE22,6, TE19,7 and TE17,8 with the beam shifted 0, 5, 10 and 15
   percent of the cavity radius. All rise, by different amounts, so the order of modes can change. Shifts of this kind
   hurt TE22,5 more than TE22,6. A published curve to test an eccentric-beam option against.
+- **Preset `fzk-140-te22-6` (2027-01-02):** with these corners, MUGS gives 1.42 MW out at the measurement's 5.49 T, 81.2 kV and
+  47 A, against "about 1 MW" (+42 percent). α 1.4 is the design value and no spread is published.

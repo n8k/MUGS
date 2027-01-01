@@ -11,7 +11,7 @@ FZKA 6164, October 1998, 146 pages, German. No DOI.
 - **Read 2027-01-01:** front matter, contents, Ch. 4 (windows, pp. 83–120) in full, Ch. 3.3 skimmed
   for numbers. Ch. 2 (low-power test bench, mode generators, network analyser) not read in
   detail. The text layer is good; figures were not read as images.
-- Catalogue: new incomplete entry `fzk-140-te22-6` (no taper lengths, so no preset).
+- Catalogue: entry `fzk-140-te22-6` (a preset since 2027-01-02, with assumed taper lengths and roundings).
 
 ## What the thesis covers
 
