@@ -65,3 +65,12 @@ stellarator", *IEEE Trans. Plasma Sci.* 30(3), 808–818 (2002), doi:10.1109/TPS
   depression compared (all green in the w7x-fixed class, −6.8 to +0.5 percent); 83 kV (mode lost) and 84 kV with
   25 kV depression shown as not comparable. Values in `reference.DAMMERTZ_2002_FIG12_*`.
 - `mugs_status` should become fulltext (Extra block in the PR).
+
+## Checked on the page image (2027-01-01)
+
+- Fig. 12's points agree with the data file within the reading error.
+- **The wrong mode above 82 kV is printed as TE22,7** (p. 813). In the 20.48 mm cavity TE22,7 is at
+  114.6 GHz, far from the beam's resonance. TE27,8 (137.2 GHz) is the mode seen in SN6, so this is
+  probably a misprint; the paper gives no frequency to settle it.
+- The authors do not understand why 25 kV depression moved the limit from 82 to 84 kV. So a mode-loss
+  voltage from this figure is uncertain by about 2 kV.

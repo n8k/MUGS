@@ -1343,3 +1343,22 @@ of all around TE19,7 [@tax2013startup, p. 864]. They call the map similar to And
 - **It is about the beam, not start-up noise.** The paper blames small changes of the beam. That is nearer to the α maps of this batch than to
   the noise maps, which keep the beam fixed.
 - They also back off from peak efficiency, because small changes of the inputs there can bring in unwanted modes (p. 864).
+
+## Mode loss in three W7-X tubes (literature check, 2027-01-01)
+
+B/γ at the voltage where TE28,8 is lost, with γ from the beam voltage after space-charge depression:
+
+| Tube | Field | Cathode voltage | Depression taken | B/γ |
+|---|---|---|---|---|
+| Prototype, short pulse [@dammertz2002tps, Fig. 12] | 5.56 T | 82–83 kV | 5.7 kV | 4.834 T |
+| SN6, short pulse [@schlaich2015timedependent, p. 64] | 5.604 T | 88 kV | 5.9 kV | 4.828 T |
+| SN1, 1 s pulses [@dammertz2006fzk, Fig. 6] | 5.538–5.610 T | 75.8–83.7 kV | 5.7 kV / 2.3 kV / 0 | 4.868 / 4.840 / 4.821 T |
+| MUGS-4 | 5.56 T | 89.5 kV | 5.8 kV | 4.778 T |
+
+- **The tubes agree with each other.** SN1 joins the others if its beam is 60 percent or more neutralised,
+  which is assumed: 1 s is long against the neutralisation time.
+- **MUGS holds the mode about 1.2 percent in B/γ too long:** 7 kV at 5.56 T, or about 64 mT at equal voltage.
+- KIT's codes are late too, on SN6 and by 1–2 kV on the 1.5 MW tube [@avramidis2021multifaceted, p. 4].
+- Not explained by the window: a 1.8 mm diamond disc reflects 5 percent at TE27,8. Not by α within ±10 percent
+  (above). Untested: a displaced beam. On KIT's step-tunable tube the TE28,8 power falls from about 900 to
+  360 kW at a 0.9 mm shift in one direction [@schmid_recent_w7x, Fig. 4], and the W7-X magnets have no dipole coils.

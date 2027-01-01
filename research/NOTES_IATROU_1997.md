@@ -56,7 +56,8 @@ cathode-voltage ripple had to be removed first (regulator tube taken out).
   25–30 percent above at 40–50 A. Mode sequence with voltage: TE33,17 (169.52 GHz, 0.39 MW), TE32,17
   (167.27 GHz, 0.57 MW), TE31,17 (164.98 GHz, 71–76.5 kV, 0.90 MW at 41.7 A, 28.1 percent); the
   simulation keeps TE31,17 to 80.5 kV (1.14 MW).
-- **Gun coil ES2 (low α), 6.63 T, 9.63 mm (Fig. 15):** α 0.84 and 3.5 percent spread at 77 kV, 40 A;
+- **Gun coil ES2 (low α), 6.63 T, 9.63 mm (Fig. 15):** α 0.84 and 3.5 percent spread at 84 kV, 50 A
+  (text, p. 477; the caption says 77 kV, 40 A, which does not fit the text's 0.86 at 86 kV);
   stable and easy. **TE31,17: 1.17 MW, 26.7 percent at 86 kV, 51 A**; with 7 percent losses and
   1.7 kV depression, η_el 29.2 percent and η⊥ 68.6 percent at α 0.86; 2.5 kV inside the hard-excitation
   region (from 83.5 kV). Simulation to 86.7 kV, 1.19 MW. The supply stopped at 86 kV.
