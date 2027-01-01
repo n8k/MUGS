@@ -359,10 +359,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] **New tubes to add** (list of 2027-01-01, from Guy and @thumm2025stateoftheart; check it when new papers arrive):
     - [ ] `fzk-140-te22-6` to a preset: taper lengths and roundings. Look in Gantenbein et al. 1995 (Int. J. Electronics 78,
           771-787; Thumm 2025 prints 782), its design paper. 17 modes with fields in one cavity [@braz1998fzka6164]: does the field error follow the
-          mode or the tube? Check two caustic ratios in `braz1998_table4-2.csv` against the page: TE26,6 and TE24,7 (theory
-          0.515 and 0.465, the file has 0.456 for both).
-    - [ ] `kit-dband-140-te22-8` to a preset: taper angles [@samartsev2015dband].
-    - [ ] `kit-28-te1-2-h2` to a preset: uptaper length, in the thesis's drawing Fig. 6.9 [@malygin2016secondharmonic]. Its gun
+          mode or the tube? (The caustic ratio 0.456 for TE26,6
+          and TE24,7 is printed so in the thesis, p. 102; theory gives 0.515 and 0.465. Our copy is right.)
+    - [ ] `kit-dband-140-te22-8` to a preset: Fig. 3 plots the original cavity (14.5 mm) and can be digitised; the measured cavity
+          (17.5 mm) keeps its end radii, roundings and total length, so its angles follow [@samartsev2015dband].
+    - [ ] `kit-28-te1-2-h2` to a preset: the drawing (Fig. 6.9, p. 73) gives lengths 29, 104, 47.8 and 19.35 mm, diameters
+          16.06, 18.16 and 23.04 mm, angles 3.0, 6.0 and 4 degrees [@malygin2016secondharmonic]. The input angle does not fit its
+          length and diameters as a full angle; settle that and the roundings first. Its gun
           outline is listed, so also a candidate for the next trajectory gun (M9).
     - [ ] KIT 170/204 GHz coaxial [@ruess2023multifrequency]: design only, no measured RF data yet.
     - [ ] Thales 118 GHz TE22,6 (Tore Supra, TCV): 0.53 MW for 5 s [@thumm2019review, p. 27]. No cavity dimensions found.
