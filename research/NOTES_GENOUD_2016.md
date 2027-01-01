@@ -9,11 +9,11 @@ approach*. Phys. Plasmas 23(4), 043101 (2016), doi:10.1063/1.4945611.
 Author's manuscript on MIT DSpace (hdl 1721.1/113067). Publisher's
 copyright; these notes paraphrase.
 
-**How it was read (2026-12-21):** through a fetch tool that returns answers
-to questions about the PDF, not the PDF itself. I did not see the equations
-or figures directly, so the summary below is second-hand and equation
-numbers are as the tool reported them. If this paper becomes a reference for
-MUGS's start-current code, read the PDF itself first.
+**How it was read:** first (2026-12-21) through a fetch tool that answered
+questions about the PDF; then **in full through Guy on 2027-01-01** (the
+author's manuscript, 10 pages, text only; equations garbled in the text layer,
+so equation numbers are kept as first reported). The direct read confirms the
+summary and the tables below; additions are under "Checked in the PDF".
 
 ## What it is
 
@@ -37,7 +37,7 @@ TWANGlinspec, a linear, self-consistent spectral code in SPC's TWANG family.
   - against the time-dependent TWANGlin;
   - against measured start currents of a 260 GHz DNP gyrotron.
 
-## Examples (numbers as reported by the fetch tool)
+## Examples (numbers confirmed in the PDF, 2027-01-01)
 
 **260 GHz DNP gyrotron:**
 
@@ -69,6 +69,39 @@ TWANGlinspec, a linear, self-consistent spectral code in SPC's TWANG family.
 
 Neither the TCV dual-frequency tube nor the W7-X tubes appear in it, so it
 does not give the TCV cavity length that was hoped for (NOTES_HOGGE_2019).
+
+## Checked in the PDF (2027-01-01)
+
+- **Simplifications of the linear model (inherited from TWANGlin):** the RF
+  magnetic field is dropped (so the perturbed axial momentum is zero) and the
+  beam has no velocity spread. What is new is that the field is no longer
+  assumed constant during an electron's transit.
+- **Solver:** the matrix depends on Ω through the outgoing-wave condition at
+  the exit, so the problem is solved iteratively starting from Ω = 0 with
+  Matlab `eigs` (ARPACK); Muller root-finding on det(A − ΩB) was the slower
+  alternative above about 400–600 points. First-order finite differences, so
+  at least 2000 points are used; the TWANGlin comparison spans 423 to 16 897.
+- **Benchmarks:** against the cold-cavity FEM code "Cavity" at zero current,
+  the first eigenvalue agrees to within 0.09 percent in both real and imaginary
+  parts (4225 points); higher axial modes slightly worse. Against the measured
+  DNP start currents (Fig. 4) the agreement is called remarkably good, while a
+  fixed-field (non-self-consistent) calculation departs markedly below
+  9.52 T, the positive-detuning side where high-power tubes run.
+- **"Uptaper" eigenmodes:** besides the usual axial modes, the spectrum holds a
+  family of strongly damped modes (growth rate below about −2e9 s⁻¹ in the DNP
+  case) whose fields sit in the uptaper and whose frequencies are almost
+  equidistant. A 3 percent change in α moves them by about 150 MHz, much more
+  than the usual modes, as with the sidebands seen in that tube's
+  non-stationary regime (linked there to anode-voltage ripple). The authors
+  warn the link is only suggestive: the sidebands are nonlinear.
+- **MIT 110 GHz case:** at t = 1.45 µs of Tax's start-up, all modes considered
+  are backward waves. The field changes by about 2 percent at the end of the
+  simulated region (under 0.2 percent to the end of the initial uptaper), yet
+  TE21,6's start current nearly doubles. Table V compares 50 kV with 46 kV
+  (4 kV computed space-charge depression), real field: TE21,6 46.6 A (q = 3)
+  → 31.7 A (q = 4), TE22,6 29.5 A (q = 1) → 25.3 A (q = 3).
+- No MUGS check is possible without the DNP or MIT cavity profiles (figures
+  only).
 
 ## Why it matters for MUGS
 
