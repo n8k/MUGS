@@ -739,6 +739,10 @@ bibliography), then update the item here.
       energy along the field in the decelerating gap (magnetic moment kept),
       then compare with these three numbers and Fig. 7 (threshold against
       current).
+- [ ] **Oblique incidence in `window`** (braz1998fzka6164, research/NOTES_BRAZ_1998.md): `window.slab` is normal
+      incidence only; Braz's Eqs. 4.12-4.14 give both polarisations at any angle (Brewster windows: fused silica 62.87 deg,
+      Si3N4 70.35 deg). Low priority: no catalogue tube uses one yet. The normal-incidence model already reproduces his
+      6.58 mm fused-silica disc (4 percent at 117.8 and 162.3 GHz, 1.3 against 1.5 percent at 151.1 GHz).
 - [ ] **Multi-stage depressed collectors:** K0 bookkeeping per stage, then
       trajectory-level sorting (K2). No source reviewed yet.
 - [x] **`fzk-coax-165` preset: the FZK 165 GHz axial-output coaxial tube** (added 2027-01-01 at the measured point, Nate's decision) (iatrou1997coax165,
