@@ -753,6 +753,17 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       MUGS-1 already has TE23,7 right (117.64 GHz cold). For MUGS-4: the spacer in the domain, competitors down to
       75 percent of nominal, then the two-mode case of Table III (1308/1280/1151 kW at alpha 1.3/1.4/1.5).
 
+- [ ] **Minimum-Q cavity benchmark** [@kreischer1986minimumq] (research/NOTES_SAITO_1986.md,
+      data/reference/saito1986_cavity.csv): the MIT 140 GHz cavity is fully dimensioned (cubic uptaper). MUGS-1 gives
+      TE0,3 at 139.581 GHz, Q 1136 against 139.58 GHz and 1150 calculated (1300 +- 100 measured), TE4,2 127.37 GHz.
+      MUGS-3 (65 kV, alpha 1.5, 1.82 mm, 5 A) converges at 5.42 T (31 percent) and 5.40 T (35.4 percent, 115 kW) but
+      cannot follow lower; the paper's self-consistent optimum is 60 percent at 5.37 T (Table 1: 56 percent with the
+      cold profile). A hard-excitation case where the field profile changes a lot: needs a start-up path or seeding.
+- [ ] **UESTC 250 GHz TE45,18 design as a catalogue entry?** [@jia2024demo250] (research/NOTES_JIA_2024.md): cavity
+      given in full except the radius ("about 22.14 mm"); MUGS-1 Q 1538.4 against 1538.5, frequency 250.255 against
+      250.028 GHz (radius 22.160 mm would match). MUGS-3 from a cold start oscillates only from 10.02 T (852 kW) while
+      the paper's multimode start-up reaches 1070 kW at 9.96 T: the same hard-excitation gap as above.
+
 ## Future capabilities (post-v1, PROJECT.md G7)
 
 Tube types MUGS cannot yet simulate. When a source covering one of these turns
