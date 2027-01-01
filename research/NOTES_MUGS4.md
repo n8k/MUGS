@@ -1273,3 +1273,73 @@ Commit a6855ce, `/opt/data/mugs-results/2026-12-30-rerun-097` in Hermes' contain
 **FZK 140 GHz: nine of ten cases as before.** At 5.60 T, cold, no depression, TE27,16 now wins (0.92 MW at 87 kV; before, TE28,16 with 1.85 MW). With the
 6 percent spread TE28,16 holds as before (1.73 MW, lost at 87.5 kV). Kern's point (5.62 T, spread) stands: 1.68 MW against his 1.67, lost at
 90.4 kV. So 5.60 T sits on the boundary; the 87 -> 91 -> 87 kV overshoot runs were not repeated.
+
+## What errors in α and spread do to the winning mode (M9 item 4, batch of 2027-01-01)
+
+`tools/alpha_mode_batch.py` (commit 7bea93f), 221 runs on the EliteDesk, chain 0.9.7. Numbers as reported by Hermes from the files; the maps' match counts
+were recomputed here and agree. Maps: `research/figures/mit_modemap_alpha_2027-01-01.csv`.
+
+**Answer:** a 10 percent error in α moves mode boundaries and can change the winner at points near one. It does not explain the misfit of the MIT
+map, nor W7-X SN6's mode switch. Spread hardly matters for the winner.
+
+### MIT 110 GHz, 42 points
+
+![Winning mode at the 42 points: noise, spread, alpha](figures/mit_modemap_alpha_2027-01-01.png)
+
+| Map | Matches of 42 | Winner differs from the 2026-12-30 map | Winner that no noise run gave |
+|---|---|---|---|
+| Preset, 2026-12-30 | 13 | | |
+| Other start-up noise, two sets | 14, 14 | 7, 7 | |
+| Spread 6 percent (preset 2.5) | 13 | 3 | 1 |
+| α −10 percent (1.305 at the anchor) | 10 | 9 | 5 |
+| α +10 percent (1.595) | 15 | 10 | 5 |
+
+- **By the rule fixed before the runs, α does not pass.** It had to change the winner at clearly more points than noise does: 9 and 10 against 7 and 7 is not
+  clear. Noise alone makes 9 of the 42 points uncertain.
+- **Along one boundary the α effect is systematic, not noise.** On the upper row of measured TE22,6 points, TE22,6 settles from 4.421 T up in all
+  three noise runs, from 4.449 T with α −10 percent and from 4.411 T with α +10 percent. (One noise run also has TE22,6 ahead at 4.392 T, but at
+  10 kW, so nothing had settled.) Measured, TE22,6 already runs at 4.364 T. So α +10 percent closes one grid step, about 10 mT, of a gap of about 57 mT.
+- **What no map gets right:** TE20,7 (10 points) and TE23,6 (6 points), in none of the six maps. TE19,7 (7 points) is matched once each in two maps, as the
+  counter-rotating TE-19,7. The best case, a different run for each point, would be 17 of 42. Something other than α, spread or noise is missing.
+- The preset keeps α 1.45: 15 against 13 or 14 is within the noise and is no reason to change it.
+- Not settled (power balance off by more than 5 percent): 3 points at α −10 percent, 4 at +10 percent, 4 in each noise map, none with the larger spread.
+
+### FZK 140 GHz, 6 percent spread, no depression
+
+| B | α −10 percent | Preset α | α +10 percent |
+|---|---|---|---|
+| 5.60 T | TE27,16 at 87 kV | TE28,16, lost at 87.5 kV | TE28,16, lost at 88.4 kV |
+| 5.62 T (Kern's point) | TE27,16 at 87 kV | TE28,16, lost at 90.4 kV | TE28,16, lost at 90.9 kV |
+| 5.64 T | TE28,16, lost at 91.8 kV | TE28,16, lost at 93.0 kV | TE28,16, lost at 93.7 kV |
+
+- With α 10 percent low the design mode is lost at Kern's operating point. Where TE28,16 runs, ±10 percent in α moves its upper end by 0.5 to 1.2 kV.
+- Only one noise set was run here. At 5.60 T the winner had already changed with the noise floor (cold beam, above), so that row may be chance; at 5.62 T this is
+  not tested.
+
+### W7-X SN6 at 5.604 T, voltage raised 80 to 96 kV at 20 V/ns, cold beam
+
+| α (at 82.3 kV, preset 1.34) | TE28,8 at 87 kV | Highest TE28,8 power | End, 96 kV |
+|---|---|---|---|
+| −10 percent | 1147 kW | still rising at 96 kV | TE28,8, 1843 kW |
+| −5 percent | 1177 kW | about 1770 kW near 94 kV | TE28,8, 1493 kW |
+| +5 percent | 1225 kW | about 1545 kW near 91 kV | TE-27,8 (137.38 GHz), 502 kW at 95.96 kV |
+| +10 percent | 1223 kW | about 1350 kW near 89 kV | TE28,8, 648 kW, with 360 kW of TE27,8 |
+
+- **No α within ±10 percent gives the measured switch** (between 87.7 and 88.3 kV). The only switch comes near 96 kV.
+- More α makes TE28,8 weaken earlier, at 89 kV instead of above 96 kV, but the competitor stays below 10 kW there.
+- α does not remove the excess power either: 1147 to 1225 kW at 87 kV against 888-1005 kW measured at 87.7 kV.
+- Schlaich's own list of possible reasons includes α overestimated or spread underestimated above α 1.5, misalignment, voltage ripple, the parasitic
+  oscillation and missing modes [@schlaich2015timedependent, p. 65]. An error in α of this size, alone, is now unlikely; misalignment is not tested.
+
+### How sharp is the measured MIT map?
+
+Not sharp at every boundary. In the later mode map of this tube (smooth-mirror converter, 96.7 kV, 42 A),
+some transitions between modes are "ill-defined" because the beam varies a little from shot to shot; near them either neighbour can win, most
+of all around TE19,7 [@tax2013startup, p. 864]. They call the map similar to Anderson's, with slightly larger TE19,7 and TE20,7 regions.
+
+- **What this supports:** one miss next to a boundary, above all at TE19,7, is weak evidence against the model.
+- **What it does not support:** a low score as a whole. The paper gives no width for the uncertain zones and no size for the variation, so no
+  number of points can be excused with it.
+- **It is about the beam, not start-up noise.** The paper blames small changes of the beam. That is nearer to the α maps of this batch than to
+  the noise maps, which keep the beam fixed.
+- They also back off from peak efficiency, because small changes of the inputs there can bring in unwanted modes (p. 864).
