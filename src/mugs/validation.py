@@ -130,6 +130,9 @@ COLD = {
                                       "of 1515; that the 1984 one is the same is assumed"),
     "fzk-coax-170": (GEOMETRY, GEOMETRY, "the axial position of the insert's quoted radius was "
                                          "chosen to match this source's frequencies and Q"),
+    "fzk-coax-165": (INDEPENDENT, GEOMETRY, "every dimension published; the 4 mm smoothing is put at "
+                                            "the input corner only, as the drawing labels it (both "
+                                            "corners give Q 2811)"),
 }
 
 # Power of each preset at the published field: tube -> (catalogue key, place, what the number is,
@@ -148,6 +151,9 @@ POWER = {
                      "comparison did not use; see the re-run below"),
     "fzk-coax-170": ("output_power_w", "window", "target", NOT_COMPARED,
                      "a project target. No steady state at the published field and voltage"),
+    "fzk-coax-165": ("power_cavity_exit_w", "cavity exit", "design calculation", NOT_COMPARED,
+                     "the design point, 74 kV, 50 A, α 1.07, 6.48 T; the preset is the highest "
+                     "measured point, below. See the re-run at the design point"),
     "ted-coax-170-2mw": ("output_power_w", "window", "target", NOT_COMPARED,
                          "a specification. MUGS's value is very sensitive to the space-charge "
                          "depression, which is not published: 2.29 MW with none"),
@@ -184,6 +190,9 @@ MEASURED_NOTE = {
                     "which the source reports, switches the tube to TE27,16 in a multimode run. "
                     "The source's own simulation is also far above the measurement (1.67 MW), "
                     "and its text gives 5.62 T where its table gives 5.63 T",
+    "fzk-coax-165": "the preset is this point (6.63 T, 86 kV, 51 A, α 0.86, 3.5 percent spread, "
+                    "second gun coil), 2.5 kV inside the hard-excitation region. The source assumes "
+                    "7 percent ohmic, waveguide and window loss, which MUGS models only in part",
     "fzk-coax-170": "reached with a stronger beam than the preset's: about 93 kV and 80 A "
                     "(7.4 MW of beam power), against 80 kV and 75 A (6.0 MW); see the re-run "
                     "below",
@@ -236,6 +245,16 @@ def _rerun_cases():
              key="power_measured_max_w", place="window", at="best",
              note="MUGS at its best field, 4.41 T; measured near 4.37 T. α is a probe reading, "
                   "10-15 percent uncertain"),
+        dict(tube="fzk-coax-165",
+             label="FZK 165 GHz coaxial at the design point, 74 kV, 50 A, 6.48 T, α 1.07",
+             params=replace(preset("fzk-coax-165").params, voltage_v=74e3, depression_v=1.9e3,
+                            current_a=50.0, alpha=1.07, beam_radius_m=9.50e-3, b_cavity_t=6.48,
+                            velocity_spread=0.0),
+             key="power_cavity_exit_w", place="cavity exit", at="field",
+             note="Table II: 1.46 MW RF before losses, of which 29 kW (2 percent) is cavity wall "
+                  "loss. Beam radius 9.50 mm as in the source's design-field runs; Table II lists "
+                  "no spread, so none here (with the 6 percent of its start-up run, in v⊥, MUGS "
+                  "gives 1.44 MW RF)"),
         dict(tube="fzk-coax-170",
              label="FZK 170 GHz coaxial at the 2.2 MW record's 93 kV, 80 A, 6.87 T",
              params=replace(preset("fzk-coax-170").params, voltage_v=93e3, current_a=80.0,

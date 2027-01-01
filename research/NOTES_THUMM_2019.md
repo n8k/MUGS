@@ -26,6 +26,8 @@ successor, `thumm2025stateoftheart`, is already the catalogue's main survey sour
   equivalent to 6–12 percent rms (Kuftin 1999). So the half range is about 2.5 times the
   rms. This is a third convention next to MUGS's rms and IAP's 1/e full width
   (NOTES_ZAVOLSKY_2006.md: rms = 0.354 times it).
+  Kuftin 1999 read 2027-01-01 (NOTES_KUFTIN_1999.md): its δv⊥ is the 10–90 percent width
+  over the median (2.56 times rms for a Gaussian), which is where the 2.5 comes from.
 - **Cavity:** the exact frequency is about 250 MHz above cutoff for Q about 1000 at
   170 GHz; diffractive Q of modern tubes 1000–1500; peak wall loading 2–2.5 kW/cm², with
   0.1–0.25 percent frequency down-chirp from thermal expansion. Beam thickness should be

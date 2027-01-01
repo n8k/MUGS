@@ -1,7 +1,7 @@
 # The catalogue presets whose source does not state alpha's convention, run with
 # alpha read BEFORE the space-charge depression (R20: the presets read it as the
 # cavity value after it). mugs-web shows each record's power next to the preset's
-# live run (R21). Six tubes, about 25 s each, so under a minute with --jobs 6 on
+# live run (R21). Ten tubes (2027-01-01), about 25 s each, so under a minute with --jobs 6 on
 # the EliteDesk (chain 0.6.3).
 #   nix run .#mugs-cli -- sweep sweeps/catalogue_alpha_readings.toml --out results --jobs 6
 # The presets themselves are in web_presets.toml.

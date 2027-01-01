@@ -275,6 +275,19 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Research
 
+- [ ] **TH1507 frequency slopes against Krier 2024** [@krier2024pll] (research/NOTES_KRIER_2024.md): MUGS-3 on
+      `th1507` at 5.60 T, 80 keV, 40 A, alpha 1.3 gives df/dB 1.28 MHz/mT and df/dW -11.2 MHz/keV against EURIDICE's
+      1.05 and -9.9 (df/dalpha agrees, 169 against 166 MHz). Find why (field profile, depression, wall losses), then
+      keep the three slopes as a regression test.
+- [ ] **Tapered field in MUGS-3**: `selfconsistent` uses one uniform field. Muggli 1991 Fig. 5.3.3.7
+      (`data/reference/muggli1991_gradient160.csv`, research/NOTES_MUGGLI_1991.md) measures TE0,1,1 power against a linear gradient
+      (48 to 79 kW for g 0 to -0.188 per metre, with EGUN alphas), with the author's own calculation beside it; Malygin 2016's 124 mm cavity
+      also needs a real profile. Add B(z) to the detuning, then compare.
+- [ ] **KIT smoothing length** (research/NOTES_RUESS_2023.md): Ruess 2023 gives 2 mm (existing 170 GHz coaxial
+      cavity) and 2.2 mm (redesign); MUGS matches their Q only with twice those values as roundings, while Dammertz
+      2006 draws the same cavity with 4 mm. Check against a drawing before using a KIT thesis's "smoothing length".
+      Piosczyk et al. 2004 [@piosczyk2004coax170] Fig. 1 also labels it "parabolic smoothing 4 mm", so for this cavity the
+      thesis's value is half the drawn one; the redesign's 2.2 mm probably means 4.4 mm (MUGS Q 1202 and 1667 against 1094 and 1647).
 - [ ] **Springer Nature offline since 2026-12-24** (cyber incident; still down on
       2026-12-29, no return date): SpringerLink, Nature and BMC. DOIs there cannot be
       checked or read. When it is back, try these, not yet read in full:
@@ -289,7 +302,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         (`research/NOTES_FOKIN_2018.md`). Power within 6 percent; fields 35-75 mT too low in
         MUGS, the opposite sign to the MIT 110 GHz tube. The drawn wall and field do not fit
         each other, so no benchmark yet. EPJ Web Conf. 187, 01006 (2018) read 2026-12-29: no
-        cavity drawing, does not settle the wall. Next: Rev. Sci. Instrum. 89, 084702 (2018).
+        cavity drawing, does not settle the wall. Rev. Sci. Instrum. 89, 084702 (2018)
+        [@denisov2018first250ghz] read 2027-01-01 (`research/NOTES_DENISOV_2018.md`): same power curve, no wall or
+        field map either. Still needs a source for the wall.
   - [x] CAEP 140 GHz / 50 kW, TE7,3 [@ma2021caep140] (2026-12-29): read, digitised, compared
         (`research/NOTES_MA_2021.md`) and added as `caep-140-te7-3`: power within 4 kW of 56 over the
         whole curve, no field offset beyond 10 mT.
@@ -599,12 +614,39 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       by continuation, and check what that does to Franck's Table 3.1 and Rześnicki's
       App. A.1, which match the present labels.
 - [ ] **Second-harmonic coaxial preset from Feuerstein et al. 2026** (J. Infrared Millim.
-      Terahertz Waves 47:21, CC BY 4.0, doi 10.1007/s10762-026-01128-1; get the PDF): the
+      Terahertz Waves 47:21, CC BY 4.0, doi 10.1007/s10762-026-01128-1 [@feuerstein2026tapered], read 2027-01-01): the
       170 GHz TE34,19 cavity of feuerstein2023secondharmonic with its geometry (20 mm
       midsection, 3.0/2.5 degree tapers, insert 8.5 mm at 2.5 degrees, 0.3 mm grooves on
       0.6 mm) and beam (90 keV, 70 A, alpha 1.3, 3.5 T): 1.3 MW at 21 percent, the
       competitor TE17,10's Q 957 / 495 / 297. A first harmonic-2 coaxial preset, and a P3
       test (fundamental competitors against a second-harmonic operating mode).
+  - [ ] Still needed (research/NOTES_FEUERSTEIN_2026.md): second-harmonic coupling in the chain (it couples at n = 1),
+        a corrugation depth that varies with z (Case II, 0.5 to 0.71 mm), and the rounding convention: MUGS gives the
+        competitor TE17,10 (MUGS TE17,9) Q 410 or 639 in Case I and 1131 or 797 hollow against the paper's 495 and 957.
+        Avramides et al. 2004 [@avramides2004secondharmonic] (research/NOTES_AVRAMIDES_2004.md) settles the convention
+        for NTUA's cavities: MUGS's centred rounding gives its two 340 GHz TE40,15 cavities within 2 MHz and 0.4 percent
+        in Q. Feuerstein's hollow TE17,10 is still off with it (683), so its taper lengths need checking.
+  - [ ] First n = 2 chain benchmark, hollow: Kartikeyan et al. 2004 [@kartikeyan2004secondharmonic42]
+        (research/NOTES_KARTIKEYAN_2004.md, data/reference/kartikeyan2004_fig4-6.csv), 42 GHz TE4,2, R 10.55 mm, Q 1131.
+        MUGS-3 with n = 2 already matches its power curves (Figs. 4c, 6a-c) once the field is raised 4.5 mT; cold Q within
+        0.4 percent, frequency 0.19 percent high (radius rounding?). Wire n into the chain, add a preset, and settle the offset.
+        Also check `linear.start_current` at n = 2 against the harmonic factor (s^s/2^s s!)^2 beta-perp^(2(s-1)) of
+        Borie 1994 [@borie1994secondharmonic] (research/NOTES_BORIE_1994.md), e.g. on Kartikeyan's Fig. 2.
+  - [ ] Second n = 2 chain benchmark, coaxial: Avramides 2004 Table II (340 GHz, TE40,15, 6.257 T, 20 kV, 20 A, alpha 1.5;
+        104 and 109 kW, eta_el 28.6 and 29.8 percent, depression 6.7 and 7.3 percent), with the 20 percent rms
+        alpha-spread runs (26.7 and 27.9 percent).
+  - [ ] First *measured* hollow n = 2 benchmark: Malygin 2016 [@malygin2016secondharmonic]
+        (research/NOTES_MALYGIN_2016.md, catalogue `kit-28-te1-2-h2`): TE1,2 at 28.03 GHz, 22.5 kW and 43 percent
+        CW at 23.4 kV, 2.23 A, alpha 1.8, 8 percent spread; MUGS cold cavity 28.038 GHz. Needs the uptaper length
+        (Fig. 6.9) and the cavity field profile (coils in Table 2.1, currents not given; the 124 mm cavity is longer
+        than the magnet's flat top), then a MUGS-3 n = 2 field sweep against Fig. 8.1 (0.512-0.524 T).
+  - [ ] Third coaxial second-harmonic source: Peponis et al. 2023 [@peponis2023modeconverting]
+        (research/NOTES_PEPONIS_2023.md), TE37,18 at 170 GHz. Its initial cavity (inner corrugation only) gives
+        MUGS Q 3394 and 490 against the paper's 2845 and 452 for TE37,18 and TE17,10, not explained by the rounding.
+        Iatrou 1996 [@iatrou1996modeselective] (research/NOTES_IATROU_1996.md): MUGS reproduces its Q ratios for a tapered
+        insert (x2.0, x2.9, x0.2), so the absolute Q gaps are more likely geometry details than the insert model.
+        Its upgraded cavities add azimuthal mode-converting corrugation on the outer wall (M 25, depth 0.05-0.1 mm),
+        which needs coupled-mode eigenvalues MUGS doesn't have (low priority).
   - [ ] Second source with fuller designs: chelis2024secondharmonic (research/NOTES_CHELIS_2024.md), TE32,20 at 170 GHz
         (29.71 mm, 20 mm, insert 8.10 mm at -5 deg, 2.0 MW) and TE35,20 at 280 GHz; outer-wall taper angles not given.
         MUGS's coax eigenvalues already reproduce its Fig. 3; check `coax.coupling_factor(s=2)` against Fig. 2.
@@ -680,6 +722,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       for an optimised TE19,5 cavity, dv as the 1/e full width, 2.83 times rms), an option to truncate the
       v-perp Gaussian at the 1/e points as IAP does, and the spread in the linear start current (IAP: 1.5 to
       1.8 times lower at dv 0.4). Low priority for energy: real beams are under 1 percent.
+  - [ ] Spread-convention audit input (kuftin1999helical, research/NOTES_KUFTIN_1999.md): IAP's measured dv-perp is the
+        10-90 percent width of the cut-off curve over the median, 2.56 times rms for a Gaussian (20 percent = 7.8 percent
+        rms), not the 1/e full width (2.83 times) of IAP's theory. Check each catalogue spread against the source's convention.
 
 - [ ] **Backward waves in the cavity** (avramidis2023backward, research/NOTES_AVRAMIDIS_2023.md): TE23,7 at 126 GHz in
       `th1507` at alpha 1.4-1.5 costs 9-22 percent through energy spread put on the beam in the downtaper and spacer.
@@ -692,6 +737,12 @@ Tube types MUGS cannot yet simulate. When a source covering one of these turns
 up, review it and add the physics to `docs/MODEL.md` (and the source to the
 bibliography), then update the item here.
 
+- [ ] **Ohmic losses inside the insert grooves** (dumbrajs2004ohmic, research/NOTES_DUMBRAJS_2004.md;
+      iatrou1996modeselective): `coax.ohmic_q` treats the corrugated insert as smooth. Add the slot losses of the
+      surface-impedance model (Iatrou 1996 Eqs. 9-15, with the correction in avramides2004secondharmonic) and the
+      peak insert loading; test against Dumbrajs and Zaginaylov's Table I SIM column (FZK 165 GHz, Q 1866, 2.2 MW,
+      0.065 kW/cm2 mid-cavity average). Their SIE gives about 0.6 of that here; decide whether to carry it as a
+      stated factor. Needs the real 165 GHz cavity (Piosczyk et al., IEEE TPS 32, June 2004).
 - [ ] **Triode guns** (modulation anode): the `MagnetronInjectionGeometry`
       interface already has V_mod (MODEL.md §1); needs the electrode and
       supply model. G1 takes the cathode–anode gap voltage from the gun type
@@ -706,8 +757,18 @@ bibliography), then update the item here.
       energy along the field in the decelerating gap (magnetic moment kept),
       then compare with these three numbers and Fig. 7 (threshold against
       current).
+- [ ] **Oblique incidence in `window`** (braz1998fzka6164, research/NOTES_BRAZ_1998.md): `window.slab` is normal
+      incidence only; Braz's Eqs. 4.12-4.14 give both polarisations at any angle (Brewster windows: fused silica 62.87 deg,
+      Si3N4 70.35 deg). Low priority: no catalogue tube uses one yet. The normal-incidence model already reproduces his
+      6.58 mm fused-silica disc (4 percent at 117.8 and 162.3 GHz, 1.3 against 1.5 percent at 151.1 GHz).
 - [ ] **Multi-stage depressed collectors:** K0 bookkeeping per stage, then
       trajectory-level sorting (K2). No source reviewed yet.
+- [x] **`fzk-coax-165` preset: the FZK 165 GHz axial-output coaxial tube** (added 2027-01-01 at the measured point, Nate's decision) (iatrou1997coax165,
+      research/NOTES_IATROU_1997.md, data/reference/iatrou1997_165ghz.csv). Full cavity and insert geometry; MUGS gives
+      164.977 GHz / Q 3046 against 164.976 / 3010 (smoothing at the input corner only), the Table II design within 2 percent
+      (1.484 against 1.46 MW RF) and the measured 1.17 MW point (6.63 T, 86 kV, 51 A) within 2 percent at the same field.
+      Preset at the measured point; validation: cold f and Q green, measured 1.207 against 1.17 MW (+3 percent), design re-run
+      1.454 against 1.46 MW at the cavity exit.
 - [ ] **Low-power, very-high-frequency tubes** (e.g. 792 GHz DNP): no new
       module, but wall roughness and ohmic losses dominate; revisit the
       C1 ohmic model and fidelity choices.
@@ -724,6 +785,11 @@ bibliography), then update the item here.
       [@delpech2023west105]; cavity profile, beam radius and alpha still
       needed, possibly in [@leggieri2026th1511] (Nate searching).
 
+- [ ] **KIT 165 GHz coaxial hysteresis as a P3 / MUGS-4 test** (piosczyk2004coax165, research/NOTES_PIOSCZYK_2004.md):
+      measured TE31,17 boundaries against cathode voltage for rising and falling voltage at 6.66 T and 20-50 A (Fig. 3,
+      hysteresis over 5 kV at 50 A), with Kern's multimode start-up at 50 A, 90 kV. Needs the cavity and insert geometry,
+      which this paper does not give: next source Iatrou et al., IEEE TPS 25, 470 (1997), the 165 GHz design paper
+      (also wanted for the insert-loss checks in research/NOTES_DUMBRAJS_2004.md).
 - [ ] **FZK 170 GHz coaxial mode loss at 93 kV as a P3 test** (ruess2018kitcoaxial
       Fig. 2, `data/reference/ruess2018_fig2.csv`): TE34,19 with TE33,19 and TE35,19
       through a voltage ramp at 6.87 T and 75 A. Single-mode MUGS-3 matches the top of
