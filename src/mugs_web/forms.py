@@ -265,7 +265,12 @@ def gun_rows(form: RunForm, p: GyrotronParams) -> dict | None:
     if form.alpha_from != "gun":
         return None
     rule = VOLTAGE_RULES[form.tube]
-    return dict(known=dict(voltage_kv=form.known_voltage_kv, current_a=form.known_current_a, alpha=form.alpha,
+    pr = presets()[form.tube].params
+    of_preset = {f: _form_value(pr, f) for f in ("voltage_kv", "current_a", "alpha", "depression_kv")}
+    # the preset's alpha, but said to be known somewhere else: most likely the two voltages mixed up
+    moved = form.alpha == of_preset["alpha"] and (form.known_voltage_kv, form.known_current_a) != (
+        of_preset["voltage_kv"], of_preset["current_a"])
+    return dict(preset_point=of_preset if moved else None, known=dict(voltage_kv=form.known_voltage_kv, current_a=form.known_current_a, alpha=form.alpha,
                            depression_kv=form.depression_kv),
                 run=dict(voltage_kv=form.voltage_kv, current_a=form.current_a, alpha=p.alpha,
                          depression_kv=round(p.depression_v / 1e3, 4)),

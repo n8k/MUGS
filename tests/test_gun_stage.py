@@ -156,3 +156,23 @@ def test_pages():
         got = c.get("/api/run?" + q).json()["alpha_from_gun"]
         assert got["known"]["alpha"] == 1.3 and got["run"]["alpha"] == pytest.approx(1.41, abs=0.01)
         assert c.get("/api/run?" + urlencode(_query())).json()["alpha_from_gun"] is None
+
+
+def test_the_page_says_when_the_known_point_was_moved():
+    """Nate's first run on testing: 84 kV typed as the known point, not as the run's voltage."""
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from mugs_web.app import app
+    from mugs_web.runner import Runner
+
+    app.state.runner = Runner(timeout=120)
+    with TestClient(app) as c:
+        q = urlencode(_query(alpha_from="gun", known_voltage_kv=84))
+        assert "Check the known point" in c.get("/run?" + q).text
+        j = c.get("/api/run?" + q).json()
+        assert j["alpha_from_gun"]["run"]["alpha"] == pytest.approx(1.215, abs=0.001)
+        row = next(r for r in j["comparison"] if r["quantity"].startswith("Pitch factor at the cavity"))
+        assert row["published"] == "1.215 (input)"      # the run's own input, not the preset's
+        ok = c.get("/run?" + urlencode(_query(alpha_from="gun", voltage_kv=84))).text
+        assert "α from the gun:" in ok and "Check the known point" not in ok
