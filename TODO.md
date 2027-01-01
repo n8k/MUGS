@@ -682,6 +682,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       for an optimised TE19,5 cavity, dv as the 1/e full width, 2.83 times rms), an option to truncate the
       v-perp Gaussian at the 1/e points as IAP does, and the spread in the linear start current (IAP: 1.5 to
       1.8 times lower at dv 0.4). Low priority for energy: real beams are under 1 percent.
+  - [ ] Spread-convention audit input (kuftin1999helical, research/NOTES_KUFTIN_1999.md): IAP's measured dv-perp is the
+        10-90 percent width of the cut-off curve over the median, 2.56 times rms for a Gaussian (20 percent = 7.8 percent
+        rms), not the 1/e full width (2.83 times) of IAP's theory. Check each catalogue spread against the source's convention.
 
 - [ ] **Backward waves in the cavity** (avramidis2023backward, research/NOTES_AVRAMIDIS_2023.md): TE23,7 at 126 GHz in
       `th1507` at alpha 1.4-1.5 costs 9-22 percent through energy spread put on the beam in the downtaper and spacer.
