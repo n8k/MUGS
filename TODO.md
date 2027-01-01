@@ -279,10 +279,16 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       `th1507` at 5.60 T, 80 keV, 40 A, alpha 1.3 gives df/dB 1.28 MHz/mT and df/dW -11.2 MHz/keV against EURIDICE's
       1.05 and -9.9 (df/dalpha agrees, 169 against 166 MHz). Find why (field profile, depression, wall losses), then
       keep the three slopes as a regression test.
+- [ ] **Borie and Dumbrajs 1986 as a solver test** [@borie1986eigenmodes] (`data/reference/borie1986_table.csv`): MUGS
+      matches the paper's Vlasov values within 0.3 percent in Q (TE0,3 3193/3195, TE2,3 3057/3064, TE0,1 232/230, the KfK
+      model 711/710) and its 3-degree table rows. Turn these into a test. `cavity.solve_mode` finds no mode when the midsection
+      opens by 0.1 degree ("no eigenmode found near cutoff"); `refine_mode` with a guess works. Make `solve_mode` handle it.
 - [ ] **Tapered field in MUGS-3**: `selfconsistent` uses one uniform field. Muggli 1991 Fig. 5.3.3.7
       (`data/reference/muggli1991_gradient160.csv`, research/NOTES_MUGGLI_1991.md) measures TE0,1,1 power against a linear gradient
       (48 to 79 kW for g 0 to -0.188 per metre, with EGUN alphas), with the author's own calculation beside it; Malygin 2016's 124 mm cavity
       also needs a real profile. Add B(z) to the detuning, then compare.
+      Sinitsyn and Nusinovich 2009 [@sinitsyn2009aftercavity]: with a uniform field MUGS also misplaces after-cavity interaction
+      in the uptaper (their MAGY runs: 40 percent at the cavity exit, 45 at the uptaper end, 36 after the launcher).
 - [ ] **KIT smoothing length** (research/NOTES_RUESS_2023.md): Ruess 2023 gives 2 mm (existing 170 GHz coaxial
       cavity) and 2.2 mm (redesign); MUGS matches their Q only with twice those values as roundings, while Dammertz
       2006 draws the same cavity with 4 mm. Check against a drawing before using a KIT thesis's "smoothing length".
