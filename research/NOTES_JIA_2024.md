@@ -39,10 +39,14 @@ Investigations on a 250 GHz MW-Level CW Demo Gyrotron With Realistic Electron Be
   the 2° and 3° tapers.
 - **Gun:** 9.96 / 0.2366 = 42.10, as stated; the implied emitter radius is 8.94 × √42.1 = 58.0 mm (not given).
 - **Efficiency:** 1070 kW / (80 kV × 35 A) = 38.21 percent, as stated (no depression assumed).
-- **Single-mode MUGS-3 (chain, 80 kV, no depression, 35 A, α 1.3, 8.94 mm):** no oscillation from a cold start at
-  9.92–10.00 T; at 10.02 T 852 kW (30.4 percent), 250.258 GHz. The paper's 1070 kW at 9.96 T (9.969 T scaled to MUGS's
-  frequency) is reached through a voltage ramp, i.e. in the hard-excitation region MUGS-3 cannot start in. TODO item
-  shared with the Saito 1986 benchmark.
+- **Single-mode MUGS-3 (chain, 80 kV, no depression, 35 A, α 1.3, 8.94 mm):** the branch folds at 10.0115 T
+  (10.0027 T at 22.160 mm; 9.994 T with relativistic electrons) and has no steady state below it; best 30.4 percent,
+  851 kW at 10.018 T. The fold does not move with the grid or the electron count. MUGS-4 with the paper's ramp (55 → 80 kV
+  in 250 ns, diode gun with p⊥ ∝ V, which gives the paper's α 0.89 at 55 kV) starts the mode at 9.96–10.01 T, but loses it
+  once the voltage passes MUGS-3's fold in voltage (75.1 kV at 9.96 T). So the paper's 1070 kW at 9.96 T lies outside
+  MUGS's single-mode steady states: a MUGS-3 limit, 43 mT (0.43 percent) in field at the paper's frequency, and 8 points in
+  efficiency. Whether the paper's 22-mode competition matters is not tested (research/NOTES_MUGS4.md, "Hard excitation";
+  `data/reference/jia2024_mugs3_branch.csv`; `tests/test_hard_excitation.py`).
 
 ## Status
 
