@@ -1273,3 +1273,18 @@ Commit a6855ce, `/opt/data/mugs-results/2026-12-30-rerun-097` in Hermes' contain
 **FZK 140 GHz: nine of ten cases as before.** At 5.60 T, cold, no depression, TE27,16 now wins (0.92 MW at 87 kV; before, TE28,16 with 1.85 MW). With the
 6 percent spread TE28,16 holds as before (1.73 MW, lost at 87.5 kV). Kern's point (5.62 T, spread) stands: 1.68 MW against his 1.67, lost at
 90.4 kV. So 5.60 T sits on the boundary; the 87 -> 91 -> 87 kV overshoot runs were not repeated.
+
+## What errors in α and spread do to the winning mode (M9 item 4, batch of 2027-01-01)
+
+`tools/alpha_mode_batch.py`, 221 runs on the EliteDesk, chain 0.9.7. RESULTS TO COME.
+
+**How sharp is the measured MIT map?** Not sharp at every boundary. In the later mode map of this tube (smooth-mirror converter, 96.7 kV, 42 A),
+some transitions between modes are "ill-defined" because the beam varies a little from shot to shot; near them either neighbour can win, most
+of all around TE19,7 [@tax2013startup, p. 864]. They call the map similar to Anderson's, with slightly larger TE19,7 and TE20,7 regions.
+
+- **What this supports:** one miss next to a boundary, above all at TE19,7, is weak evidence against the model.
+- **What it does not support:** a low score as a whole. The paper gives no width for the uncertain zones and no size for the variation, so no
+  number of points can be excused with it.
+- **It is about the beam, not start-up noise.** The paper blames small changes of the beam. That is nearer to the α maps of this batch than to
+  the noise maps, which keep the beam fixed.
+- They also back off from peak efficiency, because small changes of the inputs there can bring in unwanted modes (p. 864).
