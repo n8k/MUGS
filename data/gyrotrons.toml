@@ -1473,11 +1473,32 @@ power_measured_max_w = 2.2e6
 efficiency_output_measured = 0.30
 efficiency_total_measured = 0.48
 collector_stages = 1
+accelerating_voltage_v = 90e3
+current_a = 50
+output_power_w = 1.5e6
+b_cavity_t = 6.66
+stray_fraction = 0.09
+output_coupling = "radial"
+internal_mirrors = 2
+pulse_length_measured_max_s = 0.1
+has_startup = true
 
 [kit-coax-165.cite]
 "*" = "thumm2025stateoftheart"
+accelerating_voltage_v = "piosczyk2004coax165"
+current_a = "piosczyk2004coax165"
+output_power_w = "piosczyk2004coax165"
+b_cavity_t = "piosczyk2004coax165"
+stray_fraction = "piosczyk2004coax165"
+output_coupling = "piosczyk2004coax165"
+internal_mirrors = "piosczyk2004coax165"
+pulse_length_measured_max_s = "piosczyk2004coax165"
+has_startup = "piosczyk2004coax165"
 
 [kit-coax-165.notes]
+pulse_length_measured_max_s = "piosczyk2004coax165: short-pulse test tube (collector not swept). Above 100 ms at reduced current; 22 ms at about 1 MW (50 A) after the Penning-discharge fix in the gun, limited by collector heating; 17 ms before it"
+stray_fraction = "piosczyk2004coax165: (0.09 +- 0.01) x P_out inside the tube, partly from diffraction at the cut of the smooth-wall launcher; 0.007 x P_out through each of two 100 mm relief windows"
+b_cavity_t = "piosczyk2004coax165: field held at 6.66 T for the hysteresis measurements (Fig. 3): TE32,17 below, TE31,17, then TE30,17 or TE29,17 above in cathode voltage; hysteresis over 5 kV at 50 A"
 power_measured_max_w = "2.2 MW at 28 percent with single-beam output; 1.5 MW at 30 percent, and 48 percent with SDC (Table 5). Table 9 lists 165.1 GHz at 1.24 MW, 26.3 percent (41 percent with SDC), 1 ms"
 cavity_type = "corrugated inner rod (Table 5). Step-tunable over 136-167 GHz in TE26,14 to TE32,17 (Table 9); fast frequency steps by biasing the insert"
 

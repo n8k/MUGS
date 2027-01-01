@@ -743,6 +743,11 @@ bibliography), then update the item here.
       [@delpech2023west105]; cavity profile, beam radius and alpha still
       needed, possibly in [@leggieri2026th1511] (Nate searching).
 
+- [ ] **KIT 165 GHz coaxial hysteresis as a P3 / MUGS-4 test** (piosczyk2004coax165, research/NOTES_PIOSCZYK_2004.md):
+      measured TE31,17 boundaries against cathode voltage for rising and falling voltage at 6.66 T and 20-50 A (Fig. 3,
+      hysteresis over 5 kV at 50 A), with Kern's multimode start-up at 50 A, 90 kV. Needs the cavity and insert geometry,
+      which this paper does not give: next source Iatrou et al., IEEE TPS 25, 470 (1997), the 165 GHz design paper
+      (also wanted for the insert-loss checks in research/NOTES_DUMBRAJS_2004.md).
 - [ ] **FZK 170 GHz coaxial mode loss at 93 kV as a P3 test** (ruess2018kitcoaxial
       Fig. 2, `data/reference/ruess2018_fig2.csv`): TE34,19 with TE33,19 and TE35,19
       through a voltage ramp at 6.87 T and 75 A. Single-mode MUGS-3 matches the top of
