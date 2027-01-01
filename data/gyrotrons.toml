@@ -1479,7 +1479,7 @@ collector_stages = 1
 
 [kit-coax-165.notes]
 power_measured_max_w = "2.2 MW at 28 percent with single-beam output; 1.5 MW at 30 percent, and 48 percent with SDC (Table 5). Table 9 lists 165.1 GHz at 1.24 MW, 26.3 percent (41 percent with SDC), 1 ms"
-cavity_type = "corrugated inner rod (Table 5). Step-tunable over 136-167 GHz in TE26,14 to TE32,17 (Table 9); fast frequency steps by biasing the insert"
+cavity_type = "corrugated inner rod (Table 5). Step-tunable over 136-167 GHz in TE26,14 to TE32,17 (Table 9); fast frequency steps by biasing the insert. Design study iatrou1996modeselective: insert 14.8 mm diameter (R_out/R_in 3.70), 72 longitudinal slots 0.38 mm deep (about lambda/5, chosen to keep second-harmonic modes from gaining Q), slot width equal to dam, down-tapered 1 deg, cavity length 22 mm; whether the built tube used these values is not stated there"
 
 # ---------------------------------------------------------------------------
 [nifs-154-te28-8]
@@ -2293,7 +2293,7 @@ has_cavity_profile = false
 has_gun_geometry = false
 
 [jia-250-te45-18.cite]
-"*" = "jiaDesignNonlinearTheoretical2024"
+"*" = "jia2024demo250"
 
 [jia-250-te45-18.notes]
 general = "From the abstract only (full text not read): time-dependent multimode simulations keep TE45,18 stable against competitors at 9.96 T, 80 kV, 35 A; 1070 kW at 38.21 percent with an ideal beam, 1041 kW at 37.17 percent with the simulated magnetron-injection-gun beam (a 'curved gradient' gun shape instead of the usual linear one). Cavity, beam radius and pitch factor are in the paper, not here. A second DEMO-class hollow-cavity design next to kit-demo-236 (KIT, 236 GHz, TE43,15)"

@@ -625,6 +625,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Third coaxial second-harmonic source: Peponis et al. 2023 [@peponis2023modeconverting]
         (research/NOTES_PEPONIS_2023.md), TE37,18 at 170 GHz. Its initial cavity (inner corrugation only) gives
         MUGS Q 3394 and 490 against the paper's 2845 and 452 for TE37,18 and TE17,10, not explained by the rounding.
+        Iatrou 1996 [@iatrou1996modeselective] (research/NOTES_IATROU_1996.md): MUGS reproduces its Q ratios for a tapered
+        insert (x2.0, x2.9, x0.2), so the absolute Q gaps are more likely geometry details than the insert model.
         Its upgraded cavities add azimuthal mode-converting corrugation on the outer wall (M 25, depth 0.05-0.1 mm),
         which needs coupled-mode eigenvalues MUGS doesn't have (low priority).
   - [ ] Second source with fuller designs: chelis2024secondharmonic (research/NOTES_CHELIS_2024.md), TE32,20 at 170 GHz
