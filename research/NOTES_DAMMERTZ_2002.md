@@ -61,5 +61,7 @@ stellarator", *IEEE Trans. Plasma Sci.* 30(3), 808–818 (2002), doi:10.1109/TPS
 
 ## For MUGS
 
-- A candidate validation row: th1507 Maquette power against voltage at 5.56 T, 40 A.
+- **Validation rows (2027-01-01):** `w7x-fixed/fig12/*` in `src/mugs/validation.py`, the five points without
+  depression compared (all green in the w7x-fixed class, −6.8 to +0.5 percent); 83 kV (mode lost) and 84 kV with
+  25 kV depression shown as not comparable. Values in `reference.DAMMERTZ_2002_FIG12_*`.
 - `mugs_status` should become fulltext (Extra block in the PR).

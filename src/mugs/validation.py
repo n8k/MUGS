@@ -321,6 +321,28 @@ def _field_cases(reruns):
     return out
 
 
+def _fig12_cases():
+    """W7-X Maquette power against voltage [@dammertz2002tps] Fig. 12: the ``th1507`` preset
+    (α 1.3, 5.56 T, 40 A) with only the voltage changed, at the stated field."""
+    from .catalogue import preset
+    from .reference import (DAMMERTZ_2002_FIG12_DEPRESSED as DEP, DAMMERTZ_2002_FIG12_LOST as LOST,
+                            DAMMERTZ_2002_FIG12_MW as POINTS)
+
+    p = preset("th1507").params
+    at = lambda kv: replace(p, voltage_v=kv * 1e3)  # noqa: E731
+    fixed = "α 1.3 at every voltage; a diode gun's α rises with the voltage"
+    out = [dict(name=f"{kv:g}kV", kv=kv, published=mw, params=at(kv), kind=INFERRED, note=fixed)
+           for kv, mw in POINTS]
+    out.append(dict(name=f"{LOST[0]:g}kV", kv=LOST[0], published=LOST[1], params=at(LOST[0]),
+                    kind=NOT_COMPARED, note="the tube lost its mode here and ran in another at low "
+                    "power; MUGS is single-mode"))
+    out.append(dict(name=f"{DEP[0]:g}kV-depressed", kv=DEP[0], published=DEP[2], params=at(DEP[0]),
+                    kind=NOT_COMPARED, label_extra=f", {DEP[1]:g} kV depression",
+                    note=f"with {DEP[1]:g} kV collector depression, which lets the tube run above "
+                    "82 kV (the source calls this not understood); MUGS has no such limit"))
+    return out
+
+
 def _run(p):
     from .chain import run_chain
 
@@ -389,6 +411,9 @@ def compute(jobs=1) -> dict:
         at_own[t] = (replace(p, **change), p)
         params += at_own[t]
     params += [c["params"] for c in fields if c["params"] not in params]
+    fig12 = _fig12_cases()
+    n_before_fig12 = len(params)
+    params += [c["params"] for c in fig12]
     if jobs > 1:
         with ProcessPoolExecutor(jobs, mp_context=mp.get_context("spawn")) as pool:
             out = list(pool.map(_run, params))
@@ -425,6 +450,12 @@ def compute(jobs=1) -> dict:
                 "α 1.3 for every point; the source does not give it")
         cls = "code-inferred" if kit else "w7x-gun" if "diode" in r.point else "w7x-fixed"
         w7x.append(_row(cls, f"{r.point.split(' (')[0]}/{r.quantity}", name, r.quantity, r.mugs, r.reference, r.unit, INFERRED, wcite, note))
+    for c, s in zip(fig12, out[n_before_fig12:]):
+        r = _row("w7x-fixed", f"fig12/{c['name']}", f"Maquette, {c['kv']:g} kV, 40 A, 5.56 T"
+                 + c.get("label_extra", ""), "output power", _power(s, "window") / 1e6 if
+                 _power(s, "window") else None, c["published"], "MW", c["kind"],
+                 ["dammertz2002tps"], c["note"])
+        w7x.append({**r, "inputs": _inputs(c["params"])})
 
     cold = []
     for t, (kf, kq, note) in COLD.items():

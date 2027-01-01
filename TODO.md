@@ -279,10 +279,10 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       `th1507` at 5.60 T, 80 keV, 40 A, alpha 1.3 gives df/dB 1.28 MHz/mT and df/dW -11.2 MHz/keV against EURIDICE's
       1.05 and -9.9 (df/dalpha agrees, 169 against 166 MHz). Find why (field profile, depression, wall losses), then
       keep the three slopes as a regression test.
-- [ ] **Borie and Dumbrajs 1986 as a solver test** [@borie1986eigenmodes] (`data/reference/borie1986_table.csv`): MUGS
-      matches the paper's Vlasov values within 0.3 percent in Q (TE0,3 3193/3195, TE2,3 3057/3064, TE0,1 232/230, the KfK
-      model 711/710) and its 3-degree table rows. Turn these into a test. `cavity.solve_mode` finds no mode when the midsection
-      opens by 0.1 degree ("no eigenmode found near cutoff"); `refine_mode` with a guess works. Make `solve_mode` handle it.
+- [x] **Borie and Dumbrajs 1986 as a solver test** [@borie1986eigenmodes] (`data/reference/borie1986_table.csv`):
+      `tests/test_borie1986.py` (2027-01-01): the Vlasov examples and the 3-degree table rows. `cavity.midsection` now
+      takes the longest nearly straight run when there is no constant-radius one, so `solve_mode` finds the modes of a
+      midsection opening by 0.1 degree. Left out: the KfK model resonator (its profile is not in the notes).
 - [ ] **Tapered field in MUGS-3**: `selfconsistent` uses one uniform field. Muggli 1991 Fig. 5.3.3.7
       (`data/reference/muggli1991_gradient160.csv`, research/NOTES_MUGGLI_1991.md) measures TE0,1,1 power against a linear gradient
       (48 to 79 kW for g 0 to -0.188 per metre, with EGUN alphas), with the author's own calculation beside it; Malygin 2016's 124 mm cavity
@@ -705,8 +705,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       current about 1 + v times the untapered one, optimum transit angle shifted by about v (research/NOTES_NUSINOVICH_1988.md).
 
 - [ ] **KfK 150 GHz TE0,3 test resonator** (borie1987startup, research/NOTES_BORIE_1987.md): `cavity.solve_mode`
-      fails on its profile (10 mm at 1 deg, 19 mm midsection at 0.05 deg from 3.24 mm, 15 mm at 3 deg), because
-      `cavity.midsection` takes the end of the output taper as the midsection; fix, then consider a catalogue entry.
+      now finds its modes (10 mm at 1 deg, 19 mm midsection at 0.05 deg from 3.24 mm, 15 mm at 3 deg; the same
+      values as `find_modes`, 2027-01-01, with the Borie 1986 fix); consider a catalogue entry.
       MUGS start-current edges sit 0.04-0.05 T above Fig. 1 for TE2,3, TE0,3 and TE5,2. P3 benchmark for MUGS-4:
       suppression at 5.81 T, 8 A, both modes near 11 A, start-up paths of Fig. 10; dumbrajs1988tapered uses the
       same tube for the field taper.

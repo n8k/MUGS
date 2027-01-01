@@ -50,6 +50,29 @@ def test_field_rows():
     assert abs(rows["mit-140-te2-3/te2-3/3.07A"]["deviation"]) < 0.002
 
 
+def test_maquette_power_against_voltage():
+    """[@dammertz2002tps] Fig. 12 at 5.56 T, 40 A: five compared points, the mode loss and the
+    depressed point shown without a difference (MUGS is single-mode)."""
+    import csv
+    from pathlib import Path
+
+    from mugs.reference import (DAMMERTZ_2002_FIG12_DEPRESSED, DAMMERTZ_2002_FIG12_LOST,
+                                DAMMERTZ_2002_FIG12_MW)
+
+    path = Path(__file__).resolve().parents[1] / "data" / "reference" / "dammertz2002_fig12.csv"
+    with open(path, encoding="utf-8") as f:
+        data = {(float(r["voltage_kv"]), float(r["depression_kv"])): float(r["power_mw"])
+                for r in csv.DictReader(line for line in f if not line.startswith("#"))}
+    assert all(data[(kv, 0)] == mw for kv, mw in DAMMERTZ_2002_FIG12_MW)
+    assert data[(DAMMERTZ_2002_FIG12_LOST[0], 0)] == DAMMERTZ_2002_FIG12_LOST[1]
+    assert data[DAMMERTZ_2002_FIG12_DEPRESSED[:2]] == DAMMERTZ_2002_FIG12_DEPRESSED[2]
+    rows = {r["id"].removeprefix("w7x-fixed/fig12/"): r for r in STORED["w7x"] if "/fig12/" in r["id"]}
+    compared = [k for k, r in rows.items() if r["deviation"] is not None]
+    assert compared == ["74kV", "76kV", "78kV", "80kV", "82kV"]
+    assert all(abs(rows[k]["deviation"]) < 0.08 for k in compared)
+    assert {k for k, r in rows.items() if r["kind"] == va.NOT_COMPARED} == {"83kV", "84kV-depressed"}
+
+
 def test_summary_counts_every_class():
     lines = va.summary(STORED).splitlines()
     sums = [sum(int(x.split()[i]) for x in lines[1:1 + len(va.CLASSES)]) for i in (-3, -2, -1)]
