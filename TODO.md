@@ -348,7 +348,7 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         stated fields, but a complex TE0,2/TE0,3 cavity without dimensions.
   - [ ] **New tubes to add** (list of 2027-01-01, from Guy and @thumm2025stateoftheart; check it when new papers arrive):
     - [ ] `fzk-140-te22-6` to a preset: taper lengths and roundings. Look in Gantenbein et al. 1995 (Int. J. Electronics 78,
-          771-782), its design paper. 17 modes with fields in one cavity [@braz1998fzka6164]: does the field error follow the
+          771-787; Thumm 2025 prints 782), its design paper. 17 modes with fields in one cavity [@braz1998fzka6164]: does the field error follow the
           mode or the tube? Check two caustic ratios in `braz1998_table4-2.csv` against the page: TE26,6 and TE24,7 (theory
           0.515 and 0.465, the file has 0.456 for both).
     - [ ] `kit-dband-140-te22-8` to a preset: taper angles [@samartsev2015dband].
