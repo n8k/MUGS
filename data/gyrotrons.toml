@@ -1940,7 +1940,7 @@ frequency_hz = { kind = "measured", at = "point" }
 output_power_w = { kind = "target" }
 
 [mit-140-te2-3.notes]
-general = "The operating point is the best measured efficiency, 97 kW at 4.1 A. The same tube also ran in TE4,2 (127.3 GHz) and TE0,3 (139.5 GHz). Measured best field and power against current for the three modes, and TE2,3 frequency against field: data/reference/kreischer1984_*.csv. With the design pitch factor MUGS's best field is within 6 mT of the measured one from 1 to 5 A (research/NOTES_KREISCHER_1984.md)"
+general = "The operating point is the best measured efficiency, 97 kW at 4.1 A. The same tube also ran in TE4,2 (127.3 GHz) and TE0,3 (139.5 GHz). Measured best field and power against current for the three modes, and TE2,3 frequency against field: data/reference/kreischer1984_*.csv. With the design pitch factor MUGS's best field is within 6 mT of the measured one from 1 to 5 A (research/NOTES_KREISCHER_1984.md). kreischer1986minimumq: a second cavity for the same tube, a minimum-Q design with a cubic up-taper (Q 1150 calculated, 1300 +- 100 measured; MUGS 1136; data/reference/saito1986_cavity.csv), ran TE4,2 at 127 GHz (TE0,3 was spoiled by TE2,3 competition): 37 percent at 6.6 A and 62.3 kV, 195 kW maximum; this entry is the earlier Q 1515 cavity"
 output_power_w = "design target at 65 kV and 5 A. The highest measured in TE2,3 is 175 kW, at a current not stated (164 kW at 9.4 A in Fig. 1a)"
 frequency_hz = "the preset's cavity radius was set from the measured frequency, so agreement is not a test"
 alpha = "design value, not measured; the authors' gun simulations allow up to 2"
