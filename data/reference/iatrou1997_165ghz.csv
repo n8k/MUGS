@@ -1,0 +1,26 @@
+# C. T. Iatrou et al., 'Design and experimental operation of a 165-GHz, 1.5-MW, coaxial-cavity gyrotron with axial RF output', IEEE Trans. Plasma Sci. 25, 470-479 (1997), doi 10.1109/27.597262, iatrou1997coax165. IEEE, all rights reserved: numbers only.
+# FZK 165 GHz TE31,17 coaxial gyrotron, axial output, measured maximum output power (after the BN window), 0.15-0.5 ms pulses. Read by eye 2027-01-01, about +-0.03 MW and +-0.5 kV.
+# figure=11: maximum power against beam current, gun coil ES1, 6.55 T, beam radius 9.62 mm; cathode voltage from Fig. 13 (the voltage of maximum power).
+#   The last two points (50.1 and 52 A) used gun coil ES2 at 6.61 T, 9.57 mm, alpha about 0.85 (83.4 and 84.8 kV in the text).
+# figure=15: TE31,17 output power against cathode voltage, gun coil ES2 (low alpha), 6.63 T, 9.63 mm, current 41 A at 45 kV rising to 52 A at 92 kV; alpha 0.84 at 77 kV, 40 A (EGUN), 3.5 percent rms beta-perp spread.
+figure,current_a,cathode_voltage_kv,power_mw
+11,22,75,0.42
+11,27,76,0.57
+11,30,76,0.64
+11,33.3,76,0.66
+11,40,75,0.82
+11,41,77,0.85
+11,42,77,0.88
+11,43,77,0.89
+11,46,77,0.92
+11,50.1,83.4,1.04
+11,52,84.8,1.16
+15,,76,0.45
+15,,77,0.48
+15,,79,0.53
+15,,79.5,0.60
+15,,80,0.70
+15,,81.5,0.93
+15,,82.5,0.93
+15,,84,1.05
+15,,86,1.17
