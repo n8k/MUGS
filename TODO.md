@@ -613,7 +613,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         Avramides et al. 2004 [@avramides2004secondharmonic] (research/NOTES_AVRAMIDES_2004.md) settles the convention
         for NTUA's cavities: MUGS's centred rounding gives its two 340 GHz TE40,15 cavities within 2 MHz and 0.4 percent
         in Q. Feuerstein's hollow TE17,10 is still off with it (683), so its taper lengths need checking.
-  - [ ] First n = 2 chain benchmark: Avramides 2004 Table II (340 GHz, TE40,15, 6.257 T, 20 kV, 20 A, alpha 1.5;
+  - [ ] First n = 2 chain benchmark, hollow: Kartikeyan et al. 2004 [@kartikeyan2004secondharmonic42]
+        (research/NOTES_KARTIKEYAN_2004.md, data/reference/kartikeyan2004_fig4-6.csv), 42 GHz TE4,2, R 10.55 mm, Q 1131.
+        MUGS-3 with n = 2 already matches its power curves (Figs. 4c, 6a-c) once the field is raised 4.5 mT; cold Q within
+        0.4 percent, frequency 0.19 percent high (radius rounding?). Wire n into the chain, add a preset, and settle the offset.
+        Also check `linear.start_current` at n = 2 against the harmonic factor (s^s/2^s s!)^2 beta-perp^(2(s-1)) of
+        Borie 1994 [@borie1994secondharmonic] (research/NOTES_BORIE_1994.md), e.g. on Kartikeyan's Fig. 2.
+  - [ ] Second n = 2 chain benchmark, coaxial: Avramides 2004 Table II (340 GHz, TE40,15, 6.257 T, 20 kV, 20 A, alpha 1.5;
         104 and 109 kW, eta_el 28.6 and 29.8 percent, depression 6.7 and 7.3 percent), with the 20 percent rms
         alpha-spread runs (26.7 and 27.9 percent).
   - [ ] Third coaxial second-harmonic source: Peponis et al. 2023 [@peponis2023modeconverting]

@@ -1,0 +1,31 @@
+# M. V. Kartikeyan et al., 'Design of a 42-GHz 200-kW gyrotron operating at the second harmonic', IEEE Trans. Microw. Theory Tech. 52, 686-692 (2004), doi 10.1109/TMTT.2003.822015, kartikeyan2004secondharmonic42. IEEE, all rights reserved: numbers only.
+# Calculated (self-consistent, Borie/Liu code) output power of the TE4,2 design at the second harmonic, co-rotating, beam radius 3.47 mm,
+# cavity R 10.55 mm, L1 = L3 = 45 mm at 2.5 and 3.5 deg, L2 = 50 mm, 10 mm parabolic roundings (Q 1131). No velocity spread stated.
+# Read by eye 2027-01-01, about +-8 kW. figure=4c: against beam energy (kV), 12 A, 0.814 T, alpha 1.40.
+# figure=6a/6b/6c: against current (A) at 0.814 T: 6a 60 kV alpha 1.40; 6b 65 kV alpha 1.40; 6c 65 kV alpha 1.30.
+figure,x,power_kw
+4c,55,82
+4c,57,100
+4c,60,150
+4c,62,182
+4c,64,200
+4c,65,222
+4c,66,227
+4c,68,220
+6a,10,133
+6a,12,155
+6a,14,170
+6a,16,180
+6a,18,185
+6a,20,183
+6b,10,175
+6b,12,222
+6b,14,262
+6b,16,288
+6b,18,330
+6b,20,355
+6c,12,195
+6c,14,240
+6c,16,272
+6c,18,292
+6c,20,305
