@@ -608,6 +608,12 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] Still needed (research/NOTES_FEUERSTEIN_2026.md): second-harmonic coupling in the chain (it couples at n = 1),
         a corrugation depth that varies with z (Case II, 0.5 to 0.71 mm), and the rounding convention: MUGS gives the
         competitor TE17,10 (MUGS TE17,9) Q 410 or 639 in Case I and 1131 or 797 hollow against the paper's 495 and 957.
+        Avramides et al. 2004 [@avramides2004secondharmonic] (research/NOTES_AVRAMIDES_2004.md) settles the convention
+        for NTUA's cavities: MUGS's centred rounding gives its two 340 GHz TE40,15 cavities within 2 MHz and 0.4 percent
+        in Q. Feuerstein's hollow TE17,10 is still off with it (683), so its taper lengths need checking.
+  - [ ] First n = 2 chain benchmark: Avramides 2004 Table II (340 GHz, TE40,15, 6.257 T, 20 kV, 20 A, alpha 1.5;
+        104 and 109 kW, eta_el 28.6 and 29.8 percent, depression 6.7 and 7.3 percent), with the 20 percent rms
+        alpha-spread runs (26.7 and 27.9 percent).
   - [ ] Second source with fuller designs: chelis2024secondharmonic (research/NOTES_CHELIS_2024.md), TE32,20 at 170 GHz
         (29.71 mm, 20 mm, insert 8.10 mm at -5 deg, 2.0 MW) and TE35,20 at 280 GHz; outer-wall taper angles not given.
         MUGS's coax eigenvalues already reproduce its Fig. 3; check `coax.coupling_factor(s=2)` against Fig. 2.

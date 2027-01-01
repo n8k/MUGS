@@ -60,6 +60,10 @@ labelling difference in NOTES_FEUERSTEIN_2023.md; cutoff about 80.5 GHz).
   strongly on how the roundings are placed (the paper's 957 and 495 fall between MUGS's
   two variants). The ratio is 0.52 in the paper, 0.36 and 0.80 in MUGS. Not a clean match;
   the rounding convention needs settling before this is a test.
+- **Update:** Avramides et al. 2004 (NOTES_AVRAMIDES_2004.md) matches MUGS's centred
+  rounding to 0.4 percent in Q. Here the centred rounding gives the hollow TE17,10 Q 683
+  (taper lengths guessed as 19/20/29 mm), so the gap is probably the taper lengths or
+  domain, not only the rounding.
 - **Case II cannot be built yet:** `CoaxCavity` has one corrugation depth for the whole
   insert.
 - **The interaction cannot be run yet:** the chain couples at the fundamental only.
