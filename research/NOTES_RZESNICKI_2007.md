@@ -230,7 +230,8 @@ modes lie up to 7 % above it, which is the insert's effect.
       mode sequence and power), as a later C4 validation case.
 - Sources from the thesis bibliography, added to the inbox:
   - `piosczyk2006cmig`: the gun design paper [Pio06];
-  - `dumbrajs2001coaxmode`: the cavity mode selection [Dum01];
+  - `dumbrajs2001coaxmode`: the cavity mode selection [Dum01] (Dumbrajs, Piosczyk, Iatrou, IRMMW 2001 proc., Toulouse, publ. 2003;
+    only the abstract is online at the KIT library; its outcome, TE34,19, is in `piosczyk2004coax170`);
   - `correa1993coaxspacecharge`: the source of Eq. 3.44 [Cor93].
   - Piosczyk et al. 2004 (165 GHz coaxial gyrotron, IEEE TPS 32(3)
     853–860) is the predecessor tube; not added yet.

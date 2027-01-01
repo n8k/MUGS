@@ -4,7 +4,9 @@
 
 Also `muggli1991lrp447`, a report in English on the Q 160 cavity (read in full 2026-12-30; section "The report" below).
 
-Read: printed pages 15-19, 49-56, 63-68, 71-95, 103-108, 135-145 and Annexe 2. Not read: chapter 6 (reflections).
+Read: printed pages 15-19, 49-56, 63-68, 71-108, 109-131 (chapter 6), 135-145 and Annexe 2. Table 6.4.1.1 was used
+earlier (NOTES_WINDOW_REFLECTION.md); the rest of chapter 6 and pp. 96-102 were read 2027-01-01 from the full scan
+(Nate, doi 10.5075/EPFL-THESIS-964). Not read: chapters 1-3 apart from the pages above, 7.1-7.2, 8.
 Paraphrased, numbers only.
 
 ## Setup in MUGS
@@ -89,3 +91,42 @@ uniform to 1 percent over 18 cm. New for MUGS: single points of the authors' sel
 ## Data
 
 `data/reference/muggli1991_cavity160.csv`, `_modes.csv`, `_start_current.csv`, `_frequency160.csv`, `_power225.csv`.
+- `data/reference/muggli1991_gradient160.csv` (Fig. 5.3.3.7, added 2027-01-01).
+
+## Added 2027-01-01: the field gradient (Sec. 5.3.3) and the rest of chapter 6
+
+**Field gradient (pp. 96-102).** The TE2,1 gyro-BWO in the Q 160 cavity is fed more by its own bunching than TE0,1,1 is: the thesis's
+single-mode runs (75 kV, 3.158 kG, 4 A, alpha 1.75) give TE0,1,1 92.1 kW at 8.038 GHz and TE2,1 16.5 kW at 7.130 GHz, and the BWO alone
+spreads a cold beam to about 17 percent in v_perp, 5 percent in v_par and 3 percent in energy (Fig. 5.3.3.2). With half that spread at
+the entrance (8.5 and 2 percent) TE0,1,1 drops to 74 kW, with 12 and 3 percent to 42 kW. Two cures were tried:
+- a second alumina window 3.9 cm from the first, matched to TE2,1: halves the BWO but raises |rho| at TE0,1,2 and TE0,1,3
+  (8.114 and 8.232 GHz) from 0.06 and 0.136 to 0.131 and 0.266, so TE0,1,2 takes over (Figs. 5.3.3.3-5.3.3.4);
+- a linear field gradient B0(z) = B0 (1 + g (z - z0)), z0 the middle of the straight section: negative g (field falling along the beam)
+  suppresses the BWO and raises TE0,1,1. Measured at 3 A: 48 kW at g = 0 to 79 kW at g = -0.188 per metre, with the EGUN alpha rising
+  from 1.50 to 2.035 (Fig. 5.3.3.7, digitised); at 6 A the BWO vanishes below g about -0.15 and TE0,1,1 gains about 30 percent, to
+  about 155 kW (Fig. 5.3.3.8). Computed alone, TE2,1 falls to about 10 percent of its flat-field power at g = -0.27 while TE0,1,1 gains
+  20 percent (Fig. 5.3.3.6).
+- **For MUGS:** a measured, tabulated test of a tapered field in a hollow cavity, with the author's own self-consistent line beside it.
+  MUGS-3 takes one uniform field (`selfconsistent.shoot`'s `b_t` is a scalar), so this needs a z-dependent detuning first (TODO).
+
+**Chapter 6, beyond Table 6.4.1.1.**
+- Method: loads made of teflon or phenolic discs in front of absorbing liquids (octanol, water-octanol mixtures), |rho| set by the
+  disc's thickness, phase stepped by pi/4 with guide sections of lambda_par/16 (Figs. 6.3.1-6.3.2); the reflected power stays in TE0,1.
+- Computed Rieke diagrams (the author's steady-state code, line of 2-3 guide wavelengths): the high-Q cavity (Q 2375) looks like a
+  Van der Pol oscillator (Fig. 6.2.1); the Q 225 cavity has an unstable region where all iso-frequency lines meet, and its best power is
+  at a non-zero |rho| (Fig. 6.2.2).
+- Cavity 225 (80 kV, 4 A): frequency range plus or minus 7 MHz on the 101-wavelength line whatever |rho|; power above the matched value
+  at some phases; arcs at |rho| 0.63 (two pulses in three), though the computed peak field is only about 4 MV/m against the Kilpatrick
+  limit of about 75 MV/m. The author suspects conversion to TE1,1 and TM0,1, which propagate in the 17.3 mm gun-side section
+  (cutoff radii 11 and 14 mm) where the beam runs close to the wall. Above 5 A, TE0,1,1 ran only into a matched load.
+- Cavity 160 (75 kV, gradient g = -0.188): any |rho| above 0.17 switches the tube to TE0,1,2 (Q 136 at 8.114 GHz against Q 160 at
+  8.006 GHz for TE0,1,1); the loads' discs (thickness above the minimum-reflection value) also reflect more at the q = 2, 3 frequencies.
+  Measured Rieke diagrams on the long line (Fig. 6.4.2.1) and on a 47-wavelength line (Fig. 6.5.1): frequency spread under 20 MHz on
+  the long line, 17-30 MHz on the short one, with arcs at lower |rho| (Fig. 6.5.2).
+- Long-line model (Sec. 6.5): the line plus load is an outer cavity with mode spacing omega/(2 k_par L) and Q_ext = omega k L/(k_par c |ln|rho||);
+  for 101 guide wavelengths the thesis gives 40.3 MHz and Q_ext 670-1612 for |rho| 0.33-0.63, i.e. half-widths 12 to 5 MHz, so the
+  measured plus or minus 7 MHz is set by the line, not by the Rieke diagram (plus or minus 21 MHz). **MUGS check:** the Q_ext ratio
+  1612/670 = 2.41 equals ln(0.33)/ln(0.63) = 2.40, and 8.015 GHz/670 and /1612 give 12.0 and 5.0 MHz, as printed.
+- Conclusion (Sec. 6.7): a low-Q cavity's sensitivity to reflections sets a lower limit to Q (between 410 and 225 for TE0,1,1 at 8 GHz);
+  a long line stabilises the frequency; windows and loads should be specified for every mode the tube could oscillate in.
+
