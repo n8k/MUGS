@@ -134,7 +134,8 @@ def test_derived_inputs():
     assert kit.inputs["depression_v"].kind == catalogue.DERIVED
     fzk = catalogue.preset("fzk-coax-170")       # 75 grooves, 0.35 mm, at 7.86 mm
     assert fzk.params.insert_groove_fraction == pytest.approx(0.5315, abs=1e-4)
-    assert fzk.params.b_gun_t == pytest.approx(6.67 / 24)
+    assert fzk.params.b_gun_t == pytest.approx(6.67 / 34.8)      # published compression (piosczyk2006cmig)
+    assert catalogue.preset("fzk-coax-140").params.b_gun_t == pytest.approx(catalogue.preset("fzk-coax-140").params.b_cavity_t / 24)
     # window: resonant at the operating frequency, near 1.80 mm
     order, f = window.nearest_resonance(170e9, fzk.params.window_thickness_m)
     assert (order, f) == (5, pytest.approx(170e9))

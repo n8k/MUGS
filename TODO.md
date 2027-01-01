@@ -292,8 +292,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       2026-12-29, no return date): SpringerLink, Nature and BMC. DOIs there cannot be
       checked or read. When it is back, try these, not yet read in full:
       [@gantenbein2011w7xprogress], [@genoud2019parasitic], [@ikeda2017jimtw],
-      [@piosczyk2006cmig], [@mig140ghz_jfe2010], [@zapevalov2004aci],
+      [@zapevalov2004aci],
       [@dumbrajs1994eccentricity], [@barroso1992te427], [@ganguly1984limiting].
+      (Read through Guy since: piosczyk2006cmig and mig140ghz_jfe2010, 2027-01-01.)
       Also repeat the open-access search there: *J. Infrared Millim. THz Waves* and
       *Radiophys. Quantum Electron.* carry many gyrotron experiments.
 - [ ] **Open-access experiments found 2026-12-29** (search, not yet read in full; get the

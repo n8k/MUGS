@@ -870,6 +870,14 @@ alpha = 1.3
 beta_perp_spread_rms = 0.021
 beam_radius_m = 10e-3
 limiting_current_a = 350
+gun_type = "diode"
+emitter_radius_m = 59e-3
+emitter_width_m = 4.85e-3
+cathode_angle_deg = 21.8
+emitter_current_density_a_per_cm2 = 4.2
+cathode_field_v_per_m = 6.4e6
+compression = 34.8
+cathode_cavity_distance_m = 0.364
 b_cavity_t = 6.67
 cavity_radius_m = 29.55e-3
 cavity_inner_radius_m = 7.86e-3
@@ -903,6 +911,14 @@ insert_groove_depth_m = 0.44e-3
 output_coupling = "radial"
 [fzk-coax-170.cite]
 "*" = "rzesnicki2007fzka7299"
+gun_type = "piosczyk2006cmig"
+emitter_radius_m = "piosczyk2006cmig"
+emitter_width_m = "piosczyk2006cmig"
+cathode_angle_deg = "piosczyk2006cmig"
+emitter_current_density_a_per_cm2 = "piosczyk2006cmig"
+cathode_field_v_per_m = "piosczyk2006cmig"
+compression = "piosczyk2006cmig"
+cathode_cavity_distance_m = "piosczyk2006cmig"
 power_measured_max_w = "thumm2025stateoftheart; rzesnicki2010record; ruess2018kitcoaxial; nusinovich2014gyrotron50"
 efficiency_output_measured = "thumm2025stateoftheart; ruess2018kitcoaxial"
 efficiency_total_measured = "thumm2025stateoftheart"
@@ -930,6 +946,9 @@ power_measured_max_w = "later EGYC/KIT experiments on this pre-prototype (Thumm 
 efficiency_output_measured = "30 percent at 2.2 MW (Thumm 2025 Table 9); ruess2018kitcoaxial: about 30 percent electronic efficiency at the nominal 90 kV, 75 A, and 29.5 percent output efficiency at 92 kV in Fig. 2 (P_out / (V I) without depression). In 2007: about 20 percent, best near 60 A; simulations expected over 30 percent"
 has_startup = "simulated mode sequence at 6.667 and 6.716 T (Fig. 3.15) and measured sequences (Figs. 4.7-4.10), as figures only"
 general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised). gantenbein2010parasitic: a weak beam-tunnel parasitic near 159 GHz with the original tunnel; a corrugated beam tunnel removed it, after which the tube reached 2.2 MW at 30 percent without depression At 82.4 kV, 63.1 A the lower azimuthal neighbour TE33,19 (just under 168 GHz) oscillated in intervals alongside TE34,19 at 170.04 GHz, with low-frequency modulation (schlaich2015timedependent Section 5.3.3)."
+emitter_width_m = "slant length of the emitter: Table 2 gives 4.5 mm axially and 1.8 mm radially"
+cathode_field_v_per_m = "piosczyk2006cmig: 6.4 kV/mm at the 1 mm rounded edge behind the emitter, 5.7 kV/mm at the nose; 3.6 kV/mm on the emitter at 75 A (14 percent more at zero current)"
+compression = "piosczyk2006cmig: (59/10)^2 = 34.8 with the nominal gun-coil setting (chi 0.75 in its Eq. 1); B_gun = 6.67 T / 34.8 = 0.192 T"
 
 # ---------------------------------------------------------------------------
 [fzk-coax-165]

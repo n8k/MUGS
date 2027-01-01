@@ -186,7 +186,7 @@ def test_index_lists_the_catalogue(client):
     assert 'selected>W7-X 140 GHz / 1 MW (TH1507)' in r.text
     r = client.get("/?tube=fzk-coax-170")
     assert 'name="insert_radius_mm"' in r.text and "assumed" in r.text
-    assert "B_cavity / 24" in r.text                # a derived input and its formula
+    assert "B_cavity / compression 34.8" in r.text   # a derived input and its formula
     r = client.get("/?tube=mit-110-te22-6")
     assert "Digitised wall" in r.text and 'type="hidden" name="cavity_length_mm"' in r.text
     assert client.get("/?tube=nonsense").text.count("selected>W7-X") == 1

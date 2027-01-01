@@ -19,9 +19,12 @@ cone, E_c = V cos φ / (r_c ln(1 + d cos φ / r_c)) (Kimura Eqs. 2.87-2.96). α 
 | MIT 110 GHz (diode) | 1.4 | −0.3 % | 7.75 | – | 7.18 | – / 1.14 |
 | CAEP 140 GHz (triode) | 1.3 | +0.2 % | 3.39 | 3.54 | – | 1.48 / – |
 | MIT 170 GHz (triode) | 1.6 | −0.4 % | 5.71 | – | 3.96 | – / 0.71 |
+| FZK 170 GHz CMIG, 80 kV, 75 A (diode, coaxial) [@piosczyk2006cmig] | 1.31 | 0.0 % | 4.74 | 3.6 (4.1 at zero current) | 3.3–4.6 (gap only read off Fig. 4) | 0.76 / – |
 
 - **M9 criterion 2:** beam radius within 3 percent: met on all four. Needed field within 10 percent of the published one: met on the two guns that
-  publish it (three points). MIT 170 GHz publishes no field, and its gap formula is 31 percent too low.
+  publish it (three points). MIT 170 GHz publishes no field, and its gap formula is 31 percent too low. The FZK CMIG (added
+  2027-01-01, NOTES_PIOSCZYK_2006.md) fails it: 32 percent above its published emitter field (16 percent above the zero-current
+  value), and G1's α is far too flat against its ESRAY voltage and compression tables.
 - **α from the dimensions alone is not usable:** dα/α = (1 + α²) dp⊥/p⊥, so 10 percent in the field is about 30 percent in α. `gun.calibrated` pins the
   scale at one known point. So pinned, G1 passes the W7-X test of MODEL.md 1.5 (α 1.359 at 84 kV and 1.287 at 80.1 kV).
 - The EU paper's field unit is read as kV/mm (NOTES_IATROU_1995).
