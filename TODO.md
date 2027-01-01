@@ -289,7 +289,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         (`research/NOTES_FOKIN_2018.md`). Power within 6 percent; fields 35-75 mT too low in
         MUGS, the opposite sign to the MIT 110 GHz tube. The drawn wall and field do not fit
         each other, so no benchmark yet. EPJ Web Conf. 187, 01006 (2018) read 2026-12-29: no
-        cavity drawing, does not settle the wall. Next: Rev. Sci. Instrum. 89, 084702 (2018).
+        cavity drawing, does not settle the wall. Rev. Sci. Instrum. 89, 084702 (2018)
+        [@denisov2018first250ghz] read 2027-01-01 (`research/NOTES_DENISOV_2018.md`): same power curve, no wall or
+        field map either. Still needs a source for the wall.
   - [x] CAEP 140 GHz / 50 kW, TE7,3 [@ma2021caep140] (2026-12-29): read, digitised, compared
         (`research/NOTES_MA_2021.md`) and added as `caep-140-te7-3`: power within 4 kW of 56 over the
         whole curve, no field offset beyond 10 mT.

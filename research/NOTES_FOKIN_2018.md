@@ -45,4 +45,5 @@ Data: `data/reference/fokin2018_cavity.csv`, `fokin2018_fig2-1-11_power.csv`,
   9.512 T (9.564 T without depression) with 42 percent.
 
 Next: the tube's journal paper, Denisov et al., Rev. Sci. Instrum. 89, 084702 (2018), and EPJ Web Conf. 187, 01006 (2018, open
-access) for the wall, the field scale and the converter loss.
+access) for the wall, the field scale and the converter loss. Both read: neither has the wall, the field
+calibration or the converter loss (NOTES_DENISOV_2018.md, 2027-01-01).
