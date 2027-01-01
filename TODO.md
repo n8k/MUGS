@@ -614,6 +614,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] First n = 2 chain benchmark: Avramides 2004 Table II (340 GHz, TE40,15, 6.257 T, 20 kV, 20 A, alpha 1.5;
         104 and 109 kW, eta_el 28.6 and 29.8 percent, depression 6.7 and 7.3 percent), with the 20 percent rms
         alpha-spread runs (26.7 and 27.9 percent).
+  - [ ] Third coaxial second-harmonic source: Peponis et al. 2023 [@peponis2023modeconverting]
+        (research/NOTES_PEPONIS_2023.md), TE37,18 at 170 GHz. Its initial cavity (inner corrugation only) gives
+        MUGS Q 3394 and 490 against the paper's 2845 and 452 for TE37,18 and TE17,10, not explained by the rounding.
+        Its upgraded cavities add azimuthal mode-converting corrugation on the outer wall (M 25, depth 0.05-0.1 mm),
+        which needs coupled-mode eigenvalues MUGS doesn't have (low priority).
   - [ ] Second source with fuller designs: chelis2024secondharmonic (research/NOTES_CHELIS_2024.md), TE32,20 at 170 GHz
         (29.71 mm, 20 mm, insert 8.10 mm at -5 deg, 2.0 MW) and TE35,20 at 280 GHz; outer-wall taper angles not given.
         MUGS's coax eigenvalues already reproduce its Fig. 3; check `coax.coupling_factor(s=2)` against Fig. 2.
