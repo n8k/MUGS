@@ -57,12 +57,14 @@ FIELDNAMES = ["cavity", "b_cavity_t", "draw", "hold_ns", "mode", "power_w", "sha
               "energy_error", "seconds"]
 
 
-def draw_noise(draw: int, n_modes: int, b_t: float):
+def draw_noise(draw: int, n_modes: int, b_t: float, b_cathode_t: float | None = None):
     """Per-mode floors [W] and complex seed factors for one draw at one field
-    (0: the notes' noise, the same at every field)."""
+    (0: the notes' noise, the same at every field). ``b_cathode_t``: other noise at
+    each cathode field too (the mode map, tools/mit_modemap.py)."""
     if draw == 0:
         return np.full(n_modes, 10.0), np.ones(n_modes, dtype=complex)
-    rng = np.random.default_rng([draw, round(b_t * 1e4)])
+    key = [draw, round(b_t * 1e4)] + ([] if b_cathode_t is None else [round(b_cathode_t * 1e4)])
+    rng = np.random.default_rng(key)
     floors = 10 ** rng.uniform(np.log10(3.0), 2.0, n_modes)
     scales = 10 ** rng.uniform(-1.0, 1.0, n_modes) * np.exp(2j * np.pi * rng.uniform(size=n_modes))
     return floors, scales

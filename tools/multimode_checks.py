@@ -81,11 +81,13 @@ def main(argv=None):
     ap.add_argument("--cavity", choices=["v2003", "v2005"], default="v2003")
     ap.add_argument("--rb", type=float, default=10.02, help="mit: beam radius [mm]")
     ap.add_argument("--floor", type=float, default=10.0, help="noise floor per mode [W]")
+    ap.add_argument("--alpha-scale", type=float, default=1.0, help="factor on alpha (at 87 kV for fzk)")
     a = ap.parse_args(argv)
     if a.case == "fzk":
         _cache_coax()
         p = replace(catalogue.preset("fzk-coax-140").params, b_cavity_t=a.b,
                     depression_v=a.depression)
+        p = replace(p, alpha=p.alpha * a.alpha_scale)
         kw = dict(spread_phases=8) if a.spread else dict(n_electrons=32)
         p = p if a.spread else replace(p, velocity_spread=0.0)
         t, v = [0, 300, 450, 850], [50, 87, 87, 97]
@@ -93,7 +95,7 @@ def main(argv=None):
             t, v = [0, 300, 340, 440, 480, 580], [50, 87, a.overshoot, a.overshoot, 87, 87]
         ms = run(p, FZK, t, v, a.floor, **kw)
     else:
-        p = replace(catalogue.preset("mit-110-te22-6").params, alpha=1.45, b_cavity_t=a.b,
+        p = replace(catalogue.preset("mit-110-te22-6").params, alpha=1.45 * a.alpha_scale, b_cavity_t=a.b,
                     beam_radius_m=a.rb * 1e-3)
         if a.cavity == "v2005":
             q = catalogue.preset("mit-110-te22-6-v2005").params

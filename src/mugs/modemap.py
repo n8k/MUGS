@@ -98,8 +98,8 @@ class StartUp:
     v_start_v: float = 60e3     # below every mode's start (Fig. 8: none below 66 kV)
     rise_s: float = 300e-9      # about 220 field times of the MIT cavity
     hold_s: float = 150e-9
-    seed: float = 1e-3
-    floor_w: float = 10.0       # noise floor per mode; 0: none, and a mode that decays early
+    seed: complex | tuple = 1e-3        # start field's peak; a tuple: one per mode
+    floor_w: float | tuple = 10.0       # noise floor per mode (a tuple: each its own); 0: none, and a mode that decays early
                                 # in the rise can never start (timedep.run_modes)
 
 
@@ -120,7 +120,8 @@ def run_point(p, b_cavity_t, b_cathode_t, modes, startup: StartUp = StartUp(),
     gun = td.modes_gun_for(q, modes, **kw)
     pairs = td.setups_for(q, modes, **kw)
     sts0 = [st for st, _ in pairs]
-    A0s = [td.seed_profile(st, cp, startup.seed) for st, cp in pairs]
+    eps = np.broadcast_to(startup.seed, (len(pairs),))
+    A0s = [td.seed_profile(st, cp, e) for (st, cp), e in zip(pairs, eps)]
     dt = min(td._field_time(st, td._Grid(st, st.omega_cold), A) for st, A in zip(sts0, A0s)) \
         * dt_fraction
     sts = gun[1](gun[0].beam(startup.v_start_v, q.current_a))

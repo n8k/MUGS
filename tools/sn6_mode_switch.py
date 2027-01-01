@@ -4,7 +4,7 @@
 cathode voltage of 87.7 kV and in a mode near 137.5 GHz (TE27,8, the thesis thinks) at 88.3 kV. KIT's
 codes keep TE28,8. Current and alpha follow the voltage as in tools/schlaich2015_startup_run.py.
 
-    python tools/sn6_mode_switch.py slow [--spread 0.08] [--modes few|all] [--from 80 --to 92 --rate 5]
+    python tools/sn6_mode_switch.py slow [--spread 0.08] [--modes few|all] [--from 80 --to 92 --rate 5] [--alpha-scale 1.1]
     python tools/sn6_mode_switch.py pulse --kv 88.3       (start from 25 kV over 2 us, as the thesis)
 
 `slow` starts in TE28,8 and raises the voltage at --rate V/ns. Writes a CSV with --csv.
@@ -71,6 +71,8 @@ def main(argv=None):
     ap.add_argument("--rate", type=float, default=5.0, help="V/ns")
     ap.add_argument("--kv", type=float, default=88.3)
     ap.add_argument("--field", type=float, default=sn6.B_T)
+    ap.add_argument("--alpha-scale", type=float, default=1.0,
+                    help="factor on alpha 1.34 at 82.3 kV; the voltage rule carries it on")
     ap.add_argument("--csv")
     a = ap.parse_args(argv)
     modes = FEW if a.modes == "few" else table_3_2()
@@ -81,7 +83,7 @@ def main(argv=None):
         ramp = np.linspace(0, 2000, 41)
         t, kv = [*ramp, 2500.0], [*(25.0 + (a.kv - 25.0) * ramp / 2000), a.kv]
         seed = 1e-3
-    ms = run(params(a.spread, a.field), modes, t, kv, seed)
+    ms = run(params(a.spread, a.field, sn6.ALPHA * a.alpha_scale), modes, t, kv, seed)
     n = len(ms.t)
     if a.csv:
         with open(a.csv, "w", newline="", encoding="utf-8") as f:
