@@ -741,6 +741,12 @@ bibliography), then update the item here.
       current).
 - [ ] **Multi-stage depressed collectors:** K0 bookkeeping per stage, then
       trajectory-level sorting (K2). No source reviewed yet.
+- [x] **`fzk-coax-165` preset: the FZK 165 GHz axial-output coaxial tube** (added 2027-01-01 at the measured point, Nate's decision) (iatrou1997coax165,
+      research/NOTES_IATROU_1997.md, data/reference/iatrou1997_165ghz.csv). Full cavity and insert geometry; MUGS gives
+      164.977 GHz / Q 3046 against 164.976 / 3010 (smoothing at the input corner only), the Table II design within 2 percent
+      (1.484 against 1.46 MW RF) and the measured 1.17 MW point (6.63 T, 86 kV, 51 A) within 2 percent at the same field.
+      Preset at the measured point; validation: cold f and Q green, measured 1.207 against 1.17 MW (+3 percent), design re-run
+      1.454 against 1.46 MW at the cavity exit.
 - [ ] **Low-power, very-high-frequency tubes** (e.g. 792 GHz DNP): no new
       module, but wall roughness and ohmic losses dominate; revisit the
       C1 ohmic model and fidelity choices.

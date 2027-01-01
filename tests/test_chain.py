@@ -424,6 +424,24 @@ def test_fzk_coax_140_through_the_chain():
     assert s["sc_power_rf_w"] == pytest.approx(1.67e6, rel=0.15)
 
 
+def test_fzk_coax_165_through_the_chain():
+    # Preset added 2027-01-01 (PROJECT.md decisions): Iatrou et al. 1997, the FZK 165 GHz
+    # axial-output coaxial tube at its highest measured point (6.63 T, 86 kV, 51 A,
+    # alpha 0.86). Cold TE31,17: 164.976 GHz, Q 3010. Measured 1.17 MW out, 26.7 percent;
+    # the source's eta_el is 29.2 percent (7 percent loss, 1.7 kV depression). MUGS
+    # (chain 0.9.7): Q 3061, 1.232 MW RF, eta_el 0.286, 1.205 MW out, best at 6.628 T.
+    from mugs.catalogue import preset
+
+    r = run_chain(preset("fzk-coax-165").params)
+    s = r.scalars
+    assert r.errors == {}
+    assert s["cavity_frequency_hz"] == pytest.approx(164.976e9, rel=5e-4)
+    assert s["cavity_q_diffractive"] == pytest.approx(3010, rel=0.05)
+    assert s["sc_eta_el"] == pytest.approx(0.292, abs=0.02)
+    assert s["out_power_w"] == pytest.approx(1.17e6, rel=0.10)
+    assert 6.61 < s["sc_best_eta_el_b_t"] < 6.65
+
+
 def test_kit_demo_238_through_the_chain():
     # M7 R19 (1): KIT's 238 GHz coaxial DEMO design. Published (Franck Tab. 2.4,
     # multimode with 6 % spread): 1.9 MW, eta_el 0.33. The 50:1 compression needs

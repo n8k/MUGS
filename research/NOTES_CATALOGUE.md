@@ -6,7 +6,7 @@
 inputs (`preset(id)`), each marked **published** (citation key), **derived**
 (the formula, from published fields) or **assumed** (a stated default).
 `complete_presets()` lists the entries with everything at the cavity
-published; today exactly the nine of PROJECT.md M7 (2). Chain 0.6.3,
+published; today exactly the nine of PROJECT.md M7 (2) (thirteen since, with `fzk-coax-165` added 2027-01-01). Chain 0.6.3,
 2026-12-24 (ted-coax-170-2mw: chain 0.6.4; re-run with chain 0.8.1 and its
 published wall loss factor 1.7, 2026-12-25).
 
@@ -48,6 +48,7 @@ TH1507 converter's 3.8 percent loss, which the presets no longer apply
 | fzk-coax-170 | 169.988 GHz, 1646 | none at 6.67 T (start current 96 A) | 6.694 T, 2.610 MW, 0.454, 2.479 MW | 2.751 MW | 170.024 GHz, Q 1662; Rześnicki Fig. 3.15b about 2.6 MW at 6.716 T |
 | ted-coax-170-2mw | 169.988 GHz, 1646 | 1.874 MW, 0.287; 1.760 MW out, 42.7 percent total at 35 kV; wall 43.9 kW | 6.797 T, 2.852 MW, 0.436, 2.685 MW | 2.965 MW | 2 MW out, above 45 percent total (design, Piosczyk 2006) |
 | kit-demo-238 | 237.430 GHz, 2837 | 1.797 MW, 0.303 | 9.531 T, 2.233 MW, 0.377, 2.117 MW | (convention stated) | 1.9 MW, η_el 0.33 (multimode) |
+| fzk-coax-165 (chain 0.9.7, 2027-01-01) | 164.976 GHz, 3061 | 1.232 MW, 0.286 | 6.628 T, 1.233 MW, 0.287, 1.207 MW | 1.274 MW | 164.976 GHz, Q 3010; measured 1.17 MW out, η_el 29.2 percent (with 7 percent loss); design 1.46 MW RF, η_el 0.406 (MUGS re-run 1.454 MW at the cavity exit) |
 
 - Every published input is the catalogue's; W7-X's preset is identical to
   `w7x_params()` (test), so the M6 numbers stand.

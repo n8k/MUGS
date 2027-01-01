@@ -927,6 +927,97 @@ efficiency_output_measured = "30 percent at 2.2 MW (Thumm 2025 Table 9); ruess20
 has_startup = "simulated mode sequence at 6.667 and 6.716 T (Fig. 3.15) and measured sequences (Figs. 4.7-4.10), as figures only"
 general = "stray radiation measured: about 8 percent of output power in TE34,19, about 22 percent in TE33,19 (with a mirror later found to be wrongly optimised). gantenbein2010parasitic: a weak beam-tunnel parasitic near 159 GHz with the original tunnel; a corrugated beam tunnel removed it, after which the tube reached 2.2 MW at 30 percent without depression At 82.4 kV, 63.1 A the lower azimuthal neighbour TE33,19 (just under 168 GHz) oscillated in intervals alongside TE34,19 at 170.04 GHz, with low-frequency modulation (schlaich2015timedependent Section 5.3.3)."
 
+# ---------------------------------------------------------------------------
+[fzk-coax-165]
+label = "FZK 165 GHz coaxial gyrotron, axial output (TE31,17)"
+names = ["FZK 165 GHz coaxial gyrotron (axial output)", "165 GHz 1.5 MW coaxial-cavity gyrotron", "TE31,17 coaxial gyrotron (1995-1997)"]
+facility = "Forschungszentrum Karlsruhe (now KIT), Institut fur Technische Physik"
+status = "built; short-pulse experiments (0.15-0.5 ms) with axial output, reported 1997"
+basis = "mixed"
+
+[fzk-coax-165.specs]
+frequency_hz = 164.98e9
+frequency_cold_hz = 164.976e9
+mode_m = 31
+mode_p = 17
+rotation = "co"
+harmonic = 1
+cavity_type = "coaxial"
+output_power_w = 1.36e6
+power_cavity_exit_w = 1.46e6
+pulse_length_s = 0.5e-3
+accelerating_voltage_v = 86e3
+voltage_depression_v = 1.7e3
+current_a = 51.0
+alpha = 0.86
+beta_perp_spread_rms = 0.035
+beam_radius_m = 9.63e-3
+gun_type = "diode"
+b_cavity_t = 6.63
+cavity_radius_m = 27.38e-3
+cavity_inner_radius_m = 7.32e-3
+cavity_length_m = 22e-3
+cavity_downtaper_deg = 3.0
+cavity_downtaper_length_m = 22e-3
+cavity_uptaper_deg = 1.5
+cavity_uptaper_length_m = 30e-3
+cavity_uptaper_nonlinear = true
+cavity_rounding_in_m = 4e-3
+insert_radius_ref_z_m = 33e-3
+insert_taper_deg = 1.0
+insert_taper_start_m = 0.0
+insert_corrugations = 72
+insert_groove_width_m = 0.35e-3
+insert_groove_depth_m = 0.38e-3
+q_diffractive = 3010
+ohmic_loss_w = 29e3
+wall_loading_peak_w_per_cm2 = 0.95e3
+efficiency_electronic = 0.406
+efficiency_output = 0.367
+frequency_measured_hz = 164.98e9
+power_measured_max_w = 1.17e6
+efficiency_output_measured = 0.282
+pulse_length_measured_max_s = 0.5e-3
+output_coupling = "axial"
+window_material = "boron nitride"
+collector_stages = 0
+has_cavity_profile = true
+has_gun_geometry = false
+has_start_currents = true
+has_startup = true
+
+[fzk-coax-165.cite]
+"*" = "iatrou1997coax165"
+
+[fzk-coax-165.compare]
+frequency_cold_hz = { kind = "calculated", at = "cold" }
+q_diffractive = { kind = "calculated", at = "cold" }
+frequency_hz = { kind = "calculated", at = "point" }
+efficiency_electronic = { kind = "calculated", at = "point" }
+power_cavity_exit_w = { kind = "calculated", at = "point" }
+output_power_w = { kind = "calculated", at = "point" }
+power_measured_max_w = { kind = "measured", at = "best" }
+
+[fzk-coax-165.notes]
+general = "The first, axial-output version of the FZK 165 GHz coaxial tube, with the inverse MIG of the 140 GHz TE28,16 coaxial tube (fzk-coax-140). The later lateral-output version (dual-beam or single-beam q.o. output, depressed collector, up to 2.2 MW) is kit-coax-165; its cavity is not the subject of this entry. TE31,17 was chosen as degenerate with the whispering-gallery TE83,2 for that later output. MUGS (research/NOTES_IATROU_1997.md): cold 164.977 GHz / Q 3046 with the smoothing at the input corner only; at the Table II point 1.484 MW RF without spread"
+output_power_w = "design (Table II, self-consistent): 1.36 MW at 36.7 percent, i.e. 1.46 MW RF less 7 percent assumed for cavity ohmic, output waveguide and window losses"
+power_cavity_exit_w = "Table II 'RF power w/o losses', 1.46 MW, the power given to the wave; its cavity wall loss is 29 kW (2 percent), so the diffracted power is about 1.43 MW"
+accelerating_voltage_v = "the highest measured point (Sect. IV, Table III, gun coil ES2), as the preset: 86 kV cathode voltage, body at ground. Design point (Table II): 74 kV cathode, 72.1 kV beam voltage, 50 A, alpha 1.07, 6.48 T, giving 1.46 MW RF and 40.6 percent electronic efficiency (validation re-run)"
+voltage_depression_v = "1.7 kV, the source's value for the measured point (used for its 29.2 percent electronic efficiency)"
+alpha = "0.86 at the measured point, from the adiabatic dependence on an EGUN reference (0.84 at 77 kV, 40 A with ES2). Convention not stated"
+beta_perp_spread_rms = "3.5 percent rms v-perp spread (EGUN, gun coil ES2, 77 kV, 40 A); with ES1 it was 7 percent. The design start-up used 6 percent"
+beam_radius_m = "9.63 mm at the measured point (ES2 setting); the design calculations used 9.50 mm, the radius of maximum coupling is 9.41 mm"
+cavity_rounding_in_m = "4 mm parabolic smoothing; Fig. 1 labels it at the input corner only, and the text does not say whether the output corner is rounded. With the input corner only MUGS gives Q 3046 (paper 3010); with both, Q 2811"
+cavity_uptaper_nonlinear = "a 30 mm linear section at 1.5 degrees, then a non-linear taper to 100 mm diameter 330 mm from the cavity centre (output mode purity 99.8 percent); the preset models the linear section"
+cavity_inner_radius_m = "7.32 mm at the middle of the midsection (z = 33 mm), down-tapered 1 degree over the whole cavity (Fig. 1); 72 rectangular slots 0.35 mm wide and 0.38 mm deep (about 0.21 wavelength), normalised impedance 2.1 at the middle"
+q_diffractive = "cold, with insert; neighbours TE30,17 and TE32,17 at -2.268 and +2.283 GHz with Q 2685 and 3254. Table II's self-consistent Q is 2956"
+wall_loading_peak_w_per_cm2 = "outer wall at the design point, ideal copper; insert 0.14 kW/cm2 (0.17 kW/cm2 for Q 3010 at 1.5 MW)"
+power_measured_max_w = "1.17 MW, 26.7 percent at 164.98 GHz with gun coil ES2: 6.63 T, beam radius 9.63 mm, 86 kV, 51 A, alpha 0.86, 3.5 percent rms spread (EGUN at 77 kV, 40 A), 1.7 kV depression; 2.5 kV inside the hard-excitation region. With ES1 (higher alpha, 6.55 T, 9.62 mm) 0.90 MW at 76.5 kV, 41.7 A, 28.1 percent; beam instabilities above alpha about 1 (reflected electrons). Fig. 11 and 15 in data/reference/iatrou1997_165ghz.csv. Tuning (Table III): TE32,17 1.02 MW at 167.14 GHz, TE33,17 0.63 MW at 169.46 GHz, TE34,17 0.35 MW at 171.80 GHz"
+efficiency_output_measured = "28.2 percent at 0.9 MW (gun coil ES1)"
+window_material = "edge-cooled single-disc BN window transparent at the operating frequency; thickness not given"
+has_start_currents = "Fig. 7, at 6.48 T against beam voltage"
+has_startup = "calculated start-up sequence at 6.48 T (Fig. 8: TE33,17, TE32,17, then TE31,17 to 75.5 kV) and measured mode sequences (Figs. 14-15)"
+
 # ===========================================================================
 # Entries below come from the performance tables of Thumm 2025
 # (thumm2025stateoftheart, J. Infrared Millim. Terahertz Waves 46:35, CC BY 4.0), Tables 2-9.
