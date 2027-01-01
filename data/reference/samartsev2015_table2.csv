@@ -1,0 +1,13 @@
+# A. Samartsev et al., 'Efficient frequency step-tunable megawatt-class D-band gyrotron', IEEE Trans. Electron Devices (2015), doi 10.1109/TED.2015.2433016, samartsev2015dband. IEEE, all rights reserved: numbers only.
+# Table II: KIT step-tunable D-band gyrotron with the 17.5 mm cavity (radius 17.96 mm), measured output power per mode, short pulses (about 1 ms),
+# diode operation of the triode MIG, Si3N4 Brewster window. Beam energy in the cavity from ESRAY (depression included); pitch factor 1-1.5 (ESRAY), not listed per mode.
+m,p,cathode_voltage_kv,beam_energy_kev,beam_radius_mm,current_a,frequency_ghz,power_kw
+28,9,79.3,74.9,8.07,43.0,169.2,1150
+27,9,82.7,78.3,8.15,44.0,165.9,1100
+26,9,82.7,77.4,7.97,42.0,162.6,1200
+25,9,81.0,75.5,8.00,44.0,159.2,1093
+24,8,74.0,68.2,8.04,42.5,146.7,1200
+23,8,74.0,67.6,8.02,44.0,143.4,1210
+22,8,76.0,69.1,8.05,45.0,140.1,1150
+21,7,74.3,68.8,8.33,43.0,127.5,1035
+20,7,77.3,71.6,8.30,42.5,124.2,1004

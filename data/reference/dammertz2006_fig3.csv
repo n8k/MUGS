@@ -1,0 +1,9 @@
+# G. Dammertz et al., 'High-power gyrotron development at Forschungszentrum Karlsruhe for fusion applications', IEEE Trans. Plasma Sci. 34, 173-186 (2006), doi 10.1109/TPS.2006.872176, dammertz2006fzk. IEEE, all rights reserved: numbers only.
+# Fig. 3: W7-X first series tube (TH1507 SN1), output power against beam current in short pulses (milliseconds), cavity field 5.53 T and beam radius 10.36 mm
+# kept constant (voltage not stated). Read by eye 2027-01-01, about +-20 kW; error bars in the figure about +-30 kW. Below 30 A the right mode was not excited.
+current_a,power_kw
+30.5,740
+36,900
+40,980
+44,1080
+50,1150

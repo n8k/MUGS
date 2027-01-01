@@ -1,0 +1,12 @@
+# W. C. Guss, T. L. Grimm, K. E. Kreischer, J. T. Polevoy, R. J. Temkin, 'Velocity ratio measurements of a gyrotron electron beam', MIT PFC/JA-90-13 (April 1990), guss1990pfcja9013.
+# MIT 140 GHz megawatt tube (catalogue mit-148-te16-2), TE15,2 mode, 80 kV, control anode 25.1 kV. Capacitive probe in the beam tunnel before the cavity.
+# Figs. 7 and 8, read by eye 2027-01-01 (about +-0.01 in beta, +-0.03 in alpha). beta_par measured; beta_perp derived with a voltage-depression correction.
+# Fig. 8 has fields optimised per current; Fig. 7's alpha = beta_perp/beta_par agrees with Fig. 8 within reading error. Stated probe error: about 10 percent in alpha above 2, 20 percent near 1.
+current_a,beta_par,beta_perp,alpha
+10,0.230,0.439,1.91
+15,0.226,0.437,1.91
+20,0.215,0.439,2.03
+25,0.243,0.423,1.73
+30,0.253,0.413,1.62
+35,0.277,0.397,1.42
+40,0.289,0.387,1.33
