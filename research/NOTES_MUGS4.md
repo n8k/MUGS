@@ -1362,3 +1362,81 @@ B/γ at the voltage where TE28,8 is lost, with γ from the beam voltage after sp
 - Not explained by the window: a 1.8 mm diamond disc reflects 5 percent at TE27,8. Not by α within ±10 percent
   (above). Untested: a displaced beam. On KIT's step-tunable tube the TE28,8 power falls from about 900 to
   360 kW at a 0.9 mm shift in one direction [@schmid_recent_w7x, Fig. 4], and the W7-X magnets have no dipole coils.
+
+## Hard excitation: two published cavities with the efficient point at the branch's low end (2027-01-01)
+
+**The question.** Two fully dimensioned cavities seemed to have their efficient operating point where MUGS-3 found no
+steady state: the MIT 140 GHz minimum-Q cavity (kreischer1986minimumq, research/NOTES_SAITO_1986.md) and the UESTC
+250 GHz TE45,18 design (jia2024demo250, research/NOTES_JIA_2024.md). Was it (a) a state that exists but the chain's
+seeding misses, (b) a fold before the paper's point, or (c) a numerical failure?
+- **Inputs:** `tools/hard_excitation.py` (`case_a`, `case_b`). Both cold, no depression, slow electrons unless said.
+- **Branches:** `data/reference/saito1986_mugs3_branch.csv` and `jia2024_mugs3_branch.csv`, the chain's grid with 256
+  electrons, followed along themselves (`selfconsistent.trace`).
+- **Tests:** `tests/test_hard_excitation.py`.
+
+### Case A, the MIT minimum-Q cavity (TE0,3, 65 kV, α 1.5, 1.82 mm): the chain already gets it
+
+| | MUGS-3 (chain 0.9.7) | MUGS-4, voltage ramp | paper (Fliflet's code) |
+|---|---|---|---|
+| 5 A, optimum | 60.3 % (60.4 % on the trace), 196.1 kW at the fold, 5.3730 T | — | 60 %, 195 kW at 5.37 T |
+| 5 A, 5.375 T | 59.9 %, 194.7 kW, 139.505 GHz | 59.2 %, 192.6 kW, 139.566 GHz | — |
+| 5 A, 5.38 T | 56.8 %, 184.8 kW | 56.9 %, 184.9 kW | — |
+| 2.9 A, optimum | 53.9 %, 101.6 kW at 5.397 T | — | 54 %, 100 kW |
+
+- **Neither (a), (b) nor (c) for the chain.** `run_selfconsistent` follows the efficient sheet down to its fold at
+  5.37296 T. At exactly 5.37 T it reports no state because MUGS's fold is 3 mT above the paper's field (0.055 percent).
+  The notes' earlier "31 and 35.4 percent, nothing below 5.40 T" came from a hand `solve` + `follow`, which started on the
+  less efficient "upper" sheet (35–40 percent near 5.40 T, a short piece between 5.396 and 5.400 T).
+- **The efficient sheet lies below the cold frequency at 5.40 T**: 139.435 GHz, 1.2 cold bandwidths under it, rising to
+  139.52 GHz at the fold. The paper says its self-consistent frequency is always above the cold one; MUGS's is below it
+  on this sheet.
+- **Grid:** the fold is at 5.3729–5.3731 T and the best efficiency 0.592–0.604 from 3 to 10 steps per unit, `max_phase`
+  0.45 to 0.1 and 128 to 512 electrons. On the chain's grid (3 steps per unit, 0.45) the energy error is 1.4 percent
+  (the 112 mm uptaper); `max_phase` 0.2 brings it to 0.03 percent without moving the state. One trace on a fine grid
+  with 256 electrons stalled at 5.385 T; with 512 electrons the same grid reaches 5.373 T.
+- **MUGS-4:** 45 → 65 kV in 300 ns through the diode gun (p⊥ ∝ V), 5 A held, uniform grid of 6 steps per unit
+  (`timedep` needs a uniform grid). Oscillation starts near 46 kV, 1.4 bandwidths above the cold mode, and is carried up
+  quasi-statically.
+  - At 5.375 T: settles to 0.08 percent over the last tenth.
+  - Polished with `solve_many` from the end frequency and gun-end amplitude: 59.2 percent, 192.3 kW, valid on the
+    chain's grid and on a fine one, 0.12 bandwidths from the cold mode. A second root at 5.375 T, 62 MHz above the
+    chain's.
+  - At 5.39 T: 136.6 kW.
+- **A downward field sweep** (5.42 → 5.37 T at 65 kV) did not build up at 5.42 T before the field moved (peak 20 kW). Its
+  frequency tracker then ran away (155–163 GHz). Not a valid run; not used.
+
+### Case B, the UESTC 250 GHz design (TE45,18, 80 kV, 35 A, α 1.3, 8.94 mm): (b), a real MUGS-3 fold
+
+| | MUGS-3 | MUGS-4, 55 → 80 kV in 250 ns | paper (22 modes) |
+|---|---|---|---|
+| radius 22.14 mm | fold 10.0115 T; best 30.4 %, 851 kW at 10.018 T | settles at 10.02 T (849 kW) and 10.04 T (813 kW); lost after the ramp at 9.96–10.01 T | — |
+| radius 22.16 mm | fold 10.0027 T; best 30.3 %, 848 kW | lost after the ramp at 9.96 T | 1070 kW, 38.21 % at 9.96 T |
+| 22.16 mm, relativistic electrons | fold 9.9939 T; best 31.7 %, 889 kW | — | — |
+
+- **The fold is real:**
+  - The two sheets meet there, traced from both sides.
+  - The trace ends at 10.0115 T from 128 to 512 electrons, 3 to 6 steps per unit and `max_phase` 0.45 to 0.2 (within
+    0.03 mT), with energy errors under 0.1 percent.
+  - A wide start batch at 9.96, 9.98 and 10.00 T (136 start values each: −1.5 to +2.5 bandwidths, F 0.02–0.45, full
+    electrons) converges nowhere.
+- **In voltage it folds too:** MUGS-3 continued in voltage at 9.96 T (diode gun, current linear from 31.29 A at 55 kV)
+  runs from 72 kV (22.6 percent) to a fold at 75.1 kV (26.5 percent, 680 kW).
+- **The ramp shows the same:**
+  - At 9.96–10.01 T the mode starts during the ramp and peaks at 710–840 kW between 210 and 248 ns (76–80 kV).
+  - Then it dies: past the fold in voltage there is nothing to land on.
+  - At 10.02 T the end state settles (1.3 percent over the last tenth). Polished: 30.44 percent, 852.3 kW, the
+    chain's branch.
+- **The gun:** `DiodeGun` with p⊥ ∝ V (the default k = 1) gives the paper's α 0.89 at 55 kV exactly. The paper's
+  current follows a Richardson–Schottky law; a linear current ramp between its end values was used here.
+- **How far off:** the fold is 52 mT above the paper's field at 22.14 mm and 43 mT (0.43 percent) at 22.16 mm, where
+  the cold frequency is the paper's; 34 mT with relativistic electrons. MUGS's best efficiency is 8 points under the
+  paper's. The sign and size of the field gap are like the unexplained TE22,6 offset on the MIT tube (16–32 mT at
+  4.4 T, MUGS high; research/NOTES_KREISCHER_1984.md), but one case does not show they are the same thing.
+- **Not established:** whether mode competition changes this. The paper's 1070 kW comes from a 22-mode run in which
+  TE+46,18 starts first and is then suppressed; a single-mode model cannot say whether the beam's bunching by a
+  neighbour carries TE45,18 past its single-mode fold. A `run_modes` start-up with the paper's competitor list (about
+  an hour on 4 cores) would test it. The paper's beam, cavity or code may differ in ways not reported (it gives the
+  radius only as "about 22.14 mm").
+
+**No chain change.** Neither case needs a fallback: the chain finds case A's optimum and case B has no state to find.
+`validate` is untouched (no code in `src/` changed).
