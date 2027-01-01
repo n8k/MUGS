@@ -275,6 +275,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
 
 ## Research
 
+- [ ] **TH1507 frequency slopes against Krier 2024** [@krier2024pll] (research/NOTES_KRIER_2024.md): MUGS-3 on
+      `th1507` at 5.60 T, 80 keV, 40 A, alpha 1.3 gives df/dB 1.28 MHz/mT and df/dW -11.2 MHz/keV against EURIDICE's
+      1.05 and -9.9 (df/dalpha agrees, 169 against 166 MHz). Find why (field profile, depression, wall losses), then
+      keep the three slopes as a regression test.
+- [ ] **KIT smoothing length** (research/NOTES_RUESS_2023.md): Ruess 2023 gives 2 mm (existing 170 GHz coaxial
+      cavity) and 2.2 mm (redesign); MUGS matches their Q only with twice those values as roundings, while Dammertz
+      2006 draws the same cavity with 4 mm. Check against a drawing before using a KIT thesis's "smoothing length".
 - [ ] **Springer Nature offline since 2026-12-24** (cyber incident; still down on
       2026-12-29, no return date): SpringerLink, Nature and BMC. DOIs there cannot be
       checked or read. When it is back, try these, not yet read in full:
@@ -616,6 +623,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
   - [ ] First n = 2 chain benchmark: Avramides 2004 Table II (340 GHz, TE40,15, 6.257 T, 20 kV, 20 A, alpha 1.5;
         104 and 109 kW, eta_el 28.6 and 29.8 percent, depression 6.7 and 7.3 percent), with the 20 percent rms
         alpha-spread runs (26.7 and 27.9 percent).
+  - [ ] First *measured* hollow n = 2 benchmark: Malygin 2016 [@malygin2016secondharmonic]
+        (research/NOTES_MALYGIN_2016.md, catalogue `kit-28-te1-2-h2`): TE1,2 at 28.03 GHz, 22.5 kW and 43 percent
+        CW at 23.4 kV, 2.23 A, alpha 1.8, 8 percent spread; MUGS cold cavity 28.038 GHz. Needs the uptaper length
+        (Fig. 6.9) and the cavity field profile (coils in Table 2.1, currents not given; the 124 mm cavity is longer
+        than the magnet's flat top), then a MUGS-3 n = 2 field sweep against Fig. 8.1 (0.512-0.524 T).
   - [ ] Third coaxial second-harmonic source: Peponis et al. 2023 [@peponis2023modeconverting]
         (research/NOTES_PEPONIS_2023.md), TE37,18 at 170 GHz. Its initial cavity (inner corrugation only) gives
         MUGS Q 3394 and 490 against the paper's 2845 and 452 for TE37,18 and TE17,10, not explained by the rounding.
