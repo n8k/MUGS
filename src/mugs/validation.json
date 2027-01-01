@@ -1,6 +1,6 @@
 {
  "chain_version": "0.9.7",
- "computed": "2026-12-30",
+ "computed": "2027-01-01",
  "codes": [
   {
    "id": "code-stated/Kalaria table-2.8/output power",
@@ -632,6 +632,44 @@
    "inputs": "eda339e6d78c7935",
    "anchor": -0.009531,
    "change": null
+  },
+  {
+   "id": "frequency/fzk-coax-165",
+   "cls": "frequency",
+   "status": "green",
+   "point": "FZK 165 GHz coaxial gyrotron, axial output (TE31,17)",
+   "quantity": "frequency",
+   "unit": "GHz",
+   "kind": "independent check",
+   "note": "every dimension published; the 4 mm smoothing is put at the input corner only, as the drawing labels it (both corners give Q 2811)",
+   "cite": [
+    "iatrou1997coax165"
+   ],
+   "mugs": 164.976,
+   "published": 164.976,
+   "deviation": -2.841e-06,
+   "inputs": "0f641cc125de9c86",
+   "anchor": -2.841e-06,
+   "change": null
+  },
+  {
+   "id": "q/fzk-coax-165",
+   "cls": "q",
+   "status": "green",
+   "point": "FZK 165 GHz coaxial gyrotron, axial output (TE31,17)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "every dimension published; the 4 mm smoothing is put at the input corner only, as the drawing labels it (both corners give Q 2811)",
+   "cite": [
+    "iatrou1997coax165"
+   ],
+   "mugs": 3060.64,
+   "published": 3010.0,
+   "deviation": 0.01682,
+   "inputs": "0f641cc125de9c86",
+   "anchor": 0.01682,
+   "change": null
   }
  ],
  "power": [
@@ -747,6 +785,29 @@
    "best": 2.4788,
    "best_b_t": 6.6969,
    "inputs": "eda339e6d78c7935",
+   "anchor": null,
+   "change": null
+  },
+  {
+   "id": "code-inferred/fzk-coax-165/power",
+   "cls": "code-inferred",
+   "status": null,
+   "point": "FZK 165 GHz coaxial gyrotron, axial output (TE31,17)",
+   "quantity": "design calculation, cavity exit",
+   "unit": "MW",
+   "kind": "not comparable",
+   "note": "the design point, 74 kV, 50 A, α 1.07, 6.48 T; the preset is the highest measured point, below. See the re-run at the design point",
+   "cite": [
+    "iatrou1997coax165"
+   ],
+   "mugs": 1.2058,
+   "published": 1.46,
+   "deviation": null,
+   "tube": "fzk-coax-165",
+   "b_t": 6.63,
+   "best": 1.2076,
+   "best_b_t": 6.6284,
+   "inputs": "0f641cc125de9c86",
    "anchor": null,
    "change": null
   },
@@ -972,6 +1033,25 @@
    "deviation": 0.1267,
    "inputs": "eda339e6d78c7935",
    "anchor": 0.127,
+   "change": null
+  },
+  {
+   "id": "measured-max/fzk-coax-165",
+   "cls": "measured-max",
+   "status": "green",
+   "point": "FZK 165 GHz coaxial gyrotron, axial output (TE31,17)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "the preset is this point (6.63 T, 86 kV, 51 A, α 0.86, 3.5 percent spread, second gun coil), 2.5 kV inside the hard-excitation region. The source assumes 7 percent ohmic, waveguide and window loss, which MUGS models only in part",
+   "cite": [
+    "iatrou1997coax165"
+   ],
+   "mugs": 1.20708,
+   "published": 1.17,
+   "deviation": 0.03169,
+   "inputs": "0f641cc125de9c86",
+   "anchor": 0.03169,
    "change": null
   },
   {
@@ -1508,6 +1588,25 @@
    "deviation": -0.008317,
    "inputs": "aa718bce32f378d1",
    "anchor": -0.006416,
+   "change": null
+  },
+  {
+   "id": "rerun/fzk-coax-165",
+   "cls": "rerun",
+   "status": "green",
+   "point": "FZK 165 GHz coaxial at the design point, 74 kV, 50 A, 6.48 T, α 1.07",
+   "quantity": "power, cavity exit",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "Table II: 1.46 MW RF before losses, of which 29 kW (2 percent) is cavity wall loss. Beam radius 9.50 mm as in the source's design-field runs; Table II lists no spread, so none here (with the 6 percent of its start-up run, in v⊥, MUGS gives 1.44 MW RF)",
+   "cite": [
+    "iatrou1997coax165"
+   ],
+   "mugs": 1.45409,
+   "published": 1.46,
+   "deviation": -0.004049,
+   "inputs": "483e830150080ca9",
+   "anchor": -0.004049,
    "change": null
   },
   {

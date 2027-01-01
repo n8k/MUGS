@@ -106,12 +106,12 @@ smoothing at the input corner, v⊥ spread as "perp"):
 
 ## For MUGS
 
-- **Proposed: an `fzk-coax-165` catalogue entry and preset** for this axial-output tube (separate
-  from `kit-coax-165`, whose numbers are the later lateral-output version; Dumbrajs 2004's
-  Q 1866 with a 7.51 mm insert is also a later cavity). It would be a complete coaxial preset with a
-  measured point that MUGS already matches within 2 percent. It changes the preset list
-  (`test_complete_presets_are_the_m7_list`, sweeps, the web drop-down), so it waits for your call.
-  TODO item added.
+- **Added as the `fzk-coax-165` preset (2027-01-01, Nate's decision)**, separate from `kit-coax-165`
+  (the later lateral-output version; Dumbrajs 2004's Q 1866 with a 7.51 mm insert is also a later
+  cavity). The preset is the highest measured point (6.63 T, 86 kV, 51 A, α 0.86, 9.63 mm, 1.7 kV,
+  3.5 percent spread); the design point is a validation re-run. Validation (chain 0.9.7): cold f and
+  Q green, measured 1.207 against 1.17 MW out (+3.2 percent, green), design 1.454 against 1.46 MW at
+  the cavity exit (−0.4 percent, green).
 - The 4 mm smoothing at the input corner only is an inference from Fig. 1 and the Q match; state it
   in the preset's notes.
 - For the hysteresis item (Piosczyk 2004, lateral-output tube) this cavity is probably close but not
