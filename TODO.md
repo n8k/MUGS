@@ -346,6 +346,18 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         drawing has no dimensions, and its power-against-field curves are computed;
         Varian 140 GHz (OSTI 6721980): measured power against voltage and current at
         stated fields, but a complex TE0,2/TE0,3 cavity without dimensions.
+  - [ ] **New tubes to add** (list of 2027-01-01, from Guy and @thumm2025stateoftheart; check it when new papers arrive):
+    - [ ] `fzk-140-te22-6` to a preset: taper lengths and roundings. Look in Gantenbein et al. 1995 (Int. J. Electronics 78,
+          771-782), its design paper. 17 modes with fields in one cavity [@braz1998fzka6164]: does the field error follow the
+          mode or the tube? Check two caustic ratios in `braz1998_table4-2.csv` against the page: TE26,6 and TE24,7 (theory
+          0.515 and 0.465, the file has 0.456 for both).
+    - [ ] `kit-dband-140-te22-8` to a preset: taper angles [@samartsev2015dband].
+    - [ ] `kit-28-te1-2-h2` to a preset: uptaper length, in the thesis's drawing Fig. 6.9 [@malygin2016secondharmonic]. Its gun
+          outline is listed, so also a candidate for the next trajectory gun (M9).
+    - [ ] KIT 170/204 GHz coaxial [@ruess2023multifrequency]: design only, no measured RF data yet.
+    - [ ] Thales 118 GHz TE22,6 (Tore Supra, TCV): 0.53 MW for 5 s [@thumm2019review, p. 27]. No cavity dimensions found.
+    - [ ] Entries only, no dimensions yet: CPI 117.5 GHz TE20,9 and BVERI 140 GHz TE22,6 [@thumm2025stateoftheart, pp. 8, 11],
+          Tsukuba 28 GHz TE8,3 [@thumm2019review, p. 27].
   - [ ] Still to open: Varian OSTI 5557047 (60 GHz) and 7272173 (140 GHz).
   - [ ] OpenAlex (2405 open works for "gyrotron starting current experiment"; first 50
         screened): page through the rest, then trace citations of the best ones.
