@@ -136,6 +136,9 @@ COLD = {
     "fzk-140-te22-6": (None, GEOMETRY, "taper lengths and the 4 mm roundings are the design paper's, "
                                        "assumed for the built cavity"),
     "bveri-140-te22-6": (None, INDEPENDENT, "every dimension published"),
+    "kit-dband-140-te22-8": (None, GEOMETRY, "the tapers of this cavity are not published: inferred from the "
+                                            "original cavity's drawing. Other ways of fitting the longer "
+                                            "midsection give 1195 to 1276"),
 }
 
 # Power of each preset at the published field: tube -> (catalogue key, place, what the number is,
@@ -178,6 +181,9 @@ POWER = {
     "bveri-140-te22-6": ("output_power_w", "window", "target", NOT_COMPARED,
                          "what the tube was expected to exceed at 80 kV, 40 A; the preset is the "
                          "measured point, 68 kV and 28 A, below"),
+    "kit-dband-140-te22-8": ("output_power_w", "cavity exit", "EURIDICE design simulation", INFERRED,
+                             "low-α case of Table I, at the end of the uptaper. The source's field falls "
+                             "along the cavity and the tapers are inferred; MUGS's field is uniform"),
 }
 
 MEASURED_NOTE = {
@@ -207,6 +213,8 @@ MEASURED_NOTE = {
     "bveri-140-te22-6": "at the measurement's field. α 1.25 is the design value, not measured. At MUGS's "
                         "best field, {best_b:.3f} T, the preset gives {best:.2f} MW, but there the tube "
                         "runs in TE19,7",
+    "kit-dband-140-te22-8": "measured at 76 kV and 45 A, not at the preset's design point, 94.5 kV and 40.2 A; "
+                            "see the re-run below",
     "fzk-coax-170": "reached with a stronger beam than the preset's: about 93 kV and 80 A "
                     "(7.4 MW of beam power), against 80 kV and 75 A (6.0 MW); see the re-run "
                     "below",
@@ -272,6 +280,12 @@ def _rerun_cases():
                   "loss. Beam radius 9.50 mm as in the source's design-field runs; Table II lists "
                   "no spread, so none here (with the 6 percent of its start-up run, in v⊥, MUGS "
                   "gives 1.44 MW RF)"),
+        dict(tube="kit-dband-140-te22-8", label="KIT D-band tube in TE22,8 at the measured 76 kV, 45 A",
+             params=replace(preset("kit-dband-140-te22-8").params, voltage_v=76e3, depression_v=6.9e3,
+                            current_a=45.0, beam_radius_m=8.05e-3, b_cavity_t=5.46),
+             key="power_measured_max_w", place="window", at="best",
+             note="at MUGS's best field: the source gives none. Beam energy 69.1 keV and radius from its "
+                  "Table II; α is not measured (1 to 1.5), so the design's 1.31"),
         dict(tube="fzk-coax-170",
              label="FZK 170 GHz coaxial at the 2.2 MW record's 93 kV, 80 A, 6.87 T",
              params=replace(preset("fzk-coax-170").params, voltage_v=93e3, current_a=80.0,

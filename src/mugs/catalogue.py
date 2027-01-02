@@ -93,6 +93,26 @@ FILLED_IN = {
                                  "(research/NOTES_GANTENBEIN_1995.md)"),
         "cavity_rounding_out_m": (4e-3, "assumed", "as the input corner"),
     },
+    "kit-dband-140-te22-8": {
+        "cavity_downtaper_deg": (2.77, "assumed",
+                                 "not published for the 17.5 mm cavity: the original's 2.52 degrees "
+                                 "(Fig. 3, traced) with the same end radius and 1.5 mm less length "
+                                 "(research/NOTES_SAMARTSEV_2015.md)"),
+        "cavity_downtaper_length_m": (16.55e-3, "assumed",
+                                      "the original's 18.05 mm (Fig. 3, traced) less half of the 3 mm "
+                                      "added to the midsection"),
+        "cavity_uptaper_deg": (3.11, "assumed",
+                               "not published for the 17.5 mm cavity: the original's 2.96 degrees "
+                               "(Fig. 3, traced), steepened for 1.5 mm less length "
+                               "(research/NOTES_SAMARTSEV_2015.md)"),
+        "cavity_uptaper_length_m": (16e-3, "assumed",
+                                    "the straight part of the output taper in Fig. 3; the arc to 19.2 mm "
+                                    "radius after it is left out"),
+        "cavity_rounding_in_m": (4e-3, "assumed",
+                                 "the tube's 2002 design (borie2002possibilities, Sec. III) and the "
+                                 "original cavity's drawing; kept for the 17.5 mm one"),
+        "cavity_rounding_out_m": (6e-3, "assumed", "as the input corner"),
+    },
 }
 
 # Published results against MUGS (``[<tube>.compare]``)

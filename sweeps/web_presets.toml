@@ -1,6 +1,6 @@
 # Every catalogue preset at its own inputs, with every stage: mugs-web opens a preset
 # from these records instead of running it live (12-51 s each on two slow cores), so
-# the one live run slot is left for changed inputs. Fifteen tubes, about 6 min of CPU, so
+# the one live run slot is left for changed inputs. Sixteen tubes, about 6 min of CPU, so
 # about a minute with --jobs 6 on the EliteDesk; only when the chain or a preset changes.
 #   nix run .#mugs-cli -- sweep sweeps/web_presets.toml --out results --jobs 6
 # All stages, because the run page shows them all. The W7-X preset is also a point of

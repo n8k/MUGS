@@ -456,6 +456,20 @@ def test_bveri_140_through_the_chain():
     assert s["out_power_w"] == pytest.approx(430e3, rel=0.20)
 
 
+def test_kit_dband_through_the_chain():
+    # Preset added 2027-01-02, tapers inferred: KIT's D-band tube at its low-alpha design point
+    # [@samartsev2015dband, Table I]: Q 1240, 140.05 GHz hot, 41.2 percent electronic, 1.40 MW.
+    # MUGS (chain 0.9.7): Q 1235, 140.048 GHz, 42.2 percent.
+    from mugs.catalogue import preset
+
+    r = run_chain(preset("kit-dband-140-te22-8").params)
+    s = r.scalars
+    assert r.errors == {}
+    assert s["cavity_q_diffractive"] == pytest.approx(1240, rel=0.02)
+    assert s["sc_frequency_hz"] == pytest.approx(140.05e9, rel=1e-4)
+    assert s["sc_eta_el"] == pytest.approx(0.412, rel=0.05)
+
+
 def test_kit_demo_238_through_the_chain():
     # M7 R19 (1): KIT's 238 GHz coaxial DEMO design. Published (Franck Tab. 2.4,
     # multimode with 6 % spread): 1.9 MW, eta_el 0.33. The 50:1 compression needs
