@@ -18,7 +18,7 @@ https://fzk.bibliothek.kit.edu/zb/veroeff/53878.htm).
   single-stage depressed collector over the whole mode series from 114 to 166 GHz; step tuning at MW level
   between five modes, TE20,6 at 132.6 GHz to TE24,6 at 147.4 GHz, in 1 s steps.
 - **ASDEX Upgrade system:** four 1 MW, 10 s tubes with SDC (4 MW). The first is being built by GYCOM-N and works
-  at 140 GHz in TE22,10 and at 104 GHz in TE18,7 (the 20.30 mm alternative of borie2002multifrequency), with a
+  at 140 GHz in TE22,10 and at 104 GHz in TE18,7 (the 20.30 mm alternative of borie2002possibilities), with a
   conventional CVD-diamond window resonant at both frequencies. The second, step-tunable tube is designed for
   TE17,6 at 105 GHz and TE22,8 at 140 GHz (Borie's 17.96 mm cavity) with a CVD-diamond Brewster window.
 - **Converter:** dimpled-wall (Denisov-type) launcher and three mirrors, optimised for nine modes from TE17,6 to
