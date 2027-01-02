@@ -39,6 +39,7 @@ at 0.297 T, five modes (TE22,6, TE-19,7, TE21,6, TE23,6, TE-20,7). Power generat
 
 - **At 5.50 T the power is close** (397 kW in the cavity against 430 kW out).
 - **TE-19,7 never wins**, and TE22,6 holds at 5.43 T, where the tube has already changed mode.
+- **An off-centre beam (0.3, 0.6, 0.9 mm) does not bring TE-19,7 either** (research/NOTES_MUGS4.md, 2027-01-02).
 - Open: α against field (only the design value is published), spread, other noise, the cathode field.
 
 ## Preset `bveri-140-te22-6` (2027-01-02, chain 0.9.7)

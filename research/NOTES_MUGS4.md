@@ -1512,3 +1512,38 @@ that is right at 0. A positive result is repeated with other noise.
 
 **First two runs (timing, one core each):** BVERI at 5.43 T, 0.3 mm: TE22,6, 685 kW, no TE-19,7 (229 s). SN6 at 0.6 mm: TE28,8 to
 92 kV, no switch (1516 s).
+
+**All 32 runs (EliteDesk, commit 9ba8ab5, 10 W floor, one noise set): by the rule, a shift explains neither tube.**
+
+BVERI, mode and cavity power (kW):
+
+| Shift | 5.40 T | 5.43 T | 5.46 T | 5.48 T | 5.50 T | 5.54 T | 5.58 T |
+|---|---|---|---|---|---|---|---|
+| Measured | TE-19,7 | TE-19,7 | TE22,6 | TE22,6 | TE22,6 (430, out) | TE22,6 | more modes |
+| 0 | TE21,6, 228 | TE22,6, 696 | TE22,6, 598 | TE22,6, 499 | TE22,6, 403 | TE22,6, 244 | TE-20,7, 620 |
+| 0.3 mm | TE21,6, 225 | TE22,6, 685 | TE22,6, 599 | TE22,6, 508 | TE22,6, 415 | TE22,6, 253 | TE23,6, 694 |
+| 0.6 mm | TE21,6, 200 | TE21,6, 109 | TE22,6, 574 | TE22,6, 506 | TE22,6, 423 | TE22,6, 262 | TE23,6, 658 |
+| 0.9 mm | TE21,6, 159 | TE21,6, 83 (*) | TE22,6, 394 | TE22,6, 403 | TE22,6, 358 | TE22,6, 231 | TE22,6, 102 |
+
+(*) energy balance off by 20 percent: not reliable. 3.6 percent at 0.6 mm and 5.43 T, 3.1 percent at 0.9 mm and 5.58 T; below 1 percent elsewhere.
+
+- TE-19,7 stays at noise in every run. From 0.6 mm on, TE22,6 is lost between 5.43 and 5.46 T, near the measured edge (5.45 T), but
+  to TE21,6.
+- At 5.58 T the centred beam gave TE23,6 in the earlier map and TE-20,7 here, so that point is not settled by one run.
+
+W7-X SN6, 5.604 T, 82 to 92 kV:
+
+| Shift | Result | Leading mode at 92 kV |
+|---|---|---|
+| Measured | TE28,8 to 87.7 kV; near 137.5 GHz from 88.3 kV, less than half the power | |
+| 0, 0.3, 0.6 mm | no switch | TE28,8, 1621, 1633, 1558 kW |
+| 0.9 mm | switch at 87.8 kV to TE-27,8 at 137.47 GHz | TE-27,8, 426 kW |
+
+- **0.9 mm gives the measured voltage, frequency and roughly the power, but lies past the limit set beforehand**, so it does not count as an
+  explanation. It is one run with one noise set.
+- For scale: the autopsy of the W7-X prototype, the same design, found cavity and injector 0.239 mm apart and the gun 0.836 mm off
+  the axis, with no loss of power [@thales_th1507] (research/NOTES_LEGGIERI_2019.md). The field lines shrink a gun offset on the way
+  to the cavity. One 170 GHz tube had its beam 0.69 mm off (research/NOTES_DUMBRAJS_2013.md, TODO R22).
+  Nothing found gives SN6's own alignment.
+- Open: whether 0.9 mm repeats with other noise, where between 0.6 and 0.9 mm the switch appears, and whether the power before the
+  switch falls to the measured 888-1005 kW at 87.7 kV.
