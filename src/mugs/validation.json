@@ -1,6 +1,6 @@
 {
  "chain_version": "0.9.7",
- "computed": "2027-01-01",
+ "computed": "2027-01-02",
  "codes": [
   {
    "id": "code-stated/Kalaria table-2.8/output power",
@@ -841,6 +841,25 @@
    "inputs": "4b3cbfe80c180555",
    "anchor": 0.02688,
    "change": null
+  },
+  {
+   "id": "q/kit-dband-140-te22-8",
+   "cls": "q",
+   "status": "green",
+   "point": "KIT step-tunable D-band gyrotron (TE22,8, 17.5 mm cavity)",
+   "quantity": "diffractive Q",
+   "unit": "",
+   "kind": "depends on modelled geometry",
+   "note": "the tapers of this cavity are not published: inferred from the original cavity's drawing. Other ways of fitting the longer midsection give 1195 to 1276",
+   "cite": [
+    "samartsev2015dband"
+   ],
+   "mugs": 1234.56,
+   "published": 1240.0,
+   "deviation": -0.004388,
+   "inputs": "6805abc9fe525f21",
+   "anchor": -0.004388,
+   "change": null
   }
  ],
  "power": [
@@ -1122,6 +1141,29 @@
    "change": null
   },
   {
+   "id": "code-inferred/kit-dband-140-te22-8/power",
+   "cls": "code-inferred",
+   "status": "green",
+   "point": "KIT step-tunable D-band gyrotron (TE22,8, 17.5 mm cavity)",
+   "quantity": "EURIDICE design simulation, cavity exit",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "low-α case of Table I, at the end of the uptaper. The source's field falls along the cavity and the tapers are inferred; MUGS's field is uniform",
+   "cite": [
+    "samartsev2015dband"
+   ],
+   "mugs": 1.45418,
+   "published": 1.4,
+   "deviation": 0.0387,
+   "tube": "kit-dband-140-te22-8",
+   "b_t": 5.6,
+   "best": 1.4686,
+   "best_b_t": 5.5942,
+   "inputs": "6805abc9fe525f21",
+   "anchor": 0.0387,
+   "change": null
+  },
+  {
    "id": "code-inferred/caep-140-te7-3/power",
    "cls": "code-inferred",
    "status": null,
@@ -1326,6 +1368,25 @@
    "deviation": 0.02339,
    "inputs": "c6df9652e5d2f782",
    "anchor": 0.02339,
+   "change": null
+  },
+  {
+   "id": "measured-max/kit-dband-140-te22-8",
+   "cls": "measured-max",
+   "status": "red",
+   "point": "KIT step-tunable D-band gyrotron (TE22,8, 17.5 mm cavity)",
+   "quantity": "highest measured output",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "measured at 76 kV and 45 A, not at the preset's design point, 94.5 kV and 40.2 A; see the re-run below",
+   "cite": [
+    "samartsev2015dband"
+   ],
+   "mugs": 1.41227,
+   "published": 1.15,
+   "deviation": 0.2281,
+   "inputs": "6805abc9fe525f21",
+   "anchor": 0.2281,
    "change": null
   },
   {
@@ -1862,6 +1923,25 @@
    "deviation": -0.004049,
    "inputs": "483e830150080ca9",
    "anchor": -0.004049,
+   "change": null
+  },
+  {
+   "id": "rerun/kit-dband-140-te22-8",
+   "cls": "rerun",
+   "status": "red",
+   "point": "KIT D-band tube in TE22,8 at the measured 76 kV, 45 A",
+   "quantity": "power, window",
+   "unit": "MW",
+   "kind": "inputs partly inferred",
+   "note": "at MUGS's best field: the source gives none. Beam energy 69.1 keV and radius from its Table II; α is not measured (1 to 1.5), so the design's 1.31",
+   "cite": [
+    "samartsev2015dband"
+   ],
+   "mugs": 1.35337,
+   "published": 1.15,
+   "deviation": 0.1768,
+   "inputs": "df677bdd54f59f1e",
+   "anchor": 0.1768,
    "change": null
   },
   {

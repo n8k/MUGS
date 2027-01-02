@@ -364,8 +364,8 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
           ratio 0.456 for TE26,6 and TE24,7 is printed so in the thesis, p. 102; theory gives 0.515 and 0.465. Our copy is right.)
     - [x] `bveri-140-te22-6` is a preset (2027-01-02) [@an2019resonator; @bentianliu2018te22].
     - [ ] BVERI modes against field: MUGS-4 never gives the measured TE-19,7 at 5.40-5.45 T (research/NOTES_BVERI_140.md).
-    - [ ] `kit-dband-140-te22-8` to a preset: Fig. 3 plots the original cavity (14.5 mm) and can be digitised; the measured cavity
-          (17.5 mm) keeps its end radii, roundings and total length, so its angles follow [@samartsev2015dband].
+    - [x] `kit-dband-140-te22-8` is a preset (2027-01-02), its tapers inferred from Fig. 3 [@samartsev2015dband].
+    - [ ] Its nine measured modes (data/reference/samartsev2015_table2.csv): frequency and power of each in the one cavity.
     - [ ] `kit-28-te1-2-h2` to a preset: the drawing (Fig. 6.9, p. 73) gives lengths 29, 104, 47.8 and 19.35 mm, diameters
           16.06, 18.16 and 23.04 mm, angles 3.0, 6.0 and 4 degrees [@malygin2016secondharmonic]. The input angle does not fit its
           length and diameters as a full angle; settle that and the roundings first. Its gun

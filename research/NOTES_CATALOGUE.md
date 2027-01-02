@@ -6,7 +6,7 @@
 inputs (`preset(id)`), each marked **published** (citation key), **derived**
 (the formula, from published fields) or **assumed** (a stated default).
 `complete_presets()` lists the entries with everything at the cavity
-published; today exactly the nine of PROJECT.md M7 (2) (fifteen since: `fzk-coax-165` added 2027-01-01, `fzk-140-te22-6` and `bveri-140-te22-6` 2027-01-02). Chain 0.6.3,
+published; today exactly the nine of PROJECT.md M7 (2) (sixteen since: `fzk-coax-165` added 2027-01-01, `fzk-140-te22-6` and `bveri-140-te22-6` and `kit-dband-140-te22-8` 2027-01-02). Chain 0.6.3,
 2026-12-24 (ted-coax-170-2mw: chain 0.6.4; re-run with chain 0.8.1 and its
 published wall loss factor 1.7, 2026-12-25).
 
@@ -51,6 +51,7 @@ TH1507 converter's 3.8 percent loss, which the presets no longer apply
 | fzk-coax-165 (chain 0.9.7, 2027-01-01) | 164.976 GHz, 3061 | 1.232 MW, 0.286 | 6.628 T, 1.233 MW, 0.287, 1.207 MW | 1.274 MW | 164.976 GHz, Q 3010; measured 1.17 MW out, η_el 29.2 percent (with 7 percent loss); design 1.46 MW RF, η_el 0.406 (MUGS re-run 1.454 MW at the cavity exit) |
 | fzk-140-te22-6 (chain 0.9.7, 2027-01-02) | 140.001 GHz, 1042 | 1.213 MW, 0.408 | 5.470 T, 0.479 electronic, 1.348 MW | - | Q 1000, 1 MW nominal; measured about 1 MW at 81.2 kV, 47 A, 5.49 T (MUGS 1.42 MW there) |
 | bveri-140-te22-6 (chain 0.9.7, 2027-01-02) | 140.169 GHz, 1321 | 0.374 MW, 0.208 | 5.418 T, 0.398 electronic, 0.701 MW | - | Q 1286 (CST), 140.2 GHz; measured 0.43 MW at this point (MUGS 0.364 MW out) |
+| kit-dband-140-te22-8 (chain 0.9.7, 2027-01-02) | 140.046 GHz, 1235 | 1.498 MW, 0.422 | 5.594 T, 1.412 MW out | - | Q 1240, 140.05 GHz hot (MUGS 140.048), 1.40 MW at the uptaper's end, 0.412 (EURIDICE); measured 1.15 MW at 76 kV, 45 A (MUGS 1.35 MW at its best field) |
 
 - Every published input is the catalogue's; W7-X's preset is identical to
   `w7x_params()` (test), so the M6 numbers stand.

@@ -63,7 +63,19 @@ at FZK", *IEEE Trans. Plasma Sci.* 30(3), 828–834 (2002), doi:10.1109/TPS.2002
 - **The gun:** this paper's gun is Lygin et al.'s diode gun for the TE22,6 tube; `kit-dband-140-te22-8` (from
   samartsev2015dband) calls it a triode MIG run in diode mode, designed for the same TE22,6 tube. Possibly the same
   gun described differently, or a later gun; left as a note.
-- No MUGS-1 run of the cavities: the taper lengths and angles are not given.
+- **The cavity can be inferred** (2027-01-02, MUGS-1). With the W7-X angles (2.5 degrees in, 3 degrees out), the paper's 4 and
+  6 mm roundings and a 15 mm midsection (W7-X: 14.5 mm), MUGS gives all four modes checked:
+
+  | Mode | Radius (mm) | Paper (GHz, Q) | MUGS (GHz, Q) |
+  |---|---|---|---|
+  | TE22,8 | 17.96 | 140.076, 881 | 140.079, 888 |
+  | TE17,6 | 17.96 | 105.046, 551 | 105.046, 572 |
+  | TE22,10 | 20.30 | 140.008, 915 | 140.010, 887 |
+  | TE18,7 | 20.30 | 104.037, 546 | 104.040, 561 |
+
+  The same shape gives the built tube's cavities [@samartsev2015dband, Table I]: 14.5 mm Q 826 (830 published); 17.5 mm
+  140.044 GHz and Q 1246 (140.05 GHz and 1240). Half a degree on either taper moves the last Q by 3 to 5 percent, and samartsev2015dband
+  says its angles were adjusted, so the shape is likely, not published. Taper lengths here: 22 and 16 mm, assumed.
 
 ## Status
 
