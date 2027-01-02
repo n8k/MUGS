@@ -758,17 +758,13 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
       MUGS-1 already has TE23,7 right (117.64 GHz cold). For MUGS-4: the spacer in the domain, competitors down to
       75 percent of nominal, then the two-mode case of Table III (1308/1280/1151 kW at alpha 1.3/1.4/1.5).
 
-- [ ] **Minimum-Q cavity benchmark** [@kreischer1986minimumq] (research/NOTES_SAITO_1986.md,
+- [x] **Minimum-Q cavity benchmark** [@kreischer1986minimumq] (research/NOTES_SAITO_1986.md,
       data/reference/saito1986_cavity.csv).
       - Cold cavity (MUGS-1): TE0,3 at 139.581 GHz, Q 1134, against the paper's 139.58 GHz and 1150.
-      - Self-consistent (MUGS-3): the efficient sheet reaches the paper's optimum, 60.4 percent and 196 kW at a fold
-        at 5.373 T (paper 60 percent, 195 kW at 5.37 T). `tests/test_hard_excitation.py` pins this.
-      - Open: the chain's own following of the sheet is platform-dependent. It reaches the fold in one environment;
-        under CI's Nix it stops at 5.386 T at 46.5 percent, because the trace with 128 electrons stops short of the
-        fold.
-      - Candidate fixes: more electrons for the trace near a fold, or a MUGS-4 seed. Either needs
-        `validate --check` to show no change.
-      - Details: research/NOTES_MUGS4.md, "Hard excitation".
+      - Self-consistent (MUGS-3, the chain): 60.4 percent at a fold at 5.373 T, and 59.9 percent, 194.7 kW at
+        5.375 T (paper 60 percent, 195 kW at 5.37 T). 53.9 percent at 2.9 A (paper 54).
+      - The platform dependence (CI's Nix seeded a dead end) is fixed by the chain's dead-end batch (2027-01-02).
+      - Details: `tests/test_hard_excitation.py`; research/NOTES_MUGS4.md, "Hard excitation".
 - [ ] **UESTC 250 GHz TE45,18 design as a catalogue entry?** [@jia2024demo250] (research/NOTES_JIA_2024.md): cavity
       given in full except the radius ("about 22.14 mm"); MUGS-1 Q 1538.4 against 1538.5, frequency 250.255 against
       250.028 GHz (radius 22.160 mm would match). Known MUGS-3 limit (2027-01-01, research/NOTES_MUGS4.md, "Hard
