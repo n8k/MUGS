@@ -41,7 +41,7 @@ def params(spread, b_t=sn6.B_T, alpha=sn6.ALPHA):
 
 
 def run(p, modes, t_ns, kv, seed_first, floor_w=10.0, record_every=50, n_electrons=64,
-        rebuild_tol=1e-3, dt_fraction=0.1):
+        rebuild_tol=1e-3, dt_fraction=0.1, shift_m=0.0):
     from mugs import timedep as td
 
     a, b, k = sn6.fits()
@@ -58,7 +58,8 @@ def run(p, modes, t_ns, kv, seed_first, floor_w=10.0, record_every=50, n_electro
     t = tuple(1e-9 * np.asarray(t_ns, float))
     ramp = td.Ramp(t=t, voltage_v=tuple(1e3 * v), current_a=tuple(amps))
     return td.run_modes(sts, p.b_cavity_t, t[-1], seeds, dt_s=dt, ramp=ramp, gun=gun, floor_w=floor_w,
-                        rebuild_tol=rebuild_tol, record_every=record_every, progress_every=5000)
+                        rebuild_tol=rebuild_tol, record_every=record_every, progress_every=5000,
+                        shift_m=shift_m)
 
 
 def main(argv=None):

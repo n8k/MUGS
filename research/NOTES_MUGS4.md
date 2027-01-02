@@ -1440,3 +1440,32 @@ seeding misses, (b) a fold before the paper's point, or (c) a numerical failure?
 
 **No chain change.** Neither case needs a fallback: the chain finds case A's optimum and case B has no state to find.
 `validate` is untouched (no code in `src/` changed).
+
+## An off-centre beam (2027-01-02)
+
+**Question.** Does a beam displaced parallel to the cavity axis explain the modes MUGS-4 misses: W7-X losing TE28,8 too late,
+and BVERI's TE-19,7 at 5.40-5.45 T (research/NOTES_BVERI_140.md)?
+
+**Model.** `timedep.run_modes(shift_m=)`, `timedep.shifted_factor` (docs/MODEL.md, C4). Zero shift is the old code to the bit.
+
+**Checks** (`tests/test_beam_shift.py`):
+- The mean coupling equals the sum of [@dumbrajs1994eccentricity, Eq. 1] to rounding, and the weak-field source follows it.
+- Start currents of [@gantenbein1995order, Fig. 13], rise over the centred beam, MUGS / read by eye:
+
+| Shift / cavity radius | TE22,6 | TE19,7 counter | TE17,8 |
+|---|---|---|---|
+| 5 percent | 1.59 / 1.6 | 1.51 / 1.6 | 2.72 / 2.7 |
+| 10 percent | 2.84 / 2.9 | 1.86 / 1.9 | 1.55 / 1.5 |
+| 15 percent | 3.11 / 3.1 | 2.91 / 3.0 | 1.37 / 1.3 |
+
+- **Angles:** seven are no longer enough. 26 to 56 are, chosen so that no product of two modes' factors is aliased
+  (`timedep.shifted_angles`); 24 or 47 drive the silent modes of W7-X at 0.9 mm with 8-10 percent of the strong one's source.
+- **A strong mode now drives its neighbours directly:** at 0.3 mm TE27,8 gets about 5 percent, at 0.9 mm 21 percent, of TE28,8's own
+  source, at TE28,8's frequency. So a neighbour's power does not show by itself that it oscillates.
+
+**Plan for the runs** (`tools/beam_shift.py`): shifts 0, 0.3, 0.6, 0.9 mm; BVERI at seven fields, W7-X SN6 with rising voltage at
+5.604 T. Rule set before the runs: a shift explains a tube only if 0.6 mm or less gives the measured modes without losing a point
+that is right at 0. A positive result is repeated with other noise.
+
+**First two runs (timing, one core each):** BVERI at 5.43 T, 0.3 mm: TE22,6, 685 kW, no TE-19,7 (229 s). SN6 at 0.6 mm: TE28,8 to
+92 kV, no switch (1516 s).
