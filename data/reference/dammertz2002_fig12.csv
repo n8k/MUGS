@@ -1,7 +1,7 @@
 # G. Dammertz et al., 'Development of a 140-GHz 1-MW continuous wave gyrotron for the W7-X stellarator', IEEE Trans. Plasma Sci. 30(3), 808-818 (2002), dammertz2002tps. IEEE, all rights reserved: numbers only.
 # Fig. 12: W7-X prototype (Maquette) output power against accelerating voltage, 40 A, cavity field 5.56 T held constant, short pulses, calorimeter near the window.
 # depression_kv 0: no body voltage; 25: with 25 kV depression. Read by eye 2027-01-01 from the Guy page image (about +-0.02 MW); error bars about +-0.05 to 0.2 MW.
-# The low points at 83 and 85 kV: a wrong mode at low power (the text's mode name is lost in the text layer; not checked on the image).
+# The low points at 83 and 85 kV: a wrong mode at low power (p. 813 prints TE22,7, read on the page image; TE22,7 is at 114.6 GHz in this cavity, so probably a misprint for TE27,8 at 137.2 GHz).
 # mugs_out_mw: MUGS chain 0.9.7, preset th1507 (alpha 1.3 fixed, no spread, 5.7 kV space-charge depression) with only voltage_v changed; out_power_w.
 voltage_kv,depression_kv,power_mw,mugs_out_mw
 74,0,0.48,0.453
