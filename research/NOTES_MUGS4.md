@@ -1383,10 +1383,22 @@ seeding misses, (b) a fold before the paper's point, or (c) a numerical failure?
 | 5 A, 5.38 T | 56.8 %, 184.8 kW | 56.9 %, 184.9 kW | — |
 | 2.9 A, optimum | 53.9 %, 101.6 kW at 5.397 T | — | 54 %, 100 kW |
 
-- **Neither (a), (b) nor (c) for the chain.** `run_selfconsistent` follows the efficient sheet down to its fold at
-  5.37296 T. At exactly 5.37 T it reports no state because MUGS's fold is 3 mT above the paper's field (0.055 percent).
-  The notes' earlier "31 and 35.4 percent, nothing below 5.40 T" came from a hand `solve` + `follow`, which started on the
-  less efficient "upper" sheet (35–40 percent near 5.40 T, a short piece between 5.396 and 5.400 T).
+- **(a), marginal seeding in the chain:**
+  - The efficient sheet exists and reaches the paper's optimum: followed from 5.40 T with 256 electrons, it ends at
+    a fold at 5.3732 T, 60.4 percent. This holds on both platforms checked.
+  - The chain's own result is platform-dependent. In this container (Python 3.13, numpy 2.5.3),
+    `run_selfconsistent` follows the sheet to 5.37296 T and reports the table's numbers. Under CI's Nix (Python
+    3.14, numpy 2.5.4) it ends at 5.3859 T, 46.5 percent at best, with no state at 5.375 T. That made the first
+    version of the slow test fail on main (pipeline 277).
+  - With 128 electrons (the chain's count) the trace under Nix stops at 5.3778 T; with 256 it reaches the fold.
+    So the chain's following is marginal near this fold.
+  - At exactly 5.37 T there is no state on any platform: MUGS's fold is 3 mT above the paper's field (0.055
+    percent).
+  - The notes' earlier "31 and 35.4 percent, nothing below 5.40 T" came from a hand `solve` + `follow`. It
+    started on the less efficient "upper" sheet (35–40 percent near 5.40 T, a short piece between 5.396 and
+    5.400 T).
+  - The test pins the 256-electron trace, not the chain. Making the chain robust here (more electrons for the
+    trace near a fold, or a MUGS-4 seed) is open (TODO).
 - **The efficient sheet lies below the cold frequency at 5.40 T**: 139.435 GHz, 1.2 cold bandwidths under it, rising to
   139.52 GHz at the fold. The paper says its self-consistent frequency is always above the cold one; MUGS's is below it
   on this sheet.
@@ -1438,8 +1450,39 @@ seeding misses, (b) a fold before the paper's point, or (c) a numerical failure?
   an hour on 4 cores) would test it. The paper's beam, cavity or code may differ in ways not reported (it gives the
   radius only as "about 22.14 mm").
 
-**No chain change.** Neither case needs a fallback: the chain finds case A's optimum and case B has no state to find.
-`validate` is untouched (no code in `src/` changed).
+**No chain change yet.**
+- Case A needs the chain's near-fold following made robust. That is a TODO; it changes no preset result until
+  done and checked with `validate --check`.
+- Case B has no state to find.
+
+### Case B with the paper's 22 modes (MUGS-4, 2027-01-02)
+
+- **Set-up:**
+  - `run_modes`, with the 21 competitors of the paper's Fig. 13 caption, each with its rotation.
+  - Ramp: 55 → 80 kV and 31.29 → 35 A in 250 ns, through the diode gun; held to 500 ns.
+  - Cold beam, 128 electrons, 37 guiding-centre angles (`default_angles`), noise floor 10 W per mode.
+  - Cost: about 1 h 50 min per run on one core.
+- **Results, final state at 500 ns:**
+
+| B, radius | sequence | final state at 500 ns |
+|---|---|---|
+| 9.96 T, 22.16 mm | TE−43,19 first (434 kW at 125 ns), then TE+44,18 | TE+44,18, 685 kW, 247.34 GHz, η 25.3 % |
+| 9.96 T, 22.14 mm | the same | TE+44,18, 712 kW, 247.56 GHz |
+| 9.98 T, 22.16 mm | TE−43,19 (513 kW at 150 ns), then TE+44,18 | TE+44,18, 620 kW |
+| 10.00 T, 22.16 mm | TE+46,18 first (419 kW at 125 ns), then TE+45,18 (826 kW at 250 ns), then it collapses within 25 ns and TE+44,18 takes over | TE+44,18, 547 kW |
+
+- **The paper's sequence appears only at 10.00 T.** There TE+46,18 starts first and TE+45,18 takes over as the
+  voltage rises, as in the paper's Fig. 13(a).
+- **But TE+45,18 does not hold at 80 kV.** 10.00 T is below MUGS's fold at 22.16 mm (10.0027 T), so the mode
+  loses its steady state once the ramp ends, as in the single-mode runs.
+- **At 9.96 T, TE+45,18 never starts.** Competition does not carry it past its single-mode fold here; it hands
+  the tube to TE+44,18.
+- **So the gap to the paper is MUGS-3's fold, not a missing mode.** The multimode runs change which mode wins
+  (TE+44,18, not TE+45,18 or nothing), not whether TE+45,18 can be held at 9.96 T.
+- **Drift and energy error:** the 9.96–9.98 T final states drift 0.3–0.5 percent over the last tenth, with energy
+  errors under 0.5 percent. At 10.00 T the energy error reaches 7 percent during the collapse; its final state has
+  settled.
+- **Not run:** the spread cases and the 2000 ns ramp.
 
 ## An off-centre beam (2027-01-02)
 
