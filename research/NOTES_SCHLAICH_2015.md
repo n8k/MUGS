@@ -202,7 +202,7 @@ The cavity radius on the map starts at 20.48 mm, as in MUGS's preset.
 
 ## Not done
 
-- Ch. 6 (parasitic oscillations) was not read; it belongs with
+- Ch. 6 (parasitic oscillations) was read only in part (pp. 118, 133-142; 2027-01-02, research/NOTES_MUGS4.md); it belongs with
   `gantenbein2010parasitic` and the beam-tunnel parasitics in the TH1507
   catalogue notes.
 - No numbers were taken from Figs. 5.2 or 7.8, the frequency against time,

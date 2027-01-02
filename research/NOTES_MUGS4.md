@@ -1603,8 +1603,38 @@ each beamlet at its true distance from the axis, with its own integrator and no 
 
 - **Cause:** at 0.9 mm the mean squared coupling falls to 58 percent. A centred beam with that coupling gives 57 of the 68 MHz at 84.3 kV.
 - **It cannot be tuned away** at 84.3 kV (measured 140.281 GHz, 812-925 kW): beam radii of 9.7 to 10.5 mm give 140.195 to 140.226 GHz at
-  5.604 T. A field 30 mT higher gives at most 140.261 GHz and then too little power, and the field is known to about 1 mT.
+  5.604 T. A field 30 mT higher gives at most 140.261 GHz and then too little power, and the field is known to about ±0.1 percent, ±6 mT
+  (research/NOTES_SCHLAICH_2015.md, Sec. 4; corrected 2027-01-02, this line said 1 mT).
 - **Verdict:** the shift code is right, so the frequency counts against a 0.9 mm shift. The centred beam has the measured frequency within
   10 MHz up to 85.7 kV with the nominal wall. The shift stays an explanation only if SN6's cavity radius was about 10 µm below nominal.
 - Open: the alignment and cavity radius of SN6; other ways to weaken TE28,8 above 84 kV that leave the frequency below it alone; the sweep with
   8 percent alpha spread and a shift.
+- **The new mode's rotation also counts against it.** The thesis takes the mode for the co-rotating TE27,8 (MUGS's TE27,8 co). The shifted runs
+  switch to TE-27,8, the counter-rotating one. Their cold frequencies are the same, so the measured 137.5 GHz does not tell them apart.
+
+**A wider alpha spread instead?** (`tools/sn6_spread.py`, MUGS-3, centred beam, steady, the measured sweep's voltage, current and alpha;
+power leaving the cavity in kW, frequency minus measured in MHz):
+
+| kV | Measured | No spread | 8-10 % | 20 % | 30 % | 40 % | Spread that fits the power |
+|---|---|---|---|---|---|---|---|
+| 82.3 | 711-820 | 780, -10 | 768, -11 | 688, -10 | 615, -8 | | up to 17 % |
+| 83.0 | 740-851 | 839, -3 | 821, -3 | 739, -4 | 661, -2 | | up to 20 % |
+| 84.3 | 812-925 | 958, +2 | 924, +1 | 843, 0 | 767, 0 | 692, +1 | 10-24 % |
+| 85.7 | 829-943 | 1044, +5 | 1040, +3 | 960, 0 | 881, -1 | 807, -1 | 22-37 % |
+| 86.3 | 863-979 | 1131, +18 | 1102, +17 | 1021, +14 | 937, +12 | 864, +11 | 26-40 % |
+| 87.7 | 888-1005 | 1248, +29 | 1222, +27 | 1152, +23 | 1069, +20 | 984, +17 | 37 % and up |
+
+- **Spread does what the shift could not:** it takes power away and leaves the frequency alone, or improves it.
+- **But it would have to grow from at most 20 percent at 83 kV to about 37 at 87.7.** The thesis uses 8 percent, and a fixed relative spread of v⊥
+  grows only 1.2 times from 82.3 to 87.7 kV, as 1 + α². Nothing published here gives such a growth.
+- **A lower mean alpha** (no spread) also takes power away, but moves the frequency: at 87.7 kV, α 1.25 in place of 1.56 gives 1071 kW at
+  -19 MHz, and at 85.7 kV α 1.18 in place of 1.47 gives 882 kW at -45 MHz.
+- A steady state says nothing about a switch. Whether TE28,8 gives way at such a spread was not tried.
+- **The parasitic oscillations are not a likely cause of such a spread** [@schlaich2015timedependent, Ch. 6, pp. 118, 133-142, 172, 214; read
+  in part through Guy, 2027-01-02]. One ahead of the cavity would widen the spreads of energy and α (p. 118). But the thesis places those of the
+  W7-X tubes after the cavity, in the launcher (pp. 140, 172, 214), where they cannot disturb the beam beforehand.
+- **The power after the switch is no test.** The launcher does not match TE27,8 and the window reflects more at its frequency, so its measured
+  power means little (p. 134, for SN7). The 355 against 318-412 kW above does not count for the shift.
+- **A cleaner test exists:** SN7 with the field swept at 82 kV, energy and α nearly constant (Fig. 6.5, pp. 137-140). TE28,8 takes over from
+  TE27,8 at 40.3 A for a main-coil current of 83.3 A, and at 44.1 A for 83.2 A (p. 140). Close to the switch both modes run together
+  (pp. 134, 139).
