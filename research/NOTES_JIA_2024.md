@@ -45,7 +45,8 @@ Investigations on a 250 GHz MW-Level CW Demo Gyrotron With Realistic Electron Be
   in 250 ns, diode gun with p⊥ ∝ V, which gives the paper's α 0.89 at 55 kV) starts the mode at 9.96–10.01 T, but loses it
   once the voltage passes MUGS-3's fold in voltage (75.1 kV at 9.96 T). So the paper's 1070 kW at 9.96 T lies outside
   MUGS's single-mode steady states: a MUGS-3 limit, 43 mT (0.43 percent) in field at the paper's frequency, and 8 points in
-  efficiency. Whether the paper's 22-mode competition matters is not tested (research/NOTES_MUGS4.md, "Hard excitation";
+  efficiency. With the paper's 22 modes (MUGS-4, 250 ns ramp) TE+44,18 wins at 9.96-10.00 T (547-712 kW); TE+45,18
+  rises only at 10.00 T and collapses at 80 kV, so competition does not close the gap (research/NOTES_MUGS4.md, "Hard excitation";
   `data/reference/jia2024_mugs3_branch.csv`; `tests/test_hard_excitation.py`).
 
 ## Status

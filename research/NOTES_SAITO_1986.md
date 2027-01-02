@@ -46,13 +46,17 @@ minimum Q cavity", *Int. J. Electron.* 61(6), 757–770 (1986), doi:10.1080/0020
   1136 is Q/Q_min = 1.00, as designed.
 - **The cubic taper:** a pure cubic r = 3.48 + 0.52 (s/45)³ mm starts flat and ends at 1.99°, so it joins the 2° taper
   smoothly as the paper says; the 1° and 2° sections also close on the drawn diameters.
-- **Self-consistent (MUGS-3, 65 kV, α 1.5, beam radius 1.82 mm from `mit-140-te2-3`):** the chain
-  (`run_selfconsistent`) follows the efficient sheet down to a fold at 5.373 T: 60.3 percent, 196 kW at 5 A (paper 60
-  percent, 195 kW at 5.37 T), and 53.9 percent, 101.6 kW at 2.9 A (paper 54 percent, 100 kW). At exactly 5.37 T it has
-  no state, the fold being 3 mT above. A voltage ramp in MUGS-4 settles on the same sheet (192.6 kW at 5.375 T). An
-  earlier hand calculation (`solve` + `follow`) had landed on a less efficient sheet (31–35 percent at 5.40–5.42 T) and
-  read it as a hard-excitation gap; it was not one (research/NOTES_MUGS4.md, "Hard excitation";
-  `data/reference/saito1986_mugs3_branch.csv`; `tests/test_hard_excitation.py`).
+- **Self-consistent (MUGS-3, 65 kV, α 1.5, beam radius 1.82 mm from `mit-140-te2-3`):** the efficient sheet,
+  followed with 256 electrons, ends at a fold at 5.373 T: 60.4 percent, 196 kW at 5 A (paper 60 percent, 195 kW at
+  5.37 T). At 2.9 A the chain gives 53.9 percent, 101.6 kW (paper 54 percent, 100 kW).
+  - There is no state at exactly 5.37 T, the fold being 3 mT above.
+  - A voltage ramp in MUGS-4 settles on the same sheet (192.6 kW at 5.375 T).
+  - The chain itself reaches the fold on one platform and stops at 5.386 T (46.5 percent) on another, CI's Nix.
+    Its 128-electron following is marginal there.
+  - An earlier hand calculation (`solve` + `follow`) had landed on a less efficient sheet (31–35 percent at
+    5.40–5.42 T).
+  - Sources: research/NOTES_MUGS4.md, "Hard excitation"; `data/reference/saito1986_mugs3_branch.csv`;
+    `tests/test_hard_excitation.py`.
 
 ## Status
 
