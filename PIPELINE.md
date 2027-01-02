@@ -77,6 +77,12 @@ the EliteDesk's agent, where `.#image` is the x86_64 image both tiers run.
 | scan | Trivy on `image.tar`, fixable HIGH/CRITICAL fail (DB cached in `/var/cache/woodpecker/trivy`) | main |
 | publish | skopeo → `gitea.local/nate/mugs:${CI_COMMIT_SHA}`, then the `testing` tag | main |
 
+### `.woodpecker/guy.yaml` (on `main`, when the bibliography changed)
+
+Writes the commit to `/opt/cicd/guy/push/commit` on the EliteDesk, which starts `guy-push.service`
+there: Guy fetches the bibliography and files the PDFs that waited for an entry. No checkout, no
+secrets. Guy's own timers are the backstop.
+
 ### `.woodpecker/cd.yaml` (after `image`, on `main`)
 
 | Step | What |
