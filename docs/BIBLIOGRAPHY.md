@@ -10,7 +10,9 @@ How sources are recorded, cited and checked in MUGS.
 | `docs/inbox/<key>.bib` | New sources waiting to be imported into Zotero, one file per entry, named by citation key | Anyone (you, Claude, other tools) adds files; a file is deleted once its entry is imported. |
 | `research/*.md` | Annotated reading lists and notes | By hand; cite entries by key |
 | `tests/test_bibliography.py` | Checks every cited key exists, keys are unique, every entry has a `mugs_status` | — |
+| `docs/removed-keys.txt` | Keys deliberately removed from the bibliography, one `<key> <reason>` per line | By hand, in the commit that removes or renames a key |
 | `tools/bib_todo.py` | Checklist of what is still unverified | — |
+| `tools/bib_doctor.py` | What to fix in Zotero: repeated keys, entries without Extra, lost keys; can suggest a clean file | — |
 
 ## Citing
 
@@ -39,6 +41,7 @@ BibTeX/biber ignore these; MUGS uses them.
 | `summary` | Full text processed through a tool summary, not read line by line |
 | `abstract` | Abstract, conference snippet or search excerpt only |
 | `secondary` | Known only from another source or a reading list; not opened |
+| `new` | Just added (PDF in Guy's intake, metadata from the DOI); not read yet |
 | `textbook` | Standard reference text, cited for general background |
 
 Upgrade the status whenever a source is actually read. A number used as a
@@ -83,7 +86,27 @@ flags notes with a double space, which is what a swallowed character leaves.
   Add the tube to the catalogue first (or in the same commit);
   `tests/test_gyrotrons.py` fails on an unknown id.
 
-The bibliography test fails if a key or a `mugs_status` is lost.
+The bibliography test fails if a `mugs_status` is lost. CI's `bibliography` step
+(`tools/ci_bib_check.sh`) also fails if a key disappears from `docs/references.bib` and
+the inbox since the previous pipeline's commit, unless `docs/removed-keys.txt` lists it.
+That is how a broken or partial export shows up. Check before pushing an export:
+
+```bash
+python3 tools/bib_doctor.py --check              # repeated keys, entries without Extra
+python3 tools/bib_doctor.py --vanished origin/main
+```
+
+**Keep every item in the MUGS collection.** The auto-export covers that collection only:
+an item added by **Add Item by Identifier** while another collection (or My Library) is
+selected is not exported, and its Extra edits never reach `docs/references.bib`. Select
+the MUGS collection first, or drag the new item into it.
+
+**Never import a copy of the library back into Zotero** (for example a file exported for
+another tool). Pinned citation keys make Better BibTeX give the imported items the same
+keys, so every paper exists twice and edits go to whichever copy you happen to open.
+This is what happened on 2027-01-02 (108 keys on two or three items);
+`python3 tools/bib_doctor.py` lists such keys and `--suggest clean.bib` writes one entry
+per key to rebuild from.
 
 ## Workflow
 
