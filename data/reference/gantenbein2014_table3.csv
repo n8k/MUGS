@@ -1,0 +1,9 @@
+# gantenbein2014stepfrequency Table III: KIT step-tunable D-band tube (2002 cavity, 17.96 mm) with the diamond Brewster window.
+# About 3 ms pulses, no depressed collector. Efficiency from the cathode voltage (no depression), P / (U I), checked.
+mode_m,mode_p,frequency_ghz,voltage_kv,current_a,power_kw,efficiency_pct
+20,7,124.1,91.7,42,900,23.4
+21,7,127.4,90.0,42,920,24.3
+22,8,140.0,91.0,50,1250,27.5
+23,8,143.3,92.9,52,1300,26.9
+25,9,159.2,92.3,40,975,26.4
+26,9,162.5,92.3,41,950,25.1
