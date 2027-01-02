@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BIB = ROOT / "docs" / "references.bib"
 INBOX = ROOT / "docs" / "inbox"  # new sources not yet in Zotero, one <key>.bib per entry
-STATUSES = {"fulltext", "summary", "abstract", "secondary", "textbook"}
+STATUSES = {"fulltext", "summary", "abstract", "secondary", "textbook", "new"}
 
 # Files that may cite sources by key, pandoc style: [@key] or [@a; @b]
 CITING = [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("research/*.md"),

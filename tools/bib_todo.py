@@ -35,9 +35,9 @@ MASTER = ROOT / "docs" / "references.bib"
 INBOX = ROOT / "docs" / "inbox"  # one <key>.bib per entry
 
 ENTRY_START = re.compile(r"^@(\w+)\s*\{\s*([^,\s]+)\s*,", re.MULTILINE)
-STATUS_ORDER = ["fulltext", "summary", "abstract", "secondary", "textbook", "missing"]
+STATUS_ORDER = ["fulltext", "summary", "abstract", "secondary", "new", "textbook", "missing"]
 # Checklist order: least-checked sources first, textbooks last.
-CHECK_RANK = {"missing": 0, "secondary": 1, "abstract": 2, "summary": 3, "fulltext": 4, "textbook": 5}
+CHECK_RANK = {"missing": 0, "new": 0.5, "secondary": 1, "abstract": 2, "summary": 3, "fulltext": 4, "textbook": 5}
 NO_DOI_NEEDED = {"book"}  # textbooks are cited by edition, not DOI
 # A DOI always starts with "10." followed by a registrant code and a slash.
 DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$")

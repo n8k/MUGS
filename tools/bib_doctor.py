@@ -5,6 +5,13 @@ Usage (from the repo root):
     python3 tools/bib_doctor.py                 # report on docs/references.bib, as Markdown
     python3 tools/bib_doctor.py path/to/file.bib
     python3 tools/bib_doctor.py --suggest clean.bib [--before old.bib] [--keys renames.txt]
+    python3 tools/bib_doctor.py --check         # the report; exit 1 if there is anything to fix
+    python3 tools/bib_doctor.py --vanished REV  # exit 1 if a key at git revision REV is gone
+
+--vanished compares the keys of docs/references.bib and docs/inbox/ at REV (e.g. origin/main,
+HEAD~1) with the working tree. A key may move from the inbox to references.bib; a key that
+disappears from both fails, unless docs/removed-keys.txt lists it ("<key> <reason>"). This is
+what catches an export that silently dropped entries.
 
 --suggest writes one entry per key, for importing into an emptied Zotero library: for each repeated
 key, the copy that equals the --before file's entry (or the fullest copy) with any missing fields
@@ -23,7 +30,8 @@ The report says, for the Zotero library:
   2. Entries with no mugs_status: either another item for a paper already in the bibliography
      (same DOI or title: merge into it), or a new paper that needs a Citation Key and an Extra.
 
-Stdlib only; always exits 0. tests/test_bibliography.py is what enforces correctness.
+Stdlib only. Exits 0 except with --check or --vanished; tests/test_bibliography.py also
+enforces unique keys and a status on every entry.
 """
 
 from __future__ import annotations
@@ -31,14 +39,18 @@ from __future__ import annotations
 import re
 import sys
 import unicodedata
+import subprocess
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MASTER = ROOT / "docs" / "references.bib"
+INBOX = ROOT / "docs" / "inbox"
+REMOVED = ROOT / "docs" / "removed-keys.txt"
 ENTRY = re.compile(r"^@(\w+)\s*\{\s*([^,\s]+)\s*,", re.M)
 FIELD = re.compile(r"^\s+(\w+)\s*=\s*(.*?),?\s*$", re.M)
-RANK = {"fulltext": 5, "summary": 4, "abstract": 3, "secondary": 2, "textbook": 1}
+RANK = {"fulltext": 5, "summary": 4, "abstract": 3, "secondary": 2, "textbook": 1, "new": 0.5}
 STOP = {"a", "an", "the", "of", "on", "in", "for", "and", "with", "to", "at", "by", "from", "its",
         "using", "via", "new", "study", "studies", "investigation", "investigations", "development",
         "design", "theory", "results", "recent", "first", "high", "power", "gyrotron", "gyrotrons",
@@ -161,8 +173,8 @@ def report(path):
         out.append(f"- `{e['key']}` → `{', '.join(hit)}` (doi {unbrace(e['fields'].get('doi')) or 'none'})")
     out += ["", f"### New papers ({len(new)}): set the Citation Key and Extra", "",
             "Proposed keys are first author, year and a title word: change any you like. Extra for each:",
-            "```", "tex.mugs_status: abstract",
-            "tex.mugs_note: Added by DOI (registered data). Not read for MUGS.", "```", ""]
+            "```", "tex.mugs_status: new",
+            f"tex.mugs_note: New. {date.today().isoformat()}. Not read yet for MUGS.", "```", ""]
     seen_doi = {}
     for e, _ in new:
         doi = unbrace(e["fields"].get("doi")).lower()
@@ -263,8 +275,8 @@ def suggest(path, out_path, before_path=None, renames=None):
             if len(fields) != len(e["fields"]) and "author" not in dict(fields):
                 names = [n.split(", ")[0] for n in unbrace(e["fields"]["author"]).split(" and ")]
                 fields.insert(1, ("author", "{" + " and ".join(fix_name(n) for n in names) + "}"))
-            fields += [("mugs_note", "{Added by DOI (registered data) on 2027-01-02. Not read for MUGS.}"),
-                       ("mugs_status", "{abstract}")]
+            fields += [("mugs_note", "{New. %s. Not read yet for MUGS.}" % date.today().isoformat()),
+                       ("mugs_status", "{new}")]
             result[new_key] = (kind, fields)
     out_path.write_text("\n".join(render(k, *result[k]) for k in sorted(result)), encoding="utf-8")
     for line in conflicts + dropped:
@@ -277,6 +289,55 @@ def fix_name(name):
     """'Given Family' to 'Family, Given'."""
     parts = name.strip().split(" ")
     return name if len(parts) < 2 else f"{parts[-1]}, {' '.join(parts[:-1])}"
+
+
+def keys_in(text):
+    return {m.group(2) for m in ENTRY.finditer(text)}
+
+
+def removed_keys(text):
+    """Keys listed in docs/removed-keys.txt: the first word of each non-comment line."""
+    return {line.split()[0] for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#")}
+
+
+def vanished(old_keys, new_keys, removed):
+    """Keys that were in the bibliography (master or inbox) and are in neither now, unexplained."""
+    return sorted(set(old_keys) - set(new_keys) - set(removed))
+
+
+def git_text(rev, path):
+    return subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:{path}"], capture_output=True,
+                          text=True, check=True).stdout
+
+
+def git_inbox_keys(rev):
+    names = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "--name-only", rev, "docs/inbox/"],
+                           capture_output=True, text=True, check=True).stdout.split()
+    return set().union(*[keys_in(git_text(rev, n)) for n in names if n.endswith(".bib")])
+
+
+def check_vanished(rev):
+    old = keys_in(git_text(rev, "docs/references.bib")) | git_inbox_keys(rev)
+    new = keys_in(MASTER.read_text(encoding="utf-8"))
+    for f in sorted(INBOX.glob("*.bib")):
+        new |= keys_in(f.read_text(encoding="utf-8"))
+    removed = removed_keys(REMOVED.read_text(encoding="utf-8")) if REMOVED.exists() else set()
+    lost = vanished(old, new, removed)
+    if lost:
+        print(f"{len(lost)} keys at {rev} are gone from docs/references.bib and docs/inbox/ "
+              f"(a partial or broken Zotero export?): {', '.join(lost)}. If that was intended, list "
+              "them in docs/removed-keys.txt.")
+        return 1
+    print(f"no keys lost since {rev} ({len(old)} then, {len(new)} now)")
+    return 0
+
+
+def problems(path):
+    items = entries(path.read_text(encoding="utf-8"))
+    counts = defaultdict(int)
+    for e in items:
+        counts[e["key"]] += 1
+    return sum(1 for n in counts.values() if n > 1) + sum(1 for e in items if status(e) not in RANK)
 
 
 def main(argv):
@@ -295,7 +356,17 @@ def main(argv):
         rest = [a for j, a in enumerate(args) if j not in used]
         suggest(Path(rest[0]) if rest else MASTER, out, before, renames)
         return 0
+    if "--vanished" in args:
+        return check_vanished(args[args.index("--vanished") + 1])
+    check = "--check" in args
+    args = [a for a in args if a != "--check"]
     path = Path(args[0]) if args else MASTER
+    if check:
+        n = problems(path)
+        if n:
+            sys.stdout.write(report(path))
+        print(f"{n} problems in {path.name}" if n else f"{path.name}: no repeated keys, every entry has a status")
+        return 1 if n else 0
     sys.stdout.write(report(path))
     return 0
 

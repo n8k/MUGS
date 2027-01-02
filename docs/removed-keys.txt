@@ -1,0 +1,53 @@
+# Keys deliberately removed from docs/references.bib (tools/bib_doctor.py --vanished).
+# One per line: <key> <reason>. A key that disappears from the bibliography and the inbox
+# without a line here fails CI: that is how a broken or partial Zotero export shows up.
+#
+# 2027-01-02: library rebuilt from one entry per key (see docs/BIBLIOGRAPHY.md). Items added
+# by DOI that day had Better BibTeX's generated keys; they were renamed or merged.
+aielloW7XECRHGyrotron2025 duplicate of aiello2025w7xwindow
+bandurkinComplicatedCavitiesTerahertz2024 renamed to bandurkin2024complicated
+borieCommentsLinearTheory1988 renamed to borie1988comments
+borieModeCompetitionUsing1992 renamed to borie1992te0n
+bratmanTheoryGyrotronsNonfixed1973 renamed to bratman1973nonfixed
+braunmuellerTWANGPICNovelGyroaveraged2015 renamed to braunmueller2015twang
+brazDbandFrequencySteptuning1997 renamed to braz1997dband
+chuElectronCyclotronMaser2004 renamed to chu2004ecm
+dammertzHighpowerGyrotronDevelopment2006 duplicate of dammertz2006fzk
+denisov110GHzGyrotron1992 renamed to denisov1992converter
+drobotSpaceChargeEffects1981 renamed to drobot1981spacecharge
+dumbrajsWidebandContinuousFrequency2007 renamed to dumbrajs2007wideband
+felchLongpulseCWTests1996 renamed to felch1996cpi110
+flifletSelfconsistentFieldTheory1982 renamed to fliflet1982selfconsistent
+fuPossibilitiesAdvantagesCoaxial2011 renamed to fu2011possibilities
+heidingerCVDDiamondWindows2002 renamed to heidinger2002diamond
+hiroakishoyamaHighEfficiencyOscillation1702001 renamed to shoyama2001sdc
+ikedaHighpowerLongpulseOperation2015 renamed to ikeda2015te31
+jawlaSecondHarmonic527GHz2020 duplicate of jawla2020dnp527
+kajiwaraDevelopmentDualFrequencyGyrotron2011 renamed to kajiwara2011dualfreq
+kreischerDesignMegawattGyrotrons1985 renamed to kreischer1985megawatt
+kreischerLinearTheoryElectron1980 renamed to kreischer1980linear
+kreischerSinglemodeOperationHighpower1987 renamed to kreischer1987steptunable
+kuzikovModeSelectivityEnhancement2006 renamed to kuzikov2006mode
+levushModeCompetitionControl1990 renamed to levush1990modecompetition
+llufNovelOpenresonatorQuasioptical1995 renamed to lluf1995novel
+lyginDiodeElectronGun1997 duplicate of lygin1997diode
+lyginDiodeElectronGun1997a duplicate of lygin1997diode
+michelModeConverterDesign2005 renamed to michel2005mode
+morozkinDevelopmentPrototypeHigh2018 renamed to morozkin2018demo
+neilsonOptimalSynthesisQuasioptical2006 renamed to neilson2006launcher
+odaDevelopmentFirstITER2019 duplicate of oda2019firstiter
+pavelevCoupledCavitiesMode1987 renamed to pavelev1987coupled
+pedrozziElectronBeamInstabilities1998 renamed to pedrozzi1998beamtunnel
+piosczyk15MW140GHzTE1997 renamed to piosczyk1997coax140
+piosczykCoaxialCavityGyrotron1998 renamed to piosczyk1998dualoutput
+piosczykSinglestageDepressedCollectors1996 renamed to piosczyk1996sdc
+saito_2015 duplicate of kreischer1986minimumq
+sakamotoDevelopment1701102003 renamed to sakamoto2003jaea
+sakamotoProgressHighPower2009 renamed to sakamoto2009jaea
+shcherbininCoaxialCavityStepped2018 renamed to shcherbinin2018coaxial
+shcherbininImprovedCavityBroadband2018 renamed to shcherbinin2018improved
+thummHighEfficiencyQuasiOpticalMode2005 renamed to thumm2005w7xconverter
+vlasovIrregularWaveguidesOpen1969 renamed to vlasov1969irregular
+vlasovIrregularWaveguidesOpen1969a duplicate of vlasov1969irregular
+zapevalovADVANTAGESCOAXIALCAVITY2003 renamed to zapevalov2003advantages
+zhangModeCompetitionOhmic2019 renamed to zhang2019mode

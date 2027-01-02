@@ -153,8 +153,9 @@
         # `nix develop` for people: src/ on PYTHONPATH so examples and the app run in place
         # (python -m mugs_web).
         default = mkShellFor pkgs [ ];
-        # `nix develop .#ci`: what Woodpecker runs, plus the image tools (no Docker socket).
-        ci = mkShellFor pkgs (with pkgs; [ skopeo trivy curl openssl ]);
+        # `nix develop .#ci`: what Woodpecker runs, plus the image tools (no Docker socket),
+        # and git for the bibliography step's vanished-keys check.
+        ci = mkShellFor pkgs (with pkgs; [ skopeo trivy curl openssl git ]);
       });
 
       # `nix flake check`: the whole test suite in the sandbox, and both packages built.

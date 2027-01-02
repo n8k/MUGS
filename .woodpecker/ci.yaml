@@ -1,6 +1,8 @@
 # CI for mugs and mugs-web. Generated to the pipeline-factory spec; see PIPELINE.md.
 #
 #   lint     ruff
+#   bibliography  tools/ci_bib_check.sh: no repeated keys or entries without a status, and no
+#            key lost since the previous pipeline's commit (docs/removed-keys.txt lists removals)
 #   test     pytest in the ci shell (fast feedback)
 #   validate MUGS against published values (python -m mugs validate --check): fails if a
 #            result moved and the stored numbers (src/mugs/validation.json) were not
@@ -21,6 +23,9 @@ when:
 clone:
   git:
     image: woodpeckerci/plugin-git
+    # Enough history for the bibliography step to find the previous pipeline's commit.
+    settings:
+      depth: 200
     extra_hosts:
       - "gitea.local:192.168.1.5"
 
@@ -42,6 +47,12 @@ steps:
     <<: *host_nix
     commands:
       - nix develop .#ci -c ruff check .
+
+  # Seconds, so a broken Zotero export fails here and not after the test step.
+  - name: bibliography
+    <<: *host_nix
+    commands:
+      - nix develop .#ci -c sh tools/ci_bib_check.sh
 
   - name: test
     <<: *host_nix
