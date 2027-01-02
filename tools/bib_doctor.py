@@ -4,6 +4,14 @@
 Usage (from the repo root):
     python3 tools/bib_doctor.py                 # report on docs/references.bib, as Markdown
     python3 tools/bib_doctor.py path/to/file.bib
+    python3 tools/bib_doctor.py --suggest clean.bib [--before old.bib] [--keys renames.txt]
+
+--suggest writes one entry per key, for importing into an emptied Zotero library: for each repeated
+key, the copy that equals the --before file's entry (or the fullest copy) with any missing fields
+filled from the others, and the Extra of the most advanced copy with gyrotron tags joined; bare
+entries are dropped when they repeat a listed paper and get a key and an abstract-status Extra
+otherwise. --keys holds "oldkey newkey" lines to override proposed keys, or "oldkey -" to drop one.
+Conflicts (different values for the same field) are printed to stderr.
 
 docs/references.bib is written by Zotero (Better BibTeX auto-export), so nothing here edits it.
 The report says, for the Zotero library:
@@ -171,8 +179,123 @@ def report(path):
     return "\n".join(out) + "\n"
 
 
+def raw_entries(text):
+    """Entries as (key, type, [(field, raw value)]), keeping Better BibTeX's one-field-per-line text."""
+    starts = [(m.start(), m.group(1), m.group(2)) for m in ENTRY.finditer(text)]
+    out = []
+    for i, (pos, kind, key) in enumerate(starts):
+        body = text[pos:starts[i + 1][0] if i + 1 < len(starts) else len(text)]
+        fields = [(k.lower(), v) for k, v in FIELD.findall(body)]
+        out.append((key, kind, fields))
+    return out
+
+
+def render(key, kind, fields):
+    return "@%s{%s,\n%s\n}\n" % (kind, key, ",\n".join(f"  {k} = {v}" for k, v in fields))
+
+
+def suggest(path, out_path, before_path=None, renames=None):
+    renames = renames or {}
+    text = path.read_text(encoding="utf-8")
+    raw = raw_entries(text)
+    before = {k: dict(f) for k, _, f in raw_entries(before_path.read_text(encoding="utf-8"))} if before_path else {}
+    parsed = entries(text)
+    groups = defaultdict(list)
+    for (key, kind, fields), e in zip(raw, parsed):
+        groups[key].append((kind, fields, e))
+    keyed_doi, keyed_title = {}, {}
+    for key, copies in groups.items():
+        if any(status(e) in RANK for _, _, e in copies):
+            for _, _, e in copies:
+                if unbrace(e["fields"].get("doi")):
+                    keyed_doi.setdefault(unbrace(e["fields"]["doi"]).lower(), key)
+                keyed_title.setdefault(norm_title(e["fields"].get("title")), key)
+    result, conflicts, dropped, taken, seen_doi = {}, [], [], set(groups), {}
+    for key, copies in groups.items():
+        ranked = [c for c in copies if status(c[2]) in RANK]
+        if ranked:
+            base = next((c for c in copies if before.get(key) == dict(c[1])), None)
+            base = base or max(copies, key=lambda c: len(c[1]))
+            kind, fields = base[0], list(base[1])
+            have = {k for k, _ in fields}
+            for c in copies:
+                if c is base:
+                    continue
+                for k, v in c[1]:
+                    if k.startswith("mugs_"):
+                        continue
+                    if k not in have:
+                        fields.append((k, v))
+                        have.add(k)
+                    elif dict(fields)[k] != v and k not in ("urldate", "langid", "month", "issn", "shorttitle"):
+                        conflicts.append(f"{key}: {k} kept {dict(fields)[k][:60]!r}, other {v[:60]!r}")
+            was = before.get(key, {})
+            best = max(ranked, key=lambda c: (RANK[status(c[2])], dict(c[1]).get("mugs_note") == was.get("mugs_note"),
+                                              len(unbrace(c[2]["fields"].get("mugs_note")))))
+            gyro = []
+            for c in [best] + [c for c in ranked if c is not best]:
+                gyro += [t for t in tags(c[2]) if t not in gyro]
+            fields = [(k, v) for k, v in fields if not k.startswith("mugs_")]
+            if gyro:
+                fields.append(("mugs_gyrotron", "{" + "; ".join(gyro) + "}"))
+            for k in ("mugs_note", "mugs_status"):
+                v = dict(best[1]).get(k)
+                if v:
+                    fields.append((k, v))
+            result[key] = (kind, fields)
+            continue
+        for kind, fields, e in copies:
+            doi = unbrace(e["fields"].get("doi")).lower()
+            hit = (keyed_doi.get(doi) if doi else None) or keyed_title.get(norm_title(e["fields"].get("title")))
+            if renames.get(key) == "-":
+                dropped.append(f"{key}: dropped (--keys)")
+                continue
+            if hit:
+                dropped.append(f"{key}: same paper as {hit}")
+                continue
+            if doi and doi in seen_doi:
+                dropped.append(f"{key}: same DOI as {seen_doi[doi]}")
+                continue
+            new_key = renames.get(key) or proposed_key(e, taken)
+            taken.add(new_key)
+            seen_doi[doi] = key
+            fields = [(k, v) for k, v in fields if k != "author"] if odd_authors(unbrace(e["fields"].get("author"))) else list(fields)
+            if len(fields) != len(e["fields"]) and "author" not in dict(fields):
+                names = [n.split(", ")[0] for n in unbrace(e["fields"]["author"]).split(" and ")]
+                fields.insert(1, ("author", "{" + " and ".join(fix_name(n) for n in names) + "}"))
+            fields += [("mugs_note", "{Added by DOI (registered data) on 2027-01-02. Not read for MUGS.}"),
+                       ("mugs_status", "{abstract}")]
+            result[new_key] = (kind, fields)
+    out_path.write_text("\n".join(render(k, *result[k]) for k in sorted(result)), encoding="utf-8")
+    for line in conflicts + dropped:
+        print(line, file=sys.stderr)
+    print(f"{len(result)} entries written to {out_path}; {len(conflicts)} conflicts, {len(dropped)} dropped",
+          file=sys.stderr)
+
+
+def fix_name(name):
+    """'Given Family' to 'Family, Given'."""
+    parts = name.strip().split(" ")
+    return name if len(parts) < 2 else f"{parts[-1]}, {' '.join(parts[:-1])}"
+
+
 def main(argv):
-    path = Path(argv[1]) if len(argv) > 1 else MASTER
+    args = argv[1:]
+    if "--suggest" in args:
+        i = args.index("--suggest")
+        out = Path(args[i + 1])
+        before = Path(args[args.index("--before") + 1]) if "--before" in args else None
+        renames = {}
+        if "--keys" in args:
+            for line in Path(args[args.index("--keys") + 1]).read_text().splitlines():
+                if line.strip() and not line.startswith("#"):
+                    old, new = line.split()
+                    renames[old] = new
+        used = {i, i + 1} | {args.index(o) + d for o in ("--before", "--keys") if o in args for d in (0, 1)}
+        rest = [a for j, a in enumerate(args) if j not in used]
+        suggest(Path(rest[0]) if rest else MASTER, out, before, renames)
+        return 0
+    path = Path(args[0]) if args else MASTER
     sys.stdout.write(report(path))
     return 0
 
