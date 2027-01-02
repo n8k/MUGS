@@ -219,7 +219,7 @@ def suggest(path, out_path, before_path=None, renames=None):
             kind, fields = base[0], list(base[1])
             have = {k for k, _ in fields}
             for c in copies:
-                if c is base:
+                if c is base or c[0] != kind:      # a report and its journal version: do not mix fields
                     continue
                 for k, v in c[1]:
                     if k.startswith("mugs_"):
