@@ -139,6 +139,13 @@ and whoever imports them only deletes files, so the two never edit the same
 lines and git never reports a merge conflict, however long an import
 session takes.
 
+**From a PDF:** Guy, the private library of the papers, does step 1 by itself. Each night it drafts
+an entry for every new PDF and opens one pull request, `guy/intake-YYYY-MM-DD`. Check the entries,
+change a key if you like (the file name and the key in it), merge, and go on with step 2.
+
+A push to main that changes `docs/references.bib` or `docs/inbox/` tells Guy to fetch them
+(`.woodpecker/guy.yaml`).
+
 ### Syncing to the repo
 
 Auto-export has already rewritten `docs/references.bib`; review and commit:

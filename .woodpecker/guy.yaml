@@ -1,0 +1,33 @@
+# guy.yaml — tell Guy, the private library of the papers MUGS cites, that the bibliography on
+# main changed. Guy then fetches it and files the PDFs that were waiting for an entry.
+#
+# Like cd.yaml, this only writes a file: the commit, into /opt/cicd/guy/push/ on the EliteDesk.
+# guy-push.path (NixOS config repo, hosts/elitedesk/projects/guy.nix) sees it and starts
+# guy-push.service, whose journal goes to Loki. Guy also syncs hourly and files nightly, so a
+# run that is skipped or cancelled only means it happens later.
+# Needs the repo Trusted (volumes).
+
+when:
+  - event: push
+    branch: main
+    path:
+      include:
+        - docs/references.bib
+        - "docs/inbox/**"
+  - event: manual
+    branch: main
+
+labels:
+  host: elitedesk
+
+skip_clone: true
+
+steps:
+  - name: tell-guy
+    image: alpine:3.22
+    volumes:
+      - /opt/cicd/guy/push:/push
+    commands:
+      # Written then renamed, so the path unit never sees a half-written file.
+      - printf '%s\n' "${CI_COMMIT_SHA}" > /push/commit.tmp
+      - mv /push/commit.tmp /push/commit
