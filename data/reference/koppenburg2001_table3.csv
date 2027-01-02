@@ -1,0 +1,8 @@
+# koppenburg2001fast Table III: FZK TE22,6 tube, step-tuned with the hybrid (sc + nc) magnet, parameters optimised by measurement.
+# Efficiency = P / (U I), checked. delta_f relative to TE22,6. Short pulses (1 ms).
+mode_m,mode_p,voltage_kv,current_a,efficiency_pct,power_mw,frequency_ghz,delta_f_ghz
+20,6,75,34.7,18.4,0.48,132.804,-7.277
+21,6,84,39.6,29.5,0.98,136.338,-3.743
+22,6,86,44.0,29.0,1.1,140.081,0
+23,6,87,42.0,36.9,1.35,143.781,3.7
+24,6,86,42.0,33.2,1.2,147.496,7.415
