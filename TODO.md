@@ -884,7 +884,8 @@ bibliography), then update the item here.
         research/NOTES_NUSINOVICH_2014.md). Still wanted from Rzesnicki 2010:
         how α follows the voltage, and the multimode simulation.
       - `ikeda2018fed` and `oda2019firstiter` (QST, one email): hard-excitation
-        start-up against a competing mode (P3); a QST ITER preset.
+        start-up against a competing mode (P3); a QST ITER preset. Both read through
+        Guy (research/NOTES_IKEDA_2018.md, research/NOTES_ODA_2019.md); no longer needed.
 
 - [ ] **Contact the Badodi et al. authors about permission to use the F4E data.**
       The paper's validation data (F4E FALCON facility at EPFL, 42 shots) are
