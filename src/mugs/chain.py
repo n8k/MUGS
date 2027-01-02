@@ -98,6 +98,8 @@ SC_WIDE_F = (0.03, 0.06, 0.1, 0.15, 0.2)
 SC_WIDE_ITER = 25
 SC_WIDE_REFINE = 10       # fields of it whose best state is refined
 SC_WIDE_SEEDS = 4         # seeds of it whose branches are compared
+SC_DEAD_DF = tuple(np.arange(-1.5, 1.51, 0.25))   # ... and, when there is only a dead end, at its
+SC_DEAD_F = (0.03, 0.06, 0.1, 0.15)               # ... field and one step up, full electron count
 SC_SEED_TRIES = 4   # seeds tried in turn while the branch from one is a dead end
 SC_MIN_BRANCH = 3   # states a followed branch needs not to count as a dead end
 # Self-consistent start current (linear limit) along B: the root is followed by
@@ -869,8 +871,15 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         # sheet, and which of the two hangs on the last digits of the entered field
         # (MIT V-2005 at 90 kV, 56 A, alpha 1.54: 0.30 or 0.55 at best). MUGS-2's best
         # efficiency tells: far below it, search once more with a wide batch.
-        widened = False
-        if best(branch) < SC_WIDE_BELOW * s["best_eta_el"]:
+        # A branch of fewer than SC_MIN_BRANCH states is a dead end: an isolated root,
+        # not the branch, however efficient (minimum-Q cavity at 5.375 T: on some
+        # platforms the one start state is a 46.5 percent root that leads nowhere, the
+        # branch through 60 percent lies beside it; research/NOTES_MUGS4.md).
+        def dead(br):
+            return len(br) < SC_MIN_BRANCH
+
+        widened = dead_end_batch = False
+        if best(branch) < SC_WIDE_BELOW * s["best_eta_el"] or dead(branch):
             lo, hi = (min(max(k_best + k, 0), grid.size - 1) for k in SC_WIDE_STEPS)
             wide = [(b, f0 + df * bw, F * st.eps_per_F)
                     for b in np.arange(grid[lo], grid[hi] + step / 4, step / 2)
@@ -880,12 +889,27 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
             # every seed gets its own branch: the first long one can be the side sheet, and
             # the main one can look short until it is mended
             wide_seeds = sorted(refine(got, SC_WIDE_ITER, per_field=True), key=lambda x: -x.eta_el)
+            centre = seed if seed is not None else next(iter(wide_seeds), None)
+            if dead(branch) and centre is not None:
+                # No branch yet, only a dead end: the branch can lie beside it at a
+                # frequency the wide batch does not reach, and as a root that 32 electrons
+                # do not resolve (minimum-Q cavity at 5.386 T: 52 percent 0.9 bandwidths
+                # below the cold mode, with 128 electrons only). Start values around it,
+                # solved with the full electron count.
+                near = [(b, f0 + df * bw, F * st.eps_per_F)
+                        for b in centre.b_t + step * np.array([0.0, 1.0])
+                        for df in SC_DEAD_DF for F in SC_DEAD_F]
+                got = selfconsistent.solve_many(st_b, [x[0] for x in near], [x[1:] for x in near],
+                                                max_iter=SC_WIDE_ITER, tol=1e-6)
+                wide_seeds = sorted(wide_seeds + refine(got, SC_WIDE_ITER, per_field=True),
+                                    key=lambda x: -x.eta_el)
+                dead_end_batch = True
             for x in wide_seeds[:SC_WIDE_SEEDS]:
-                if x.eta_el <= best(branch):
+                if x.eta_el <= best(branch) and not dead(branch):
                     break
                 sd, br, eb = main_branch([x])
                 br = mended(br, wide_seeds)
-                if best(br) > best(branch):
+                if not dead(br) and (best(br) > best(branch) or dead(branch)):
                     seed, branch, ends_below, widened = sd, br, eb, True
         if not widened:
             branch = mended(branch, cand)
@@ -974,6 +998,8 @@ def run_chain(params: GyrotronParams, stages=STAGES) -> ChainResult:
         s["sc_best_power_w"] = float(a["sc_power_w"][k])
         s["sc_branch_b_min"] = float(a["sc_b"][0])
         s["sc_branch_ends_below"] = float(ends_below)
+        if dead_end_batch:      # the branch needed the dead-end batch (SC_DEAD_DF)
+            s["sc_dead_end_batch"] = float(widened)
 
     def book(x):
         """Converter, window and collector after the steady state x."""

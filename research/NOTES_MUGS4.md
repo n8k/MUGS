@@ -1383,22 +1383,33 @@ seeding misses, (b) a fold before the paper's point, or (c) a numerical failure?
 | 5 A, 5.38 T | 56.8 %, 184.8 kW | 56.9 %, 184.9 kW | — |
 | 2.9 A, optimum | 53.9 %, 101.6 kW at 5.397 T | — | 54 %, 100 kW |
 
-- **(a), marginal seeding in the chain:**
-  - The efficient sheet exists and reaches the paper's optimum: followed from 5.40 T with 256 electrons, it ends at
-    a fold at 5.3732 T, 60.4 percent. This holds on both platforms checked.
-  - The chain's own result is platform-dependent. In this container (Python 3.13, numpy 2.5.3),
-    `run_selfconsistent` follows the sheet to 5.37296 T and reports the table's numbers. Under CI's Nix (Python
-    3.14, numpy 2.5.4) it ends at 5.3859 T, 46.5 percent at best, with no state at 5.375 T. That made the first
-    version of the slow test fail on main (pipeline 277).
-  - With 128 electrons (the chain's count) the trace under Nix stops at 5.3778 T; with 256 it reaches the fold.
-    So the chain's following is marginal near this fold.
-  - At exactly 5.37 T there is no state on any platform: MUGS's fold is 3 mT above the paper's field (0.055
-    percent).
+- **(a), seeding missed the branch on some platforms; fixed in the chain (2027-01-02):**
+  - The efficient sheet exists and reaches the paper's optimum: a fold at 5.3730 T, 60.4 percent.
+  - Before the fix the chain's result was platform-dependent. In this container (Python 3.13, numpy 2.5.3) it
+    followed the sheet to the fold. Under CI's Nix (Python 3.14, numpy 2.5.4), pipeline 277, it ended at 5.3859 T,
+    46.5 percent at best, with no state at 5.375 T.
+  - **Why:** under Nix the start batch found nothing. The wide batch (`SC_WIDE_BELOW`) found one state, a 46.5
+    percent root at the grid field 5.38586 T. It was a dead end: a branch of one state, with a trace that finds
+    none.
+    - The efficient root at that field (52.2 percent, 139.470 GHz, 0.9 bandwidths below the cold mode) is outside
+      the wide batch's frequencies (−0.4 to +0.8 bandwidths).
+    - It does not exist at all with the 32 electrons of the start batches; it needs 128.
+    - Continuation in B dies at exactly that field, where the sheet has a kink (data/reference/
+      saito1986_mugs3_branch.csv, 5.3859 T).
+  - **The fix (`run_selfconsistent`):**
+    - A branch of fewer than `SC_MIN_BRANCH` states counts as a dead end. It triggers the wide batch and is
+      replaced by any real branch, however efficient it is itself.
+    - If the wide batch too gives only a dead end, a batch of start values around it (`SC_DEAD_DF`, −1.5 to +1.5
+      bandwidths, `SC_DEAD_F`, at its field and one grid step up) is solved with the full 128 electrons.
+  - **Result:** under Nix the chain now gives the same answer as here: 59.9 percent at 5.375 T, fold 5.37293 T,
+    best 60.4 percent.
+  - **Cost:** about 3 min extra, only when there is nothing but a dead end. Scalar `sc_dead_end_batch` (1 when the
+    branch came from that batch, 0 when it ran without success).
+  - **Presets:** unchanged: `validate --check` shows no change, both here and under Nix.
+  - At exactly 5.37 T there is no state: MUGS's fold is 3 mT above the paper's field (0.055 percent).
   - The notes' earlier "31 and 35.4 percent, nothing below 5.40 T" came from a hand `solve` + `follow`. It
     started on the less efficient "upper" sheet (35–40 percent near 5.40 T, a short piece between 5.396 and
     5.400 T).
-  - The test pins the 256-electron trace, not the chain. Making the chain robust here (more electrons for the
-    trace near a fold, or a MUGS-4 seed) is open (TODO).
 - **The efficient sheet lies below the cold frequency at 5.40 T**: 139.435 GHz, 1.2 cold bandwidths under it, rising to
   139.52 GHz at the fold. The paper says its self-consistent frequency is always above the cold one; MUGS's is below it
   on this sheet.
@@ -1450,10 +1461,7 @@ seeding misses, (b) a fold before the paper's point, or (c) a numerical failure?
   an hour on 4 cores) would test it. The paper's beam, cavity or code may differ in ways not reported (it gives the
   radius only as "about 22.14 mm").
 
-**No chain change yet.**
-- Case A needs the chain's near-fold following made robust. That is a TODO; it changes no preset result until
-  done and checked with `validate --check`.
-- Case B has no state to find.
+**Chain change (2027-01-02):** the dead-end batch above, for case A. Case B has no state to find.
 
 ### Case B with the paper's 22 modes (MUGS-4, 2027-01-02)
 

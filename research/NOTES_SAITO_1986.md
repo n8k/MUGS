@@ -51,8 +51,8 @@ minimum Q cavity", *Int. J. Electron.* 61(6), 757–770 (1986), doi:10.1080/0020
   5.37 T). At 2.9 A the chain gives 53.9 percent, 101.6 kW (paper 54 percent, 100 kW).
   - There is no state at exactly 5.37 T, the fold being 3 mT above.
   - A voltage ramp in MUGS-4 settles on the same sheet (192.6 kW at 5.375 T).
-  - The chain itself reaches the fold on one platform and stops at 5.386 T (46.5 percent) on another, CI's Nix.
-    Its 128-electron following is marginal there.
+  - The chain reaches the fold on every platform checked since its dead-end batch (2027-01-02). Before it, under
+    CI's Nix, it stopped at 5.386 T (46.5 percent), seeded by an isolated root.
   - An earlier hand calculation (`solve` + `follow`) had landed on a less efficient sheet (31–35 percent at
     5.40–5.42 T).
   - Sources: research/NOTES_MUGS4.md, "Hard excitation"; `data/reference/saito1986_mugs3_branch.csv`;
