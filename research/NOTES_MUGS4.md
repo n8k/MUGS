@@ -1552,3 +1552,34 @@ W7-X SN6, 5.604 T, 82 to 92 kV:
 with the 10 W floor, each with its voltage sweep saved. The 0.9 mm result counts as reproducible only if both sets switch to a mode near
 137.5 GHz between 87 and 89 kV. It is taken further only if the power leaving the cavity at 87.7 kV, before any switch, also falls to
 about 888-1005 kW. Even then, 0.9 mm stays past the first limit: a lead, not an explanation.
+
+**Result of the follow-up runs (EliteDesk, commit bdc3b0b, 2027-01-02): both criteria are met. A lead, with one misfit.**
+
+| Shift, noise | Switch to TE-27,8 | Leaving the cavity at 87.6 kV |
+|---|---|---|
+| Measured | between 87.7 and 88.3 kV | 888-1005 kW (87.7 kV) |
+| 0, 10 W | none to 92 kV | 1270 kW |
+| 0.7 mm, 10 W | none to 92 kV | 1188 kW |
+| 0.8 mm, 10 W | 91.2 kV | 1102 kW |
+| 0.9 mm, noise sets 1 and 2 | 87.8 kV, 137.47 GHz, both (and at 10 W) | 903 and 902 kW |
+
+- **After the switch** (88.3 kV, 0.9 mm): 355 kW at 137.47 GHz; measured 318-412 kW, near 137.5 GHz.
+- **Before it**, TE28,8 against the measured sweep (power leaving the cavity; frequency minus measured):
+
+| kV | Measured, kW | Centred | 0.9 mm |
+|---|---|---|---|
+| 82.3 | 711-820 | 791, -9 MHz | 638, -71 MHz |
+| 83.0 | 740-851 | 846, -2 MHz | 685, -67 MHz |
+| 84.3 | 812-925 | 972, +2 MHz | 770, -66 MHz |
+| 85.7 | 829-943 | 1088, +5 MHz | 850, -69 MHz |
+| 86.3 | 863-979 | 1139, +19 MHz | 879, -58 MHz |
+| 87.7 | 888-1005 | 1275, +29 MHz | 903, -62 MHz |
+
+- **For it:** one number, the shift, brings the switch, the powers on both sides of it and the new mode's frequency together. The frequency's
+  trend also fits better: its error stays within 13 MHz, against 38 MHz for the centred beam.
+- **Against it:** TE28,8 is 58 to 71 MHz too low throughout, where the centred beam is within 10 MHz up to 85.7 kV. A cavity radius about
+  10 µm smaller would remove that, but it would also move TE-27,8 up by about the same. The power is 5 to 10 percent below the measured
+  range up to 84.3 kV.
+- The switch voltage is sensitive: 3.4 kV for the last 0.1 mm. So 0.9 mm is in effect fitted to it; only the powers and frequencies test it.
+- Open: why the shift lowers the frequency by 60 MHz (check against an independent single-mode calculation); the alignment of SN6; 8 percent
+  alpha spread.
