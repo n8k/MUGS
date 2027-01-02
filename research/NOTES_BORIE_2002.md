@@ -1,6 +1,6 @@
 # Notes on Borie et al. 2002: possibilities for multifrequency operation of a gyrotron at FZK
 
-**Citation key:** `borie2002multifrequency`
+**Citation key:** `borie2002possibilities`
 
 E. Borie, O. Drumm, S. Illy, K. Koppenburg, M. V. Kartikeyan, B. Piosczyk, D. Wagner, X. Yang, G. Dammertz,
 M. K. Thumm (FZK IHM, Univ. Karlsruhe IHE, IPP Garching), "Possibilities for multifrequency operation of a gyrotron
