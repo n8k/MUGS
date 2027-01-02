@@ -31,6 +31,9 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         60-70 MHz too low (research/NOTES_MUGS4.md).
   - [x] The 60 MHz drop is real in this model: an independent steady calculation agrees (`tools/beam_shift_steady.py`). It counts against
         a 0.9 mm shift in SN6 unless its cavity radius was about 10 µm below nominal.
+  - [x] A wider alpha spread for SN6 (2027-01-02): takes the excess power away at the right frequency, but would have to grow from at most 20
+        percent at 83 kV to about 37 at 87.7 kV (research/NOTES_MUGS4.md).
+  - [ ] Read Ch. 6 of [@schlaich2015timedependent] (parasitic oscillations): could they spread the beam above 82 kV?
   - [x] G3, a trajectory code (Nate, 2026-12-31): `src/mugs/gunoptics.py`; MIT 170 GHz gun: α 1.61 against 1.6, p⊥ within about 3 percent of EGUN
         along its curves (research/NOTES_GUN_G3.md).
   - [x] Second gun, MIT 110 GHz diode (research/NOTES_MARCHEWKA_2006.md): α against voltage within 0.043 of the probe once pinned at one point;
