@@ -10,6 +10,9 @@ sn6: W7-X SN6 at 5.604 T, a slowly rising voltage [@schlaich2015timedependent, p
 One CSV line per run, written as it ends; runs already in the file are skipped. The rule, set before the
 runs: a shift explains a tube only if 0.6 mm or less gives the measured modes without losing a point that
 is right at 0.
+
+--noise 1 2 gives each mode its own floor, log-uniform in 3-100 W, one set per seed. --traces DIR saves each
+sn6 run's voltage sweep: power leaving the cavity and frequency of every mode.
 """
 
 import argparse
@@ -44,7 +47,27 @@ def bveri(job):
     return o["mode"], o["power_w"] / 1e3, each, ms.n_angles, o["energy_error"]
 
 
-def sn6(job):
+def noise_set(seed, n):
+    """One floor per mode [W], log-uniform in 3-100."""
+    import numpy as np
+
+    return tuple(float(x) for x in np.round(10 ** np.random.default_rng(seed).uniform(np.log10(3), 2, n), 2))
+
+
+def save_trace(path, ms, kv, step_kv=0.1):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["t_ns", "v_cathode_kv", *(f"{x} kW" for x in ms.labels), *(f"{x} GHz" for x in ms.labels)])
+        last = None
+        for i in range(len(kv)):
+            if ms.t[i] >= 40e-9 and (last is None or kv[i] - last >= step_kv or i == len(kv) - 1):
+                last = kv[i]
+                w.writerow([f"{ms.t[i] * 1e9:.2f}", f"{kv[i]:.3f}",
+                            *(f"{x / 1e3:.2f}" for x in ms.power_diffracted_w[i]),
+                            *(f"{x / 1e9:.4f}" for x in ms.frequency_hz[i])])
+
+
+def sn6(job, traces=None):
     import numpy as np
 
     import sn6_mode_switch as sw
@@ -56,6 +79,8 @@ def sn6(job):
                 shift_m=shift * 1e-3)
     lead = np.argmax(ms.power_w, axis=1)
     kv = ms.voltage_v / 1e3
+    if traces:
+        save_trace(Path(traces) / f"sn6_{b:g}T_{shift:g}mm_{'-'.join(f'{x:g}' for x in np.atleast_1d(floor))}W.csv", ms, kv)
     turns = [i for i in range(1, lead.size) if lead[i] != lead[i - 1] and ms.t[i] > 40e-9]
     steps = " ".join(f"{kv[i]:.1f}kV:{ms.labels[lead[i]]}@{ms.frequency_hz[i, lead[i]] / 1e9:.2f}" for i in turns[:8])
     k = lead[-1]
@@ -63,9 +88,9 @@ def sn6(job):
             float(np.nanmax(ms.energy_error[-20:])))
 
 
-def work(job):
+def work(job, traces=None):
     t = time.time()
-    return job, (bveri if job[0] == "bveri" else sn6)(job), time.time() - t
+    return job, bveri(job) if job[0] == "bveri" else sn6(job, traces), time.time() - t
 
 
 def main(argv=None):
@@ -75,24 +100,30 @@ def main(argv=None):
     ap.add_argument("--fields", type=float, nargs="+", help="T")
     ap.add_argument("--floor", type=float, nargs="+", default=[10.0],
                     help="noise floor [W]: one for all modes, or one per mode (design mode first)")
+    ap.add_argument("--noise", type=int, nargs="+", help="seeds of noise sets, in place of --floor")
+    ap.add_argument("--traces", type=Path, help="folder for the sweeps (sn6)")
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
-    floor = a.floor[0] if len(a.floor) == 1 else tuple(a.floor)
+    floors = [a.floor[0] if len(a.floor) == 1 else tuple(a.floor)]
+    if a.noise:
+        floors = [noise_set(k, 1 + len(BVERI_MODES)) for k in a.noise]       # both cases: five modes
+    if a.traces:
+        a.traces.mkdir(parents=True, exist_ok=True)
     fields = a.fields or (FIELDS if a.case == "bveri" else (5.604,))
-    jobs = [(a.case, b, d, floor) for d in sorted(a.shifts, reverse=True) for b in fields]
+    jobs = [(a.case, b, d, fl) for fl in floors for d in sorted(a.shifts, reverse=True) for b in fields]
     done = set()
     if a.out.exists():
         with open(a.out, encoding="utf-8") as f:
             done = {(r["case"], float(r["field_t"]), float(r["shift_mm"]), r["floor_w"]) for r in csv.DictReader(f)}
-    jobs = [j for j in jobs if (j[0], j[1], j[2], str(floor)) not in done]
+    jobs = [j for j in jobs if (j[0], j[1], j[2], str(j[3])) not in done]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     new = not a.out.exists()
     with open(a.out, "a", newline="", encoding="utf-8") as f, ProcessPoolExecutor(a.jobs) as pool:
         w = csv.writer(f)
         if new:
             w.writerow(COLUMNS)
-        for r in as_completed([pool.submit(work, j) for j in jobs]):
+        for r in as_completed([pool.submit(work, j, a.traces) for j in jobs]):
             (case, b, d, fl), (mode, kw, detail, n, err), sec = r.result()
             w.writerow((case, b, d, fl, mode, f"{kw:.0f}", detail, n, f"{err:.2g}", f"{sec:.0f}"))
             f.flush()

@@ -100,3 +100,22 @@ def test_start_currents_of_a_published_shifted_beam(mode):
     for share, i in zip((0.05, 0.10, 0.15), read[1:]):
         rise = 1 / np.mean(np.abs(td.shifted_factor(st, psi, share * 15.54e-3)) ** 2)
         assert rise == pytest.approx(i / read[0], rel=0.15)
+
+
+def test_scan_noise_sets_and_trace(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.syspath_prepend("tools")
+    import beam_shift as bs
+
+    a, b = bs.noise_set(1, 5), bs.noise_set(2, 5)
+    assert a == bs.noise_set(1, 5) != b
+    assert len(a) == 5 and all(3 <= x <= 100 for x in a + b)
+    t = np.linspace(0, 140e-9, 1001)
+    kv = np.interp(t, [0, 40e-9, 140e-9], [82, 82, 83])
+    ms = SimpleNamespace(t=t, labels=["A", "B"], power_diffracted_w=np.full((t.size, 2), 1e3),
+                         frequency_hz=np.full((t.size, 2), 1.4e11))
+    bs.save_trace(tmp_path / "x.csv", ms, kv)
+    rows = (tmp_path / "x.csv").read_text().splitlines()
+    assert rows[0] == "t_ns,v_cathode_kv,A kW,B kW,A GHz,B GHz"
+    assert 10 <= len(rows) - 1 <= 12 and rows[-1].startswith("140.00,83.000,1.00,")

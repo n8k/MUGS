@@ -49,8 +49,23 @@ A. Samartsev, K. A. Avramidis, G. Gantenbein, G. Dammertz, M. Thumm, J. Jelonnek
 - Hollow cutoffs at 17.96 mm against Table II: every measured frequency is 0.11–0.20 GHz above its
   mode's cutoff (e.g. TE22,8 139.90 against 140.1 GHz; TE23,8 143.23 against 143.4; TE28,9 169.04 against
   169.2), consistent with one cavity radius and a Q around 1000. The radius is as published.
-- Nothing more without the taper angles (Fig. 3 shows the original profile only as a drawing; the new
-  cavity's is not shown).
+- **Original cavity, Fig. 3 traced (2027-01-02):** input taper 2.52 degrees from 17.16 mm radius over 18.05 mm; straight section
+  14.44 mm corner to corner; output taper 2.96 degrees, straight for about 16 mm, then an arc to 19.2 mm; corners over about 4 and
+  6 mm, as the 2002 design says [@borie2002possibilities]. MUGS: Q 817 for the traced wall, 826 for 2.5 and 3 degrees with
+  14.5 mm; published 830.
+- **New cavity (17.5 mm), inferred.** The source keeps the end radii, the roundings and the total length, so the tapers lose 3 mm
+  between them:
+
+  | 3 mm taken from | Tapers (degrees) | Q (published 1240) |
+  |---|---|---|
+  | half from each (preset) | 2.77 / 3.11 | 1235 |
+  | the input only | 3.04 / 2.96 | 1195 |
+  | the output only | 2.52 / 3.29 | 1276 |
+
+- **Preset `kit-dband-140-te22-8`, the low-α design point:** 140.048 GHz hot (published 140.05), electronic efficiency 42.2 percent
+  (41.2), 1.50 MW from the beam (1.40 out plus 0.06 ohmic).
+- **Measured point (76 kV, 45 A, 69.1 keV):** 1.35 MW at MUGS's best field, 5.436 T, with the design's α 1.31, against 1.15 MW. The
+  source gives neither the field nor α.
 
 ## For MUGS
 

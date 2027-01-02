@@ -1547,3 +1547,8 @@ W7-X SN6, 5.604 T, 82 to 92 kV:
   Nothing found gives SN6's own alignment.
 - Open: whether 0.9 mm repeats with other noise, where between 0.6 and 0.9 mm the switch appears, and whether the power before the
   switch falls to the measured 888-1005 kW at 87.7 kV.
+
+**Follow-up runs** (Nate, 2027-01-02; set before they start): SN6 at 0.9 mm with two more noise sets (`--noise 1 2`), and at 0, 0.7 and 0.8 mm
+with the 10 W floor, each with its voltage sweep saved. The 0.9 mm result counts as reproducible only if both sets switch to a mode near
+137.5 GHz between 87 and 89 kV. It is taken further only if the power leaving the cavity at 87.7 kV, before any switch, also falls to
+about 888-1005 kW. Even then, 0.9 mm stays past the first limit: a lead, not an explanation.
