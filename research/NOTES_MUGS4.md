@@ -1630,5 +1630,11 @@ power leaving the cavity in kW, frequency minus measured in MHz):
 - **A lower mean alpha** (no spread) also takes power away, but moves the frequency: at 87.7 kV, α 1.25 in place of 1.56 gives 1071 kW at
   -19 MHz, and at 85.7 kV α 1.18 in place of 1.47 gives 882 kW at -45 MHz.
 - A steady state says nothing about a switch. Whether TE28,8 gives way at such a spread was not tried.
-- **Lead:** the thesis sees weak oscillations near 130 GHz above V_b of about 77 kV (82.3 kV cathode voltage), about where the excess power begins. An oscillation
-  ahead of the cavity would spread the beam more as it grows. Its Ch. 6 treats them and has not been read.
+- **The parasitic oscillations are not a likely cause of such a spread** [@schlaich2015timedependent, Ch. 6, pp. 118, 133-142, 172, 214; read
+  in part through Guy, 2027-01-02]. One ahead of the cavity would widen the spreads of energy and α (p. 118). But the thesis places those of the
+  W7-X tubes after the cavity, in the launcher (pp. 140, 172, 214), where they cannot disturb the beam beforehand.
+- **The power after the switch is no test.** The launcher does not match TE27,8 and the window reflects more at its frequency, so its measured
+  power means little (p. 134, for SN7). The 355 against 318-412 kW above does not count for the shift.
+- **A cleaner test exists:** SN7 with the field swept at 82 kV, energy and α nearly constant (Fig. 6.5, pp. 137-140). TE28,8 takes over from
+  TE27,8 at 40.3 A for a main-coil current of 83.3 A, and at 44.1 A for 83.2 A (p. 140). Close to the switch both modes run together
+  (pp. 134, 139).
