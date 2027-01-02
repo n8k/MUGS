@@ -56,12 +56,13 @@ def test_catalogue_tubes_keep_the_even_grid(tube):
     # the CAEP tube's output horn is the exception: 5.64 to 9.6 mm, so the wave's phase
     # turns fast in it and its steps are split; so is the end of the small MIT 140 GHz tube's.
     # FZK 165 GHz (74 mm domain, low alpha 0.86): steps split over part of the domain (223 -> 293 nodes)
+    # BVERI 140 GHz: its steep 5 degree input taper and the end of its output taper
     ctx = chain.run_chain(catalogue.preset(tube).params, stages=("cavity",)).context
     even, _ = sc.setup(ctx["beam"], ctx["mode"], n_electrons=8, steps_per_unit=3.0)
     split, _ = sc.setup(ctx["beam"], ctx["mode"], n_electrons=8, steps_per_unit=3.0,
                         max_phase=chain.SC_KW["max_phase"])
     assert np.array_equal(even.z, split.z) == (tube not in {"caep-140-te7-3", "mit-140-te2-3",
-                                                          "fzk-coax-165"})
+                                                          "fzk-coax-165", "bveri-140-te22-6"})
 
 
 def test_split_grid_nodes_and_midpoints():

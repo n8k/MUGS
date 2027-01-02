@@ -442,6 +442,20 @@ def test_fzk_coax_165_through_the_chain():
     assert 6.61 < s["sc_best_eta_el_b_t"] < 6.65
 
 
+def test_bveri_140_through_the_chain():
+    # Preset added 2027-01-02: BVERI's 140 GHz TE22,6 tube at its measured point (68 kV, 28 A,
+    # 5.5 T). Published Q 1286 (CST), 140.2 GHz and 430 kW measured. MUGS (chain 0.9.7):
+    # 140.169 GHz, Q 1321, 364 kW out.
+    from mugs.catalogue import preset
+
+    r = run_chain(preset("bveri-140-te22-6").params)
+    s = r.scalars
+    assert r.errors == {}
+    assert s["cavity_frequency_hz"] == pytest.approx(140.2e9, rel=5e-4)
+    assert s["cavity_q_diffractive"] == pytest.approx(1286, rel=0.05)
+    assert s["out_power_w"] == pytest.approx(430e3, rel=0.20)
+
+
 def test_kit_demo_238_through_the_chain():
     # M7 R19 (1): KIT's 238 GHz coaxial DEMO design. Published (Franck Tab. 2.4,
     # multimode with 6 % spread): 1.9 MW, eta_el 0.33. The 50:1 compression needs

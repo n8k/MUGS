@@ -182,7 +182,7 @@ def test_insert_fields_only_for_coaxial_tubes():
 def test_index_lists_the_catalogue(client):
     r = client.get("/")
     menu = r.text.split('id="tube-select"')[1].split("</select>")[0]
-    assert menu.count("<option") == len(presets()) == 13
+    assert menu.count("<option") == len(presets()) == 15
     assert 'selected>W7-X 140 GHz / 1 MW (TH1507)' in r.text
     r = client.get("/?tube=fzk-coax-170")
     assert 'name="insert_radius_mm"' in r.text and "assumed" in r.text

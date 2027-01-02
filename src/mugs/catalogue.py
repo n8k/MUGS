@@ -80,6 +80,19 @@ FILLED_IN = {
                                     "not published; 6 to 25 mm change the best power by 0.3 percent "
                                     f"({_KREISCHER})"),
     },
+    "fzk-140-te22-6": {
+        "cavity_downtaper_length_m": (22e-3, "assumed",
+                                      "not published for the built cavity: the design paper's Fig. 3; "
+                                      "14 to 22 mm give the same Q (research/NOTES_GANTENBEIN_1995.md)"),
+        "cavity_uptaper_length_m": (12e-3, "assumed",
+                                    "not published for the built cavity: the design paper's Fig. 3; 12 to "
+                                    "20 mm change Q by 1.5 percent (research/NOTES_GANTENBEIN_1995.md)"),
+        "cavity_rounding_in_m": (4e-3, "assumed",
+                                 "not published for the built cavity: the design paper's 4 mm, which gives "
+                                 "Q 1042 against 1000 published; sharp corners give 1279 "
+                                 "(research/NOTES_GANTENBEIN_1995.md)"),
+        "cavity_rounding_out_m": (4e-3, "assumed", "as the input corner"),
+    },
 }
 
 # Published results against MUGS (``[<tube>.compare]``)

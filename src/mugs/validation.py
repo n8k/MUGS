@@ -133,6 +133,9 @@ COLD = {
     "fzk-coax-165": (INDEPENDENT, GEOMETRY, "every dimension published; the 4 mm smoothing is put at "
                                             "the input corner only, as the drawing labels it (both "
                                             "corners give Q 2811)"),
+    "fzk-140-te22-6": (None, GEOMETRY, "taper lengths and the 4 mm roundings are the design paper's, "
+                                       "assumed for the built cavity"),
+    "bveri-140-te22-6": (None, INDEPENDENT, "every dimension published"),
 }
 
 # Power of each preset at the published field: tube -> (catalogue key, place, what the number is,
@@ -170,6 +173,11 @@ POWER = {
     "mit-140-te2-3": ("output_power_w", "window", "target", NOT_COMPARED,
                       "the design target at 5 A; the preset is at 4.1 A, where 97 kW was measured. "
                       "See the re-runs below"),
+    "fzk-140-te22-6": ("output_power_w", "window", "target", NOT_COMPARED,
+                       "a nominal rating at 40 A; about 1 MW was measured at 47 A, below"),
+    "bveri-140-te22-6": ("output_power_w", "window", "target", NOT_COMPARED,
+                         "what the tube was expected to exceed at 80 kV, 40 A; the preset is the "
+                         "measured point, 68 kV and 28 A, below"),
 }
 
 MEASURED_NOTE = {
@@ -193,6 +201,12 @@ MEASURED_NOTE = {
     "fzk-coax-165": "the preset is this point (6.63 T, 86 kV, 51 A, α 0.86, 3.5 percent spread, "
                     "second gun coil), 2.5 kV inside the hard-excitation region. The source assumes "
                     "7 percent ohmic, waveguide and window loss, which MUGS models only in part",
+    "fzk-140-te22-6": "at the measurement's 5.49 T, 81.2 kV and 47 A. The source gives the power only as "
+                      "about 1 MW, α 1.4 is the design value, and no spread is published, so MUGS has "
+                      "none",
+    "bveri-140-te22-6": "at the measurement's field. α 1.25 is the design value, not measured. At MUGS's "
+                        "best field, {best_b:.3f} T, the preset gives {best:.2f} MW, but there the tube "
+                        "runs in TE19,7",
     "fzk-coax-170": "reached with a stronger beam than the preset's: about 93 kV and 80 A "
                     "(7.4 MW of beam power), against 80 kV and 75 A (6.0 MW); see the re-run "
                     "below",
@@ -200,7 +214,10 @@ MEASURED_NOTE = {
 
 # Tubes whose highest measured power is compared at the measurement's own field
 # (catalogue ``b_t``) instead of MUGS's best one, with the source's conditions
-MEASURED_AT = {"fzk-coax-140": dict(depression_v=0.0)}
+MEASURED_AT = {"fzk-coax-140": dict(depression_v=0.0),
+               # 81.2 kV, 47 A; its own space-charge depression (beam.space_charge_depression)
+               "fzk-140-te22-6": dict(voltage_v=81.2e3, current_a=47.0, depression_v=6701.0),
+               "bveri-140-te22-6": {}}
 
 
 CAEP_RADIUS_SCALE = 1.00225

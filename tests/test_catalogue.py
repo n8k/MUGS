@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # PROJECT.md M7 (2): every complete catalogue entry today
 PRESETS = {"th1507", "eu170-1995", "kit-demo-236", "mit-110-te22-6", "mit-110-te22-6-v2005",
            "fzk-coax-140", "fzk-coax-165", "fzk-coax-170", "ted-coax-170-2mw", "kit-demo-238",
-           "mit-170-te28-8", "caep-140-te7-3", "mit-140-te2-3"}
+           "mit-170-te28-8", "caep-140-te7-3", "mit-140-te2-3", "fzk-140-te22-6", "bveri-140-te22-6"}
 PARAMS = {f.name for f in fields(GyrotronParams)} - {"name"}
 TAPER = {"cavity_length_m", "downtaper_deg", "downtaper_length_m", "uptaper_deg",
          "uptaper_length_m", "rounding_in_m", "rounding_out_m"}
@@ -71,7 +71,7 @@ def test_axial_output_has_no_converter_loss():
         pr = catalogue.preset(tube)
         axial = catalogue.entries()[tube]["specs"].get("output_coupling") == "axial"
         assert axial == (tube in {"mit-110-te22-6", "mit-110-te22-6-v2005", "fzk-coax-140", "fzk-coax-165",
-                                  "mit-170-te28-8", "mit-140-te2-3"})
+                                  "mit-170-te28-8", "mit-140-te2-3", "bveri-140-te22-6"})
         assert (pr.params.converter_loss == pr.params.converter_stray == 0.0) == axial, tube
 
 
