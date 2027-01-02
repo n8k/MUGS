@@ -26,6 +26,11 @@ Status: `[ ]` open · `[~]` in progress · `[x]` done (move to *Done* with the d
         in place of MIT 170 GHz). +-10 percent in alpha shifts mode boundaries but explains neither the MIT map nor SN6's switch (research/NOTES_MUGS4.md).
   - [ ] The MIT map's TE20,7 and TE23,6 points: won in none of six maps (alpha, spread, noise). Next suspects: the field offset (+36 mT map, not
         rerun since the noise-floor fix) and a misaligned beam.
+  - [x] An off-centre beam in MUGS-4 (2027-01-02): up to 0.6 mm explains neither BVERI's TE-19,7 nor SN6's switch. At 0.9 mm, past the
+        limit set beforehand, SN6 switches at the measured voltage with about the measured powers, in three noise sets, but TE28,8 is
+        60-70 MHz too low (research/NOTES_MUGS4.md).
+  - [x] The 60 MHz drop is real in this model: an independent steady calculation agrees (`tools/beam_shift_steady.py`). It counts against
+        a 0.9 mm shift in SN6 unless its cavity radius was about 10 µm below nominal.
   - [x] G3, a trajectory code (Nate, 2026-12-31): `src/mugs/gunoptics.py`; MIT 170 GHz gun: α 1.61 against 1.6, p⊥ within about 3 percent of EGUN
         along its curves (research/NOTES_GUN_G3.md).
   - [x] Second gun, MIT 110 GHz diode (research/NOTES_MARCHEWKA_2006.md): α against voltage within 0.043 of the probe once pinned at one point;

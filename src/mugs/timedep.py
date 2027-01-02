@@ -44,6 +44,7 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 from scipy.linalg import solve_banded
+from scipy.special import jv
 
 from . import relativistic
 from .constants import C, E_CHARGE, M_E
@@ -499,7 +500,38 @@ def default_angles(sts) -> int:
     return n
 
 
-def electrons_multi(sts, gs, As, b_t, theta, n_angles):
+def shifted_factor(st: Setup, psi, shift_m):
+    """The mode's field at the guiding centres of a beam displaced parallel to the axis.
+
+    A guiding centre at the beam's own azimuth ψ sits at ρ e^{iφ} = d + R_b e^{iψ} from
+    the cavity axis, where the synchronous field is J_ℓ(k⊥ρ) e^{iℓφ}. Returned relative to
+    the concentric beam's J_ℓ(k⊥R_b), which the normalised current holds: e^{iℓψ} for
+    d = 0. Equal to the Graf sum over q of [@dumbrajs2013misalignment], without cutting
+    it. k⊥ is taken where ``couple`` takes it; a tilt is not modelled."""
+    ell = azimuthal_index(st)
+    k = chi_prime(st.m, st.p) / st.coupling_radius
+    x = shift_m + st.beam.radius_m * np.exp(1j * np.asarray(psi, dtype=float))
+    j0 = float(jv(abs(ell), k * st.beam.radius_m))
+    return jv(abs(ell), k * np.abs(x)) / j0 * np.exp(1j * ell * np.angle(x))
+
+
+def shifted_angles(sts, shift_m) -> int:
+    """Guiding-centre angles for a displaced beam. ``shifted_factor`` spreads e^{iℓψ} over
+    ℓ ± q with weights J_q(k⊥d), negligible beyond q ≈ k⊥d + 3, so a product of two modes'
+    factors has harmonics (ℓ_i − ℓ_j) ± w, w = 2(k⊥d + 3). N angles alias harmonic jN to
+    zero: take the smallest N above w that puts no multiple inside any of these bands
+    (besides zero itself)."""
+    k = max(chi_prime(s.m, s.p) / s.coupling_radius for s in sts)
+    w = int(np.ceil(2 * (k * abs(shift_m) + 3)))
+    ells = [azimuthal_index(s) for s in sts]
+    diffs = {abs(a - b) for a in ells for b in ells}
+    n = max(w + 1, default_angles(sts))
+    while any(j * n <= d + w for d in diffs for j in range(1, (d + w) // n + 1) if j * n >= d - w):
+        n += 1
+    return n
+
+
+def electrons_multi(sts, gs, As, b_t, theta, n_angles, shift_m=0.0):
     """Push the ensemble through several frozen fields (``electrons`` for one).
 
     The ensemble is ``sts[0]``'s (phases, spread, electron model) at each of
@@ -511,6 +543,10 @@ def electrons_multi(sts, gs, As, b_t, theta, n_angles):
     Relativistic electrons: the RF magnetic term takes each mode's dA/dζ_k with
     the same factors (the beat's own z derivative left out, and the Bessel
     factors are the first mode's: both small against the drive).
+
+    ``shift_m``: the beam's axis is displaced by this much from the cavity's. Each beamlet
+    then sees mode k with ``shifted_factor`` in place of e^{iℓ_k ψ}, in the drive and,
+    conjugated, in the source, so energy is conserved.
 
     Returns ([S_k] on all nodes, η⊥, η⊥ per electron), each S_k without K_k.
     """
@@ -532,14 +568,19 @@ def electrons_multi(sts, gs, As, b_t, theta, n_angles):
     # rotation symmetric and leaks (an established TE25,9 held TE28,8 at 3e-4
     # with 64 phases when the phases followed the weaker mode)
     d = int(np.argmax([abs(A).max() for A in As]))
-    phi = float(np.angle(As[d][0])) - theta[d] + azimuthal_index(sts[d]) * psi
+    if shift_m:
+        ang = [shifted_factor(s, psi, shift_m) for s in sts]
+        turn = np.angle(ang[d])
+    else:
+        ang = [np.exp(1j * azimuthal_index(s) * psi) for s in sts]
+        turn = azimuthal_index(sts[d]) * psi
+    phi = float(np.angle(As[d][0])) - theta[d] + turn
     a = (u0 * np.exp(1j * (th0 + phi) / n)).astype(complex)
     rel = st.electron_model == "relativistic"
     cold = st.u0 is None or st.velocity_spread == 0
     delta = g0.delta(st, b_t)
     zeta = np.arange(As[0].size) * g0.h
-    # per mode: angle factor (per electron) and node factor (per node)
-    ang = [np.exp(1j * azimuthal_index(s) * psi) for s in sts]
+    # per mode: angle factor ``ang`` (per electron, above) and node factor (per node)
     beat = [np.exp(-1j * (th + (g.delta(s, b_t) - delta) * zeta))
             for s, g, th in zip(sts, gs, theta)]
     node = [(g.s / g0.s) * f for g, f in zip(gs, beat)]
@@ -617,7 +658,7 @@ class MultiSeries:
 def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track=True,
               record_every=1, beam_on=True, omega0s=None, n_angles=None,
               progress_every=None, gun=None, rebuild_tol=REBUILD_TOL,
-              floor_w=0.0) -> MultiSeries:
+              floor_w=0.0, shift_m=0.0) -> MultiSeries:
     """Advance several modes of one cavity together (BDF2, as ``run``).
 
     ``sts``: one Setup per mode on a common z grid (``setups_for``); the first
@@ -643,6 +684,9 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
     and can never start; real tubes and EURIDICE keep every mode at shot-noise
     level (10–100 W in schlaich2015timedependent Fig. 3.6). A sequence gives each
     mode its own floor (a noise draw, ``tools/mit_seed_batch.py``).
+
+    ``shift_m``: parallel displacement of the beam's axis [m] (``electrons_multi``);
+    ``n_angles`` is then ``shifted_angles`` unless given.
     """
     import sys
     import time
@@ -655,7 +699,11 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
         raise ValueError("floor_w must be >= 0")
     if any(s.z.size != sts[0].z.size or not np.allclose(s.z, sts[0].z) for s in sts):
         raise ValueError("the modes need a common z grid (setups_for)")
-    n_angles = default_angles(sts) if n_angles is None else int(n_angles)
+    if shift_m and any(s.coupling_radius is None for s in sts):
+        raise ValueError("shift_m needs Setups with a coupling radius (selfconsistent.setup)")
+    if n_angles is None:
+        n_angles = shifted_angles(sts, shift_m) if shift_m else default_angles(sts)
+    n_angles = int(n_angles)
     gs = [_Grid(s, s.omega_cold if omega0s is None else w0)
           for s, w0 in zip(sts, omega0s or [None] * m)]
     As = [np.asarray(A, dtype=complex).copy() for A in A0s]
@@ -685,7 +733,7 @@ def run_modes(sts, b_t, t_end_s, A0s, dt_s=None, ramp: Ramp | None = None, track
 
     def push(fields, b, cur):
         if beam_on:
-            return electrons_multi(sts, gs, fields, b, theta, n_angles)
+            return electrons_multi(sts, gs, fields, b, theta, n_angles, shift_m)
         return [np.zeros_like(A) for A in fields], 0.0, None
 
     for step in range(n_steps + 1):

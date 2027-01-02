@@ -1492,3 +1492,119 @@ seeding misses, (b) a fold before the paper's point, or (c) a numerical failure?
   settled.
 - **Not run:** the spread cases and the 2000 ns ramp.
 
+## An off-centre beam (2027-01-02)
+
+**Question.** Does a beam displaced parallel to the cavity axis explain the modes MUGS-4 misses: W7-X losing TE28,8 too late,
+and BVERI's TE-19,7 at 5.40-5.45 T (research/NOTES_BVERI_140.md)?
+
+**Model.** `timedep.run_modes(shift_m=)`, `timedep.shifted_factor` (docs/MODEL.md, C4). Zero shift is the old code to the bit.
+
+**Checks** (`tests/test_beam_shift.py`):
+- The mean coupling equals the sum of [@dumbrajs1994eccentricity, Eq. 1] to rounding, and the weak-field source follows it.
+- Start currents of [@gantenbein1995order, Fig. 13], rise over the centred beam, MUGS / read by eye:
+
+| Shift / cavity radius | TE22,6 | TE19,7 counter | TE17,8 |
+|---|---|---|---|
+| 5 percent | 1.59 / 1.6 | 1.51 / 1.6 | 2.72 / 2.7 |
+| 10 percent | 2.84 / 2.9 | 1.86 / 1.9 | 1.55 / 1.5 |
+| 15 percent | 3.11 / 3.1 | 2.91 / 3.0 | 1.37 / 1.3 |
+
+- **Angles:** seven are no longer enough. 26 to 56 are, chosen so that no product of two modes' factors is aliased
+  (`timedep.shifted_angles`); 24 or 47 drive the silent modes of W7-X at 0.9 mm with 8-10 percent of the strong one's source.
+- **A strong mode now drives its neighbours directly:** at 0.3 mm TE27,8 gets about 5 percent, at 0.9 mm 21 percent, of TE28,8's own
+  source, at TE28,8's frequency. So a neighbour's power does not show by itself that it oscillates.
+
+**Plan for the runs** (`tools/beam_shift.py`): shifts 0, 0.3, 0.6, 0.9 mm; BVERI at seven fields, W7-X SN6 with rising voltage at
+5.604 T. Rule set before the runs: a shift explains a tube only if 0.6 mm or less gives the measured modes without losing a point
+that is right at 0. A positive result is repeated with other noise.
+
+**First two runs (timing, one core each):** BVERI at 5.43 T, 0.3 mm: TE22,6, 685 kW, no TE-19,7 (229 s). SN6 at 0.6 mm: TE28,8 to
+92 kV, no switch (1516 s).
+
+**All 32 runs (EliteDesk, commit 9ba8ab5, 10 W floor, one noise set): by the rule, a shift explains neither tube.**
+
+BVERI, mode and cavity power (kW):
+
+| Shift | 5.40 T | 5.43 T | 5.46 T | 5.48 T | 5.50 T | 5.54 T | 5.58 T |
+|---|---|---|---|---|---|---|---|
+| Measured | TE-19,7 | TE-19,7 | TE22,6 | TE22,6 | TE22,6 (430, out) | TE22,6 | more modes |
+| 0 | TE21,6, 228 | TE22,6, 696 | TE22,6, 598 | TE22,6, 499 | TE22,6, 403 | TE22,6, 244 | TE-20,7, 620 |
+| 0.3 mm | TE21,6, 225 | TE22,6, 685 | TE22,6, 599 | TE22,6, 508 | TE22,6, 415 | TE22,6, 253 | TE23,6, 694 |
+| 0.6 mm | TE21,6, 200 | TE21,6, 109 | TE22,6, 574 | TE22,6, 506 | TE22,6, 423 | TE22,6, 262 | TE23,6, 658 |
+| 0.9 mm | TE21,6, 159 | TE21,6, 83 (*) | TE22,6, 394 | TE22,6, 403 | TE22,6, 358 | TE22,6, 231 | TE22,6, 102 |
+
+(*) energy balance off by 20 percent: not reliable. 3.6 percent at 0.6 mm and 5.43 T, 3.1 percent at 0.9 mm and 5.58 T; below 1 percent elsewhere.
+
+- TE-19,7 stays at noise in every run. From 0.6 mm on, TE22,6 is lost between 5.43 and 5.46 T, near the measured edge (5.45 T), but
+  to TE21,6.
+- At 5.58 T the centred beam gave TE23,6 in the earlier map and TE-20,7 here, so that point is not settled by one run.
+
+W7-X SN6, 5.604 T, 82 to 92 kV:
+
+| Shift | Result | Leading mode at 92 kV |
+|---|---|---|
+| Measured | TE28,8 to 87.7 kV; near 137.5 GHz from 88.3 kV, less than half the power | |
+| 0, 0.3, 0.6 mm | no switch | TE28,8, 1621, 1633, 1558 kW |
+| 0.9 mm | switch at 87.8 kV to TE-27,8 at 137.47 GHz | TE-27,8, 426 kW |
+
+- **0.9 mm gives the measured voltage, frequency and roughly the power, but lies past the limit set beforehand**, so it does not count as an
+  explanation. It is one run with one noise set.
+- For scale: the autopsy of the W7-X prototype, the same design, found cavity and injector 0.239 mm apart and the gun 0.836 mm off
+  the axis, with no loss of power [@thales_th1507] (research/NOTES_LEGGIERI_2019.md). The field lines shrink a gun offset on the way
+  to the cavity. One 170 GHz tube had its beam 0.69 mm off (research/NOTES_DUMBRAJS_2013.md, TODO R22).
+  Nothing found gives SN6's own alignment.
+- Open: whether 0.9 mm repeats with other noise, where between 0.6 and 0.9 mm the switch appears, and whether the power before the
+  switch falls to the measured 888-1005 kW at 87.7 kV.
+
+**Follow-up runs** (Nate, 2027-01-02; set before they start): SN6 at 0.9 mm with two more noise sets (`--noise 1 2`), and at 0, 0.7 and 0.8 mm
+with the 10 W floor, each with its voltage sweep saved. The 0.9 mm result counts as reproducible only if both sets switch to a mode near
+137.5 GHz between 87 and 89 kV. It is taken further only if the power leaving the cavity at 87.7 kV, before any switch, also falls to
+about 888-1005 kW. Even then, 0.9 mm stays past the first limit: a lead, not an explanation.
+
+**Result of the follow-up runs (EliteDesk, commit bdc3b0b, 2027-01-02): both criteria are met. A lead, with one misfit.**
+
+| Shift, noise | Switch to TE-27,8 | Leaving the cavity at 87.6 kV |
+|---|---|---|
+| Measured | between 87.7 and 88.3 kV | 888-1005 kW (87.7 kV) |
+| 0, 10 W | none to 92 kV | 1270 kW |
+| 0.7 mm, 10 W | none to 92 kV | 1188 kW |
+| 0.8 mm, 10 W | 91.2 kV | 1102 kW |
+| 0.9 mm, noise sets 1 and 2 | 87.8 kV, 137.47 GHz, both (and at 10 W) | 903 and 902 kW |
+
+- **After the switch** (88.3 kV, 0.9 mm): 355 kW at 137.47 GHz; measured 318-412 kW, near 137.5 GHz.
+- **Before it**, TE28,8 against the measured sweep (power leaving the cavity; frequency minus measured):
+
+| kV | Measured, kW | Centred | 0.9 mm |
+|---|---|---|---|
+| 82.3 | 711-820 | 791, -9 MHz | 638, -71 MHz |
+| 83.0 | 740-851 | 846, -2 MHz | 685, -67 MHz |
+| 84.3 | 812-925 | 972, +2 MHz | 770, -66 MHz |
+| 85.7 | 829-943 | 1088, +5 MHz | 850, -69 MHz |
+| 86.3 | 863-979 | 1139, +19 MHz | 879, -58 MHz |
+| 87.7 | 888-1005 | 1275, +29 MHz | 903, -62 MHz |
+
+- **For it:** one number, the shift, brings the switch, the powers on both sides of it and the new mode's frequency together. The frequency's
+  trend also fits better: its error stays within 13 MHz, against 38 MHz for the centred beam.
+- **Against it:** TE28,8 is 58 to 71 MHz too low throughout, where the centred beam is within 10 MHz up to 85.7 kV. A cavity radius about
+  10 µm smaller would remove that, but it would also move TE-27,8 up by about the same. The power is 5 to 10 percent below the measured
+  range up to 84.3 kV.
+- The switch voltage is sensitive: 3.4 kV for the last 0.1 mm. So 0.9 mm is in effect fitted to it; only the powers and frequencies test it.
+
+**Is the frequency drop real? Yes, for this model** (`tools/beam_shift_steady.py`, 2027-01-02). A steady single-mode calculation that puts
+each beamlet at its true distance from the axis, with its own integrator and no angular factors, gives the same as MUGS-4:
+
+| kV | Shift | MUGS-4 (sweep) | Independent, steady |
+|---|---|---|---|
+| 82.0 | 0 | 140.2889 GHz, 768 kW | 140.2888 GHz, 768 kW |
+| 82.0 | 0.9 mm | 140.2272 GHz, 619 kW | 140.2274 GHz, 620 kW |
+| 84.0 | 0.9 mm | 140.2168 GHz, 752 kW | 140.2170 GHz, 749 kW |
+| 86.05 | 0.9 mm | 140.2028 GHz, 869 kW | 140.2026 GHz, 870 kW |
+| 87.62 | 0.9 mm | 140.1802 GHz, 903 kW | 140.1821 GHz, 912 kW |
+
+- **Cause:** at 0.9 mm the mean squared coupling falls to 58 percent. A centred beam with that coupling gives 57 of the 68 MHz at 84.3 kV.
+- **It cannot be tuned away** at 84.3 kV (measured 140.281 GHz, 812-925 kW): beam radii of 9.7 to 10.5 mm give 140.195 to 140.226 GHz at
+  5.604 T. A field 30 mT higher gives at most 140.261 GHz and then too little power, and the field is known to about 1 mT.
+- **Verdict:** the shift code is right, so the frequency counts against a 0.9 mm shift. The centred beam has the measured frequency within
+  10 MHz up to 85.7 kV with the nominal wall. The shift stays an explanation only if SN6's cavity radius was about 10 µm below nominal.
+- Open: the alignment and cavity radius of SN6; other ways to weaken TE28,8 above 84 kV that leave the frequency below it alone; the sweep with
+  8 percent alpha spread and a shift.
