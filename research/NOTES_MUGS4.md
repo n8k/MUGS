@@ -1581,5 +1581,22 @@ about 888-1005 kW. Even then, 0.9 mm stays past the first limit: a lead, not an 
   10 µm smaller would remove that, but it would also move TE-27,8 up by about the same. The power is 5 to 10 percent below the measured
   range up to 84.3 kV.
 - The switch voltage is sensitive: 3.4 kV for the last 0.1 mm. So 0.9 mm is in effect fitted to it; only the powers and frequencies test it.
-- Open: why the shift lowers the frequency by 60 MHz (check against an independent single-mode calculation); the alignment of SN6; 8 percent
-  alpha spread.
+
+**Is the frequency drop real? Yes, for this model** (`tools/beam_shift_steady.py`, 2027-01-02). A steady single-mode calculation that puts
+each beamlet at its true distance from the axis, with its own integrator and no angular factors, gives the same as MUGS-4:
+
+| kV | Shift | MUGS-4 (sweep) | Independent, steady |
+|---|---|---|---|
+| 82.0 | 0 | 140.2889 GHz, 768 kW | 140.2888 GHz, 768 kW |
+| 82.0 | 0.9 mm | 140.2272 GHz, 619 kW | 140.2274 GHz, 620 kW |
+| 84.0 | 0.9 mm | 140.2168 GHz, 752 kW | 140.2170 GHz, 749 kW |
+| 86.05 | 0.9 mm | 140.2028 GHz, 869 kW | 140.2026 GHz, 870 kW |
+| 87.62 | 0.9 mm | 140.1802 GHz, 903 kW | 140.1821 GHz, 912 kW |
+
+- **Cause:** at 0.9 mm the mean squared coupling falls to 58 percent. A centred beam with that coupling gives 57 of the 68 MHz at 84.3 kV.
+- **It cannot be tuned away** at 84.3 kV (measured 140.281 GHz, 812-925 kW): beam radii of 9.7 to 10.5 mm give 140.195 to 140.226 GHz at
+  5.604 T. A field 30 mT higher gives at most 140.261 GHz and then too little power, and the field is known to about 1 mT.
+- **Verdict:** the shift code is right, so the frequency counts against a 0.9 mm shift. The centred beam has the measured frequency within
+  10 MHz up to 85.7 kV with the nominal wall. The shift stays an explanation only if SN6's cavity radius was about 10 µm below nominal.
+- Open: the alignment and cavity radius of SN6; other ways to weaken TE28,8 above 84 kV that leave the frequency below it alone; the sweep with
+  8 percent alpha spread and a shift.

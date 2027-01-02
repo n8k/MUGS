@@ -119,3 +119,15 @@ def test_scan_noise_sets_and_trace(tmp_path, monkeypatch):
     rows = (tmp_path / "x.csv").read_text().splitlines()
     assert rows[0] == "t_ns,v_cathode_kv,A kW,B kW,A GHz,B GHz"
     assert 10 <= len(rows) - 1 <= 12 and rows[-1].startswith("140.00,83.000,1.00,")
+
+
+def test_steady_state_by_another_method(monkeypatch):
+    # W7-X SN6 at 82 kV: MUGS-4's slow sweep (EliteDesk, 2027-01-02, tools/beam_shift.py --traces) against a
+    # steady state that shares neither the angular factors nor the time stepping
+    monkeypatch.syspath_prepend("tools")
+    import beam_shift_steady as bs
+
+    o = bs.steady(bs.sn6_setup(82.0), [0.0, 0.9])
+    for d, f_ghz, kw in ((0.0, 140.2889, 768.0), (0.9, 140.2272, 618.6)):
+        assert o[d][0] / 1e9 == pytest.approx(f_ghz, abs=1e-3)
+        assert o[d][1] / 1e3 == pytest.approx(kw, rel=0.01)
